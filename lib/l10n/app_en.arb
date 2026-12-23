@@ -901,6 +901,29 @@
       "value": { "type": "int" }
     }
   },
+  "intentInnocent": "No faults: {value} {status} on it.",
+  "@intentInnocent": {
+    "description": "Follows the sentence of an enemy's blow that weighs the faults, while none is counted: the status the enemy takes if it lands without any. status is a status name.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "intentFaultCost": "{name}: +{value} damage per fault.",
+  "@intentFaultCost": {
+    "description": "Follows the law of an enemy whose announced intent does not weigh the faults: what each one will add to the blow, name, that does.",
+    "placeholders": {
+      "name": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "faultCount": "{count, plural, =1{1 fault} other{{count} faults}}",
+  "@faultCount": {
+    "description": "Next to the scale around the hero: the faults counted, forbidden cards or skills the player played. Never shown at 0.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
   "lawAttacks": "Forbidden: Attacks",
   "@lawAttacks": {
     "description": "The law of an enemy whose announced intent makes every Attack card or signature the player plays a fault. Also a sentence of its tooltip and of the enemy sheet, where a final period is added."

@@ -124,6 +124,8 @@ class EnemySheetView {
           ),
           burial: burial,
           coins: enemy.loot,
+          faults: enemy.faults,
+          statusName: (id) => statusOrChargeName(id, charges, l10n, locale),
         ),
     };
 
@@ -144,7 +146,12 @@ class EnemySheetView {
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: intent == null
           ? sentence
-          : IntentTexts.withStanding(l10n, intent, sentence),
+          : IntentTexts.withStanding(
+              l10n,
+              intent,
+              sentence,
+              faultCost: IntentTexts.faultCostOf(enemy, l10n),
+            ),
       intentRule: _rule(
         enemy,
         enemy.currentIntents,

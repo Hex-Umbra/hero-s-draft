@@ -15,6 +15,10 @@ class GameConstants {
   /// rang 0 au plus loin ; sous le héros, à 0.
   static const int priorityEnemyDepthBase = -40;
 
+  /// La balance des fautes (biomes, vague 4, F26) : devant les ennemis, derrière
+  /// le héros et ses ornements.
+  static const int priorityFaultScale = -2;
+
   /// Le sac crevé : au sol devant les ennemis, derrière le héros.
   static const int priorityBurstSack = -1;
   /// La fosse (biomes, vague 2, C30) : au-dessus des entités, sous la barre du

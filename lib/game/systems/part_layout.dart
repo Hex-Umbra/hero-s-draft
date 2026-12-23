@@ -85,9 +85,17 @@ class PartLayout extends SlimStackLayout {
 }
 
 /// Ce que l'arc garde au-dessus du plus haut membre, en px réf de plateau : la
-/// pile entière, sous le nom, seul en haut de l'écran.
-double partsArcStack({required double hudUnit, required double s}) =>
-    (PartLayout.reservedHeight + bossNameBottom - boardTopClearance) *
+/// pile entière, avec sa loi si un membre en porte une ([law]), sous le nom,
+/// seul en haut de l'écran.
+double partsArcStack({
+  required double hudUnit,
+  required double s,
+  bool law = false,
+}) =>
+    (PartLayout.reservedHeight +
+        (law ? lawRoom : 0) +
+        bossNameBottom -
+        boardTopClearance) *
     hudUnit /
     s;
 

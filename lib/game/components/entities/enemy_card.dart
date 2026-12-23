@@ -88,7 +88,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   TollCounter? _tollCounter;
 
   /// Ce que l'arc garde au-dessus de sa couronne, en px réf.
-  double get arcStack => EnemyStackLayout.stackFor(markPixels);
+  double get arcStack =>
+      EnemyStackLayout.stackFor(markPixels) + (data.bearsLaw ? lawRoom : 0);
 
   /// Vrai pour un ennemi qui naît en se relevant de sa chute.
   bool isRising = false;
@@ -247,7 +248,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   double get restScale => game.boardUnit.s * game.boardK * _growth;
 
   @override
-  double get pileHeight => stackLayout.stack;
+  double get pileHeight =>
+      stackLayout.stack + (instance.forbiddenType == null ? 0 : lawRoom);
 
   @override
   List<Rect> get ornamentRects =>
@@ -468,7 +470,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
           if (piece.layer == PieceLayer.front) _visibleRectOf(piece),
       ];
 
-  /// Relit les pastilles de l'intention montrée.
+  /// Relit les pastilles de l'intention montrée, et sa loi.
   void refreshIntent() {
     final crest = _crest;
     if (crest == null) return;
@@ -485,6 +487,10 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       pips,
       hoverColor: IntentPips.frameColorOf(instance, pips),
     );
+    crest.law = switch (instance.forbiddenType) {
+      null => null,
+      final type => IntentTexts.law(l10n, type),
+    };
   }
 
   void _refreshStatuses() {

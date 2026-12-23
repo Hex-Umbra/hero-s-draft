@@ -18,6 +18,7 @@ import 'widgets/card_text_renderer.dart';
 import 'visual_effects/card_animator.dart';
 import 'widgets/card_renderer.dart';
 import 'widgets/card_interaction_handler.dart';
+import 'widgets/forbidden_seal.dart';
 
 class CardComponent extends PositionComponent
     with
@@ -537,7 +538,11 @@ class CardComponent extends PositionComponent
     game.gravePit
         .markOn(card.uniqueId)
         ?.paint(canvas, size.x, opacity: opacity);
+    if (bearsSeal) ForbiddenSeal.paintOnCard(canvas, size.x, opacity);
   }
+
+  /// Vrai si elle est en main et qu'une loi l'interdit (biomes, vague 4, F25).
+  bool get bearsSeal => !isPlayed && game.showsForbidden(card.data.type);
 
   void superRender(Canvas canvas) {
     super.render(canvas);

@@ -56,7 +56,11 @@ class PartedBody extends EnemyCard {
 
   @override
   double get arcStack =>
-      partsArcStack(hudUnit: game.hudUnit, s: game.boardUnit.s);
+      partsArcStack(
+        hudUnit: game.hudUnit,
+        s: game.boardUnit.s,
+        law: data.members.any((member) => member.bearsLaw),
+      );
 
   @override
   ArcEntity arcEntity(SpriteFacing gaze) {

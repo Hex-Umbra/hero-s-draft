@@ -12,6 +12,7 @@ import 'components/entities/combat_entity.dart';
 import 'components/entities/hero_card.dart';
 import 'components/entities/bone_card.dart';
 import 'components/entities/enemy_card.dart';
+import 'components/entities/fault_scale_board.dart';
 import 'components/entities/grave_pit_board.dart';
 import 'components/entities/parted_body.dart';
 import 'components/visual_effects/champion_reveal_effect.dart';
@@ -765,6 +766,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     );
   }
 
+  /// Vrai si la loi d'un ennemi, telle qu'il la montre, interdit [type]
+  /// (biomes, vague 4, F25).
+  bool showsForbidden(CardType type) => enemyCards
+      .any((enemy) => !enemy.isDead && enemy.instance.forbiddenType == type);
+
   bool _isAlive(EnemyCard enemy) => !enemy.isDead && !enemy.isPendingDeath;
 
   /// Ne recoit que les touchers du decor : un ennemi, le heros ou une carte
@@ -817,7 +823,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       _placeDecor();
     }
     add(_inspectionVeil = InspectionVeil(size: size.clone()));
-    addAll([statusDrawer, gravePit, shake]);
+    addAll([statusDrawer, gravePit, FaultScaleBoard(), shake]);
   }
 
   /// Une secousse décale tout le plateau ; le décor, peint une fois de plus

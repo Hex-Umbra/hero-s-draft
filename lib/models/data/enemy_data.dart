@@ -231,6 +231,10 @@ class EnemyData implements AudioSource {
   /// parcours des lecteurs.
   Iterable<EnemyIntent> get allIntents => _everyIntent(intents, phases);
 
+  /// Vrai s'il porte une loi (biomes, vague 4, F10) : une de ses intentions
+  /// interdit un type de cartes.
+  bool get bearsLaw => allIntents.any((intent) => intent.forbids != null);
+
   static List<EnemyIntent> _everyIntent(
     List<EnemyIntent> intents,
     List<EnemyPhaseData> phases,

@@ -1243,6 +1243,33 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentInnocent(int value, String status) {
+    return 'Sans faute : $value $status sur lui.';
+  }
+
+  @override
+  String intentFaultCost(String name, int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return '$name : +$_temp0 par faute.';
+  }
+
+  @override
+  String faultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fautes',
+      one: '1 faute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lawAttacks => 'Interdit : Attaques';
 
   @override

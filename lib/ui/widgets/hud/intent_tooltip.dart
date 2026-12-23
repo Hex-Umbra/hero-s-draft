@@ -112,6 +112,8 @@ class IntentTooltip extends StatelessWidget {
                     noPreyBlow: IntentTexts.noPreyBlowOf(enemy, l10n),
                     burial: burial,
                     coins: enemy.loot,
+                    faults: enemy.faults,
+                    faultCost: IntentTexts.faultCostOf(enemy, l10n),
                   ),
                   style: skipped
                       ? const TextStyle(

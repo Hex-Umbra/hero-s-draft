@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../../models/data/card_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
@@ -67,6 +69,13 @@ abstract final class FaultRules {
           status,
         ],
       );
+
+  /// Les fautes que la balance montre (F26) : le compte le plus lourd des ennemis
+  /// de [enemies] encore en vie qui portent une loi ; nul s'il n'y en a aucun.
+  static int? shownCount(Iterable<EnemyInstance> enemies) => [
+        for (final enemy in enemies)
+          if (enemy.data.bearsLaw && enemy.stats.currentPv > 0) enemy.faults,
+      ].fold<int?>(null, (most, count) => max(most ?? 0, count));
 
   /// Les cris, dans [locale], des innocences prononcées entre [before] et
   /// [after], deux états du plateau (F14). Un ennemi absent de [before] entre ou

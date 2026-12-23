@@ -358,9 +358,11 @@ class _PitCard extends CardComponent {
     _age = 0;
   }
 
-  /// Le mana ne dit rien d'une carte enterrée.
+  /// Ni le mana ni une loi ne disent rien d'une carte enterrée.
   @override
   bool get canAfford => true;
+  @override
+  bool get bearsSeal => false;
 
   @override
   bool containsLocalPoint(Vector2 point) => false;

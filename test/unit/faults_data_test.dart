@@ -261,6 +261,8 @@ void main() {
           intent: enemy.effectiveIntent,
           enemyName: 'X',
           skippedState: enemy.skipsAction ? 'Gelé' : null,
+          faults: enemy.faults,
+          faultCost: IntentTexts.faultCostOf(enemy, l10n),
         );
     EnemySheetView sheet(EnemyInstance enemy, AppLocalizations l10n) =>
         EnemySheetView.of(
@@ -278,9 +280,9 @@ void main() {
         tooltip,
         (EnemyInstance e, AppLocalizations l) => sheet(e, l).intentSentence,
       ]) {
-        expect(read(light, fr), endsWith(' Interdit : Attaques.'));
-        expect(read(light, en), endsWith(' Forbidden: Attacks.'));
-        expect(read(light, fr), isNot(contains('par faute')));
+        expect(read(light, fr), contains(' Interdit : Attaques. '));
+        expect(read(light, en), contains(' Forbidden: Attacks. '));
+        expect(read(light, fr), isNot(contains('Dont')));
         for (final (phase, price) in [(0, 3), (1, 6)]) {
           final weighing = magistrate(intent: 1, phase: phase, faults: 1);
           expect(
@@ -292,6 +294,65 @@ void main() {
             endsWith(' Includes $price per fault. Forbidden: Skills.'),
           );
         }
+      }
+    });
+
+    test('la loi qui ne pese rien dit ce qu une faute coutera au coup qui les '
+        'pese, au prix de la phase et a l echelle, gelee comprise', () {
+      for (final read in [
+        tooltip,
+        (EnemyInstance e, AppLocalizations l) => sheet(e, l).intentSentence,
+      ]) {
+        // 3 x 1,5 = 4,5, arrondi a 5 ; 6 x 1,5.
+        for (final (phase, price) in [(0, 5), (1, 9)]) {
+          final light = magistrate(phase: phase, coefficient: 1.5);
+          expect(
+            read(light, fr),
+            endsWith(' Verdict : +$price dégâts par faute.'),
+          );
+          expect(
+            read(light, en),
+            endsWith(' Verdict: +$price damage per fault.'),
+          );
+        }
+        final light = magistrate();
+        final frozen = light.copyWith(
+          stats: ChargeRules.pose(
+            light.stats,
+            charges['freeze']!,
+            3,
+            ChargeBearer.enemy,
+          ),
+        );
+        expect(
+          read(frozen, fr),
+          endsWith('ce tour. Interdit : Attaques. Verdict : +3 dégâts par '
+              'faute.'),
+        );
+      }
+    });
+
+    test('une loi que nul coup ne pese ne promet aucun prix', () {
+      final only = magistrateJson(intents: [lightJson()])..remove('phases');
+      expect(
+        tooltip(magistrate(json: only), fr),
+        endsWith(' Interdit : Attaques.'),
+      );
+    });
+
+    test('le coup qui pese dit ce que l innocence rapporte, tant qu aucune '
+        'faute ne l a otee', () {
+      for (final read in [
+        tooltip,
+        (EnemyInstance e, AppLocalizations l) => sheet(e, l).intentSentence,
+      ]) {
+        final clean = magistrate(intent: 1);
+        expect(read(clean, fr), contains(' Sans faute : 2 Vulnérable sur lui. '));
+        expect(read(clean, en), contains(' No faults: 2 Vulnerable on it. '));
+        expect(
+          read(magistrate(intent: 1, faults: 1), fr),
+          isNot(contains('Sans faute')),
+        );
       }
     });
 

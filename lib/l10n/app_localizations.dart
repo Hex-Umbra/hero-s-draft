@@ -1855,6 +1855,24 @@ abstract class AppLocalizations {
   /// **'Includes {value} per fault.'**
   String intentPerFault(int value);
 
+  /// Follows the sentence of an enemy's blow that weighs the faults, while none is counted: the status the enemy takes if it lands without any. status is a status name.
+  ///
+  /// In en, this message translates to:
+  /// **'No faults: {value} {status} on it.'**
+  String intentInnocent(int value, String status);
+
+  /// Follows the law of an enemy whose announced intent does not weigh the faults: what each one will add to the blow, name, that does.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: +{value} damage per fault.'**
+  String intentFaultCost(String name, int value);
+
+  /// Next to the scale around the hero: the faults counted, forbidden cards or skills the player played. Never shown at 0.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 fault} other{{count} faults}}'**
+  String faultCount(int count);
+
   /// The law of an enemy whose announced intent makes every Attack card or signature the player plays a fault. Also a sentence of its tooltip and of the enemy sheet, where a final period is added.
   ///
   /// In en, this message translates to:

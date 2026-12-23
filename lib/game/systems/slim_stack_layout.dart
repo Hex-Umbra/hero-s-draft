@@ -32,6 +32,11 @@ abstract class SlimStackLayout implements CrestLayout {
   @override
   List<Offset> iconCenters(int count) => centered(count, _statusY);
 
+  /// Au sommet de la pile, sur la ligne des statuts.
+  @override
+  Rect law(double textWidth) =>
+      lawRect(textWidth, top: _statusY - statusPitch / 2 - lawRoom);
+
   @override
   double? get statusValueRight => null;
 

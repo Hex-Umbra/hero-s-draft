@@ -264,6 +264,10 @@ typedef HatchlingLine = ({String name, String gender, int hp, int attack});
 /// nom, sa valeur telle qu'elle s'écrit et ses dégâts entiers.
 typedef NoPreyBlow = ({String name, String damage, int total});
 
+/// Ce qu'une faute coûtera (biomes, vague 4, F12) : le nom du coup qui les pèse
+/// et ce que chacune lui ajoute.
+typedef FaultCost = ({String name, int value});
+
 /// Les trois textes d'une intention : la valeur de sa pastille, la phrase et le
 /// libellé de son infobulle.
 abstract final class IntentTexts {
@@ -358,6 +362,27 @@ abstract final class IntentTexts {
     return target.data.getName(l10n.localeName);
   }
 
+  /// Ce qu'une faute coûtera à [enemy] tant que sa loi court, si son intention
+  /// annoncée ne pèse pas elle-même les fautes : le premier coup de sa phase qui
+  /// les pèse, au prix de la phase et à l'échelle. Nul sans loi, ou si rien ne
+  /// les pèse.
+  static FaultCost? faultCostOf(EnemyInstance enemy, AppLocalizations l10n) {
+    bool weighs(EnemyEffect effect) => effect.perFault != null;
+    if (enemy.forbiddenType == null ||
+        enemy.effectiveIntent!.effects.any(weighs)) {
+      return null;
+    }
+    for (final intent in enemy.currentIntents) {
+      final blow = intent.effects.where(weighs).firstOrNull;
+      if (blow == null) continue;
+      return (
+        name: bareName(l10n, intent),
+        value: enemy.effectiveEffect(blow).perFault!.at(enemy.phaseIndex),
+      );
+    }
+    return null;
+  }
+
   /// La phrase de l'infobulle d'une intention, sous son libellé complet,
   /// choisie sur le genre de son premier effet (B10), ou, avec un complément,
   /// sur le genre de celui-ci. [skippedState] est le nom de l'état rompu d'un
@@ -370,8 +395,9 @@ abstract final class IntentTexts {
   /// celle sans cible, et [noPreyBlow], lu par
   /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
   /// phrase remplacée. Toute autre phrase finit par [finished], qui lit
-  /// [burial] et [coins], les pièces du lanceur. L'abri et la loi se disent
-  /// après elles toutes ([withStanding]).
+  /// [burial], [coins], les pièces du lanceur, et [faults], ses fautes comptées.
+  /// L'abri, la loi et [faultCost], lu par [faultCostOf], se disent après elles
+  /// toutes ([withStanding]).
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -385,6 +411,8 @@ abstract final class IntentTexts {
     NoPreyBlow? noPreyBlow,
     Burial burial = Burial.marked,
     int coins = 0,
+    int faults = 0,
+    FaultCost? faultCost,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     final lead = intent.lead;
@@ -409,25 +437,35 @@ abstract final class IntentTexts {
             ),
             burial: burial,
             coins: coins,
+            faults: faults,
+            statusName: statusName,
           ),
       },
+      faultCost: faultCost,
     );
   }
 
   /// La phrase [sentence] de [intent], puis ce qu'elle fait tant qu'elle est
   /// annoncée, même gelée ou annulée : l'abri où elle met son porteur (biomes,
-  /// vague 3, M64), et sa loi (vague 4, F10). La même dans l'infobulle et la
-  /// fiche.
+  /// vague 3, M64), sa loi (vague 4, F10), et ce qu'y coûtera une faute,
+  /// [faultCost]. La même dans l'infobulle et la fiche.
   static String withStanding(
     AppLocalizations l10n,
     EnemyIntent intent,
-    String sentence,
-  ) =>
-      [
-        sentence,
-        if (intent.shelter) l10n.shelteredHint,
-        if (intent.forbids case final type?) '${law(l10n, type)}.',
-      ].join(' ');
+    String sentence, {
+    FaultCost? faultCost,
+  }) {
+    final standing = [
+      if (intent.shelter) l10n.shelteredHint,
+      if (intent.forbids case final type?) '${law(l10n, type)}.',
+      if (faultCost case (:final name, :final value))
+        l10n.intentFaultCost(name, value),
+    ];
+    if (standing.isEmpty) return sentence;
+    // Celle d'un tour perdu s'écrit sans point final.
+    final closed = sentence.endsWith('.') ? sentence : '$sentence.';
+    return [closed, ...standing].join(' ');
+  }
 
   /// La loi qui interdit [type] (biomes, vague 4, F10), sans point final.
   static String law(AppLocalizations l10n, CardType type) => switch (type) {
@@ -586,7 +624,8 @@ abstract final class IntentTexts {
 
   /// La phrase [sentence] de [intent], finie : ce qu'ignore un coup perçant
   /// ([pierced]), ce que chaque carte enterrée lui ajoute (biomes, vague 2,
-  /// C42), chaque faute (vague 4, F12), ce que les [coins] pièces du lanceur y
+  /// C42), chaque faute (vague 4, F12), ce que lui coûtera le héros innocent
+  /// tant que [faults] est nul (F14), ce que les [coins] pièces du lanceur y
   /// pèsent (biomes, vague 3, M57), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
   /// (C8), le sac qui crève et l'or qu'il rend, puis, sur un coup qui en a
   /// besoin, ce qui l'annulerait (bestiaire, vague 10, A28). Lue par l'infobulle
@@ -597,6 +636,8 @@ abstract final class IntentTexts {
     String sentence, {
     Burial burial = Burial.marked,
     int coins = 0,
+    int faults = 0,
+    String Function(String id)? statusName,
   }) =>
       [
         pierced(l10n, intent.lead, sentence),
@@ -605,6 +646,11 @@ abstract final class IntentTexts {
         // Le prix d'un coup effectif : un seul, celui de la phase.
         if (intent.lead.perFault case final price?)
           l10n.intentPerFault(price.at(0)),
+        if (intent.innocent case final innocent? when faults == 0)
+          l10n.intentInnocent(
+            innocent.value,
+            (statusName ?? l10n.statusName)(innocent.statusId),
+          ),
         if (intent.lead.coinBonus(coins) case final bonus when bonus > 0)
           l10n.intentFromCoins(bonus),
         if (intent.effects.any((effect) => effect.isBury))

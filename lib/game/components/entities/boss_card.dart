@@ -49,7 +49,9 @@ class BossCard extends EnemyCard with BoardCrestBearer {
   );
 
   @override
-  double get arcStack => bossHeadClearance;
+  double get arcStack => data.bearsLaw
+      ? bossLawStack(hudUnit: game.hudUnit, s: game.boardUnit.s)
+      : bossHeadClearance;
 
   @override
   bool get holdsCenter => true;
@@ -93,13 +95,15 @@ class BossCard extends EnemyCard with BoardCrestBearer {
         places: bossStatusPlaces,
       );
 
-  /// Sur sa couronne, mais sous sa barre, que ses textes ne couvrent pas.
+  /// Sur sa couronne, mais sous sa barre et sa loi, que ses textes ne couvrent
+  /// pas.
   @override
   Vector2 get pileTop => Vector2(
         crown.x,
         math.max(
           crown.y,
-          ornamentToScreen(boardCrest.layout.morePill).bottom,
+          ornamentToScreen(boardCrest.lawBounds ?? boardCrest.layout.morePill)
+              .bottom,
         ),
       );
 }

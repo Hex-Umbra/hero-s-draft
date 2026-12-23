@@ -476,6 +476,35 @@ void main() {
       expect(innocence(), isNull);
     });
 
+    test('le compte a montrer : celui d un vivant qui porte une loi, meme a un '
+        'tour ou il n interdit rien ; le plus lourd de plusieurs', () {
+      final lawless = {
+        'effects': [blowJson(4)],
+      };
+      EnemyInstance playing(List<Map<String, dynamic>> intents) => instance(
+            magistrate(magistrateJson(intents: intents)..remove('phases')),
+            id: 'E0',
+          );
+      final sometimes =
+          playing([lawless, lightJson(), weighingJson(perFault: 3)]);
+      final never = playing([lawless]);
+      expect(FaultRules.shownCount([]), isNull);
+      expect(FaultRules.shownCount([never]), isNull);
+      expect(FaultRules.shownCount([never, sometimes]), 0);
+      expect(
+        FaultRules.shownCount([
+          sometimes.copyWith(faults: 1),
+          sometimes.copyWith(faults: 3),
+        ]),
+        3,
+      );
+      final dead = sometimes.copyWith(
+        faults: 2,
+        stats: sometimes.stats.copyWith(currentPv: 0),
+      );
+      expect(FaultRules.shownCount([dead]), isNull);
+    });
+
     test('elle se crie une fois, dans la langue du joueur', () {
       pose([magistrate()]);
       nextTurn();

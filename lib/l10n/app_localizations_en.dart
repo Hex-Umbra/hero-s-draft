@@ -1183,6 +1183,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentInnocent(int value, String status) {
+    return 'No faults: $value $status on it.';
+  }
+
+  @override
+  String intentFaultCost(String name, int value) {
+    return '$name: +$value damage per fault.';
+  }
+
+  @override
+  String faultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faults',
+      one: '1 fault',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get lawAttacks => 'Forbidden: Attacks';
 
   @override

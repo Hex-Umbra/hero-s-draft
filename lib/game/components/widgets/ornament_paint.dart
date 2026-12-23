@@ -16,6 +16,11 @@ abstract final class OrnamentColors {
   /// Le fond sombre des pastilles d'intention et des médaillons des barres.
   static const Color pipFill = Color(0xEB0C0A10);
 
+  /// La loi d'un ennemi (biomes, vague 4, F25) : son texte, son fond, son cadre.
+  static const Color law = Color(0xFFFFCF7A);
+  static const Color lawFill = Color(0xEE2A0F10);
+  static const Color lawFrame = Color(0xFFD9A441);
+
   /// Le compte à rebours de la marque à son dernier tour : son rouge et son
   /// fond (`maquettes_tier5.py:42`, `:170`).
   static const Color lastTurn = Color(0xFFFF5252);
