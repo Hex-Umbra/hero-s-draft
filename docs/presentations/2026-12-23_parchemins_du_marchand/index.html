@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les parchemins du Marchand</title>
+<meta name="claude:search" content="Maquette d'écran de combat pour un jeu de cartes roguelike. On compare trois façons de montrer les contrats signés avec un boss marchand, en parchemins, en parchemins fantômes ou en long rouleau, à trois moments du combat. Décor rouge des Enfers en pixel art. En français.">
+<style>
+:root{color-scheme:dark;--bg:#241a1c;--deep:#160f11;--ink:#f1e6dc;--mut:#c4afa5;--or:#d9a441;--line:#5a4245}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:22px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(20px,3vw,40px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:14px}
+header{background:var(--deep)}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#201508;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ecran{display:block;width:100%;aspect-ratio:16/9;height:auto}
+#texte{min-height:3.1em}
+.trois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+.trois p{margin-top:8px}.note{color:var(--mut);font-size:15px}
+</style></head><body>
+<header class="b"><h1>Les parchemins du Marchand</h1>
+<div class="barre" id="aspects" aria-label="L’aspect des parchemins"></div>
+<div class="barre" id="moments" aria-label="Le moment du combat"></div>
+<img id="ecran" width="1920" height="1080" src="img/papier_debut.webp" alt="">
+<p id="texte" aria-live="polite"></p></header>
+<main class="b"><h2>Ce que chaque version change</h2>
+<div class="trois">
+<section><h3>A. Parchemins près de lui</h3><p>Un parchemin par sorte de Contrat, avec son symbole et son gain. Un Contrat qui revient ajoute une feuille derrière et un compte. Trois au plus de chaque côté. <strong>Retenue par le propriétaire le 23 décembre 2026 (M82).</strong></p></section>
+<section><h3>B. Parchemins fantômes</h3><p>La lumière de la balance du Juge. Les deux boss se ressemblent alors, et les symboles perdent leurs couleurs : on distingue moins vite les tiens des siens.</p></section>
+<section><h3>C. Un rouleau chacun</h3><p>Une facture qui s’allonge : tout est écrit en mots, la dette au bas. C’est le plus complet, mais aussi le plus de texte, et il masque davantage l’arène.</p></section>
+</div>
+<p>Dans les trois versions, ceux que tu as signés sont à sa gauche, en papier clair à cire rouge, avec la dette totale. Ceux qu’il a signés sont à sa droite, en papier gris à cire violette.</p>
+<p class="note">Maquette, pas le jeu : l’interface est à sa place en 1080p, dessinée simplement. Les valeurs sont celles de l’acte 4 (M79). La carte Contrat n’est pas encore dans la main : son dessin reste à choisir.</p></main>
+<script>{
+const $=i=>document.getElementById(i);
+const A=[['papier','A. Parchemins près de lui (retenu)'],['fantome','B. Parchemins fantômes'],['rouleau','C. Un rouleau chacun']];
+const M=[['debut','1 Contrat','Tu viens de signer le Contrat de force : 5 de Puissance, et 7 PV perdus à chaque tour.'],
+['milieu','3 Contrats','Tu as signé force et sang. Tu as refusé le mana : il l’a signé, et gagne un petit coup de plus un tour sur deux.'],
+['fin','6 Contrats','Une fin de combat chargée : quatre signés par toi, dont deux de force, soit 28 PV par tour, et deux par lui.']];
+let a=0,m=0;
+const rang=(l,n)=>l.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===n}">${x[1]}</button>`).join('');
+const voir=()=>{$('aspects').innerHTML=rang(A,a);$('moments').innerHTML=rang(M,m);$('ecran').src=`img/${A[a][0]}_${M[m][0]}.webp`;$('ecran').alt=`${A[a][1]}, ${M[m][1]}`;$('texte').textContent=M[m][2]};
+const lie=(id,f)=>$(id).addEventListener('click',v=>{const b=v.target.closest('button');if(b){f(+b.dataset.i);voir();$(id).children[+b.dataset.i].focus({preventScroll:true})}});
+lie('aspects',i=>a=i);lie('moments',i=>m=i);voir();
+for(const x of A)for(const y of M)new Image().src=`img/${x[0]}_${y[0]}.webp`;
+}</script></body></html>
