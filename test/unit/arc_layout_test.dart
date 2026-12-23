@@ -218,11 +218,4 @@ void main() {
       }
     });
   });
-
-  test('un corps et ses membres prennent des profondeurs qui se suivent, sans '
-      'toucher celles des voisins', () {
-    expect(depthSlots([1, 0, 2], [1, 1, 1]), [1, 0, 2]);
-    expect(depthSlots([1, 0, 2], [4, 1, 1]), [1, 0, 5]);
-    expect(depthSlots([0, 2, 1], [1, 1, 4]), [0, 5, 1]);
-  });
 }

@@ -304,7 +304,15 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   EnemyCard? selectedEnemy;
   EnemyCard? highlightedEnemy;
-  bool isCardAnimating = false;
+
+  /// Les cartes jouées et les Contrats signés dont le geste n'est pas fini :
+  /// chacun n'en sort que pour lui-même, à sa fin ou en quittant l'écran
+  /// ([landCard]).
+  final Set<CardComponent> _cardsInFlight = {};
+
+  /// Vrai tant qu'une carte ou une signature est en vol : ce que l'état a de
+  /// neuf attend son impact pour se montrer.
+  bool get isCardAnimating => _cardsInFlight.isNotEmpty;
 
   /// Injecte depuis `GameScreen` : la couche Flame ne lit jamais un provider.
   final AudioDirector audio;
@@ -380,7 +388,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// Le héros signe le Contrat que tend l'ennemi [bearerId] (biomes, vague 4,
   /// F18) ; faux si la règle le refuse.
-  final bool Function(String bearerId)? onSignContract;
+  final int? Function(String bearerId)? onSignContract;
   final VoidCallback? onEnemiesSpawned;
 
   final void Function(String enemyId) onResolveEnemyIntent;
@@ -930,8 +938,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       handCards.remove(cardComp);
       layoutHand();
 
-      isCardAnimating = true;
-      onAnimationStateChanged?.call();
+      _launchCard(cardComp);
 
       cardComp.playAnimation(
         target,
@@ -942,9 +949,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         onImpact: resolvePendingHits,
         onComplete: () {
           cardComp.removeFromParent();
-          isCardAnimating = false;
-          onAnimationStateChanged?.call();
-          resolvePendingDeaths();
+          landCard(cardComp);
         },
       );
 
@@ -953,32 +958,44 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     return false;
   }
 
+  /// Le geste de [card] commence.
+  void _launchCard(CardComponent card) {
+    _cardsInFlight.add(card);
+    onAnimationStateChanged?.call();
+  }
+
+  /// Le geste de [card] est fini, ou elle a quitté l'écran avant sa fin. Sans
+  /// effet si elle n'était pas en vol, ou plus.
+  void landCard(CardComponent card) {
+    if (!_cardsInFlight.remove(card)) return;
+    onAnimationStateChanged?.call();
+    resolvePendingDeaths();
+  }
+
   /// Signer n'est pas jouer une carte (biomes, vague 4, F18) : rien de ce qui
   /// écoute les cartes ne l'entend. Le gain attend que la signature soit écrite.
   bool _signContract(ContractCard contract) {
     if (contract.isPlayed) return false;
-    if (!(onSignContract?.call(contract.bearerId) ?? false)) return false;
+    final healed = onSignContract?.call(contract.bearerId);
+    if (healed == null) return false;
     dropFromHand(contract);
-    isCardAnimating = true;
-    onAnimationStateChanged?.call();
+    _launchCard(contract);
     contract.sign(
       onSigned: () {
-        _showContractGain(contract.contract.hero);
-        isCardAnimating = false;
-        onAnimationStateChanged?.call();
-        resolvePendingDeaths();
+        _showContractGain(contract.contract.hero, healed: healed);
+        landCard(contract);
       },
     );
     return true;
   }
 
   /// Montre sur le héros ce qu'il vient de gagner : son chiffre, un soin en PV
-  /// vraiment rendus.
-  void _showContractGain(ContractGain gain) {
+  /// vraiment rendus ([healed]). Les ennemis gardent ce qui attend l'impact
+  /// d'une carte encore en vol.
+  void _showContractGain(ContractGain gain, {required int healed}) {
     final hero = heroCard;
     if (hero == null) return;
-    final before = hero.stats.currentPv;
-    resolvePendingHits();
+    hero.resolvePendingVisualStats();
     final isHeal = gain.kind == ContractGainKind.heal;
     final color = switch (gain.kind) {
       ContractGainKind.heal => const Color(0xFF10B981),
@@ -989,7 +1006,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       ..buffAnimation('buff')
       ..spawnFloatingText(
         isHeal
-            ? hero.l10n.contractHpGain(hero.stats.currentPv - before)
+            ? hero.l10n.contractHpGain(healed)
             : IntentTexts.contractGain(hero.l10n, gain),
         color,
         hero.pileTop,
@@ -1029,10 +1046,14 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       ..showPit();
   }
 
+  /// Fait mourir les ennemis dont le dernier coup s'est vu ; tant qu'une autre
+  /// carte vole, ceux qu'elle frappe attendent le sien.
   void resolvePendingDeaths() {
-    resolvePendingHits();
+    if (!isCardAnimating) resolvePendingHits();
 
-    final deadCards = enemyCards.where((c) => c.isPendingDeath).toList();
+    final deadCards = enemyCards
+        .where((card) => card.isPendingDeath && !card.awaitsImpact)
+        .toList();
     if (deadCards.isEmpty) return;
 
     for (var card in deadCards) {

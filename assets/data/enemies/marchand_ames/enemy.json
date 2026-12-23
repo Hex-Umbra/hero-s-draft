@@ -38,7 +38,7 @@
     {
       "below": 50,
       "keepStep": true,
-      "icon": "📜",
+      "icon": "💰",
       "name_fr": "la braderie",
       "name_en": "the clearance",
       "state_fr": "Il brade",
@@ -78,8 +78,8 @@
     {
       "type": "contracts",
       "debt": 4,
-      "shout_fr": "Il signe à ta place !",
-      "shout_en": "He signs in your place!",
+      "shout_fr": "Il signe à votre place !",
+      "shout_en": "Signed in your place!",
       "list": [
         {
           "id": "force",

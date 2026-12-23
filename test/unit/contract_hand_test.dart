@@ -1,13 +1,9 @@
-import 'dart:ui' show Size;
-
 import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/components/card_component.dart';
 import 'package:roguelike_card_game/game/components/contract_card.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/heros_draft_game.dart';
-import 'package:roguelike_card_game/game/systems/hand_frame.dart';
-import 'package:roguelike_card_game/game/systems/hud_layout.dart';
 import 'package:roguelike_card_game/game/systems/state_sync_system.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
@@ -32,53 +28,10 @@ const _guard = CardData(
   effects: [CardEffect(type: 'armor', value: 5)],
 );
 
-/// Le Contrat en main (biomes, vague 4, F27, M88) : une carte de plus au bout de
-/// l'éventail, que seul le tour du joueur signe.
+/// Le Contrat en main (biomes, vague 4, F27, M88) : la dernière carte, que seul
+/// le tour du joueur signe.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-
-  group('L eventail, une carte de plus', () {
-    HandFrame frameOn(Size screen, int count) => HandFrame.of(
-          count: count,
-          screenWidth: screen.width,
-          screenHeight: screen.height,
-          fanHalfWidth: handHalfWidth * hudUnitFor(screen.height),
-          hoverLift: 60,
-          hoverScale: 1.2,
-          focusLift: 60,
-          focusScale: 1.25,
-        );
-
-    for (final (name, deck) in [('vide', 0), ('normale', 5), ('pleine', 10)]) {
-      test('main $name : elle tient entre l orbe et le sceau, le Contrat au '
-          'bout, entier et le premier sous le pointeur', () {
-        for (final screen in const [Size(1920, 1080), Size(1000, 460)]) {
-          final frame = frameOn(screen, deck + 1);
-          final half = handHalfWidth * hudUnitFor(screen.height);
-          for (final pose in [...frame.raised, ...frame.resting]) {
-            final reach = frame.cardWidth * pose.scale / 2;
-            expect(
-              (pose.x - screen.width / 2).abs() + reach,
-              lessThanOrEqualTo(half + 1e-6),
-              reason: '$screen, $deck cartes',
-            );
-          }
-          final contract = frame.raised.last;
-          for (final other in frame.raised.take(deck)) {
-            expect(contract.x, greaterThan(other.x));
-          }
-          for (final raised in [true, false]) {
-            final pose = (raised ? frame.raised : frame.resting).last;
-            expect(
-              frame.pick(pose.x, pose.y - 1, raisedHand: raised),
-              deck,
-              reason: '$screen, $deck cartes, remontee : $raised',
-            );
-          }
-        }
-      });
-    }
-  });
 
   late HerosDraftGame game;
   late List<String> signed;
@@ -108,7 +61,7 @@ void main() {
       },
       onSignContract: (bearerId) {
         signed.add(bearerId);
-        return accepted;
+        return accepted ? 0 : null;
       },
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],

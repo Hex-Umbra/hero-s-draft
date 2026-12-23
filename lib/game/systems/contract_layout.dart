@@ -11,7 +11,7 @@ import '../../models/contract_ledger.dart';
 /// part opaque.
 const Size contractSheetSize = Size(116, 164);
 const double contractSheetAxis = 53;
-const Rect contractSheetBox = Rect.fromLTRB(2, 10, 104, 150);
+const Rect _contractSheetBox = Rect.fromLTRB(2, 10, 104, 150);
 
 /// Les feuilles de derrière d'une sorte qui revient, de la plus proche à la plus
 /// lointaine : leur décalage, qui n'atteint pas la sorte voisine.
@@ -35,7 +35,7 @@ const double _screenMargin = 8;
 
 /// Le rouleau de la carte d'un Contrat, depuis le milieu de la carte, en unités
 /// de carte.
-const Rect contractCardRoll = Rect.fromLTRB(-76, -98, 76, -72);
+const Rect _contractCardRoll = Rect.fromLTRB(-76, -98, 76, -72);
 
 /// Les Contrats signés, posés de part et d'autre de leur porteur : ceux du héros
 /// à gauche, les siens à droite.
@@ -63,7 +63,7 @@ class ContractSheetsLayout {
     final room = min(bearerX, screenWidth - bearerX) -
         _sheetGap * s -
         _screenMargin * hudUnit;
-    final reach = contractSheetBox.width +
+    final reach = _contractSheetBox.width +
         contractSheetsBehind.last.dx +
         _pitch * (kinds - 1);
     return ContractSheetsLayout._(bearerX, min(hudUnit, room / reach), s);
@@ -80,21 +80,9 @@ class ContractSheetsLayout {
         bearerX +
             _side(party) *
                 (_sheetGap * _s +
-                    (contractSheetBox.width / 2 + _pitch * rank) * unit),
+                    (_contractSheetBox.width / 2 + _pitch * rank) * unit),
         (_top + (rank.isOdd ? _stagger : 0)) * unit,
       );
-
-  /// Ce que couvre la sorte [rank], feuilles de derrière comprises.
-  Rect sheet(ContractParty party, int rank) {
-    final origin = axis(party, rank) - Offset(contractSheetAxis * unit, 0);
-    final behind = contractSheetsBehind.last;
-    return Rect.fromLTRB(
-      origin.dx + contractSheetBox.left * unit,
-      origin.dy + (contractSheetBox.top + behind.dy) * unit,
-      origin.dx + (contractSheetBox.right + behind.dx) * unit,
-      origin.dy + contractSheetBox.bottom * unit,
-    );
-  }
 
   /// Le milieu du total de [groups] sortes, long de [width] px réf : sous leur
   /// milieu, sans toucher le porteur.
@@ -113,12 +101,12 @@ class ContractSheetsLayout {
   /// Où le parchemin d'une carte devient la feuille de la sorte [rank] : son
   /// milieu, et sa taille, celle du rouleau de la feuille.
   ({Offset center, double scale}) landing(ContractParty party, int rank) {
-    final scale = contractSheetBox.width * unit / contractCardRoll.width;
+    final scale = _contractSheetBox.width * unit / _contractCardRoll.width;
     return (
       center: axis(party, rank) +
           Offset(
             0,
-            contractSheetBox.top * unit - contractCardRoll.top * scale,
+            _contractSheetBox.top * unit - _contractCardRoll.top * scale,
           ),
       scale: scale,
     );

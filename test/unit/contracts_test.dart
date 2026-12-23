@@ -189,7 +189,7 @@ void main() {
   group('Le heros signe (F18)', () {
     test('la force : 5 de Puissance aussitot, pour tout le combat', () {
       pose([peddler()]);
-      expect(combat.signContract('E0'), isTrue);
+      expect(combat.signContract('E0'), isNotNull);
       expect(hero().effectiveMight, 5);
       expect(mights(hero()), [(5, 99)]);
       expect(offered(), isNull);
@@ -222,6 +222,17 @@ void main() {
       run.updateHeroStats((s) => s.copyWith(currentPv: 460));
       combat.signContract('E0');
       expect(hero().currentPv, 500);
+    });
+
+    test('signer dit les PV vraiment rendus : ceux du sang, bornes au maximum, '
+        'et rien pour les autres', () {
+      for (final (pv, healed) in [(300, 75), (460, 40), (500, 0)]) {
+        pose([peddlerOf([healContractJson(), manaContractJson()])]);
+        run.updateHeroStats((s) => s.copyWith(currentPv: pv));
+        expect(combat.signContract('E0'), healed, reason: '$pv PV');
+      }
+      pose([peddler()]);
+      expect(combat.signContract('E0'), 0);
     });
 
     test('signer n est ni une carte, ni une faute, ni un coup de cloche, et ne '
@@ -274,25 +285,25 @@ void main() {
     test('il ne se signe qu une fois, au tour du heros, tendu, le combat en '
         'cours', () {
       pose([peddler(), slimeTest]);
-      expect(combat.signContract('E1'), isFalse);
-      expect(combat.signContract('inconnu'), isFalse);
-      expect(combat.signContract('E0'), isTrue);
+      expect(combat.signContract('E1'), isNull);
+      expect(combat.signContract('inconnu'), isNull);
+      expect(combat.signContract('E0'), isNotNull);
       final signed = combat.currentState;
-      expect(combat.signContract('E0'), isFalse);
+      expect(combat.signContract('E0'), isNull);
       expect(combat.currentState, same(signed));
       expect(hero().effectiveMight, 5);
 
       pose([peddler()]);
       combat.startEnemyTurn();
-      expect(combat.signContract('E0'), isFalse);
+      expect(combat.signContract('E0'), isNull);
 
       pose([peddler()]);
       run.updateHeroStats((s) => s.copyWith(currentPv: 0));
-      expect(combat.signContract('E0'), isFalse);
+      expect(combat.signContract('E0'), isNull);
 
       pose([peddler()]);
       setPv(0);
-      expect(combat.signContract('E0'), isFalse);
+      expect(combat.signContract('E0'), isNull);
       expect(hero().statuses, isEmpty);
     });
   });

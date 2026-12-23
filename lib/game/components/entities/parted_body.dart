@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
+import 'package:flame/extensions.dart';
 
 import '../../../models/data/sprite_facing.dart';
 import '../../systems/arc_layout.dart';
@@ -98,13 +99,9 @@ class PartedBody extends EnemyCard {
     }
   }
 
-  /// Vrai : à la prochaine image, les piles sautent à leurs places.
-  bool _stacksJump = true;
-
   /// Le premier membre est devant les autres, tous sont devant lui.
   @override
   void place(Vector2 feet, {required int depth, bool glide = false}) {
-    if (!glide || !isLoaded) _stacksJump = true;
     super.place(feet, depth: depth, glide: glide);
     for (final (i, part) in _parts.indexed) {
       part.place(feet, depth: depth + _parts.length - i);
@@ -143,8 +140,19 @@ class PartedBody extends EnemyCard {
   /// La vitesse à laquelle une pile rejoint sa place neuve, par seconde.
   static const double _stackSpeed = 14;
 
+  /// À moins de cet écart de sa place, en px, une pile y est.
+  static const double _stackReach = 0.5;
+
+  /// La taille de l'écran où les piles sont posées : une autre, et elles sautent
+  /// à leurs places au lieu d'y glisser.
+  final Vector2 _stacksScreen = Vector2.zero();
+
+  /// Vrai tant qu'une pile glisse.
+  bool _stacksGlide = false;
+
   /// Pose les piles de ses membres, où ils sont au repos : une secousse ne les
-  /// emporte pas.
+  /// emporte pas. Arrêtées, le survol se relit : elles ont bougé sous un
+  /// pointeur peut-être immobile.
   void _placeStacks(double dt) {
     final shown = [
       for (final part in _parts)
@@ -160,18 +168,25 @@ class PartedBody extends EnemyCard {
       screenWidth: game.size.x,
       top: bossNameBottom * game.hudUnit,
     );
+    final jump = _stacksScreen != game.size;
+    _stacksScreen.setFrom(game.size);
+    final wereGliding = _stacksGlide;
+    _stacksGlide = false;
     for (final (i, part) in shown.indexed) {
       final crest = part.boardCrest;
-      final target = placed.origins[i];
-      final step = _stacksJump || !crest.isPlaced
-          ? 1.0
-          : 1 - exp(-_stackSpeed * dt);
+      final target = placed.origins[i].toVector2();
+      final left = target - crest.position;
+      if (jump || !crest.isPlaced || left.length < _stackReach) {
+        crest.position = target;
+      } else {
+        crest.position += left * (1 - exp(-_stackSpeed * dt));
+        _stacksGlide = true;
+      }
       crest
-        ..position += (Vector2(target.dx, target.dy) - crest.position) * step
         ..scale = Vector2.all(placed.unit)
         ..isPlaced = true;
     }
-    _stacksJump = false;
+    if (wereGliding && !_stacksGlide) game.refreshEntityHover();
   }
 
   final Paint _shadowPaint = Paint();

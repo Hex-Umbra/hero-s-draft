@@ -303,10 +303,10 @@ class ContractCard extends CardComponent {
     final (lead, word) = contractTitle(contract.nameOf(activeLocale));
     final hero = game.currentRunState?.heroStats;
     _lines = [
-      _FittedLine(lead.toUpperCase(), y: 34, fontSize: 7.5, color: _inkColor),
+      _FittedLine(lead.toUpperCase(), y: 40, fontSize: 7.5, color: _inkColor),
       _FittedLine(
         word.toUpperCase(),
-        y: 46.5,
+        y: 52,
         fontSize: 14.5,
         color: _inkColor,
       ),

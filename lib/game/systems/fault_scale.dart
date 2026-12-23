@@ -16,7 +16,7 @@ const double faultBeamThickness = 13;
 /// taille et la largeur qui lui est gardée, en px réf de HUD.
 const double faultCountGap = 14;
 const double faultCountFontSize = 22;
-const double faultCountRoom = 112;
+const double _faultCountRoom = 112;
 
 /// Ce que la balance garde avec le bord de l'écran, en px réf de HUD.
 const double _screenMargin = 8;
@@ -53,7 +53,7 @@ class FaultScaleLayout {
     required double angle,
   }) {
     final room = min(crown.dx, screenWidth - crown.dx) -
-        (faultCountRoom + _screenMargin) * hudUnit;
+        (_faultCountRoom + _screenMargin) * hudUnit;
     const reach = faultScaleArm + faultScalePan + faultCountGap;
     return FaultScaleLayout._(
       crown - Offset(0, faultScaleAboveCrown * s),

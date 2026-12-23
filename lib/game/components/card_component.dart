@@ -521,6 +521,12 @@ class CardComponent extends PositionComponent
     refreshVisuals();
   }
 
+  @override
+  void onRemove() {
+    game.landCard(this);
+    super.onRemove();
+  }
+
   Vector2 _lastSize = Vector2.zero();
 
   @override

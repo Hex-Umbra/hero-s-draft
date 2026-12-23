@@ -148,8 +148,11 @@ typedef CardTooltipAnchor = ({bool onLeft, double medallionEdge});
   );
 }
 
+/// La hauteur du bandeau d'un changement de tour, au milieu de l'écran, en px.
+const double phaseBannerHeight = 90;
+
 /// Ce qu'une infobulle laisse au bord de l'écran, en px.
-const double tooltipScreenMargin = 8;
+const double _tooltipScreenMargin = 8;
 
 /// Le haut d'une infobulle de carte haute de [height] : [top], remonté de ce
 /// qu'il faut pour que son bas tienne dans l'écran.
@@ -158,5 +161,5 @@ double cardTooltipTop({
   required double height,
   required double screenHeight,
 }) =>
-    max(tooltipScreenMargin,
-        min(top, screenHeight - height - tooltipScreenMargin));
+    max(_tooltipScreenMargin,
+        min(top, screenHeight - height - _tooltipScreenMargin));

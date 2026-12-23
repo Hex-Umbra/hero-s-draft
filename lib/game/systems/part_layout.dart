@@ -11,7 +11,7 @@ import 'slim_stack_layout.dart';
 
 /// L'écart entre deux piles voisines, en px réf de HUD, et la part de la
 /// largeur de l'écran que leur rangée peut prendre.
-const double partStackGap = 0.5 * hudCqw;
+const double _partStackGap = 0.5 * hudCqw;
 const double _rowShare = 0.98;
 
 /// La pile au-dessus d'un membre, de bas en haut : sa barre, son intention
@@ -115,7 +115,7 @@ double partsArcStack({
 }) {
   if (crowns.isEmpty) return (origins: const [], unit: u);
   final row = stacks.fold<double>(0, (sum, stack) => sum + stack.width) +
-      partStackGap * (stacks.length - 1);
+      _partStackGap * (stacks.length - 1);
   final unit = u * min(1, screenWidth * _rowShare / (row * u));
 
   final order = [for (var i = 0; i < crowns.length; i++) i]
@@ -128,7 +128,7 @@ double partsArcStack({
   final packed = <double>[0];
   for (var k = 1; k < order.length; k++) {
     packed.add(packed.last +
-        (stacks[order[k - 1]].right + partStackGap - stacks[order[k]].left) *
+        (stacks[order[k - 1]].right + _partStackGap - stacks[order[k]].left) *
             unit);
   }
 

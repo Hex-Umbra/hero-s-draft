@@ -541,15 +541,19 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     _enraged = divided;
     final hero = game.heroCard;
     if (hero == null) return;
-    _shout({
-      for (final (:bearer, :might) in rages)
-        PartsRules.shoutOf(
-          bearer.enemy.data.parts!,
-          might,
-          hero.l10n,
-          hero.activeLocale,
-        ),
-    });
+    // Une tête peut tomber à l'ouverture du tour ennemi, sous le bandeau.
+    _shout(
+      {
+        for (final (:bearer, :might) in rages)
+          PartsRules.shoutOf(
+            bearer.enemy.data.parts!,
+            might,
+            hero.l10n,
+            hero.activeLocale,
+          ),
+      },
+      clearsBanner: true,
+    );
   }
 
   /// Crie ce que [state] a de plus que le dernier état montré : les innocences
@@ -566,9 +570,15 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     });
   }
 
-  void _shout(Set<String> cries) {
+  void _shout(Set<String> cries, {bool clearsBanner = false}) {
     if (cries.isEmpty) return;
-    game.add(BoardShout(cries.join(' '), top: BoardShout.bossTop));
+    game.add(
+      BoardShout(
+        cries.join(' '),
+        top: BoardShout.bossTop,
+        clearsBanner: clearsBanner,
+      ),
+    );
   }
 
   void _clearBrokenBones(String ownerId) {
@@ -685,6 +695,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     _followStateOrder(state);
     game.repositionEnemies();
     _showHourglasses(state);
+    _showOffers(state);
     game.onEnemiesSpawned?.call();
   }
 }

@@ -407,11 +407,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       },
       onSignContract: (bearerId) {
         final previousMana = ref.read(runProvider).heroStats.currentMana;
-        if (!ref.read(combatProvider.notifier).signContract(bearerId)) {
-          return false;
-        }
-        _refreshManaWarnings(previousMana);
-        return true;
+        final healed =
+            ref.read(combatProvider.notifier).signContract(bearerId);
+        if (healed != null) _refreshManaWarnings(previousMana);
+        return healed;
       },
       onResolveEnemyIntent: (enemyId) {
         ref

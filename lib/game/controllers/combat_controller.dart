@@ -418,19 +418,21 @@ class CombatController extends Notifier<CombatState> {
 
   /// Le héros signe le Contrat que lui tend [bearerId] (biomes, vague 4, F18) :
   /// gratuit, il n'est ni une carte ni une signature, et rien de ce qui les
-  /// écoute ne l'entend. Rend faux sans rien toucher si le tour n'est pas au
-  /// joueur, si le combat est fini, ou si ce porteur, vivant, ne tend rien.
-  bool signContract(String bearerId) {
-    if (state.turnPhase != TurnPhase.player || isCombatOver) return false;
+  /// écoute ne l'entend. Rend les PV qu'il y a repris ; nul, sans rien toucher,
+  /// si le tour n'est pas au joueur, si le combat est fini, ou si ce porteur,
+  /// vivant, ne tend rien.
+  int? signContract(String bearerId) {
+    if (state.turnPhase != TurnPhase.player || isCombatOver) return null;
     final bearer = state.enemies.where((e) => e.id == bearerId).firstOrNull;
     final gain = bearer?.ledger.offer?.hero;
     if (bearer == null || gain == null || bearer.stats.currentPv <= 0) {
-      return false;
+      return null;
     }
     updateEnemy(
       bearer.copyWith(ledger: bearer.ledger.signedBy(ContractParty.hero)),
     );
     final run = ref.read(runProvider.notifier);
+    final before = run.currentState.heroStats.currentPv;
     switch (gain.kind) {
       case ContractGainKind.might:
         run.addStatus(ContractRules.might(gain.value, bearerId));
@@ -443,7 +445,7 @@ class CombatController extends Notifier<CombatState> {
       case ContractGainKind.hits:
         throw StateError('le héros ne gagne pas de coups');
     }
-    return true;
+    return run.currentState.heroStats.currentPv - before;
   }
 
   /// La Puissance que le héros tient des Contrats de [goneIds], partis du

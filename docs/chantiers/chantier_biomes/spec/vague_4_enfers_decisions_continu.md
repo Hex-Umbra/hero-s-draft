@@ -83,9 +83,9 @@
 | Sa rage | « Les têtes enragent ! » | "The heads rage!" |
 | Juge des damnés | Maillet, Sentence ; « Interdit : Attaques », « Innocent ! » | Judge of the Damned : Gavel, Sentence ; "Forbidden: Attacks", "Innocent!" |
 | Sous 50 % (⚖️) | la main lourde, état « Main lourde » ; « Chaque faute pèse double ! » | the heavy hand, "Heavy hand" ; "Every fault weighs double!" |
-| Marchand d'âmes | **Coup de plume**, **Recouvrement** ; « Il signe à ta place ! » | Soul Merchant : Quill Jab, Debt Collection ; "He signs in your place!" |
-| Sous 50 % (📜) | la braderie, état « Il brade » ; « Tout doit partir ! » | the clearance, "Clearance" ; "Everything must go!" |
-| Contrats | de force, de mana, de sang ; « −7 PV par tour » ; « Signé par lui », « Signés par lui » | Contract of Might, of Mana, of Blood ; "−7 HP per turn" ; "Signed by him" |
+| Marchand d'âmes | **Coup de plume**, **Recouvrement** ; « Il signe à votre place ! » | Soul Merchant : Quill Jab, Debt Collection ; "Signed in your place!" |
+| Sous 50 % (💰) | la braderie, état « Il brade » ; « Tout doit partir ! » | the clearance, "Clearance" ; "Everything must go!" |
+| Contrats | de force, de mana, de sang ; « −7 PV par tour » ; « Signé par lui », « Signés par lui » | Contract of Might, of Mana, of Blood ; "−7 HP per turn" ; "Signed by it" |
 
 - **Raison.** Les mots de la maquette quand elle en a ; pour les autres, le registre des boss précédents.
 - **Renverser.** Du texte.
