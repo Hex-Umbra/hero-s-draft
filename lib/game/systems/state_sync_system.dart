@@ -5,6 +5,7 @@ import '../heros_draft_game.dart';
 import 'arc_layout.dart';
 import 'champion_reveal.dart';
 import 'intent_texts.dart';
+import 'parts_rules.dart';
 import 'pit_rules.dart';
 import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
@@ -34,6 +35,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   /// Le dernier compte rendu de vague du Feu montré : chaque vague en écrit un
   /// neuf, que l'état garde tel quel jusqu'à la suivante.
   FireWaveReport? _lastFireWaveReport;
+
+  /// Les ennemis hors du plateau tels que le dernier cri de rage les a lus.
+  List<DividedEnemy> _enraged = const [];
 
   /// La dernière fermeture de phase montrée sur le héros : elle ne teinte que
   /// les dégâts de son écriture.
@@ -300,6 +304,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
 
     currentCombatState = state;
     _showHourglasses(state);
+    showRages();
     showPit();
     game.closeInspectionIfStale(state);
     game.refreshMedallions();
@@ -474,6 +479,31 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       }
     }
     _shout(cries);
+  }
+
+  /// Crie la rage des membres qui restent (biomes, vague 4, F8), et la Puissance
+  /// qu'ils y gagnent, une fois les perdus partis du plateau : tant que la carte
+  /// d'un seul attend l'impact, le cri l'attend aussi, et les pertes s'y
+  /// ajoutent.
+  void showRages() {
+    final divided = currentCombatState?.divided ?? const <DividedEnemy>[];
+    final rages = PartsRules.rages(_enraged, divided);
+    if (rages.any((rage) => game.enemyCards
+        .any((card) => rage.bearer.brokenIds.contains(card.id)))) {
+      return;
+    }
+    _enraged = divided;
+    final hero = game.heroCard;
+    if (hero == null) return;
+    _shout({
+      for (final (:bearer, :might) in rages)
+        PartsRules.shoutOf(
+          bearer.enemy.data.parts!,
+          might,
+          hero.l10n,
+          hero.activeLocale,
+        ),
+    });
   }
 
   void _shout(Set<String> cries) {

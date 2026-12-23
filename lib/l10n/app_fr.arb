@@ -309,6 +309,7 @@
   "tollSilent": "se tait",
   "tollShout": "Le glas sonne !",
   "tollShoutHp": "Le glas sonne ! −{value} PV",
+  "rageShout": "{shout} +{value} Puissance",
   "intentCancelled": "Sans Armure, ce coup ne partira pas.",
   "intentMultiAttackExplanation": "À son tour, {enemy} attaquera le héros {hits} fois, pour {value, plural, =1{1 dégât} other{{value} dégâts}} par coup.",
   "intentWaitingExplanation": "L'intention de {enemy} n'est pas encore connue.",

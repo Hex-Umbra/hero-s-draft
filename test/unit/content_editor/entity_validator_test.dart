@@ -1006,6 +1006,30 @@ void main() {
       );
     });
 
+    test('un porteur de parties se cree sans PV, frappe ni intentions, que tout '
+        'autre ennemi ecrit', () {
+      List<ValidationFault> judge(String mechanics) =>
+          validatorWith().validate(EntityDraft(
+            descriptor: kEntityDescriptors[EntityCategory.enemy]!,
+            id: 'hydre',
+            bilingual: const {'name_fr': 'Hydre', 'name_en': 'Hydra'},
+            mechanics: mechanics,
+          ));
+      String parts(int rage) => '{"parts": {"members": ["gauche", "droite"], '
+          '"rage": $rage, "shout_fr": "Rage !", "shout_en": "Rage!"}}';
+
+      final sound = judge(parts(2));
+      expect(sound, isEmpty, reason: sound.join(' ; '));
+      expect(judge(parts(0)).single.message, contains('`rage`'));
+      expect(
+        judge('{"baseDamage": 5, "intents": [{"effects": [{"type": "damage", '
+                '"value": 5, "target": "hero"}]}]}')
+            .single
+            .message,
+        contains('`maxHp` est exigé'),
+      );
+    });
+
     test('une riposte de deux effets est refusee par le modele', () {
       final enemy = kEntityDescriptors[EntityCategory.enemy]!;
       const freeze = '{"type": "apply_status", "statusId": "freeze", '

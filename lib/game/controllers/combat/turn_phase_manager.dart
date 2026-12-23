@@ -310,9 +310,9 @@ class TurnPhaseManager {
             else
               enemy,
         ],
-        fallen: [
-          for (final fallen in current.fallen)
-            if (!rising.contains(fallen)) fallen,
+        divided: [
+          for (final divided in current.divided)
+            if (!rising.contains(divided)) divided,
         ],
         clearSelectedEnemy:
             !board.any((enemy) => enemy.id == current.selectedEnemyId),

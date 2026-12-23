@@ -1903,6 +1903,12 @@ abstract class AppLocalizations {
   /// **'The knell tolls! −{value} HP'**
   String tollShoutHp(int value);
 
+  /// Shouted on the combat board when a many-part enemy loses a part: its own cry, then the Might each remaining part gains.
+  ///
+  /// In en, this message translates to:
+  /// **'{shout} +{value} Might'**
+  String rageShout(String shout, int value);
+
   /// Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone.
   ///
   /// In en, this message translates to:

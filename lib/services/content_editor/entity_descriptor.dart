@@ -698,9 +698,11 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     label: 'Ennemi',
     directory: 'enemies',
     folderFile: 'enemy.json',
-    // Ni `intents`, que la pièce d'un `collapse` n'écrit pas (biomes, vague 2,
-    // C2) : le gabarit l'offre, `EnemyData.fromJson` l'exige des autres.
-    requiredKeys: const {'maxHp', 'baseDamage'},
+    // Aucune ne vaut pour tous : la pièce d'un `collapse` n'écrit pas `intents`
+    // (biomes, vague 2, C2), et le porteur de `parts` ni elle, ni `maxHp`, ni
+    // `baseDamage` (vague 4, F3). Le gabarit les offre, `EnemyData.fromJson` les
+    // exige des autres.
+    requiredKeys: const {},
     // Un ennemi n'a **pas** de description : seulement un nom.
     bilingualBases: const ['name'],
     construct: EnemyData.fromJson,

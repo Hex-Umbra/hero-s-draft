@@ -366,8 +366,16 @@ class EncounterSystem {
   static const int boardEnemies = 6;
 
   /// L'empreinte d'un ennemi à la composition (spec §5.4, A18) : sa place,
-  /// plus celle des invoqués qu'il appellera, et autant d'ennemis.
+  /// plus celle des invoqués qu'il appellera, et autant d'ennemis ; celle de ses
+  /// membres pour un porteur de `parts`, qui leur laisse la sienne (biomes,
+  /// vague 4, F4).
   static ({double places, int enemies}) footprint(EnemyData data) {
+    if (data.parts != null) {
+      return (
+        places: data.members.fold(0, (sum, member) => sum + member.place),
+        enemies: data.members.length,
+      );
+    }
     final link = data.summon;
     return link == null
         ? (places: data.place, enemies: 1)

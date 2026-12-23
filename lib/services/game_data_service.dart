@@ -399,7 +399,8 @@ List<String> biomeLoopFaults({
 /// ou entrant arrive relie. Relie enfin les pieces d un `collapse` (biomes, vague
 /// 2, C2) de la meme facon : leur espece, `summonedOnly`, n ecrit pas
 /// d `intents`, ne frappe pas, n eclot pas et ne tombe pas a son tour. Une espece
-/// sans `intents` que nul `collapse` ne nomme est une faute.
+/// sans `intents` que nul `collapse` ne nomme est une faute. Relie de meme les
+/// membres d un porteur de `parts` (biomes, vague 4, F3), et lui donne leurs PV.
 ({List<EnemyData> enemies, List<String> faults}) resolveSummons(
   List<EnemyData> enemies,
 ) {
@@ -426,8 +427,11 @@ List<String> biomeLoopFaults({
         '`collapse`',
       );
     }
-    final enemy =
-        _withPieces(_withEntrants(written, byId, faults), byId, faults);
+    final enemy = _withMembers(
+      _withPieces(_withEntrants(written, byId, faults), byId, faults),
+      byId,
+      faults,
+    );
     final spec = enemy.summonSpec;
     final summoned = spec == null ? null : byId[spec.enemyId];
     if (spec == null) {
@@ -507,6 +511,7 @@ EnemyData _withPieces(
         'qui frappe',
       EnemyData(hatching: != null) => 'qui éclôt',
       EnemyData(collapse: != null) => 'qui tombe à son tour',
+      EnemyData(parts: != null) => 'qui porte des `parts`',
       _ => null,
     };
     if (why == null) {
@@ -518,6 +523,48 @@ EnemyData _withPieces(
   return species.isEmpty
       ? enemy
       : enemy.withEntrants({...enemy.entrants, ...species});
+}
+
+/// [enemy], les especes de ses membres lues dans [byId], et la somme de leurs PV
+/// pour siens ; chaque membre fautif s ajoute a [faults], et des membres que le
+/// plateau ne tient pas ensemble : leur porteur n entrerait jamais.
+EnemyData _withMembers(
+  EnemyData enemy,
+  Map<String, EnemyData> byId,
+  List<String> faults,
+) {
+  final parts = enemy.parts;
+  if (parts == null) return enemy;
+  final members = <EnemyData>[];
+  for (final id in parts.members) {
+    final member = byId[id];
+    final why = switch (member) {
+      null => 'inconnu au registre',
+      EnemyData(parts: != null) => 'qui porte lui-même `parts`',
+      EnemyData(summonedOnly: false) => "qui n'est pas `summonedOnly`",
+      EnemyData(:final intents) when intents.isEmpty =>
+        "qui n'écrit pas d'`intents`",
+      EnemyData(callsEnemies: true) => "qui en fait venir d'autres",
+      EnemyData(collapse: != null) => 'qui tombe en pièces',
+      _ => null,
+    };
+    if (why == null) {
+      members.add(member!);
+    } else {
+      faults.add('`${enemy.id}` : `parts` nomme `$id`, $why');
+    }
+  }
+  final linked = enemy.withMembers(members);
+  final (:places, enemies: count) = EncounterSystem.footprint(linked);
+  if (places > EncounterSystem.boardPlaces ||
+      count > EncounterSystem.boardEnemies) {
+    faults.add(
+      '`${enemy.id}` : les membres de `parts` ne tiennent pas ensemble sur le '
+      'plateau, ${EncounterSystem.boardPlaces} places et '
+      '${EncounterSystem.boardEnemies} ennemis au plus',
+    );
+  }
+  return linked;
 }
 
 /// [enemy], l espece en laquelle il eclot lue dans [byId] ; fautive, elle

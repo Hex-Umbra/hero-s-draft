@@ -80,8 +80,9 @@ class EnemySheetView {
 
   /// La fiche de [enemy] ; [board] est le plateau que le rendu lit, où le nom
   /// de la cible d'un soutien se cherche (A23) ; [burial], ce que dit l'annonce
-  /// d'un enterrement (biomes, vague 2, C8) ; [owner], l'ennemi tombé dont
-  /// [enemy] est une pièce, qui n'agit pas (C44).
+  /// d'un enterrement (biomes, vague 2, C8) ; [owner], celui dont [enemy] tient
+  /// la place : la pièce d'un ennemi tombé n'agit pas (C44), le membre d'un
+  /// ennemi fait de parties se lit comme tout autre ennemi (vague 4, F4).
   static EnemySheetView of(
     EnemyInstance enemy, {
     required Iterable<EnemyInstance> board,
@@ -89,14 +90,14 @@ class EnemySheetView {
     required AppLocalizations l10n,
     required String locale,
     Burial burial = Burial.marked,
-    FallenEnemy? owner,
+    DividedEnemy? owner,
   }) {
     final stats = enemy.stats;
     final intent = enemy.effectiveIntent;
     final skippingCharge = enemy.skippingCharge;
     final readouts = StatusReadout.of(stats, charges, l10n, locale);
     final sentence = switch (intent) {
-      _ when owner != null => l10n.sheetIntentNone,
+      _ when owner is FallenEnemy => l10n.sheetIntentNone,
       null => l10n.sheetIntentWaiting,
       _ when skippingCharge != null => l10n.intentSkipped(
           charges[skippingCharge]?.brokenName(locale) ?? ''),
@@ -132,7 +133,7 @@ class EnemySheetView {
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(enemy.effectiveMight),
-      pips: owner != null
+      pips: owner is FallenEnemy
           ? const []
           : IntentPips.of(
               intent,
@@ -157,9 +158,9 @@ class EnemySheetView {
         for (final entry in [
           ...StatusReadout.ofTraits(enemy, charges, l10n, locale),
           ...StatusReadout.ofCollapse(enemy, l10n, locale),
-          if (owner != null)
+          if (owner is FallenEnemy)
             StatusReadout.ofPiece(enemy.id, owner, l10n)
-          else
+          else if (owner == null)
             ...StatusReadout.ofSummoned(enemy, l10n),
         ])
           SheetEntry.of(entry, l10n),

@@ -938,6 +938,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     }
     repositionEnemies();
     onEnemiesSpawned?.call();
+    stateSyncSystem?.showRages();
   }
 
   @override

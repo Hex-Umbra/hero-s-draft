@@ -30,7 +30,7 @@ abstract final class CollapseRules {
     final placed = <String>{};
     return [
       for (final enemy in board)
-        if (rising.where((f) => f.pieces.containsKey(enemy.id)).firstOrNull
+        if (rising.where((f) => f.holds(enemy.id)).firstOrNull
             case final fallen?) ...[
           if (placed.add(fallen.enemy.id)) _risen(fallen),
         ] else

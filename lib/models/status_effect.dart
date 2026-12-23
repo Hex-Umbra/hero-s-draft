@@ -53,6 +53,10 @@ abstract final class StatusSource {
   /// `status:might_regen`.
   static String status(String statusId) => 'status:$statusId';
 
+  /// La rage des membres d'un ennemi fait de parties (biomes, vague 4, F8), par
+  /// l'id de la donnée de ce dernier : `rage:hydra`.
+  static String rage(String enemyId) => 'rage:$enemyId';
+
   /// Un ennemi, par l'id de sa donnée, jamais celui de l'instance :
   /// `enemy:orc`.
   static String enemy(String enemyId) => 'enemy:$enemyId';

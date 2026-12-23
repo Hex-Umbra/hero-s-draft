@@ -1213,6 +1213,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String rageShout(String shout, int value) {
+    return '$shout +$value Might';
+  }
+
+  @override
   String get intentCancelled => 'Without Armor, this blow will not land.';
 
   @override

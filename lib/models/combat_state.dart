@@ -51,10 +51,11 @@ class CombatState {
   final List<EnemyInstance> pendingEnemies;
   final List<EnemyInstance> defeatedEnemies;
 
-  /// Les ennemis tombés en pièces (biomes, vague 2, C18) : hors d'[enemies], où
-  /// leurs pièces tiennent leur place, et hors de [defeatedEnemies]. Tant qu'il
-  /// y en a un, le combat n'est pas gagné (C23).
-  final List<FallenEnemy> fallen;
+  /// Les ennemis dont d'autres tiennent la place : tombés en pièces (biomes,
+  /// vague 2, C18) ou faits de parties (vague 4, F4). Hors d'[enemies] et hors
+  /// de [defeatedEnemies] ; tant qu'il y en a un, le combat n'est pas gagné
+  /// (C23).
+  final List<DividedEnemy> divided;
   final TurnPhase turnPhase;
   final int turnCount;
   final String? selectedEnemyId;
@@ -104,7 +105,7 @@ class CombatState {
     List<EnemyInstance> enemies = const [],
     List<EnemyInstance> pendingEnemies = const [],
     List<EnemyInstance> defeatedEnemies = const [],
-    List<FallenEnemy> fallen = const [],
+    List<DividedEnemy> divided = const [],
     this.turnPhase = TurnPhase.player,
     this.turnCount = 1,
     this.selectedEnemyId,
@@ -122,7 +123,7 @@ class CombatState {
   })  : enemies = List.unmodifiable(enemies),
         pendingEnemies = List.unmodifiable(pendingEnemies),
         defeatedEnemies = List.unmodifiable(defeatedEnemies),
-        fallen = List.unmodifiable(fallen),
+        divided = List.unmodifiable(divided),
         signaturesReadyOn = Map.unmodifiable(signaturesReadyOn),
         phaseActorIds =
             phaseActorIds == null ? null : List.unmodifiable(phaseActorIds),
@@ -133,7 +134,7 @@ class CombatState {
     List<EnemyInstance>? enemies,
     List<EnemyInstance>? pendingEnemies,
     List<EnemyInstance>? defeatedEnemies,
-    List<FallenEnemy>? fallen,
+    List<DividedEnemy>? divided,
     TurnPhase? turnPhase,
     int? turnCount,
     String? selectedEnemyId,
@@ -157,7 +158,7 @@ class CombatState {
       enemies: enemies ?? this.enemies,
       pendingEnemies: pendingEnemies ?? this.pendingEnemies,
       defeatedEnemies: defeatedEnemies ?? this.defeatedEnemies,
-      fallen: fallen ?? this.fallen,
+      divided: divided ?? this.divided,
       turnPhase: turnPhase ?? this.turnPhase,
       turnCount: turnCount ?? this.turnCount,
       selectedEnemyId: clearSelectedEnemy
@@ -183,9 +184,19 @@ class CombatState {
     );
   }
 
-  /// L'ennemi tombé dont [enemyId] est une pièce ; nul pour tout autre ennemi.
+  /// Ceux de [divided] qui sont tombés en pièces : les seuls qui se relèvent, et
+  /// dont les pièces n'agissent pas.
+  Iterable<FallenEnemy> get fallen => divided.whereType<FallenEnemy>();
+
+  /// L'ennemi de [divided] dont [enemyId] tient la place, pièce ou membre ; nul
+  /// pour tout autre ennemi.
+  DividedEnemy? dividedOf(String enemyId) =>
+      divided.where((d) => d.holds(enemyId)).firstOrNull;
+
+  /// L'ennemi tombé dont [enemyId] est une pièce ; nul pour tout autre ennemi,
+  /// un membre de `parts` compris.
   FallenEnemy? fallenOf(String enemyId) =>
-      fallen.where((f) => f.pieces.containsKey(enemyId)).firstOrNull;
+      fallen.where((f) => f.holds(enemyId)).firstOrNull;
 
   /// Les cartes et signatures jouées pendant le tour courant : 0 dès qu'un
   /// nouveau tour s'ouvre.

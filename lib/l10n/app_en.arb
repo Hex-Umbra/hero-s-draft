@@ -943,6 +943,14 @@
       "value": { "type": "int" }
     }
   },
+  "rageShout": "{shout} +{value} Might",
+  "@rageShout": {
+    "description": "Shouted on the combat board when a many-part enemy loses a part: its own cry, then the Might each remaining part gains.",
+    "placeholders": {
+      "shout": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
   "intentCancelled": "Without Armor, this blow will not land.",
   "@intentCancelled": {
     "description": "Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone."
