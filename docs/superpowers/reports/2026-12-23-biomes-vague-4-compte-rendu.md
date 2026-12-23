@@ -1,7 +1,7 @@
 # Vague 4 des biomes — `0.7.4` — les Enfers — compte rendu
 
 **Branche** : `feat/v0.7.4-enfers` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M73 à M83 ; M84 à M90, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantiers/chantier_biomes/spec/vague_4_enfers_lourd_spec.md) · **Fiche** : [vague 4](../../chantiers/chantier_biomes/vague_4_enfers.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6), **en continu** (P12) : aucun arrêt avant la porte de sortie
-**Clôture, le 23/12/2026** : fusionnée, taguée `v0.7.4` et publiée ([journal du chantier](../../chantiers/chantier_biomes/README.md), §4). Tests manuels validés en bloc par le propriétaire. **M84 à M90 et les quatorze points à juger restent sans réponse.**
+**Clôture, le 23/12/2026** : fusionnée, taguée `v0.7.4` et publiée ([journal du chantier](../../chantiers/chantier_biomes/README.md), §4). Tests manuels validés en bloc par le propriétaire. **M84 à M90 validées en bloc le même jour** ; les treize autres points à juger restent sans réponse.
 
 ## 0. Pour le propriétaire
 
@@ -59,7 +59,7 @@ Le jeu compte 66 fichiers d'ennemis, dont les trois têtes du Cerbère, et 4 lie
 
 ADR nés de la vague : [ADR-149](../../../.obsidian_vault/_adr/ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md), les têtes, la loi et les Contrats portés par la donnée, et [ADR-150](../../../.obsidian_vault/_adr/ADR-150-aider-tous-les-autres.md), aider tous les autres et l'exception à B171. Les choix F1 à F34 sont au fichier de lot.
 
-### 2.1. Pris en continu, sur recommandation : à juger par le propriétaire
+### 2.1. Pris en continu, sur recommandation : validés en bloc par le propriétaire le 23/12
 
 Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, au [fichier des décisions](../../chantiers/chantier_biomes/spec/vague_4_enfers_decisions_continu.md).
 
@@ -102,7 +102,7 @@ Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, a
 
 ## 3. Les tests manuels
 
-[Le cahier](2026-12-23-biomes-vague-4-tests-manuels.md) : un parcours court de seize étapes, le détail par boss, quatorze points à juger. Chaque étape a été jouée sur un build web par un agent, qui a corrigé celles qui coinçaient ; les chiffres du tableau viennent du jeu. **Le propriétaire a validé les 49 étapes en bloc le 23/12**, sans relevé étape par étape ni plateforme précisée ; les points à juger n'ont pas reçu de réponse. **Jamais essayés par un agent** (🆕) : un boss sans tricher avec chaque héros, le son, Windows ; ni un vrai écran tactile. **Joués en partie** : les fiches et infobulles en anglais, une seule des six créatures neuves en championne, un seul boss du Donjon rejoué.
+[Le cahier](2026-12-23-biomes-vague-4-tests-manuels.md) : un parcours court de seize étapes, le détail par boss, quatorze points à juger. Chaque étape a été jouée sur un build web par un agent, qui a corrigé celles qui coinçaient ; les chiffres du tableau viennent du jeu. **Le propriétaire a validé les 49 étapes en bloc le 23/12**, sans relevé étape par étape ni plateforme précisée ; des points à juger, seul le premier, M84 à M90, a reçu sa réponse. **Jamais essayés par un agent** (🆕) : un boss sans tricher avec chaque héros, le son, Windows ; ni un vrai écran tactile. **Joués en partie** : les fiches et infobulles en anglais, une seule des six créatures neuves en championne, un seul boss du Donjon rejoué.
 
 ## 4. Laissé ouvert, et pour la file
 

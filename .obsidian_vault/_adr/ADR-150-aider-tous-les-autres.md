@@ -8,7 +8,7 @@ description: Helping every other enemy (biomes wave 4; M76, M85) — the allies 
 
 ✅ Accepté — 2026-12-23 (P-12, les biomes ; décision du propriétaire **M76** au
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3). **M85, l'exception
-à B171, est prise en continu, sur recommandation : le propriétaire ne l'a pas encore jugée**
+à B171, a été prise en continu, sur recommandation, et validée par le propriétaire le 2026-12-23**
 ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_4_enfers_decisions_continu.md)). Vague 4 du
 [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), livrée avec
 [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md).

@@ -1,7 +1,7 @@
 # Vague 4 — `0.7.4` — les Enfers — tests manuels
 
 **Branche** : `feat/v0.7.4-enfers` · **Compte rendu** : [vague 4](2026-12-23-biomes-vague-4-compte-rendu.md) · **Fichier de lot** : [lourd](../../chantiers/chantier_biomes/spec/vague_4_enfers_lourd_spec.md)
-**Testé le** : 23/12/2026 · **Résultat** : 49 ✅ · 0 ❌ — validés en bloc par le propriétaire, sans relevé étape par étape ni plateforme précisée, étapes 🆕 comprises. Les points [à juger](#à-juger) n'ont pas reçu de réponse une à une : ils sont gardés tels quels.
+**Testé le** : 23/12/2026 · **Résultat** : 49 ✅ · 0 ❌ — validés en bloc par le propriétaire, sans relevé étape par étape ni plateforme précisée, étapes 🆕 comprises. Les points [à juger](#à-juger) n'ont pas reçu de réponse une à une : ils sont gardés tels quels, sauf le premier, M84 à M90, validé en bloc le 23/12.
 
 **Ce que la vague change.** L'acte 4 se joue aux Enfers : 12 créatures, dont six neuves, et trois boss neufs. Le Cerbère a trois têtes, chacune avec ses PV et son coup. Le Juge interdit un type de carte à chaque tour et compte les fautes. Le Marchand tend des Contrats à signer ou à refuser. L'acte 5 se joue encore en Forêt : c'est normal.
 
@@ -131,7 +131,7 @@ Dans un combat ordinaire, « Faire apparaitre », puis « + » et son nom. Ensui
 
 ## À juger
 
-1. **Les sept décisions M84 à M90**, prises sans toi : [le fichier](../../chantiers/chantier_biomes/spec/vague_4_enfers_decisions_continu.md) les explique :
+1. **Les sept décisions M84 à M90**, prises sans toi : [le fichier](../../chantiers/chantier_biomes/spec/vague_4_enfers_decisions_continu.md) les explique : ✅ validées en bloc le 23/12
 2. La **difficulté** des trois boss, jouée pour de vrai :
 3. **Signer vaut-il le coup ?** Aux essais, tout signer coûte un peu plus de PV que tout refuser, et fait gagner un tour :
 4. Un combat ordinaire des Enfers, plus irrégulier qu'au Donjon : parfois doux, parfois rude :
