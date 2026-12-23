@@ -224,16 +224,20 @@ void main() {
     final r = rules();
 
     for (final line in EnemyEffect.castable) {
-      final ally = line.target == EnemyEffectTarget.ally;
       for (final status in line.statusIds ?? <String?>{null}) {
-        final label = '${line.type}/$status${ally ? ' → ally' : ''}';
+        final label = '${line.type}/$status → ${line.target.name}';
         expect(
-          r.families.familyOf(line.type, status, 'value', ally: ally),
+          r.families.familyOf(line.type, status, 'value', target: line.target),
           isNotNull,
           reason: label,
         );
         expect(
-          r.families.familyOf(line.type, status, 'duration', ally: ally) !=
+          r.families.familyOf(
+                line.type,
+                status,
+                'duration',
+                target: line.target,
+              ) !=
               null,
           line.needsDuration == true,
           reason: label,
@@ -248,7 +252,7 @@ void main() {
       final admitted = EnemyEffect.castable.any(
         (line) =>
             line.type == family.type &&
-            (line.target == EnemyEffectTarget.ally) == family.ally &&
+            EffectFamilyLine.keyed(line.target) == family.target &&
             (family.statusId == null
                 ? line.statusIds == null
                 : line.statusIds?.contains(family.statusId) ?? false),
@@ -257,11 +261,12 @@ void main() {
           EnemyTrait.scaled.any((kind) => kind.name == family.label);
       expect(admitted || scaled, isTrue, reason: family.label);
     }
-    // La cible compte dans la clé : la Puissance qu'on se donne et celle
-    // qu'on donne à un allié sont deux lignes (A6).
+    // La cible compte dans la clé : la Puissance qu'on se donne, celle qu'on
+    // donne à un allié (A6) et celle qu'on donne à tous les autres (biomes,
+    // vague 4, F6) sont trois lignes.
     expect(
       r.families.lines.where((line) => line.statusId == 'might'),
-      hasLength(2),
+      hasLength(3),
     );
   });
 
@@ -299,7 +304,20 @@ void main() {
         'une cible autre qu ally',
         (j) => families(j)
             .firstWhere((f) => f['type'] == 'armor')['target'] = 'self',
-        '"target" porte "self" ; seule `ally` s ecrit',
+        '"target" porte "self" ; seules `ally` et `allies` s ecrivent',
+      ),
+      (
+        'l Armure vers tous les autres absente',
+        (j) => families(j).removeWhere(
+              (f) => f['type'] == 'armor' && f['target'] == 'allies',
+            ),
+        'pas de ligne pour `armor → allies`',
+      ),
+      (
+        'un soin vers tous les autres',
+        (j) =>
+            families(j).add({'type': 'heal', 'target': 'allies', 'value': 'hp'}),
+        '`heal → allies`, un effet que `EnemyEffect.castable` ne connait pas',
       ),
       (
         'la Puissance vers un allie absente',

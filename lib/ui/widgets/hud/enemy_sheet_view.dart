@@ -108,7 +108,7 @@ class EnemySheetView {
         ),
       _ when intent.lead.isDevour => IntentTexts.devourSentence(
           l10n,
-          IntentTexts.targetNameOf(enemy, board, locale),
+          IntentTexts.targetNameOf(enemy, board, l10n),
           IntentTexts.noPreyBlowOf(enemy, l10n),
         ),
       _ => IntentTexts.finished(
@@ -119,7 +119,7 @@ class EnemySheetView {
             l10n,
             (id) => statusOrChargeName(id, charges, l10n, locale),
             IntentTexts.summonOf(enemy, locale),
-            IntentTexts.targetNameOf(enemy, board, locale),
+            IntentTexts.targetNameOf(enemy, board, l10n),
           ),
           burial: burial,
           coins: enemy.loot,
@@ -488,8 +488,11 @@ class EnemySheetView {
         hits > 1
             ? l10n.sheetIntentMultiAttack(value, hits)
             : l10n.sheetIntentAttack(value),
+      IntentKind.defend when intent.lead.target.isOthers => targetName == null
+          ? l10n.sheetIntentNoAlly
+          : l10n.sheetIntentGiveArmor(targetName, value),
       IntentKind.defend => l10n.sheetIntentDefend(value),
-      IntentKind.buff when intent.lead.target == EnemyEffectTarget.ally =>
+      IntentKind.buff when intent.lead.target.isOthers =>
         targetName == null
             ? l10n.sheetIntentNoAlly
             : l10n.sheetIntentGiveMight(targetName, value),

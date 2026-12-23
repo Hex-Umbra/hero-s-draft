@@ -1047,6 +1047,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentGiveArmorExplanation(String enemy, String target, int value) {
+    return 'On its turn, $enemy will give $target $value Armor.';
+  }
+
+  @override
+  String get intentAllOthers => 'all the others';
+
+  @override
   String intentGiveMightExplanation(String enemy, String target, int value) {
     return 'On its turn, $enemy will give $target $value Might.';
   }
@@ -1953,6 +1961,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '${turns}th',
     });
     return 'Will mark the hero: $value damage at the end of their $_temp0 turn.';
+  }
+
+  @override
+  String sheetIntentGiveArmor(String target, int value) {
+    return 'Will give $target $value Armor.';
   }
 
   @override

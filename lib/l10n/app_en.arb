@@ -740,6 +740,19 @@
       "value": { "type": "int" }
     }
   },
+  "intentGiveArmorExplanation": "On its turn, {enemy} will give {target} {value} Armor.",
+  "@intentGiveArmorExplanation": {
+    "description": "Sentence of the tooltip on an enemy's Armor given to others; {target} is intentAllOthers.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentAllOthers": "all the others",
+  "@intentAllOthers": {
+    "description": "The {target} of a sentence about an enemy that helps every other living enemy."
+  },
   "intentGiveMightExplanation": "On its turn, {enemy} will give {target} {value} Might.",
   "@intentGiveMightExplanation": {
     "description": "Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.",
@@ -1703,6 +1716,14 @@
     "placeholders": {
       "value": { "type": "int" },
       "turns": { "type": "String" }
+    }
+  },
+  "sheetIntentGiveArmor": "Will give {target} {value} Armor.",
+  "@sheetIntentGiveArmor": {
+    "description": "Sheet sentence of an enemy's Armor given to others; {target} is intentAllOthers.",
+    "placeholders": {
+      "target": { "type": "String" },
+      "value": { "type": "int" }
     }
   },
   "sheetIntentGiveMight": "Will give {target} {value} Might.",

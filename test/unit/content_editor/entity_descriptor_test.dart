@@ -564,7 +564,7 @@ void main() {
       'devour',
       'burst_sack',
     ]);
-    expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally']);
+    expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally', 'allies']);
     expect(enumKeys['intents[].effects[].statusId'], [
       'might',
       'poison',
@@ -609,7 +609,7 @@ void main() {
   test('les cles d un boss : le saut d un pas, le besoin d un coup, les phases '
       'soeurs et l ouverture, qui ne se tire ni ne se saute', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
-    expect(enumKeys['intents[].skipUnless'], ['can_summon']);
+    expect(enumKeys['intents[].skipUnless'], ['can_summon', 'has_others']);
     expect(enumKeys['intents[].needs'], ['armor']);
     expect(enumKeys['phases[].when'], ['has_minion', 'no_minion']);
     for (final key in const ['facing', 'phases[].facing']) {

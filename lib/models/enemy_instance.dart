@@ -318,13 +318,13 @@ class EnemyInstance {
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
-    final ally = effect.target == EnemyEffectTarget.ally;
+    final target = effect.target;
     final own = ownAttack;
     final strikes = type == 'damage' || effect.isMark;
     return effect.withScaledFields((field, value) {
       final scaled = own != null && type == 'damage' && field == 'value'
           ? own
-          : _scaled(table.familyOf(type, statusId, field, ally: ally), value);
+          : _scaled(table.familyOf(type, statusId, field, target: target), value);
       return strikes && (field == 'value' || field == 'perBuried')
           ? shareOfBlow(scaled, attackShare)
           : scaled;

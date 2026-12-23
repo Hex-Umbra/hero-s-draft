@@ -1710,6 +1710,18 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will heal itself for {value} HP.'**
   String intentHealSelfExplanation(String enemy, int value);
 
+  /// Sentence of the tooltip on an enemy's Armor given to others; {target} is intentAllOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will give {target} {value} Armor.'**
+  String intentGiveArmorExplanation(String enemy, String target, int value);
+
+  /// The {target} of a sentence about an enemy that helps every other living enemy.
+  ///
+  /// In en, this message translates to:
+  /// **'all the others'**
+  String get intentAllOthers;
+
   /// Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.
   ///
   /// In en, this message translates to:
@@ -2878,6 +2890,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
   String sheetIntentMark(int value, String turns);
+
+  /// Sheet sentence of an enemy's Armor given to others; {target} is intentAllOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Will give {target} {value} Armor.'**
+  String sheetIntentGiveArmor(String target, int value);
 
   /// Sheet sentence of an enemy's Might given to an ally.
   ///

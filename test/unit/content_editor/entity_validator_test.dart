@@ -950,7 +950,7 @@ void main() {
           contains('`minLost` ne se lit que sur `most_wounded`'));
 
       final unknownTarget = judge(
-          '{"type": "heal", "value": 12, "target": "allies", '
+          '{"type": "heal", "value": 12, "target": "foes", '
           '"select": {"rule": "strongest"}}',
           when: 'has_target');
       expect(unknownTarget.single.field, 'intents[0].effects[0].target');

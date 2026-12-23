@@ -24,8 +24,8 @@ class EnemyIntent {
 
   /// La condition sans laquelle un cycle la saute à l'annonce, et passe à la
   /// suivante (bestiaire, vague 10, A22) : distincte de [when], qui fait
-  /// choisir. Annoncée, elle se joue même si la condition tombe (B171). Nulle
-  /// si elle ne se saute jamais.
+  /// choisir. Annoncée, elle se joue même si la condition tombe (B171), sauf
+  /// [IntentCondition.hasOthers]. Nulle si elle ne se saute jamais.
   final IntentCondition? skipUnless;
 
   /// Ce qu'il doit rester à l'ennemi à la fin du tour du joueur pour que son
@@ -84,12 +84,14 @@ class EnemyIntent {
   /// autre clé que [_admittedKeys], et `effects` absente, vide ou de plus de
   /// [maxEffects] effets (A5), puis un complément en tête, un effet suivant
   /// qui n'en est pas un, ou un complément qui ne suit pas un coup, un `fixed`
-  /// en tête hors d'une Puissance vers soi ; à trois effets, un deuxième ou un troisième qui n'est pas une altération à durée
+  /// en tête hors d'une Puissance vers soi ou vers tous les autres ; à trois effets, un deuxième ou un troisième qui n'est pas une altération à durée
   /// vers le héros, ou deux fois le même statut (vague 8, A15) ; enfin un
   /// `weight` qui n'est pas un entier d'au moins 1, une condition inconnue, et
   /// `can_summon` sur une intention qui n'invoque pas, `has_target` sur une
-  /// intention sans effet vers un allié (vague 8, A8) ou sur un Festin, un
-  /// `skipUnless` autre que `can_summon` (vague 10, A22), un `needs` inconnu,
+  /// intention sans effet vers un allié (vague 8, A8) ou sur un Festin,
+  /// `has_others` sur une intention sans effet vers `allies` (biomes, vague 4),
+  /// un `skipUnless` hors de [IntentCondition.skipping] (vague 10, A22), un
+  /// `needs` inconnu,
   /// sans ses deux textes, ou hors d'une intention qui ouvre par un coup vers le
   /// héros (A28, B315), un seul des deux noms, ou un nom vide, et un `shelter`
   /// autre que `true` (biomes, vague 3).
@@ -126,7 +128,7 @@ class EnemyIntent {
         'jamais seul ni en tête',
       );
     }
-    if (effects.first.fixed && !effects.first.isOwnMight) {
+    if (effects.first.fixed && !effects.first.isLeadMight) {
       throw const FormatException(EnemyEffect.fixedPlaces);
     }
     if (effects.length > 1) {
@@ -159,24 +161,38 @@ class EnemyIntent {
       throw const FormatException('`weight` est un entier, au moins 1');
     }
     final rawWhen = json['when'];
-    final when = rawWhen == null ? null : IntentCondition.ofKey(rawWhen);
+    final when = IntentCondition.ofKey(
+      rawWhen,
+      admitted: IntentCondition.choosing,
+    );
     if (rawWhen != null && when == null) {
       throw FormatException(
         'condition `$rawWhen` inconnue — admises : '
-        '${IntentCondition.values.map((c) => '`${c.key}`').join(', ')}',
+        '${IntentCondition.quoted(IntentCondition.choosing)}',
       );
     }
     final rawSkip = json['skipUnless'];
-    if (rawSkip != null && rawSkip != IntentCondition.canSummon.key) {
+    final skipUnless = IntentCondition.ofKey(
+      rawSkip,
+      admitted: IntentCondition.skipping,
+    );
+    if (rawSkip != null && skipUnless == null) {
       throw FormatException(
-        '`skipUnless` ne lit que `can_summon` — reçu `$rawSkip`',
+        '`skipUnless` ne lit que '
+        '${IntentCondition.quoted(IntentCondition.skipping)} — reçu `$rawSkip`',
       );
     }
-    final skipUnless = rawSkip == null ? null : IntentCondition.canSummon;
     if ((when ?? skipUnless) == IntentCondition.canSummon &&
         !effects.any((effect) => effect.effect.type == 'summon')) {
       throw const FormatException(
         '`can_summon` ne se lit que sur une intention qui invoque',
+      );
+    }
+    if (skipUnless == IntentCondition.hasOthers &&
+        !effects.any((effect) => effect.target == EnemyEffectTarget.allies)) {
+      throw const FormatException(
+        '`has_others` ne se lit que sur une intention qui aide tous les autres, '
+        'vers `allies`',
       );
     }
     if (when == IntentCondition.hasTarget &&
@@ -299,15 +315,33 @@ enum IntentCondition {
 
   /// L'intention vise un allié, et le sélecteur de cet effet, seuil compris,
   /// trouve une cible sur le plateau du tirage (bestiaire, vague 8, A8).
-  hasTarget('has_target');
+  hasTarget('has_target'),
+
+  /// L'intention aide tous les autres, et il en vit un au moins (biomes, vague
+  /// 4, F7). Annoncée puis privée d'eux avant les actions, elle est remplacée
+  /// par la suivante du cycle.
+  hasOthers('has_others');
 
   final String key;
 
   const IntentCondition(this.key);
 
-  /// La condition écrite [key] ; nulle si aucune ne l'est.
-  static IntentCondition? ofKey(Object key) =>
-      values.where((condition) => condition.key == key).firstOrNull;
+  /// Celles que lit `when`, qui fait choisir.
+  static const List<IntentCondition> choosing = [canSummon, hasTarget];
+
+  /// Celles que lit `skipUnless`, qui fait sauter un pas du cycle.
+  static const List<IntentCondition> skipping = [canSummon, hasOthers];
+
+  /// La condition de [admitted] écrite [key] ; nulle si aucune ne l'est.
+  static IntentCondition? ofKey(
+    Object? key, {
+    required List<IntentCondition> admitted,
+  }) =>
+      admitted.where((condition) => condition.key == key).firstOrNull;
+
+  /// Les clés de [admitted], telles qu'un refus les cite.
+  static String quoted(List<IntentCondition> admitted) =>
+      admitted.map((condition) => '`${condition.key}`').join(', ');
 }
 
 /// Ce dont un coup a besoin pour partir (bestiaire, vague 10, A28) ; [key] est
@@ -332,8 +366,20 @@ enum IntentMode { cycle, weighted, conditional }
 
 /// Qui un effet d'ennemi vise : le héros, le lanceur lui-même, ou un allié,
 /// que le sélecteur `select` de l'effet désigne (bestiaire, vague 8, A1) ;
-/// parmi ses propres petits pour un Festin (vague 10, A23).
-enum EnemyEffectTarget { hero, self, ally }
+/// parmi ses propres petits pour un Festin (vague 10, A23) ; ou tous les autres
+/// ennemis vivants du plateau, sans sélecteur (biomes, vague 4, F6).
+enum EnemyEffectTarget {
+  hero,
+  self,
+  ally,
+  allies;
+
+  /// Vrai vers d'autres ennemis que le lanceur, un seul ou tous.
+  bool get isOthers => this == ally || this == allies;
+
+  /// Les cibles, telles qu'un refus les cite.
+  static const String quoted = '`hero`, `self`, `ally` ou `allies`';
+}
 
 /// Le rôle d'une ligne dans une intention : un effet de tête, ou le complément
 /// qui suit un coup.
@@ -380,8 +426,8 @@ class CastableEffect {
 /// nomme l'ennemi qu'il invoque et le plus d'invoqués vivants (spec P-05 vague
 /// 5, A14) ; un `bury`, les places de la fosse (biomes, vague 2, C1) ; un effet
 /// vers un allié porte son sélecteur (bestiaire, vague 8, A1) ; un complément,
-/// l'effet d'une riposte ou une Puissance vers soi peut être [fixed] (biomes,
-/// vague 3, E1, M62) ; les autres clés d'un effet de carte ne se lisent pas ici.
+/// l'effet d'une riposte ou une Puissance vers soi ou vers tous les autres peut
+/// être [fixed] (biomes, vague 3, E1, M62 ; vague 4, F6) ; les autres clés d'un effet de carte ne se lisent pas ici.
 @immutable
 class EnemyEffect {
   final CardEffect effect;
@@ -417,7 +463,7 @@ class EnemyEffect {
   /// Où [fixed] s'écrit : ce que dit son refus.
   static const String fixedPlaces =
       "`fixed` ne se lit que sur le complément d'un coup, sur l'effet d'une "
-      'riposte, ou sur une Puissance vers `self`';
+      'riposte, ou sur une Puissance vers `self` ou `allies`';
 
   /// Le sélecteur d'un effet vers `ally` (vague 8, A1), exigé sur lui seul ;
   /// nul sur tout autre effet.
@@ -503,6 +549,15 @@ class EnemyEffect {
       statusIds: {'might'},
       role: CastableRole.lead,
     ),
+    // L'aide à tous les autres (biomes, vague 4, F6) : seule dans son
+    // intention ; elle ne fait pas de son lanceur un soutien.
+    CastableEffect('armor', EnemyEffectTarget.allies, role: CastableRole.lead),
+    CastableEffect(
+      'apply_status',
+      EnemyEffectTarget.allies,
+      statusIds: {'might'},
+      role: CastableRole.lead,
+    ),
     // Le soin de soi (vague 9, A1) : seul dans son intention, sans sélecteur ;
     // il ne fait pas de son lanceur un soutien.
     CastableEffect('heal', EnemyEffectTarget.self, role: CastableRole.lead),
@@ -564,11 +619,12 @@ class EnemyEffect {
   bool get isMark =>
       effect.type == 'apply_status' && effect.statusId == 'mark';
 
-  /// Vrai pour une Puissance que le lanceur se donne.
-  bool get isOwnMight =>
+  /// Vrai pour une Puissance que le lanceur se donne, ou donne à tous les
+  /// autres : les seuls effets de tête qui peuvent être [fixed].
+  bool get isLeadMight =>
       effect.type == 'apply_status' &&
       effect.statusId == 'might' &&
-      target == EnemyEffectTarget.self;
+      (target == EnemyEffectTarget.self || target == EnemyEffectTarget.allies);
 
   /// Vrai pour un enterrement (biomes, vague 2, C1) : la carte marquée part à
   /// la fosse, qui en tient [max].
@@ -625,7 +681,8 @@ class EnemyEffect {
     final rawTarget = json['target'];
     if (rawTarget == null) {
       throw const FormatException(
-        "`target` est exigée sur un effet d'ennemi : `hero`, `self` ou `ally`",
+        "`target` est exigée sur un effet d'ennemi : "
+        '${EnemyEffectTarget.quoted}',
       );
     }
     final target = EnemyEffectTarget.values
@@ -633,7 +690,7 @@ class EnemyEffect {
         .firstOrNull;
     if (target == null) {
       throw FormatException(
-        'cible `$rawTarget` inconnue : `hero`, `self` ou `ally`',
+        'cible `$rawTarget` inconnue : ${EnemyEffectTarget.quoted}',
       );
     }
     final type = json['type'];

@@ -52,8 +52,8 @@ void main() {
         ),
         (
           'une cible inconnue',
-          {'type': 'damage', 'value': 8, 'target': 'allies'},
-          'cible `allies` inconnue',
+          {'type': 'damage', 'value': 8, 'target': 'foes'},
+          'cible `foes` inconnue',
         ),
         (
           'une cle mal ecrite',
@@ -205,7 +205,8 @@ void main() {
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
               '`lifesteal` → `self`, `steal_gold` → `hero`, `bury` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
-              '`apply_status` (`might`) → `ally`, `heal` → `self`, '
+              '`apply_status` (`might`) → `ally`, `armor` → `allies`, '
+              '`apply_status` (`might`) → `allies`, `heal` → `self`, '
               '`wind_up` → `self`, `apply_status` (`mark`) → `hero`, '
               '`countdown` → `self`, `devour` → `ally`',
         ),
@@ -1131,7 +1132,8 @@ void main() {
               '`apply_status` (`freeze`, `burn`, `shock`) → `hero`, '
               '`lifesteal` → `self`, `steal_gold` → `hero`, `bury` → `hero`, '
               '`break_armor` → `hero`, `summon` → `self`, `heal` → `ally`, '
-              '`apply_status` (`might`) → `ally`, `heal` → `self`, '
+              '`apply_status` (`might`) → `ally`, `armor` → `allies`, '
+              '`apply_status` (`might`) → `allies`, `heal` → `self`, '
               '`wind_up` → `self`'),
         ),
         (
@@ -2011,8 +2013,7 @@ void main() {
           enemyName: 'X',
           summon: IntentTexts.summonOf(enemy, l10n.localeName),
           hatchling: IntentTexts.hatchlingOf(enemy, l10n.localeName),
-          targetName:
-              IntentTexts.targetNameOf(enemy, board, l10n.localeName),
+          targetName: IntentTexts.targetNameOf(enemy, board, l10n),
           noPreyBlow: IntentTexts.noPreyBlowOf(enemy, l10n),
         );
         EnemySheetView.of(

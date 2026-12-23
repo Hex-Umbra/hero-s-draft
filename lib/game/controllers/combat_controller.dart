@@ -55,8 +55,9 @@ class CombatController extends Notifier<CombatState> {
   /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
   /// soutien se redésigne (vague 8, A10), où un coup s'annule (vague 10, A28) :
   /// toute écriture de l'état, d'ici, des managers, des effets ou du debug,
-  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par la
-  /// fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
+  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par le
+  /// remplacement de l'intention de qui reste seul (biomes, vague 4, F7), puis
+  /// par la fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
   /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
   /// seul, par celui des coups annulés. Une phase ne coupe l'intention annoncée
   /// que tant que les ennemis n'ont pas commencé à agir, et jamais pendant la
@@ -72,7 +73,7 @@ class CombatController extends Notifier<CombatState> {
     final entered = identical(passed, value.enemies)
         ? value
         : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
-    final counted = PitRules.settle(super.state, entered);
+    final counted = PitRules.settle(super.state, _withoutLostOthers(entered));
     final aimed = SupportRules.settle(counted.enemies);
     final enemies = counted.turnPhase == TurnPhase.player
         ? CancelRules.settle(aimed)
@@ -130,6 +131,25 @@ class CombatController extends Notifier<CombatState> {
           ? {...passed.phaseEntrantIds, ...entered}
           : null,
     );
+  }
+
+  /// [next], l'intention `has_others` de qui vient de rester seul remplacée par
+  /// celle que son cycle annonce sans elle, le pas avec (biomes, vague 4, F7,
+  /// exception à B171) : tant que les ennemis n'ont pas commencé à agir, jamais
+  /// pendant la fermeture de leur phase, que suit un tirage. Un mort encore sur
+  /// le plateau fait attendre son nettoyage : ses pièces ou la réserve peuvent
+  /// prendre sa place.
+  CombatState _withoutLostOthers(CombatState next) {
+    if (next.phaseActorIds != null ||
+        next.phaseClosing != null ||
+        next.enemies.length != 1) {
+      return next;
+    }
+    final alone = next.enemies.single;
+    if (alone.currentIntent?.skipUnless != IntentCondition.hasOthers) {
+      return next;
+    }
+    return next.copyWith(enemies: [rollIntent(alone, board: next.enemies)]);
   }
 
   /// [species], le trait de meute de [summoner] en plus des siens.
@@ -1106,6 +1126,8 @@ class CombatController extends Notifier<CombatState> {
         IntentCondition.canSummon => PackRules.canSummon(enemy, board),
         IntentCondition.hasTarget =>
           SupportRules.targetOf(enemy, intent, board) != null,
+        IntentCondition.hasOthers =>
+          SupportRules.othersOf(enemy, board).isNotEmpty,
       };
 }
 

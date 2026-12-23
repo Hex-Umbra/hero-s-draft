@@ -10,6 +10,7 @@ import 'pierce_glyph.dart';
 import 'pit_rules.dart';
 import 'sack_rules.dart';
 import 'spade_glyph.dart';
+import 'support_rules.dart';
 
 /// Peint une icône propre au jeu, de côté `size`, centrée en `center`.
 typedef GlyphPaint = void Function(
@@ -103,9 +104,10 @@ abstract final class IntentPips {
   }
 
   /// Les marques que porte [target] sur le plateau [board] du rendu (A19,
-  /// A20) : une par soutien vivant qui le vise, dans l'ordre du plateau, à
-  /// l'icône et à la couleur de la pastille de son effet vers un allié — grise
-  /// si ce soutien ne jouera pas. Aucune sur une cible à 0 PV.
+  /// A20) : une par soutien vivant qui le vise, et par lanceur vivant qui aide
+  /// tous les autres (biomes, vague 4, F6), dans l'ordre du plateau, à l'icône
+  /// et à la couleur de la pastille de cet effet — grise si le lanceur ne jouera
+  /// pas. Aucune sur une cible à 0 PV.
   static List<SupportMark> supportMarks(
     EnemyInstance target,
     Iterable<EnemyInstance> board,
@@ -113,11 +115,12 @@ abstract final class IntentPips {
     if (target.stats.currentPv <= 0) return const [];
     return [
       for (final support in board)
-        if (support.id != target.id &&
-            support.intentTargetId == target.id &&
-            support.stats.currentPv > 0)
+        if (support.id != target.id && support.stats.currentPv > 0)
           if (support.effectiveIntent?.effects
-                  .where((e) => e.target == EnemyEffectTarget.ally)
+                  .where((e) =>
+                      e.target == EnemyEffectTarget.allies ||
+                      (e.target == EnemyEffectTarget.ally &&
+                          support.intentTargetId == target.id))
                   .firstOrNull
               case final effect?)
             if (_look(effect, support.losesAction)
@@ -332,19 +335,25 @@ abstract final class IntentTexts {
   }
 
   /// Le nom de la cible que [enemy] a annoncée, lu sur le plateau [board] du
-  /// rendu (A23, A27) : le nom nu de l'allié, dans [locale]. Nul sans cible,
-  /// ou si elle est absente du plateau ou à 0 PV — la phrase est alors celle
-  /// sans cible.
+  /// rendu (A23, A27) : le nom nu de l'allié, dans la langue de [l10n]. Nul
+  /// sans cible, ou si elle est absente du plateau ou à 0 PV — la phrase est
+  /// alors celle sans cible. Qui aide tous les autres les nomme ainsi (biomes,
+  /// vague 4, F6), tant qu'il en vit un.
   static String? targetNameOf(
     EnemyInstance enemy,
     Iterable<EnemyInstance> board,
-    String locale,
+    AppLocalizations l10n,
   ) {
+    if (enemy.currentIntent?.lead.target == EnemyEffectTarget.allies) {
+      return SupportRules.othersOf(enemy, board).isEmpty
+          ? null
+          : l10n.intentAllOthers;
+    }
     final id = enemy.intentTargetId;
     if (id == null) return null;
     final target = board.where((e) => e.id == id).firstOrNull;
     if (target == null || target.stats.currentPv <= 0) return null;
-    return target.data.getName(locale);
+    return target.data.getName(l10n.localeName);
   }
 
   /// La phrase de l'infobulle d'une intention, sous son libellé complet,
@@ -354,8 +363,9 @@ abstract final class IntentTexts {
   /// l'intention. [statusName] nomme le statut ou la charge d'un complément ;
   /// `l10n.statusName` par défaut. [summon], lu par [summonOf], est exigé
   /// pour une invocation, [hatchling], lu par [hatchlingOf], pour un compte à
-  /// rebours. [targetName], lu par [targetNameOf], nomme la cible d'un soutien ou
-  /// d'un Festin ; nul, la phrase est celle sans cible, et [noPreyBlow], lu par
+  /// rebours. [targetName], lu par [targetNameOf], nomme la cible d'un soutien,
+  /// d'un Festin ou d'une aide à tous les autres ; nul, la phrase est
+  /// celle sans cible, et [noPreyBlow], lu par
   /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
   /// phrase remplacée. Toute autre phrase finit par [finished], qui lit
   /// [burial] et [coins], les pièces du lanceur. L'abri se dit après elles
@@ -506,8 +516,11 @@ abstract final class IntentTexts {
         hits > 1
             ? l10n.intentMultiAttackExplanation(enemyName, value, hits)
             : l10n.intentAttackExplanation(enemyName, value),
+      IntentKind.defend when intent.lead.target.isOthers => targetName == null
+          ? l10n.intentNoAllyExplanation(enemyName)
+          : l10n.intentGiveArmorExplanation(enemyName, targetName, value),
       IntentKind.defend => l10n.intentDefendExplanation(enemyName, value),
-      IntentKind.buff when intent.lead.target == EnemyEffectTarget.ally =>
+      IntentKind.buff when intent.lead.target.isOthers =>
         targetName == null
             ? l10n.intentNoAllyExplanation(enemyName)
             : l10n.intentGiveMightExplanation(enemyName, targetName, value),

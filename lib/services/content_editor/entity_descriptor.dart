@@ -749,9 +749,11 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       // pas qu'un cycle saute (A22) ; une ouverture n'en porte pas.
       for (final prefix in const ['', 'phases[].']) ...{
         '${prefix}intents[].when': [
-          for (final condition in IntentCondition.values) condition.key,
+          for (final condition in IntentCondition.choosing) condition.key,
         ],
-        '${prefix}intents[].skipUnless': [IntentCondition.canSummon.key],
+        '${prefix}intents[].skipUnless': [
+          for (final condition in IntentCondition.skipping) condition.key,
+        ],
       },
       // Ce qui choisit entre deux phases soeurs (A16).
       'phases[].when': [
