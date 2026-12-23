@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La balance du Juge</title>
+<meta name="claude:search" content="Maquette d'écran de combat pour un jeu de cartes roguelike. On choisit où s'affiche la balance d'un boss juge, autour du héros, au-dessus de sa tête ou en fantôme violet, et on la voit pencher selon les fautes. Décor rouge des Enfers en pixel art. En français.">
+<style>
+:root{color-scheme:dark;--bg:#241a1c;--deep:#160f11;--ink:#f1e6dc;--mut:#c4afa5;--or:#d9a441;--line:#5a4245}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(23px,3vw,32px)}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(20px,3vw,40px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:14px}
+header{background:var(--deep)}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#201508;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ecran{display:block;width:100%;aspect-ratio:16/9;height:auto}
+#texte{min-height:3.1em}
+.trois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+.trois p{margin-top:8px}.note{color:var(--mut);font-size:15px}
+</style></head><body>
+<header class="b"><h1>La balance du Juge</h1>
+<div class="barre" id="places" aria-label="La place de la balance"></div>
+<div class="barre" id="etats" aria-label="Les fautes"></div>
+<img id="ecran" width="1920" height="1080" src="img/melange_droite.webp" alt="">
+<p id="texte" aria-live="polite"></p></header>
+<main class="b"><h2>Le choix : la place de A, la lumière de C</h2>
+<p>Le propriétaire a retenu ce mélange le 23 décembre 2026. La balance se tient autour du héros, qui devient ce que l’on pèse, et sa lumière violette montre qu’elle n’est pas un objet. Elle ne cache ni le héros, ni sa barre de vie, ni ses signatures.</p>
+<h2>Les trois propositions de départ</h2>
+<div class="trois">
+<section><h2>A. Autour du héros</h2><p>Le héros devient ce que l’on pèse. La balance est grande, et ses plateaux ne touchent ni sa barre de vie, ni ses signatures. Le fléau passe sur le bas du trône.</p></section>
+<section><h2>B. Au-dessus de sa tête</h2><p>Elle est discrète et groupée, mais petite. L’espace manque entre le héros et le Juge : elle se pose sur les marches et cache le maillet.</p></section>
+<section><h2>C. En fantôme, sur lui</h2><p>La lumière violette rappelle les yeux du Juge et dit bien que la balance n’est pas un objet. Mais elle cache la tête du héros, et le plateau bas frôle une signature.</p></section>
+</div>
+<p class="note">Maquette, pas le jeu : les places de l’interface sont celles du jeu en 1080p, ses dessins sont simplifiés, et les cartes de la main sont des exemples. Décision M81.</p></main>
+<script>{
+const $=i=>document.getElementById(i);
+const P=[['melange','A + C. Fantôme autour du héros (retenu)'],['autour','A. Autour du héros'],['tete','B. Au-dessus de sa tête'],['spectre','C. En fantôme, sur lui']];
+const E=[['droite','Aucune faute','Aucune faute : la balance est droite, et la Sentence annoncée est à sa base, 9.'],
+['penchee','1 faute','Une carte interdite jouée : le plateau de droite descend, et la Sentence monte à 13.'],
+['basse','2 fautes ou plus','À partir de deux fautes, le plateau est au plus bas. Le compte continue de monter à côté de lui, et la Sentence avec : 17 ici.']];
+const H=[['mage','Avec le Mage','Au plus bas, avec le Mage.'],['berserker','Avec le Berserker','Au plus bas, avec le Berserker, le héros le plus large : le plateau reste à l’écart de ses haches et de ses signatures.']];
+const L=()=>p?E:[...E,...H];
+let p=0,e=0;
+const rang=(l,n)=>l.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===n}">${x[1]}</button>`).join('');
+const voir=()=>{$('places').innerHTML=rang(P,p);if(e>=L().length)e=2;const x=L()[e];$('etats').innerHTML=rang(L(),e);$('ecran').src=`img/${P[p][0]}_${x[0]}.webp`;$('ecran').alt=`${P[p][1]}, ${x[1]}`;$('texte').textContent=x[2]};
+const lie=(id,f)=>$(id).addEventListener('click',v=>{const b=v.target.closest('button');if(b){f(+b.dataset.i);voir();$(id).children[+b.dataset.i].focus({preventScroll:true})}});
+lie('places',i=>p=i);lie('etats',i=>e=i);voir();
+for(const a of P)for(const b of a===P[0]?[...E,...H]:E)new Image().src=`img/${a[0]}_${b[0]}.webp`;
+}</script></body></html>
