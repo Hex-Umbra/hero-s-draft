@@ -14,10 +14,11 @@ import sys
 from PIL import Image, ImageDraw
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.getcwd(), os.path.join(ICI, "..", "2026-12-23_balance_du_juge")]
+sys.path[:0] = [os.getcwd(), os.path.join(ICI, "..", "2026-12-23_balance_du_juge"), os.path.join(ICI, "..", "2026-12-18_icones_et_cadres")]
 import decor_controle as dc
 import decor_gabarit as dg
 import maquettes as jeu
+import planches
 from creature_arc import feet
 from creature_grille import MARGE
 
@@ -71,10 +72,16 @@ class Dessin:
 
 
 def symbole(g, sorte, x, y, r):
-    """L'eclair de la Puissance, le losange du mana, la goutte du sang."""
+    """Le bras de la Puissance (l'icone validee le 18/12), le losange du mana, la goutte du sang."""
     if sorte == "force":
-        pts = [(.25, -1), (-.62, .16), (-.06, .16), (-.28, 1), (.62, -.22), (.06, -.22)]
-    elif sorte == "mana":
+        ic, e = planches.icone("status:might"), max(1, round(r / 6))
+        for i in range(12):
+            for j in range(12):
+                v = ic.getpixel((i, j))
+                if v[3]:
+                    g.boite(x + (i - 6) * e, y + (j - 6) * e, x + (i - 5) * e, y + (j - 5) * e, v[:3])
+        return
+    if sorte == "mana":
         pts = [(-.5, -.8), (.5, -.8), (.95, -.25), (0, .95), (-.95, -.25)]
     else:
         pts = [(0, -1)] + [(.68 * math.cos(a), .32 + .66 * math.sin(a)) for a in (math.pi * k / 16 for k in range(-3, 20))]
@@ -211,7 +218,7 @@ def rouleaux(c, contrats):
             t(30, h - 6, f"−{DETTE * sum(n for _, n in lot)} PV par tour", 18, (156, 14, 20))
 
 
-def interface(c, pv, bords):
+def interface(c, pv, bords, main=True):
     d = ImageDraw.Draw(c)
     jeu.barre(d, 660, 28, 600, 28, pv / 354, f"{pv} / 354")
     jeu.texte(d, (960, 14), "Le Marchand d’âmes", 20, (255, 236, 179))
@@ -224,7 +231,7 @@ def interface(c, pv, bords):
     for x, r, t, col in ((465, 70, "3/3", (38, 92, 190)), (1455, 60, "Fin", (120, 40, 34))):
         d.ellipse((x - r, 1000 - r, x + r, 1000 + r), fill=col + (255,), outline=(217, 190, 130, 255), width=4)
         jeu.texte(d, (x, 1000), t, 30)
-    for i, n in enumerate(("concentration", "frappe", "pacte", "sang", "eclat")):
+    for i, n in enumerate(("concentration", "frappe", "pacte", "sang", "eclat") if main else ()):
         im = Image.open(os.path.join(jeu.CARTES, n + ".webp")).convert("RGBA").resize((133, 202), Image.LANCZOS)
         a, r = (i - 2) * .08, 1.5 * 1080 * .8
         im = im.rotate(-math.degrees(a), resample=Image.BICUBIC, expand=True)

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La carte Contrat</title>
+<meta name="claude:search" content="Maquettes d'une carte à jouer pour un jeu de cartes roguelike. On compare trois dessins d'un contrat offert par un boss marchand, une carte encadrée, un parchemin et une main qui tend l'objet, en grand et dans la main du joueur. Pixel art, pourpre et or. En français.">
+<style>
+:root{color-scheme:dark;--bg:#241a1c;--deep:#160f11;--ink:#f1e6dc;--mut:#c4afa5;--or:#d9a441;--line:#5a4245}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:22px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(20px,3vw,40px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:14px}
+header{background:var(--deep)}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#201508;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#ecran{display:block;width:100%;aspect-ratio:16/9;height:auto}
+#texte{min-height:3.1em}
+.trois{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}
+.trois p{margin-top:8px}.note{color:var(--mut);font-size:15px}
+.cartes{display:flex;flex-wrap:wrap;gap:8px 20px}.cartes img{width:min(30%,240px);height:auto;image-rendering:pixelated}
+</style></head><body>
+<header class="b"><h1>La carte Contrat</h1>
+<div class="barre" id="versions" aria-label="La version de la carte"></div>
+<div class="cartes" id="cartes"></div>
+<p id="texte" aria-live="polite"></p>
+<div class="barre" id="mains" aria-label="La main"></div>
+<img id="ecran" width="1920" height="1080" src="img/parchemin_levee.webp" alt=""></header>
+<main class="b"><h2>Ce que la carte doit dire</h2>
+<p>Le gain, la dette de 7 PV par tour, et qu’elle vient du Marchand. Ce qui arrive si tu refuses, il la signe à ta place, irait dans la bulle du survol.</p>
+<p class="note">Maquette, pas le jeu. A et C suivent la face de carte retenue le 18 décembre (P-57), qui n’est pas encore dans le jeu. Le symbole de la force est le bras de la Puissance, l’icône validée le 18 décembre : l’éclair est celui de la Foudre. Les valeurs sont celles de l’acte 4 (M79).</p></main>
+<script>{
+const $=i=>document.getElementById(i);
+const V=[['cadre','A. Une carte, avec un contrat','Une carte comme les autres, au cadre pourpre et or du Marchand. Le contrat est dessiné dans la fenêtre, sur son pupitre ; seul le symbole change d’un Contrat à l’autre.'],
+['parchemin','B. La carte est le parchemin (retenue)','La carte est le contrat lui-même, sa ligne de signature encore vide. Une fois signé, il va se suspendre près du Marchand, avec son sceau de cire. Retenue par le propriétaire le 23 décembre 2026 (M83).'],
+['main','C. La main du Marchand','Une carte au cadre pourpre et or, où sa main grise tend ce qu’il offre. Le gain saute aux yeux ; la dette ne se lit que dessous.']];
+const M=[['levee','Main levée'],['repos','Main au repos']];
+let v=1,m=0;
+const rang=(l,n)=>l.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===n}">${x[1]}</button>`).join('');
+const voir=()=>{$('versions').innerHTML=rang(V,v);$('mains').innerHTML=rang(M,m);$('texte').textContent=V[v][2];
+$('cartes').innerHTML=['force','mana','sang'].map(s=>`<img src="img/${V[v][0]}_${s}.webp" alt="Contrat de ${s}, ${V[v][1]}">`).join('');
+$('ecran').src=`img/${V[v][0]}_${M[m][0]}.webp`;$('ecran').alt=`${V[v][1]}, ${M[m][1]}`};
+const lie=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b){f(+b.dataset.i);voir();$(id).children[+b.dataset.i].focus({preventScroll:true})}});
+lie('versions',i=>v=i);lie('mains',i=>m=i);voir();
+}</script></body></html>

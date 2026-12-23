@@ -14,7 +14,7 @@
 1. ✅ **La vague 3 close**, le 22/12.
 2. ✅ **La répartition des créatures décidée** par le propriétaire (O7) : M73 et M74, le 22/12.
 3. ✅ **Le cadrage de ses trois boss** (M5) : M75 à M80, le 22/12, valeurs calculées sur les formules de la vague 1.
-4. **Tous les sprites** : les créatures nouvelles, les trois boss et leurs petits, les ombres, une tête par boss.
+4. ✅ **Tous les sprites**, validés les 22 et 23/12 : les six créatures nouvelles, les trois boss, les trois têtes du Cerbère, les ombres, une tête de carte par boss.
 5. ✅ **Le décor de combat** : [sous le soleil noir](../../../art_src/decors/hell/arene/hell_arene_soleil_noir_brief.md), dessiné par le code, validé par le propriétaire le 22/12. La vague l'exporte dans `assets/`.
 
 | Art des Enfers | État |
@@ -37,7 +37,7 @@ Leurs règles : M76 (Cerbère), M77 (Juge des damnés), M78 (Marchand d'âmes) ;
 | ✅ **Juge des damnés** | un, son trône et son maillet compris | aucune : **la balance n'est plus dans le sprite** (décision du propriétaire du 23/12, à la place des trois images de M80) ; elle n'a rien de physique, le jeu la dessine autour du héros, en apparition violette, et elle penche avec les fautes (M81, [maquette](../../presentations/2026-12-23_balance_du_juge/index.html)) | le corps | une, sans le trône |
 | ✅ **Marchand d'âmes** | un, le contrat et la plume dans ses mains compris | aucune : **le parchemin suspendu n'est plus un sprite** (décision du propriétaire du 23/12, à la place de l'image de M80) ; le jeu dessine un parchemin par sorte de Contrat signé, près de lui (M82, [maquette](../../presentations/2026-12-23_parchemins_du_marchand/index.html)) | le corps | une |
 
-Soit **trois corps, trois têtes de Cerbère et trois têtes de carte**, tous livrés, plus les ombres. La carte Contrat (force, mana, sang) a aussi besoin d'un dessin, hors des sprites de créature. Les sceaux, la loi et les barres sont de l'interface, dessinés par le code.
+Soit **trois corps, trois têtes de Cerbère et trois têtes de carte**, tous livrés, plus les ombres. **La carte Contrat** est le parchemin lui-même (M83, [maquette](../../presentations/2026-12-23_carte_contrat/index.html)) : trois images sans texte, force, mana et sang, à exporter par la vague ; le jeu y écrit le nom, le gain et la dette, en français et en anglais. Elle n'attend pas la nouvelle face de carte (P-57). Les sceaux, la loi et les barres sont de l'interface, dessinés par le code.
 
 ## Les questions que la vague tranche
 
