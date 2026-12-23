@@ -46,6 +46,8 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Complété le 2026-12-22 par [ADR-147](ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md)** (vague 3 du chantier des biomes) : une intention peut porter `shelter`, un effet `fixed`, un `damage` `perCoin` ; la table `castable` gagne `burst_sack`, complément d'un coup.
 
+**Complété le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md) et [ADR-150](ADR-150-aider-tous-les-autres.md)** (vague 4 du chantier des biomes) : une intention peut porter `forbids`, `innocent` et `offers`, un `damage` `perFault` et `perContract` ; une troisième cible côté ennemi, `allies`.
+
 ### Contexte
 
 Une intention ennemie était un couple `type` + `value` (`IntentType` : `attack`, `defend`, `buff`),

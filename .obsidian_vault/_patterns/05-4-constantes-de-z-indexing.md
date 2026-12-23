@@ -1,6 +1,6 @@
 ### 5.4. Constantes de Z-Indexing (`GameConstants`)
 
-**Vérifié le 2026-12-20** (`lib/game/game_constants.dart`) ; l'ordre vient de la mise en scène
+**Vérifié le 2026-12-23** (`lib/game/game_constants.dart`) ; l'ordre vient de la mise en scène
 ([ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md)).
 Il n'existe ni `priorityHero` ni `priorityEnemy` : le héros est à 0 (`CombatEntity.restPriority`), un
 ennemi à `priorityEnemyDepthBase` + son rang de profondeur (`EnemyCard.restPriority`).
@@ -10,8 +10,9 @@ ennemi à `priorityEnemyDepthBase` + son rang de profondeur (`EnemyCard.restPrio
 | `priorityBackground` | -100 | Le décor du lieu |
 | `priorityFrostVignette` | -50 | Givre aux coins de l'écran (héros gelé) : au-dessus du décor, sous les entités |
 | `priorityEnemyDepthBase` | -40 | Les ennemis, -40 + rang (`depthRanks`, A6) : le plus haut sur l'arc, le plus loin, dessous ; tous sous le héros |
+| `priorityFaultScale` | -2 | La balance des fautes ([`_patterns/05-16`](05-16-le-corps-la-balance-et-les-contrats.md)) : devant les ennemis, derrière le héros |
 | *(aucune constante)* | 0 | `HeroCard` au repos |
-| `priorityGravePit`, `priorityTollCounter` | 3 | La fosse et le compte d'une cloche ([`_patterns/05-14`](05-14-la-fosse-la-cloche-et-la-chute.md)) : au-dessus des entités, sous la barre du boss |
+| `priorityGravePit`, `priorityTollCounter`, `priorityContracts` | 3 | La fosse et le compte d'une cloche ([`_patterns/05-14`](05-14-la-fosse-la-cloche-et-la-chute.md)), les Contrats suspendus : au-dessus des entités, sous la barre du boss |
 | `priorityBossBar` | 4 | La barre d'un boss, en haut de l'écran (vague 10 — [ADR-140](../_adr/ADR-140-les-boss.md)) : au-dessus du plateau, sous le tiroir des statuts |
 | `priorityStatusDrawer` | 5 | Les statuts cachés de l'ennemi survolé (A20) : au-dessus des entités, sous la main |
 | `priorityMedallion` | 9 | Les médaillons des signatures, sous la main remontée |

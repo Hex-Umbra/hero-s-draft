@@ -78,6 +78,9 @@ sont barrées.
 >   est de la famille attaque, arrondi par carte puis multiplié par les cartes de la fosse ; le seuil
 >   `unearth`, les PV des os et l'Armure des côtes, de la famille PV ; le glas est un `damage`. Le Roi relevé
 >   sans son épée frappe à 50 % de ses coups déjà à l'échelle, au moins 1.
+> - **Ceux des Enfers** ([`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md)) : `perFault` et la
+>   dette d'un Contrat, famille attaque ; l'Armure donnée à `allies`, famille PV ; la rage,
+>   l'innocence et les gains d'un Contrat, tels qu'écrits, son soin en % des PV max. La dette ne passe pas par le pipeline.
 > - **Telle qu'écrite** : le vol de vie (un %), `steal_gold`, `summon`, `bury`, la valeur de la Faiblesse et de la
 >   Vulnérabilité, la durée du Poison et celle de la marque, `hits`, `pierce`, les chances de trait.
 >

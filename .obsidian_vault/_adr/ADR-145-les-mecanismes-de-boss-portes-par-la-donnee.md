@@ -20,6 +20,8 @@ C47, §2 ; options écartées, §6). Livrée avec [ADR-146](ADR-146-le-lieu-nomm
 
 **Complété le 2026-12-22 par [ADR-147](ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md)** (vague 3 du chantier des biomes) : les boss du Donjon ajoutent l'abri, le sac, la phase qui coupe et les pièces de décor, par le même chemin.
 
+**Complété le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)** (vague 4 du chantier des biomes) : l'ennemi tombé en pièces et l'ennemi en parties partagent `CombatState.divided`, dont `fallen` est une vue ; une faute se compte entre les morts et le déterrement ; la récompense retenue vaut aussi pour `parts`.
+
 ### Contexte
 
 Les trois boss de la Forêt se disaient avec des intentions, des phases et des petits. Ceux du Cimetière

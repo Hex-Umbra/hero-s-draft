@@ -7,7 +7,9 @@ commence, les phases sœurs, l'éclosion (`countdown`), le Festin (`devour`), `s
 l'Armure en complément d'un coup unique — : [`_rules/02-5-2`](02-5-2-les-boss.md) ; l'enterrement
 (`bury`), le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md) ;
 l'abri, le sac, `cutsIntent`, la riposte par phase et `fixed` :
-[`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md).
+[`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md) ; les têtes (`parts`), l'aide à tous les
+autres (`allies`, `has_others`), la loi et les Contrats :
+[`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md).
 
 > [!IMPORTANT]
 > **Le langage des intentions** (vague 3 du bestiaire, B1 — fusionnée dans `main` le 2026-11-30 par
@@ -84,8 +86,9 @@ l'abri, le sac, `cutsIntent`, la riposte par phase et `fixed` :
 > - **Le choix d'intention** (B166, B171, B180). Sans clé, le **cycle** ; `weight` sur toutes, le
 >   **tirage pondéré** (le Loup) ; `when` sur toutes sauf la dernière, la **condition** — la première qui
 >   tient, sinon la dernière (l'alpha). Une seule condition, `can_summon`, lue sur l'état des ennemis au
->   tirage, jamais sur celui du héros. **Une intention annoncée ne change plus.** La pastille ne porte
->   aucune marque ; **la fiche dit la règle** — « Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou
+>   tirage, jamais sur celui du héros. **Une intention annoncée ne change plus**, sauf `cutsIntent`
+>   ([`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md)) et l'aide qui n'a plus personne
+>   ([ADR-150](../_adr/ADR-150-aider-tous-les-autres.md)). La pastille ne porte aucune marque ; **la fiche dit la règle** — « Choisit au hasard : Morsures 3×2 (2 chances sur 3) ou
 >   Croc 9 (1 sur 3). », « Invoque tant qu'il a moins de deux rats ; sinon, Morsure 6. » —, chaque option
 >   à la valeur effective, nommée par sa clé `name_fr` / `name_en` si elle en porte une.
 > - **La durée d'un statut** (B167) et **l'armure d'un ennemi** (B168) changent pour tous :

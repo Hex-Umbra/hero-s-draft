@@ -9,6 +9,7 @@
        │   └→ TraitSystem.onTurnStart(runController)   (ex: Berserker)
        └→ DeckNotifier.startCombat(handSize: cardsPerTurn, maxHandSize: RunState.maxHandSize)
    La marque d'un enterrement se pose sur cette main, à la fin d'initializeCombat (ADR-145).
+   [ADR-149] Avant : un porteur de `parts` cède sa place à ses membres (opened). Après : offerContracts().
 
 1. DÉBUT TOUR JOUEUR
    └→ CombatController.startPlayerTurn()   [TurnPhaseManager]
@@ -23,9 +24,11 @@
        │   │   bornée aux PV max, rien sur un porteur à 0 PV
        │   ├→ ChargeRules.decay, puis startBearerTurn : un gel du héros « en attente » passe « actif »
        │   └→ TraitSystem.onTurnStart(runController)
+       ├→ [ADR-149] le mana des Contrats signés (GainSource.contract)
        ├→ DeckNotifier.drawCards(cardsPerTurn, maxHandSize: RunState.maxHandSize)
        │   └→ remélange à sec si la pioche se vide en cours de route
-       └→ [ADR-145] markCard() : la pioche finie, une carte au hasard si l'annonce enterre ; puis unearthCard()
+       └→ [ADR-145] markCard() : la pioche finie, une carte au hasard si l'annonce enterre ; puis unearthCard() ;
+           [ADR-149] enfin offerContracts(). Signer, signContract(), est un geste à part : aucun pas de l'étape 2
 
 2. JOUEUR JOUE UNE CARTE
    └→ CombatController.applyPlayerCardPlay(card, runCtrl, deckNotif)
@@ -51,7 +54,8 @@
            │   (EncounterSystem.boardEntrants : cinq places, six ennemis ; l'empreinte d'un invocateur, un
            │   seul chef de meute, un invoqué ni vaincu ni onEnemyKilled), chaque entrant avec son
            │   intention, puis PackRules.refresh ; [ADR-145] une chute : l'ennemi part sans mourir, ses
-           │   pièces à sa place
+           │   pièces à sa place ; [ADR-149] un membre perdu enrage les autres
+           ├→ [ADR-149] la faute, si la loi lue avant la carte interdit son type (FaultRules.counted)
            ├→ [ADR-145] unearthCard() : le compte du tour au seuil, la dernière enterrée revient
            └→ [ADR-145] _ringBells(shownTolls) : chaque cloche compte la carte, et sonne au seuil affiché avant
                elle — castEffects, un coup d'ennemi, pendant le tour du joueur
@@ -123,7 +127,8 @@
    │   ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste) ;
    │   │   [vague 5] les statuts durables des ennemis vieillissent (B167)
    │   └→ RunController.strikeOwnStatuses() : le Feu du héros (ChargeRules.resolveOwnFire — sa part seule,
-   │       sans explosion), puis son poison, sur l'Armure puis les PV, hors de takeDamage ; vrai s'il a
+   │       sans explosion), puis son poison, sur l'Armure puis les PV, hors de takeDamage ; puis
+   │       [ADR-149] strikeDebt(owedDebt) : la dette des Contrats, sur les PV seuls ; vrai si l'un a
    │       frappé : délai combatDelayAfterTicksMs
    └→ CombatController.endEnemyTurn()   (joue closeEnemyPhase si la scène ne l'a pas fait)
        ├→ [ADR-145] le relèvement des ennemis tombés dont c'est le tour (CollapseRules.withRisen)
@@ -139,7 +144,7 @@
 
 5. FIN DE COMBAT & TRANSITION DE VICTOIRE
    └→ cleanDeadEnemies() ne trouve plus ni ennemi, ni réserve, ni ennemi tombé
-       ├→ isCombatEnded = true, isVictory = true ; si un vaincu était tombé en pièces, VictoryHold retient
+       ├→ isCombatEnded = true, isVictory = true ; si un vaincu porte `collapse` ou `parts`, VictoryHold retient
        │   la récompense : l'impact, puis 1,2 s (_patterns/05-14)
        └→ onEnemiesDead callback → UI (GameScreen) délègue la gestion des récompenses à RewardController :
            ├→ RewardController.handleVictory() : calcule l'XP et l'or de façon unifiée (scaling par niveau de monstre de +10% par niveau), et résout les tirages de reliques ou de cartes selon bossRewardType — et, vague 3, la trouvaille (foundCards) d'un combat normal ou d'une élite.
