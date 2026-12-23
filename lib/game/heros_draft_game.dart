@@ -367,7 +367,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// Les autres statuts des ennemis, après la chaîne du Feu.
   final void Function() onResolveEnemyStatuses;
 
-  /// Ferme la phase ennemie ; vrai si le Feu ou le Poison du héros l'a blessé.
+  /// Ferme la phase ennemie ; vrai si le Feu ou le Poison du héros, ou la dette
+  /// de ses Contrats, l'a blessé.
   final bool Function() onCloseEnemyPhase;
   final void Function() onEndEnemyTurn;
   final void Function(String? enemyId) onSelectEnemy;

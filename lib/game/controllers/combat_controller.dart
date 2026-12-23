@@ -987,8 +987,8 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// La fermeture de la phase ennemie : les marques des ennemis, puis le Feu et
-  /// le Poison du héros ; vrai s'ils l'ont blessé, Armure comprise (biomes,
-  /// vague 3, M60).
+  /// le Poison du héros, et la dette de ses Contrats ; vrai si l'un d'eux l'a
+  /// blessé, Armure comprise (biomes, vague 3, M60 ; vague 4, F21).
   bool closeEnemyPhase() => _turnPhaseManager.closeEnemyPhase();
 
   /// Fin de la phase ennemie : sa fermeture si elle n'est pas jouée, puis roll

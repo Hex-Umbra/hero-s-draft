@@ -1021,12 +1021,13 @@ void main() {
       final sound = judge(parts(2));
       expect(sound, isEmpty, reason: sound.join(' ; '));
       expect(judge(parts(0)).single.message, contains('`rage`'));
+
+      const intents = '"intents": [{"effects": [{"type": "damage", '
+          '"value": 5, "target": "hero"}]}]';
+      expect(judge('{"baseDamage": 5, $intents}').single.field, 'maxHp');
       expect(
-        judge('{"baseDamage": 5, "intents": [{"effects": [{"type": "damage", '
-                '"value": 5, "target": "hero"}]}]}')
-            .single
-            .message,
-        contains('`maxHp` est exigé'),
+        judge('{$intents}').map((f) => f.field),
+        ['maxHp', 'baseDamage'],
       );
     });
 

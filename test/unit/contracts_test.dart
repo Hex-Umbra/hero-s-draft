@@ -490,6 +490,48 @@ void main() {
       expect(hero().currentPv, 0);
       expect(run.currentState.isDead, isTrue);
       expect(combat.currentState.isVictory, isFalse);
+
+      final dead = combat.currentState;
+      combat.endEnemyTurn();
+      combat.startPlayerTurn();
+      expect(combat.currentState.turnCount, dead.turnCount);
+      expect(combat.currentState.turnPhase, TurnPhase.enemy);
+      expect(foe().ledger, same(dead.enemies.single.ledger));
+      expect(offered(), isNull);
+      expect(hero().currentPv, 0);
+    });
+
+    /// Pose sur [id] une marque qui le tue à la fermeture de la phase.
+    void doom(String id) => combat.updateEnemyStats(
+          id,
+          foe(id).stats.addStatus(EffectResolver.createStatus('mark', 200, 1)!),
+        );
+
+    test('le porteur que sa marque tue a la fermeture n en prend aucune, un '
+        'autre encore debout', () {
+      pose([peddler(), slimeTest]);
+      combat.signContract('E0');
+      doom('E0');
+      runEnemyPhase(combat);
+      final before = hero().currentPv;
+
+      expect(combat.closeEnemyPhase(), isFalse);
+      expect(combat.currentState.enemies.single.id, 'E1');
+      expect(hero().currentPv, before);
+      expect(mights(hero()), isEmpty);
+    });
+
+    test('la victoire a la fermeture n en prend aucune', () {
+      pose([peddler()]);
+      combat.signContract('E0');
+      doom('E0');
+      runEnemyPhase(combat);
+      final before = hero().currentPv;
+
+      expect(combat.closeEnemyPhase(), isFalse);
+      expect(combat.currentState.isVictory, isTrue);
+      expect(hero().currentPv, before);
+      expect(mights(hero()), isEmpty);
     });
 
     test('le Poison qui vient de tuer ne la laisse pas prendre', () {
@@ -499,6 +541,7 @@ void main() {
       run.addStatus(EffectResolver.createStatus('poison', 3, 2)!);
       expect(combat.closeEnemyPhase(), isTrue);
       expect(hero().currentPv, 0);
+      expect(run.strikeDebt(combat.currentState.owedDebt), isFalse);
     });
 
     test('elle tombe apres le Poison, que l Armure absorbe seul', () {
@@ -569,6 +612,47 @@ void main() {
       kill();
       expect(hero().effectiveMight, 5);
       expect(combat.currentState.owedDebt, 4);
+    });
+
+    test('devore, il emporte la dette et la Puissance', () {
+      pose([peddler(), slimeTest]);
+      combat.signContract('E0');
+      combat.devour('E1', 'E0');
+      expect(combat.currentState.enemies.single.id, 'E1');
+      expect(combat.currentState.owedDebt, 0);
+      expect(mights(hero()), isEmpty);
+    });
+
+    test('tombe en pieces, le heros perd la Puissance et ne doit plus '
+        'rien', () {
+      final king = peddler({
+        ...peddlerJson(),
+        'collapse': {
+          'afterTurns': 2,
+          'share': 50,
+          'rise_fr': 'Il se relève !',
+          'rise_en': 'It rises!',
+          'defeat_fr': 'Il est vaincu',
+          'defeat_en': 'It is defeated',
+          'pieces': [
+            {
+              'enemyId': slimeTest.id,
+              'brokenShare': 25,
+              'broken_fr': 'La pièce se brise !',
+              'broken_en': 'The piece shatters!',
+            },
+          ],
+        },
+      }).withEntrants({slimeTest.id: slimeTest});
+      pose([king]);
+      combat.signContract('E0');
+      expect(hero().effectiveMight, 5);
+
+      kill();
+      expect(combat.currentState.fallen, hasLength(1));
+      expect(combat.currentState.enemies, hasLength(1));
+      expect(mights(hero()), isEmpty);
+      expect(combat.currentState.owedDebt, 0);
     });
 
     test('tombe en pieces, il perd ses Contrats et garde son rang', () {

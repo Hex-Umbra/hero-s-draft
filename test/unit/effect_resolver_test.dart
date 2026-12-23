@@ -318,8 +318,6 @@ void main() {
     });
   });
 
-  // Un seul bonus de Puissance de statut par resolution : le premier
-  // `apply_status`, tous statuts confondus (Q11, A15).
   test('une carte Statut ne se joue pas, meme gratuite et une cible '
       'choisie', () {
     final container = ProviderContainer();
@@ -345,6 +343,8 @@ void main() {
     );
   });
 
+  // Un seul bonus de Puissance de statut par resolution : le premier
+  // `apply_status`, tous statuts confondus (Q11, A15).
   group('Q11 : un seul bonus de statut par resolution', () {
     TestWidgetsFlutterBinding.ensureInitialized();
 

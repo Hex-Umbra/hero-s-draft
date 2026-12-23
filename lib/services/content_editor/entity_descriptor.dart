@@ -100,6 +100,7 @@ class EntityDescriptor {
     required this.bilingualBases,
     required this.construct,
     required this.template,
+    this.requiredUnless = const {},
     this.forbiddenKeys = const {},
     this.enumKeys = const {},
     this.enumListKeys = const {},
@@ -124,6 +125,10 @@ class EntityDescriptor {
   /// Les cles sans lesquelles l'entite n'a pas de sens. `id` n'y figure pas :
   /// il vient du triangle d'identite, pas du corps.
   final Set<String> requiredKeys;
+
+  /// Les cles exigees seulement en l'absence d'une autre : cle -> celle qui la
+  /// remplace.
+  final Map<String, String> requiredUnless;
 
   /// Les cles que le repertoire impose et qu'un fichier ne doit pas porter.
   /// Voir `EntitySource.redundantFields` : seul `id` est redeclarable.
@@ -699,11 +704,12 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     label: 'Ennemi',
     directory: 'enemies',
     folderFile: 'enemy.json',
-    // Aucune ne vaut pour tous : la pièce d'un `collapse` n'écrit pas `intents`
-    // (biomes, vague 2, C2), et le porteur de `parts` ni elle, ni `maxHp`, ni
-    // `baseDamage` (vague 4, F3). Le gabarit les offre, `EnemyData.fromJson` les
-    // exige des autres.
+    // Aucune ne vaut pour tous : le porteur de `parts` n'écrit ni `maxHp`, ni
+    // `baseDamage`, ni `intents` (biomes, vague 4, F3), et la pièce d'un
+    // `collapse` pas `intents` (vague 2, C2). Le gabarit offre ces dernières,
+    // `EnemyData.fromJson` les exige des autres.
     requiredKeys: const {},
+    requiredUnless: const {'maxHp': 'parts', 'baseDamage': 'parts'},
     // Un ennemi n'a **pas** de description : seulement un nom.
     bilingualBases: const ['name'],
     construct: EnemyData.fromJson,

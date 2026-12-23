@@ -536,6 +536,26 @@ void main() {
       expect(end['peakRaw'], 0);
     });
 
+    test('le Poison qui tue ne laisse aucune dette se noter apres lui', () {
+      enterCombatNode();
+      run.updateHeroStats((s) => s.copyWith(currentPv: 6));
+      final peddler = EnemyData.fromJson({...peddlerJson(), 'tier': 1});
+      combat.initializeCombat(1, MapNodeType.combat, [peddler]);
+      combat.signContract(combat.currentState.enemies.single.id);
+      run.addStatus(EffectResolver.createStatus('poison', 20, 2)!);
+
+      combat.startEnemyTurn();
+      combat.closeEnemyPhase();
+
+      expect(combat.currentState.owedDebt, 4);
+      expect(
+        ofType('turn_end').last['other'],
+        {'raw': 20, 'dealt': 6, 'absorbed': 0},
+      );
+      expect(ofType('turn_end').last['ownStatusRaw'], 20);
+      expect(ofType('combat_end').single['hpLost'], 6);
+    });
+
     test('les PV payes pour une carte se notent a part', () {
       enterCombatNode();
       combat.initializeCombat(1, MapNodeType.combat, [goblin]);
