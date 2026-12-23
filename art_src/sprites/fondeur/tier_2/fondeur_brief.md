@@ -1,6 +1,6 @@
 # Brief — Le Fondeur (fondeur, tier 2)
 
-**État :** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 642630 du tour 1, la peau en gris cendre par le code, à `H5` : `fondeur.aseprite` à 216 × 256, la créature 208 × 240. Pas encore dans `assets/` : la vague 4 l'intègre. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 642630 du tour 1, la peau en gris cendre par le code, à `H5` : `fondeur.aseprite` à 216 × 256, la créature 208 × 240. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
 
 ## 1. Identité
 

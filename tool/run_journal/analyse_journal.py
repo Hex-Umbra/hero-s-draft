@@ -182,7 +182,7 @@ class Combat:
 
 def _brut_de_phase(tour: dict) -> int:
     """Les dégâts bruts subis pendant une phase ennemie : coups des ennemis et
-    dégâts sans auteur, moins le Feu et le Poison du héros (`ownStatusRaw`,
+    dégâts sans auteur, moins le Feu, le Poison et la dette du héros (`ownStatusRaw`,
     depuis la 0.7.3) : la même somme que le pic du jeu."""
     total = sum(a.get("raw") or 0 for a in tour.get("actors", []) if a.get("actor") != "hero")
     autre = (tour.get("other") or {}).get("raw") or 0

@@ -15,11 +15,17 @@ class GameConstants {
   /// rang 0 au plus loin ; sous le héros, à 0.
   static const int priorityEnemyDepthBase = -40;
 
+  /// La balance des fautes (biomes, vague 4, F26) : devant les ennemis, derrière
+  /// le héros et ses ornements.
+  static const int priorityFaultScale = -2;
+
   /// Le sac crevé : au sol devant les ennemis, derrière le héros.
   static const int priorityBurstSack = -1;
   /// La fosse (biomes, vague 2, C30) : au-dessus des entités, sous la barre du
   /// boss.
   static const int priorityGravePit = 3;
+  /// Les Contrats signés (vague 4, F29), de même.
+  static const int priorityContracts = 3;
   /// Le compte d'une cloche, de même : sous les cartes et les fiches.
   static const int priorityTollCounter = 3;
   /// Les statuts cachés d'un ennemi survolé (A20) : au-dessus des entités, sous la main.

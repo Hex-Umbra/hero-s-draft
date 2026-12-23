@@ -280,7 +280,8 @@ class EncounterSystem {
   /// un lieu sans boss ; ailleurs, un nombre de places, puis un tier et un
   /// ennemi par place ([TierRules.drawOne], M19), et à l'élite un champion parmi
   /// ceux qui entrent sur le plateau, assis à l'indice ⌊n/2⌋ des n entrants
-  /// (B11).
+  /// (B11). Un porteur de `parts`, que ses membres remplacent, ne l'est jamais
+  /// (biomes, vague 4, F4) : sans autre entrant, l'élite n'en a pas.
   static Encounter compose({
     required EncounterRulesData rules,
     required List<EnemyData> pool,
@@ -336,7 +337,12 @@ class EncounterSystem {
 
     final entrants =
         isElite ? _entrantsOf([for (final next in drawn) next.enemy]) : 0;
-    final champion = entrants > 0 ? rng.nextInt(entrants) : null;
+    final eligible = [
+      for (var i = 0; i < entrants; i++)
+        if (drawn[i].enemy.parts == null) i,
+    ];
+    final champion =
+        eligible.isEmpty ? null : eligible[rng.nextInt(eligible.length)];
     final scaled = scale(
       rules,
       drawn,
@@ -366,8 +372,16 @@ class EncounterSystem {
   static const int boardEnemies = 6;
 
   /// L'empreinte d'un ennemi à la composition (spec §5.4, A18) : sa place,
-  /// plus celle des invoqués qu'il appellera, et autant d'ennemis.
+  /// plus celle des invoqués qu'il appellera, et autant d'ennemis ; celle de ses
+  /// membres pour un porteur de `parts`, qui leur laisse la sienne (biomes,
+  /// vague 4, F4).
   static ({double places, int enemies}) footprint(EnemyData data) {
+    if (data.parts != null) {
+      return (
+        places: data.members.fold(0, (sum, member) => sum + member.place),
+        enemies: data.members.length,
+      );
+    }
     final link = data.summon;
     return link == null
         ? (places: data.place, enemies: 1)

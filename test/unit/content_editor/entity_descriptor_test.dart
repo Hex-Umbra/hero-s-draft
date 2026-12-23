@@ -564,7 +564,7 @@ void main() {
       'devour',
       'burst_sack',
     ]);
-    expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally']);
+    expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally', 'allies']);
     expect(enumKeys['intents[].effects[].statusId'], [
       'might',
       'poison',
@@ -596,6 +596,8 @@ void main() {
       'when',
       'skipUnless',
       'needs',
+      'forbids',
+      'innocent.statusId',
     ]) {
       expect(enumKeys['phases[].intents[].$suffix'],
           enumKeys['intents[].$suffix'],
@@ -609,8 +611,11 @@ void main() {
   test('les cles d un boss : le saut d un pas, le besoin d un coup, les phases '
       'soeurs et l ouverture, qui ne se tire ni ne se saute', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
-    expect(enumKeys['intents[].skipUnless'], ['can_summon']);
+    expect(enumKeys['intents[].skipUnless'], ['can_summon', 'has_others']);
     expect(enumKeys['intents[].needs'], ['armor']);
+    expect(enumKeys['intents[].forbids'], ['attack', 'skill']);
+    expect(enumKeys['intents[].innocent.statusId'],
+        ['poison', 'weakness', 'vulnerable']);
     expect(enumKeys['phases[].when'], ['has_minion', 'no_minion']);
     for (final key in const ['facing', 'phases[].facing']) {
       expect(enumKeys[key], ['left', 'right', 'front'], reason: key);
@@ -623,6 +628,8 @@ void main() {
       'effects[].statusId',
       'effects[].select.rule',
       'needs',
+      'forbids',
+      'innocent.statusId',
     ]) {
       expect(enumKeys['phases[].opening[].$suffix'],
           enumKeys['intents[].$suffix'],
@@ -640,7 +647,9 @@ void main() {
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
     expect(enumKeys['traits[].type'],
-        ['dodge', 'riposte', 'pack', 'unearth', 'toll', 'sack']);
+        ['dodge', 'riposte', 'pack', 'unearth', 'toll', 'sack', 'contracts']);
+    expect(enumKeys['traits[].list[].hero.type'], ['might', 'mana', 'heal']);
+    expect(enumKeys['traits[].list[].bearer.type'], ['might', 'hits', 'heal']);
     expect(enumKeys['traits[].effects[].type'], ['apply_status', 'damage']);
     expect(enumKeys['traits[].effects[].target'], ['hero']);
     expect(enumKeys['traits[].effects[].statusId'],

@@ -13,11 +13,16 @@ import '../widgets/ornament_paint.dart';
 /// sa taille, se tient [hold] secondes, puis s'efface. Son haut est à [top], en
 /// part de la hauteur de l'écran. Sur un écran plus étroit que la page du
 /// combat, il se réduit s'il est trop long, et s'arrête au-dessus de l'Armure
-/// et des PV du héros.
+/// et des PV du héros. [clearsBanner] vrai, il reste au-dessus du bandeau d'un
+/// changement de tour.
 class BoardShout extends PositionComponent
     with HasGameReference<HerosDraftGame> {
-  BoardShout(String text, {required this.top, this.hold = 1.2})
-      : _label = OutlinedLabel(
+  BoardShout(
+    String text, {
+    required this.top,
+    this.hold = 1.2,
+    this.clearsBanner = false,
+  })  : _label = OutlinedLabel(
           text,
           fontSize: _fontSize,
           color: _color,
@@ -42,6 +47,7 @@ class BoardShout extends PositionComponent
 
   final double top;
   final double hold;
+  final bool clearsBanner;
   final OutlinedLabel _label;
   double _age = 0;
 
@@ -65,6 +71,9 @@ class BoardShout extends PositionComponent
     if (game.heroCard case final hero?
         when game.size.x < game.size.y * _pageRatio) {
       middle = min(middle, hero.restPileTop - half);
+    }
+    if (clearsBanner) {
+      middle = min(middle, (game.size.y - phaseBannerHeight) / 2 - half);
     }
     position = Vector2(game.size.x / 2, middle);
     scale = Vector2.all(unit * (1.5 - 0.5 * _pop));

@@ -1,0 +1,40 @@
+{
+  "id": "diablotin",
+  "name_en": "Imp",
+  "name_fr": "Diablotin",
+  "maxHp": 22,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/diablotin/sprite.png",
+  "shadowPath": "assets/data/enemies/diablotin/sprite_shadow.png",
+  "tier": 1,
+  "locations": ["hell"],
+  "critChance": 5,
+  "intents": [
+    {
+      "name_fr": "Encouragement",
+      "name_en": "Goading",
+      "when": "has_target",
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "might",
+          "value": 1,
+          "duration": 99,
+          "target": "ally",
+          "select": { "rule": "strongest" }
+        }
+      ]
+    },
+    {
+      "name_fr": "Griffe",
+      "name_en": "Claw",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

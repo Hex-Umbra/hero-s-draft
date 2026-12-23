@@ -19,6 +19,7 @@ import 'package:roguelike_card_game/models/map_node.dart';
 import 'package:roguelike_card_game/models/status_effect.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
+import '../contracts_fixtures.dart';
 import '../enemy_phase_helper.dart';
 import '../intent_fixtures.dart';
 import '../shipped_data.dart';
@@ -511,6 +512,48 @@ void main() {
       expect(end['hpLost'], 6);
       expect(end['enemyRaw'], 20);
       expect(end['peakRaw'], 0);
+    });
+
+    test('la dette des Contrats se note comme le Poison, hors du pic, mortelle '
+        'comprise (biomes, vague 4, F21)', () {
+      enterCombatNode();
+      run.updateHeroStats((s) => s.copyWith(currentPv: 3, armure: 50));
+      final peddler = EnemyData.fromJson({...peddlerJson(), 'tier': 1});
+      combat.initializeCombat(1, MapNodeType.combat, [peddler]);
+      combat.signContract(combat.currentState.enemies.single.id);
+
+      combat.startEnemyTurn();
+      combat.closeEnemyPhase();
+
+      expect(
+        ofType('turn_end').last['other'],
+        {'raw': 4, 'dealt': 3, 'absorbed': 0},
+      );
+      expect(ofType('turn_end').last['ownStatusRaw'], 4);
+      final end = ofType('combat_end').single;
+      expect(end['outcome'], 'defeat');
+      expect(end['hpLost'], 3);
+      expect(end['peakRaw'], 0);
+    });
+
+    test('le Poison qui tue ne laisse aucune dette se noter apres lui', () {
+      enterCombatNode();
+      run.updateHeroStats((s) => s.copyWith(currentPv: 6));
+      final peddler = EnemyData.fromJson({...peddlerJson(), 'tier': 1});
+      combat.initializeCombat(1, MapNodeType.combat, [peddler]);
+      combat.signContract(combat.currentState.enemies.single.id);
+      run.addStatus(EffectResolver.createStatus('poison', 20, 2)!);
+
+      combat.startEnemyTurn();
+      combat.closeEnemyPhase();
+
+      expect(combat.currentState.owedDebt, 4);
+      expect(
+        ofType('turn_end').last['other'],
+        {'raw': 20, 'dealt': 6, 'absorbed': 0},
+      );
+      expect(ofType('turn_end').last['ownStatusRaw'], 20);
+      expect(ofType('combat_end').single['hpLost'], 6);
     });
 
     test('les PV payes pour une carte se notent a part', () {

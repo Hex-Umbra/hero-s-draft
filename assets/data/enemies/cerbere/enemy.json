@@ -1,0 +1,19 @@
+{
+  "id": "cerbere",
+  "name_en": "Cerberus",
+  "name_fr": "Cerbère",
+  "boss": "hell",
+  "spritePath": "assets/data/enemies/cerbere/sprite.png",
+  "shadowPath": "assets/data/enemies/cerbere/sprite_shadow.png",
+  "headPath": "assets/data/enemies/cerbere/head.png",
+  "parts": {
+    "members": [
+      "cerbere_mordeuse",
+      "cerbere_veilleuse",
+      "cerbere_hurleuse"
+    ],
+    "rage": 2,
+    "shout_fr": "Les têtes enragent !",
+    "shout_en": "The heads rage!"
+  }
+}

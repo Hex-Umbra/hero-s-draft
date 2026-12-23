@@ -46,7 +46,11 @@ sont des `summonedOnly` sans `intents` — les seuls ennemis à pouvoir les omet
 ([ADR-147](../_adr/ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md)) : `facing`, le sens
 du dessin, et `pieces`, des images à part que la donnée nomme
 ([`_patterns/05-15`](../_patterns/05-15-le-regard-et-les-pieces-d-un-ennemi.md)) ; `cutsIntent` d'une phase ;
-`shelter` d'une intention.
+`shelter` d'une intention. **Depuis les Enfers**
+([ADR-149](../_adr/ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)) : `parts`,
+dont le porteur n'écrit rien de son combat et dont les membres sont des `summonedOnly` complets, leurs images
+au cadre de la sienne ; `forbids`, `innocent` et `offers` d'une intention ; le trait `contracts`, qui nomme
+trois images par Contrat.
 
 > [!NOTE]
 > **Les lieux** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : `location.json` porte `name_fr` et

@@ -337,7 +337,7 @@ class DebugActions {
       combat.currentState.copyWith(
         enemies: const [],
         pendingEnemies: const [],
-        fallen: const [],
+        divided: const [],
         isCombatEnded: true,
         isVictory: true,
       ),
@@ -358,14 +358,13 @@ class DebugActions {
   /// Fait entrer un ennemi de [data] sur le plateau, intention tiree, a
   /// l'echelle d'un ennemi seul au noeud courant : la force de son tier
   /// effectif (biomes, L24), sans champion, et toute la recompense du noeud
-  /// (C17). Rien hors d'un combat en cours, ni au-dela de [maxEnemiesOnBoard].
+  /// (C17). Un porteur de `parts` entre par ses membres (vague 4, F4). Rien hors
+  /// d'un combat en cours, ni au-dela de [maxEnemiesOnBoard].
   static void spawnEnemy(RefReader read, EnemyData data) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
     final state = combat.currentState;
-    if (state.isCombatEnded || state.enemies.length >= maxEnemiesOnBoard) {
-      return;
-    }
+    if (state.isCombatEnded) return;
     final node = state.scale;
     final rules = read(encounterRulesProvider);
     final alone = EncounterSystem.alone(
@@ -380,13 +379,18 @@ class DebugActions {
       families: rules.families,
       isElite: node.isElite,
     );
+    final (enemies: entrants, :bearers) = CombatController.opened([enemy]);
     // Il tire sur le plateau où il arrive, lui compris (A27).
-    final arrival = [...state.enemies, enemy];
+    final arrival = [...state.enemies, ...entrants];
+    if (arrival.length > maxEnemiesOnBoard) return;
     combat.updateState(
       state.copyWith(
-        enemies: PackRules.refresh(
-          [...state.enemies, combat.rollIntent(enemy, board: arrival)],
-        ),
+        enemies: PackRules.refresh([
+          ...state.enemies,
+          for (final entrant in entrants)
+            combat.rollIntent(entrant, board: arrival),
+        ]),
+        divided: [...state.divided, ...bearers],
       ),
     );
   }

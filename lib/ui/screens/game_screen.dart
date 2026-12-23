@@ -91,7 +91,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   /// Le détail d'une signature à poser à côté de son médaillon, ou nul.
   SignatureDetailRequest? _signatureDetail;
 
-  /// L'attente de la récompense derrière le cri d'un ennemi à `collapse` (C47).
+  /// L'attente de la récompense derrière la fin d'un ennemi à `collapse` (C47)
+  /// ou à `parts` (biomes, vague 4).
   late final VictoryHold _victoryHold = VictoryHold(
     isCardInFlight: () => _game.isCardAnimating,
     isOnScreen: () => mounted && (ModalRoute.of(context)?.isActive ?? true),
@@ -105,13 +106,15 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 
   /// Le combat est gagné : la récompense s'ouvre aussitôt, sauf derrière un
-  /// ennemi tombé en pièces, dont le cri se lit d'abord (C47).
+  /// ennemi tombé en pièces, dont le cri se lit d'abord (C47), ou fait de
+  /// parties, dont la dernière tombe d'abord.
   void _onCombatWon() {
-    final fellApart = ref
+    final hasLongEnd = ref
         .read(combatProvider)
         .defeatedEnemies
-        .any((enemy) => enemy.data.collapse != null);
-    if (fellApart) {
+        .any((enemy) =>
+            enemy.data.collapse != null || enemy.data.parts != null);
+    if (hasLongEnd) {
       _victoryHold.won();
     } else {
       _handleCombatVictory();
@@ -355,18 +358,25 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           phase == TurnPhase.player ? l10n.playerTurn : l10n.enemyTurn,
         );
       },
+      // Différés, comme la fiche plus bas : le survol d'une carte change aussi
+      // pendant un `build`.
       onShowTooltip: (title, description, cardType, anchor) {
-        setState(() {
-          _tooltipTitle = title;
-          _tooltipDescription = description;
-          _tooltipCardType = cardType;
-          _tooltipAnchor = anchor;
-          _showTooltip = true;
+        if (!mounted) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted) return;
+          setState(() {
+            _tooltipTitle = title;
+            _tooltipDescription = description;
+            _tooltipCardType = cardType;
+            _tooltipAnchor = anchor;
+            _showTooltip = true;
+          });
         });
       },
       onHideTooltip: () {
-        setState(() {
-          _showTooltip = false;
+        if (!mounted) return;
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) setState(() => _showTooltip = false);
         });
       },
       onPlayCard: (card, target) {
@@ -394,6 +404,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         _refreshManaWarnings(previousMana);
 
         return true;
+      },
+      onSignContract: (bearerId) {
+        final previousMana = ref.read(runProvider).heroStats.currentMana;
+        final healed =
+            ref.read(combatProvider.notifier).signContract(bearerId);
+        if (healed != null) _refreshManaWarnings(previousMana);
+        return healed;
       },
       onResolveEnemyIntent: (enemyId) {
         ref

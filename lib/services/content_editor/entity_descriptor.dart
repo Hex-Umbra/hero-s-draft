@@ -5,6 +5,7 @@ import 'package:meta/meta.dart';
 import '../../models/data/card_data.dart';
 import '../../models/data/card_delta.dart';
 import '../../models/data/charge_data.dart';
+import '../../models/data/contract_data.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/data/enemy_phase_data.dart';
 import '../../models/data/enemy_piece.dart';
@@ -99,6 +100,7 @@ class EntityDescriptor {
     required this.bilingualBases,
     required this.construct,
     required this.template,
+    this.requiredUnless = const {},
     this.forbiddenKeys = const {},
     this.enumKeys = const {},
     this.enumListKeys = const {},
@@ -123,6 +125,10 @@ class EntityDescriptor {
   /// Les cles sans lesquelles l'entite n'a pas de sens. `id` n'y figure pas :
   /// il vient du triangle d'identite, pas du corps.
   final Set<String> requiredKeys;
+
+  /// Les cles exigees seulement en l'absence d'une autre : cle -> celle qui la
+  /// remplace.
+  final Map<String, String> requiredUnless;
 
   /// Les cles que le repertoire impose et qu'un fichier ne doit pas porter.
   /// Voir `EntitySource.redundantFields` : seul `id` est redeclarable.
@@ -698,9 +704,12 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     label: 'Ennemi',
     directory: 'enemies',
     folderFile: 'enemy.json',
-    // Ni `intents`, que la pièce d'un `collapse` n'écrit pas (biomes, vague 2,
-    // C2) : le gabarit l'offre, `EnemyData.fromJson` l'exige des autres.
-    requiredKeys: const {'maxHp', 'baseDamage'},
+    // Aucune ne vaut pour tous : le porteur de `parts` n'écrit ni `maxHp`, ni
+    // `baseDamage`, ni `intents` (biomes, vague 4, F3), et la pièce d'un
+    // `collapse` pas `intents` (vague 2, C2). Le gabarit offre ces dernières,
+    // `EnemyData.fromJson` les exige des autres.
+    requiredKeys: const {},
+    requiredUnless: const {'maxHp': 'parts', 'baseDamage': 'parts'},
     // Un ennemi n'a **pas** de description : seulement un nom.
     bilingualBases: const ['name'],
     construct: EnemyData.fromJson,
@@ -744,14 +753,20 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
         ],
         // Ce dont un coup a besoin pour partir (A28).
         '$list.needs': [for (final need in IntentNeed.values) need.key],
+        // La loi d'une intention, et l'altération de l'innocence (biomes, vague
+        // 4, F10, F14).
+        '$list.forbids': _names(EnemyIntent.forbiddable),
+        '$list.innocent.statusId': [...EnemyEffect.timedAfflictions],
       },
       // La condition d'une intention choisie, écrite par sa clé, et celle du
       // pas qu'un cycle saute (A22) ; une ouverture n'en porte pas.
       for (final prefix in const ['', 'phases[].']) ...{
         '${prefix}intents[].when': [
-          for (final condition in IntentCondition.values) condition.key,
+          for (final condition in IntentCondition.choosing) condition.key,
         ],
-        '${prefix}intents[].skipUnless': [IntentCondition.canSummon.key],
+        '${prefix}intents[].skipUnless': [
+          for (final condition in IntentCondition.skipping) condition.key,
+        ],
       },
       // Ce qui choisit entre deux phases soeurs (A16).
       'phases[].when': [
@@ -772,6 +787,9 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'traits[].effects[].statusId': [
         ...{for (final row in RiposteTrait.castable) ...?row.statusIds},
       ],
+      // Ce qu'un Contrat donne au héros, puis au porteur (biomes, vague 4, F15).
+      'traits[].list[].hero.type': _names(ContractGainKind.ofHero),
+      'traits[].list[].bearer.type': _names(ContractGainKind.ofBearer),
     },
     // `locations` vient du gabarit, pas de `requiredKeys` : un boss n'en a pas,
     // et un ennemi ordinaire sans elle ferait échouer le chargement suivant.

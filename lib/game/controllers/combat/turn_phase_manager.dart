@@ -13,8 +13,11 @@ import '../run_journal_controller.dart';
 import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
 import '../../systems/collapse_rules.dart';
+import '../../systems/contract_rules.dart';
+import '../../systems/fault_rules.dart';
 import '../../systems/mark_rules.dart';
 import '../../systems/pack_rules.dart';
+import '../../systems/stat_gains.dart';
 import '../../services/enemy_effects/enemy_effect_resolver.dart';
 import '../../../services/audio/audio_providers.dart';
 import '../../../services/game_data_service.dart';
@@ -48,9 +51,10 @@ class TurnPhaseManager {
   }
 
   /// Ouvre un tour joueur : mana, armure, reliques `startOfTurn`, statuts,
-  /// cooldowns et passifs, puis pioche ; enfin la marque du porteur de la fosse,
-  /// et le déterrement si l'ouverture a déjà fait le compte (biomes, vague 2,
-  /// C4, C11) : la carte déterrée n'est donc jamais marquée.
+  /// cooldowns et passifs, le mana de ses Contrats (biomes, vague 4, F18), puis
+  /// pioche ; enfin la marque du porteur de la fosse, et le déterrement si
+  /// l'ouverture a déjà fait le compte (vague 2, C4, C11) : la carte déterrée
+  /// n'est donc jamais marquée ; puis les Contrats se tendent (vague 4, F17).
   ///
   /// L'ordre est celui d'avant P-02 et doit le rester : inverser les deux
   /// appels décalerait toute relique `startOfTurn` d'un tour.
@@ -62,12 +66,19 @@ class TurnPhaseManager {
     final runController = ref.read(runProvider.notifier);
 
     runController.startTurn();
+    final mana = ContractRules.manaPerTurn(controller.currentState.enemies);
+    if (mana > 0) {
+      runController.grant(
+        StatGain(GainResource.mana, mana, GainSource.contract),
+      );
+    }
     ref.read(deckProvider.notifier).drawCards(
           runController.currentState.cardsPerTurn,
           maxHandSize: runController.currentState.maxHandSize,
         );
     controller.markCard();
     controller.unearthCard();
+    controller.offerContracts();
   }
 
   /// Une fermeture de phase chez tous les porteurs, héros et ennemis (spec
@@ -242,7 +253,8 @@ class TurnPhaseManager {
   /// La fermeture de la phase ennemie, dans la phase, après toutes les actions
   /// (biomes, vague 3, M60, M68) : les marques des ennemis, la fermeture des
   /// charges (spec P-53, A9), puis le Feu et le Poison du héros, sur l'Armure qui
-  /// lui reste. Rend vrai s'il en a perdu de l'Armure ou des PV : la scène laisse
+  /// lui reste, et enfin la dette de ses Contrats, sur ses PV seuls (vague 4,
+  /// F21). Rend vrai s'il en a perdu de l'Armure ou des PV : la scène laisse
   /// alors un temps avant [endEnemyTurn]. Une fois par phase ; sans effet hors
   /// d'elle ou sur un combat fini. Une marque qui le finit n'inflige rien au
   /// héros.
@@ -257,18 +269,22 @@ class TurnPhaseManager {
       return false;
     }
     final run = ref.read(runProvider.notifier);
-    controller.updateState(
-      controller.currentState.copyWith(
-        phaseClosing: PhaseClosing(
-          poisoned:
-              run.currentState.heroStats.statuses.any((s) => s.id == 'poison'),
-        ),
-      ),
-    );
+    final poisoned =
+        run.currentState.heroStats.statuses.any((s) => s.id == 'poison');
+    void write({int debt = 0}) => controller.updateState(
+          controller.currentState.copyWith(
+            phaseClosing: PhaseClosing(poisoned: poisoned, debt: debt),
+          ),
+        );
+    write();
     _strikeEnemyMarks();
     if (controller.isCombatOver) return false;
     _closePhase(endsPlayerTurn: false);
-    return run.strikeOwnStatuses();
+    final hurt = run.strikeOwnStatuses();
+    final before = run.currentState.heroStats.currentPv;
+    if (!run.strikeDebt(controller.currentState.owedDebt)) return hurt;
+    write(debt: before - run.currentState.heroStats.currentPv);
+    return true;
   }
 
   /// Fin de la phase ennemie : sa fermeture si la scène ne l'a pas jouée
@@ -299,7 +315,12 @@ class TurnPhaseManager {
         CollapseRules.covered(CombatController.hatched(enemy))
             .copyWith(bell: enemy.bell.resumed()),
     ];
-    if (rising.isNotEmpty) board = PackRules.refresh(board);
+    if (rising.isNotEmpty) {
+      board = PackRules.refresh(board);
+      controller.endContractsOf([
+        for (final fallen in rising) ...fallen.pieces.keys,
+      ]);
+    }
     controller.updateState(
       current.copyWith(
         enemies: [
@@ -310,9 +331,9 @@ class TurnPhaseManager {
             else
               enemy,
         ],
-        fallen: [
-          for (final fallen in current.fallen)
-            if (!rising.contains(fallen)) fallen,
+        divided: [
+          for (final divided in current.divided)
+            if (!rising.contains(divided)) divided,
         ],
         clearSelectedEnemy:
             !board.any((enemy) => enemy.id == current.selectedEnemyId),
@@ -328,8 +349,13 @@ class TurnPhaseManager {
   /// vague 3, A1) ; un ennemi gelé ne résout rien et dépense son gel, qu'il
   /// ait une intention ou non (spec P-53, A13). Un coup annulé ne résout rien
   /// non plus : le pas, avancé à l'annonce, ne revient pas (bestiaire, vague
-  /// 10, A28). Un ennemi qui éclôt compte ici le tour qu'il joue : gelé ou
-  /// annulé, aucun (A12).
+  /// 10, A28), et ses fautes restent pour le coup suivant (biomes, vague 4,
+  /// F13). Un ennemi qui éclôt compte ici le tour qu'il joue : gelé ou annulé,
+  /// aucun (A12). Son intention jouée, le compte des fautes se juge
+  /// ([FaultRules.judged]) sur l'intention écrite : un élan montre le prix du
+  /// coup qui le suit et ne le pèse pas. Rien si elle vient de tuer le héros.
+  /// Puis il signe le Contrat qu'il tendait et que le héros a laissé (vague 4,
+  /// F19) ; un coup annulé ne l'en empêche pas, le gel éteint l'offre.
   void resolveEnemyIntent(String enemyId) {
     final index =
         controller.currentState.enemies.indexWhere((e) => e.id == enemyId);
@@ -338,13 +364,20 @@ class TurnPhaseManager {
 
     if (enemy.skipsAction) {
       controller.updateEnemy(
-        enemy.copyWith(stats: ChargeRules.consumeSkip(enemy.stats)),
+        ContractRules.lapsed(
+          enemy.copyWith(stats: ChargeRules.consumeSkip(enemy.stats)),
+        ),
       );
       return;
     }
 
     final intent = enemy.effectiveIntent;
-    if (intent == null || enemy.isCancelled) return;
+    if (intent == null) return;
+    if (enemy.isCancelled) {
+      final signed = ContractRules.signedByBearer(enemy);
+      if (!identical(signed, enemy)) controller.updateEnemy(signed);
+      return;
+    }
     if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).enemyActs(enemyId);
     }
@@ -355,6 +388,16 @@ class TurnPhaseManager {
     }
 
     castEffects(enemy.id, intent.effects);
+    if (controller.isCombatOver) return;
+    // Relu après le coup : ce qu'il a pu changer sur lui reste.
+    final struck = controller.currentState.enemies
+        .where((e) => e.id == enemyId)
+        .firstOrNull;
+    if (struck == null) return;
+    final settled = ContractRules.signedByBearer(
+      FaultRules.judged(struck, enemy.currentIntent!),
+    );
+    if (!identical(settled, struck)) controller.updateEnemy(settled);
   }
 
   /// L'ennemi [casterId] lance [effects], déjà effectifs, par l'interprète côté

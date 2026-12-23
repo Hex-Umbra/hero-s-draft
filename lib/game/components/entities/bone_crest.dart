@@ -14,7 +14,7 @@ import 'enemy_crest.dart';
 class BoneCrest extends Crest {
   BoneCrest({required String name})
       : _name = _nameLabel(name),
-        super(CombatHealthBar.bone(), priority: 1) {
+        super(CombatHealthBar.slim(), priority: 1) {
     _compose();
   }
 

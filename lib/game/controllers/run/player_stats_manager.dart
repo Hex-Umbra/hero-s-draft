@@ -257,6 +257,23 @@ class PlayerStatsManager {
     );
   }
 
+  /// Retire tout statut dont la source est dans [sourceIds] ; sans aucun, rien
+  /// ne s'écrit.
+  void removeStatusesFrom(Set<String> sourceIds) {
+    final stats = controller.currentState.heroStats;
+    if (!stats.statuses.any((s) => sourceIds.contains(s.sourceId))) return;
+    controller.updateState(
+      controller.currentState.copyWith(
+        heroStats: stats.copyWith(
+          statuses: [
+            for (final s in stats.statuses)
+              if (!sourceIds.contains(s.sourceId)) s,
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Déclenche les effets des reliques pour un trigger donné
   void applyRelics(RelicTrigger trigger) {
     final relics = ref.read(inventoryProvider).relics;

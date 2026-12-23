@@ -58,6 +58,26 @@ void main() {
     }
   });
 
+  test('les teintes sont celles de la matiere, prises sur toute sa hauteur, '
+      'opaques ; une image vide n en a pas', () {
+    final bytes = Uint8List(20 * 20 * 4);
+    for (final (x, y) in _block(5, 14, 2, 17)) {
+      final color = y < 10 ? const [200, 10, 20, 255] : const [30, 40, 220, 255];
+      bytes.setAll((y * 20 + x) * 4, color);
+    }
+    final metrics = SpriteMetrics.fromRgba(bytes, 20, 20);
+
+    expect(metrics.tints.toSet(), {
+      const Color(0xFFC80A14),
+      const Color(0xFF1E28DC),
+    });
+    expect(metrics.mirrored.tints, metrics.tints);
+    expect(
+      SpriteMetrics.fromRgba(_rgba(10, 10, const []), 10, 10).tints,
+      isEmpty,
+    );
+  });
+
   test('une hampe d un pixel se touche a 4 pixels et pas a 5', () {
     final metrics = SpriteMetrics.fromRgba(
         _rgba(30, 30, _block(10, 10, 2, 20)), 30, 30);

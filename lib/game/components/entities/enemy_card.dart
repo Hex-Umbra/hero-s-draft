@@ -5,6 +5,7 @@ import 'package:flame/effects.dart';
 import 'package:flame/events.dart';
 import 'package:flame/extensions.dart';
 import 'package:flutter/animation.dart' show Curve, Curves;
+import 'package:meta/meta.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
@@ -14,6 +15,7 @@ import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../services/audio/game_moment.dart';
 import '../../game_constants.dart';
+import '../../systems/arc_layout.dart';
 import '../../systems/armor_veil.dart';
 import '../../systems/board_unit.dart';
 import '../../systems/cancel_rules.dart';
@@ -86,13 +88,32 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   TollCounter? _tollCounter;
 
   /// Ce que l'arc garde au-dessus de sa couronne, en px réf.
-  double get arcStack => EnemyStackLayout.stackFor(markPixels);
+  double get arcStack =>
+      EnemyStackLayout.stackFor(markPixels) + (data.bearsLaw ? lawRoom : 0);
 
   /// Vrai pour un ennemi qui naît en se relevant de sa chute.
   bool isRising = false;
 
   /// Vrai pour un boss, que l'arc garde au centre.
   bool get holdsCenter => false;
+
+  /// Vrai si l'arc le place ; un os et une partie suivent leur porteur.
+  bool get isOnArc => true;
+
+  /// Les rangs de profondeur qu'il occupe à partir du sien.
+  int get depthSlots => 1;
+
+  /// Son emprise sur l'arc s'il regardait vers [gaze].
+  ArcEntity arcEntity(SpriteFacing gaze) {
+    final metrics = metricsLooking(gaze);
+    return ArcEntity(
+      left: metrics.left.toDouble(),
+      right: metrics.right.toDouble(),
+      height: metrics.height.toDouble(),
+      stack: arcStack,
+      scale: growth,
+    );
+  }
 
   @override
   bool get isPlayer => false;
@@ -227,7 +248,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   double get restScale => game.boardUnit.s * game.boardK * _growth;
 
   @override
-  double get pileHeight => stackLayout.stack;
+  double get pileHeight =>
+      stackLayout.stack + (instance.forbiddenType == null ? 0 : lawRoom);
 
   @override
   List<Rect> get ornamentRects =>
@@ -365,8 +387,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   }
 
   /// Crée ce que l'ennemi montre de son état et le pose à sa place : ici, sa
-  /// pile, sur sa couronne.
-  Crest mountCrest() {
+  /// pile, sur sa couronne. Nul s'il ne montre rien.
+  Crest? mountCrest() {
     final crest = EnemyCrest(
       layout: stackLayout,
       mark: Sprite(game.images.fromCache(markPath!)),
@@ -448,7 +470,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
           if (piece.layer == PieceLayer.front) _visibleRectOf(piece),
       ];
 
-  /// Relit les pastilles de l'intention montrée.
+  /// Relit les pastilles de l'intention montrée, et sa loi.
   void refreshIntent() {
     final crest = _crest;
     if (crest == null) return;
@@ -465,6 +487,10 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       pips,
       hoverColor: IntentPips.frameColorOf(instance, pips),
     );
+    crest.law = switch (instance.forbiddenType) {
+      null => null,
+      final type => IntentTexts.law(l10n, type),
+    };
   }
 
   void _refreshStatuses() {
@@ -888,7 +914,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     final veil = releaseFrost();
     final skipping = instance.skippingCharge;
     final name = skipping == null ? '' : _brokenNameOf(skipping);
-    add(
+    swayed.add(
       MoveEffect.by(
         Vector2(10, 0),
         EffectController(
@@ -910,7 +936,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// Il tombe en pièces (biomes, vague 2, C32, C46), sans le son ni l'effet
   /// d'une mort : il s'efface sur place dans une gerbe d'os, sa barre avec lui.
   void fall() {
-    _leave();
+    leave();
     _crest?.fade(to: 0, delay: 0.05, seconds: 0.25);
     if (isLoaded) {
       silhouette.add(
@@ -980,7 +1006,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
 
   /// Il quitte le plateau : ni marque, ni cloche, ni sac en vol, ni tiroir ne
   /// lui survivent.
-  void _leave() {
+  @protected
+  void leave() {
     isDead = true;
     isPendingDeath = true;
     _refreshChampionMark();
@@ -990,12 +1017,18 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     game.statusDrawer.hideFor(this);
   }
 
-  /// La mort (D8) : la créature, son ombre et ses canaux s'estompent, la pile
-  /// disparaît, l'ennemi s'écrase vers ses pieds puis part. Celle d'un ennemi
-  /// qui tombe en pièces est sa dernière chute : elle porte le cri de sa défaite
-  /// (biomes, vague 2, C47). L'or de son sac revient au héros (vague 3, M65).
+  /// Il meurt : le son de sa mort, puis son geste.
+  void die() {
+    game.audio.onMoment(GameMoment.enemyDeath, source: data);
+    playDeath();
+  }
+
+  /// La mort (D8) : la pile disparaît, puis l'ennemi s'en va ([vanish]). Celle
+  /// d'un ennemi qui tombe en pièces est sa dernière chute : elle porte le cri
+  /// de sa défaite (biomes, vague 2, C47). L'or de son sac revient au héros
+  /// (vague 3, M65).
   void playDeath() {
-    _leave();
+    leave();
     _floatReturned(SackRules.returnedOnDeath(instance));
     ornaments.isVisible = false;
     if (data.collapse case final collapse?) {
@@ -1003,6 +1036,13 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         BoardShout(collapse.defeatOf(activeLocale), top: BoardShout.bossTop),
       );
     }
+    vanish();
+  }
+
+  /// La créature, son ombre et ses canaux s'estompent, l'ennemi s'écrase vers
+  /// ses pieds, puis part.
+  @protected
+  void vanish() {
     if (isLoaded) {
       silhouette.add(OpacityEffect.to(0.0, EffectController(duration: 0.4)));
     }

@@ -33,6 +33,8 @@ porté, clé `id` + source ; l'affichage ne suppose plus une entrée par `id`.
 
 **Amendé le 2026-12-15 par [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (vague 9 du chantier du bestiaire, dans `main` depuis le 2026-12-16, fusionnée et taguée `v0.6.9`) : sa règle de fusion (D1) a une exception, la marque — deux marques ne fusionnent jamais, même égales, chacune gardant sa date.
 
+**Amendé le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)** (vague 4 du chantier des biomes) : la Puissance n'est plus seule à porter une source — le statut d'une innocence en a une, qu'une nouvelle remplace — et la source d'un Contrat nomme une instance, pour partir avec elle.
+
 ### Contexte
 
 Deux défauts de la Puissance, que le brainstorm v3 réunit dans un même lot (D66) :

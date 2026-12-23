@@ -240,7 +240,13 @@ class EntityValidator {
       );
     }
 
-    for (final key in draft.descriptor.requiredKeys) {
+    final required = [
+      ...draft.descriptor.requiredKeys,
+      for (final MapEntry(:key, value: substitute)
+          in draft.descriptor.requiredUnless.entries)
+        if (!mechanics.containsKey(substitute)) key,
+    ];
+    for (final key in required) {
       if (!mechanics.containsKey(key)) {
         faults.add(ValidationFault('champ obligatoire absent', field: key));
       }

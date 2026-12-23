@@ -26,6 +26,8 @@ que de Statut.
 
 **Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : `devour` vise aussi un allié (`strongest`), mais parmi les seuls petits de son porteur ; il n'en fait pas un soutien.
 
+**Complété le 2026-12-23 par [ADR-150](ADR-150-aider-tous-les-autres.md)** (vague 4 du chantier des biomes) : `allies` aide tous les autres ennemis à la fois, sans sélecteur, et ne fait pas de son lanceur un soutien.
+
 ### Contexte
 
 Le Chaman orc soigne et renforce ses alliés (B239) : la première interaction d'un ennemi avec un autre,

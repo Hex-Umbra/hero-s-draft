@@ -1,9 +1,11 @@
 import '../../../models/data/charge_data.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
+import '../../../models/entity_stats.dart';
 import '../../controllers/combat_controller.dart';
 import '../../controllers/inventory_controller.dart';
 import '../../controllers/run_controller.dart';
+import '../../systems/support_rules.dart';
 import 'enemy_effect_strategies.dart';
 
 /// Le coup qu'un ennemi porte au héros pendant un lancer : ce que les effets
@@ -49,6 +51,27 @@ class EnemyCast {
       if (enemy.id == id) return enemy.stats.currentPv > 0 ? enemy : null;
     }
     return null;
+  }
+
+  /// Change par [change] les statistiques de tous les autres ennemis vivants,
+  /// en une écriture (biomes, vague 4, F6) ; rien si le lanceur est seul.
+  void updateOthers(EntityStats Function(EntityStats stats) change) {
+    final state = combat.currentState;
+    final others = {
+      for (final enemy in SupportRules.othersOf(caster!, state.enemies))
+        enemy.id,
+    };
+    if (others.isEmpty) return;
+    combat.updateState(
+      state.copyWith(
+        enemies: [
+          for (final enemy in state.enemies)
+            others.contains(enemy.id)
+                ? enemy.copyWith(stats: change(enemy.stats))
+                : enemy,
+        ],
+      ),
+    );
   }
 }
 

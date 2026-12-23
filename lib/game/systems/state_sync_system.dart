@@ -4,9 +4,11 @@ import 'package:flame/components.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
 import 'champion_reveal.dart';
+import 'contract_rules.dart';
 import 'intent_texts.dart';
+import 'fault_rules.dart';
+import 'parts_rules.dart';
 import 'pit_rules.dart';
-import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
 import '../../models/combat_state.dart';
@@ -18,7 +20,10 @@ import '../components/entities/bone_card.dart';
 import '../components/entities/boss_card.dart';
 import '../components/entities/hero_card.dart';
 import '../components/entities/enemy_card.dart';
+import '../components/entities/part_card.dart';
+import '../components/entities/parted_body.dart';
 import '../components/card_component.dart';
+import '../components/contract_card.dart';
 import '../components/visual_effects/board_shout.dart';
 
 class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
@@ -34,6 +39,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   /// Le dernier compte rendu de vague du Feu montré : chaque vague en écrit un
   /// neuf, que l'état garde tel quel jusqu'à la suivante.
   FireWaveReport? _lastFireWaveReport;
+
+  /// Les ennemis hors du plateau tels que le dernier cri de rage les a lus.
+  List<DividedEnemy> _enraged = const [];
 
   /// La dernière fermeture de phase montrée sur le héros : elle ne teinte que
   /// les dégâts de son écriture.
@@ -59,9 +67,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   void _applyState(RunState state) {
     currentState = state;
     final closing = (nextCombatState ?? currentCombatState)?.phaseClosing;
-    final poisonDamage = closing != null &&
-        !identical(closing, _lastPhaseClosing) &&
-        closing.poisoned;
+    final fresh = identical(closing, _lastPhaseClosing) ? null : closing;
     _lastPhaseClosing = closing;
 
     if (game.heroCard == null) {
@@ -80,7 +86,11 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       game.heroCard!.position = game.heroFeet;
       game.add(game.heroCard!);
     } else {
-      game.heroCard!.updateStats(state.heroStats, poisonDamage: poisonDamage);
+      game.heroCard!.updateStats(
+        state.heroStats,
+        poisonDamage: fresh?.poisoned ?? false,
+        debt: fresh?.debt ?? 0,
+      );
     }
 
     for (var card in game.handCards) {
@@ -100,7 +110,8 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     _deck = deck;
     final newHandIds = deck.hand.map((c) => c.uniqueId).toSet();
     final cardsToRemove = game.handCards
-        .where((c) => !newHandIds.contains(c.card.uniqueId))
+        .where((c) =>
+            c is! ContractCard && !newHandIds.contains(c.card.uniqueId))
         .toList();
 
     for (var c in cardsToRemove) {
@@ -120,8 +131,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       cardComp.isEnteringHand = true;
       cardComp.position = Vector2(40, game.size.y - 40);
       cardComp.scale = Vector2.zero();
-      game.handCards.add(cardComp);
-      game.add(cardComp);
+      game
+        ..takeInHand(cardComp)
+        ..add(cardComp);
     }
 
     if (cardsToRemove.isNotEmpty || cardsToAdd.isNotEmpty) {
@@ -140,16 +152,43 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     final card =
         _deck?.hand.where((card) => card.uniqueId == cardId).firstOrNull;
     if (card == null) return false;
-    final entering = CardComponent(card, fromPit: true)
+    final entering = CardComponent(card, fromBoard: true)
       ..isEnteringHand = true
       ..position = position
       ..scale = Vector2.all(scale);
-    game.handCards.add(entering);
     game
+      ..takeInHand(entering)
       ..add(entering)
       ..layoutHand();
-    entering.animator.riseFromPit();
+    entering.animator.riseFromBoard();
     return true;
+  }
+
+  /// Le rang du dernier Contrat que chaque porteur a tendu à l'écran.
+  final Map<String, int> _lastOffers = {};
+
+  /// Fait entrer en main chaque Contrat que [state] tend et que l'écran n'a pas
+  /// encore montré (biomes, vague 4, F16, F27) : il part de son porteur.
+  void _showOffers(CombatState state) {
+    if (state.isCombatEnded || state.turnPhase != TurnPhase.player) return;
+    for (final card in game.enemyCards) {
+      final bearer =
+          state.enemies.where((enemy) => enemy.id == card.id).firstOrNull;
+      if (bearer == null || bearer.ledger.offer == null) continue;
+      final rank = bearer.ledger.offered;
+      if (rank <= (_lastOffers[bearer.id] ?? 0)) continue;
+      _lastOffers[bearer.id] = rank;
+      final contract = ContractCard(bearer)
+        ..isEnteringHand = true
+        ..position = card.bodyCenter
+        ..scale = Vector2.zero();
+      game
+        ..contracts.add(contract)
+        ..takeInHand(contract)
+        ..add(contract)
+        ..layoutHand();
+      contract.animator.riseFromBoard();
+    }
   }
 
   /// Vrai pendant la sélection du champion, jusqu'à l'arrêt de la couronne :
@@ -184,7 +223,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   }
 
   void _applyCombatState(CombatState state) {
-    game.currentPhase = state.turnPhase;
+    game.syncPhase(state.turnPhase);
     final wasEnded = currentCombatState?.isCombatEnded ?? false;
 
     // Le combat fini pendant la sélection du champion l'arrête : la main
@@ -212,8 +251,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         card.isPendingDeath = true;
         card.holdVisualStats();
       } else {
-        game.audio.onMoment(GameMoment.enemyDeath, source: card.data);
-        card.playDeath();
+        card.die();
         game.enemyCards.remove(card);
         immediateRemovals = true;
       }
@@ -244,8 +282,8 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       }
     }
 
-    // Un ennemi tombe, un os se brise : avant que les os n'entrent, et à
-    // l'impact de la carte ou de la boule de feu qui le frappe.
+    // Un ennemi tombe, un os se brise, un membre est tranché : avant que les os
+    // n'entrent, et à l'impact de la carte ou de la boule de feu qui le frappe.
     for (final card in fallen) {
       card.showLastBlow(fireDamage: fireIds.contains(card.id));
     }
@@ -298,9 +336,12 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       }
     }
 
+    _showCries(state);
     currentCombatState = state;
     _showHourglasses(state);
+    showRages();
     showPit();
+    _showOffers(state);
     game.closeInspectionIfStale(state);
     game.refreshMedallions();
     // Le combat fini, le joueur ne peut plus agir : la main se range.
@@ -310,24 +351,28 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   static bool _hasRisen(BoneCard bone, CombatState state) =>
       state.enemies.any((e) => e.id == bone.ownerId && e.hasRisen);
 
-  /// Vrai si [card], que [state] n'a plus, est un ennemi tombé en pièces, ou un
-  /// os brisé : au dernier os, son porteur n'est plus tombé, il est vaincu.
+  /// Vrai si [card], que [state] n'a plus, est un ennemi tombé en pièces, un os
+  /// brisé ou un membre tranché : au dernier, son porteur n'attend plus hors du
+  /// plateau, il est vaincu.
   static bool _fallsOrBreaks(EnemyCard card, CombatState state) {
-    if (card is! BoneCard) {
+    if (card is! BoneCard && card is! PartCard) {
       return state.fallen.any((fallen) => fallen.enemy.id == card.id);
     }
-    final owner = state.fallenOf(card.id);
+    final owner = state.dividedOf(card.id);
     return owner == null
         ? _defeatedOwnerOf(card, state) != null
         : owner.brokenIds.contains(card.id);
   }
 
-  static EnemyInstance? _defeatedOwnerOf(BoneCard bone, CombatState state) =>
-      state.defeatedEnemies.where((e) => e.id == bone.ownerId).firstOrNull;
+  static EnemyInstance? _defeatedOwnerOf(EnemyCard part, CombatState state) =>
+      state.defeatedEnemies
+          .where((e) => e.id == part.instance.summonerId)
+          .firstOrNull;
 
-  /// Montre les chutes et les os brisés de [state] dont le dernier coup s'est
-  /// vu (biomes, vague 2, C32, C46) : le geste, puis le cri, celui de la
-  /// défaite au dernier os (C47). Vrai si une carte a quitté le plateau.
+  /// Montre les chutes, les os brisés et les membres tranchés de [state] dont
+  /// le dernier coup s'est vu (biomes, vague 2, C32, C46 ; vague 4, F23) : le
+  /// geste, puis le cri, celui de la défaite au dernier os (C47) ; celui de la
+  /// rage est à [showRages]. Vrai si une carte a quitté le plateau.
   bool _showFalls(CombatState state) {
     final shown = {for (final enemy in state.enemies) enemy.id};
     final leaving = [
@@ -340,6 +385,10 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     final cries = <String>{};
     for (final card in leaving) {
       game.enemyCards.remove(card);
+      if (card is PartCard) {
+        card.die();
+        continue;
+      }
       if (card is! BoneCard) {
         card.fall();
         continue;
@@ -404,7 +453,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     for (final enemy in state.enemies) {
       if (cards.containsKey(enemy.id)) continue;
       if (cards[enemy.summonerId]?.awaitsImpact ?? false) continue;
-      final card = (_boneFor(enemy, state) ?? _cardFor(enemy))
+      final card = (_boneFor(enemy, state) ??
+          _partFor(enemy, state) ??
+          _cardFor(enemy))
         ..isRising = enemy.hasRisen;
       if (enemy.hasRisen) _clearBrokenBones(enemy.id);
       game.enemyCards.add(card);
@@ -476,9 +527,58 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     _shout(cries);
   }
 
-  void _shout(Set<String> cries) {
+  /// Crie la rage des membres qui restent (biomes, vague 4, F8), et la Puissance
+  /// qu'ils y gagnent, une fois les perdus partis du plateau : tant que la carte
+  /// d'un seul attend l'impact, le cri l'attend aussi, et les pertes s'y
+  /// ajoutent.
+  void showRages() {
+    final divided = currentCombatState?.divided ?? const <DividedEnemy>[];
+    final rages = PartsRules.rages(_enraged, divided);
+    if (rages.any((rage) => game.enemyCards
+        .any((card) => rage.bearer.brokenIds.contains(card.id)))) {
+      return;
+    }
+    _enraged = divided;
+    final hero = game.heroCard;
+    if (hero == null) return;
+    // Une tête peut tomber à l'ouverture du tour ennemi, sous le bandeau.
+    _shout(
+      {
+        for (final (:bearer, :might) in rages)
+          PartsRules.shoutOf(
+            bearer.enemy.data.parts!,
+            might,
+            hero.l10n,
+            hero.activeLocale,
+          ),
+      },
+      clearsBanner: true,
+    );
+  }
+
+  /// Crie ce que [state] a de plus que le dernier état montré : les innocences
+  /// prononcées (biomes, vague 4, F14) et les Contrats que leur porteur a signés
+  /// à la place du héros (F19).
+  void _showCries(CombatState state) {
+    final hero = game.heroCard;
+    if (hero == null) return;
+    final before = currentCombatState?.enemies ?? const <EnemyInstance>[];
+    final locale = hero.activeLocale;
+    _shout({
+      ...FaultRules.cries(before, state.enemies, locale),
+      ...ContractRules.cries(before, state.enemies, locale),
+    });
+  }
+
+  void _shout(Set<String> cries, {bool clearsBanner = false}) {
     if (cries.isEmpty) return;
-    game.add(BoardShout(cries.join(' '), top: BoardShout.bossTop));
+    game.add(
+      BoardShout(
+        cries.join(' '),
+        top: BoardShout.bossTop,
+        clearsBanner: clearsBanner,
+      ),
+    );
   }
 
   void _clearBrokenBones(String ownerId) {
@@ -502,6 +602,31 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         rank: fallen.pieces.keys.toList().indexOf(bone.id),
         count: fallen.pieces.length,
       );
+
+  /// La carte de [enemy] s'il est un membre d'un ennemi fait de parties
+  /// (biomes, vague 4, F23), sinon nulle ; le premier fait naître leur corps.
+  PartCard? _partFor(EnemyInstance enemy, CombatState state) {
+    final bearer = state.dividedOf(enemy.id);
+    if (bearer is! PartedEnemy) return null;
+    final body = game.partedBodies.putIfAbsent(bearer.enemy.id, () {
+      final body = PartedBody(
+        instance: bearer.enemy,
+        metrics: game.metricsOf(bearer.enemy.data.spritePath),
+      );
+      game.add(body);
+      return body;
+    });
+    return body.adopt(
+      PartCard(
+        instance: enemy,
+        metrics: game.metricsOf(
+          enemy.data.spriteAt(enemy.phaseIndex).spritePath,
+        ),
+        onTapEnemy: game.handlePlayerTargeting,
+        body: body,
+      ),
+    );
+  }
 
   /// La carte de [enemy] : un boss n'a pas de tier ; tout autre porte la marque
   /// de son tier, monté de ceux qu'il a gravis (biomes, M33, M35), et une marque
@@ -565,10 +690,12 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     final state = currentCombatState;
     if (state == null) return;
     final fell = _showFalls(state);
+    if (fell) showRages();
     if (_showNewcomers(state).isEmpty && !fell) return;
     _followStateOrder(state);
     game.repositionEnemies();
     _showHourglasses(state);
+    _showOffers(state);
     game.onEnemiesSpawned?.call();
   }
 }

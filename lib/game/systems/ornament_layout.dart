@@ -62,6 +62,27 @@ List<Rect> pipRects({
   return rects;
 }
 
+/// La loi d'un ennemi (biomes, vague 4, F25), écrite dans sa pile : la hauteur
+/// de son cadre, l'écart avec ce qui la précède, la marge de chaque côté de son
+/// texte et la taille de celui-ci.
+const double lawHeight = 30;
+const double lawGap = 6;
+const double lawPadX = 14;
+const double lawFontSize = 20;
+
+/// Ce que la loi ajoute à la hauteur d'une pile.
+const double lawRoom = lawGap + lawHeight;
+
+/// Le cadre d'une loi dont le texte est large de [textWidth], centré sur
+/// [centerX], son haut en [top].
+Rect lawRect(double textWidth, {required double top, double centerX = 0}) =>
+    Rect.fromLTWH(
+      centerX - textWidth / 2 - lawPadX,
+      top,
+      textWidth + 2 * lawPadX,
+      lawHeight,
+    );
+
 /// Les px réf d'un pixel de la marque du tier.
 const double markPixelScale = 2;
 
@@ -125,6 +146,9 @@ abstract interface class CrestLayout {
   /// Les pastilles d'une intention, une par largeur de texte de
   /// [valueWidths] ; celles de [countPips] n'ont pas d'icône.
   List<Rect> pips(List<double> valueWidths, Set<int> countPips);
+
+  /// Le cadre de la loi, pour un texte large de [textWidth].
+  Rect law(double textWidth);
 
   /// Les centres de [count] icônes de statut.
   List<Offset> iconCenters(int count);
@@ -205,6 +229,11 @@ class EnemyStackLayout implements CrestLayout {
         bottom: pipsBottom,
         centerX: _centerX,
       );
+
+  /// Au sommet de la pile, sur les pastilles.
+  @override
+  Rect law(double textWidth) =>
+      lawRect(textWidth, top: pipsTop - lawRoom, centerX: _centerX);
 
   /// La hauteur de la pile, de la couronne au haut des pastilles : ce que lit
   /// l'arc.

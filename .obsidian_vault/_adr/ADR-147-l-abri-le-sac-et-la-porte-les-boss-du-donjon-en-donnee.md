@@ -10,8 +10,8 @@ description: Dungeon boss mechanisms carried by data (biomes wave 3; M56 to M59,
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3). Vague 3 du
 [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), le Donjon ; sa clôture est à
 l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
-**M64 à M67 et M72 sont prises en continu, sur recommandation : le propriétaire ne les a pas encore
-jugées** ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_3_donjon_decisions_continu.md)).
+**M64 à M67 et M72 ont été prises en continu, sur recommandation, et validées par le propriétaire le
+2026-12-22** ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_3_donjon_decisions_continu.md)).
 [Fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_3_donjon_lourd_spec.md), lourd (E1 à E31,
 §2 ; options écartées, §6). Livrée avec [ADR-148](ADR-148-la-fin-du-tour-ennemi.md).
 

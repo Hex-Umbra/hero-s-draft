@@ -18,6 +18,7 @@ import 'widgets/card_text_renderer.dart';
 import 'visual_effects/card_animator.dart';
 import 'widgets/card_renderer.dart';
 import 'widgets/card_interaction_handler.dart';
+import 'widgets/forbidden_seal.dart';
 
 class CardComponent extends PositionComponent
     with
@@ -44,17 +45,21 @@ class CardComponent extends PositionComponent
   bool isPlayed = false;
   bool isEnteringHand = false;
 
-  /// Vrai si elle entre en main depuis la fosse, et non depuis la pioche
-  /// (biomes, vague 2, C46) : elle en part à la taille qu'elle y avait.
-  final bool fromPit;
+  /// Vrai si elle entre en main depuis le plateau, et non depuis la pioche :
+  /// de la fosse (biomes, vague 2, C46), ou de l'ennemi qui la tend (vague 4,
+  /// F27). Elle en part à la taille qu'elle y avait.
+  final bool fromBoard;
 
-  /// Le vol d'une carte qui quitte la fosse, vers la main ou la défausse : sa
+  /// Le vol d'une carte qui quitte le plateau, vers la main ou la défausse : sa
   /// durée, la hauteur de son arc en px réf de HUD, son inclinaison en degrés.
   static const double pitFlightSeconds = 0.5;
   static const double pitFlightRise = 13 * hudCqw;
   static const double pitFlightTilt = -10;
 
   bool get isSelected => game.focusedCard == this;
+
+  /// Vrai si son infobulle se lit au survol, sans attendre qu'on la prenne.
+  bool get tellsOnHover => false;
 
   @override
   set opacity(double value) {
@@ -486,7 +491,7 @@ class CardComponent extends PositionComponent
     ..style = PaintingStyle.stroke
     ..strokeWidth = 3;
 
-  CardComponent(this.card, {this.fromPit = false})
+  CardComponent(this.card, {this.fromBoard = false})
       : super(size: Vector2(cardWidth, cardHeight)) {
     anchor = Anchor.center;
     textRenderer = CardTextRenderer(this);
@@ -512,8 +517,14 @@ class CardComponent extends PositionComponent
 
   @override
   Future<void> onLoad() async {
-    if (!fromPit) scale = Vector2.all(game.handCardScale);
+    if (!fromBoard) scale = Vector2.all(game.handCardScale);
     refreshVisuals();
+  }
+
+  @override
+  void onRemove() {
+    game.landCard(this);
+    super.onRemove();
   }
 
   Vector2 _lastSize = Vector2.zero();
@@ -526,7 +537,7 @@ class CardComponent extends PositionComponent
 
     if (!isDragging &&
         game.focusedCard != this &&
-        !(fromPit && isEnteringHand)) {
+        !(fromBoard && isEnteringHand)) {
       scale = Vector2.all(game.handCardScale);
     }
   }
@@ -537,7 +548,11 @@ class CardComponent extends PositionComponent
     game.gravePit
         .markOn(card.uniqueId)
         ?.paint(canvas, size.x, opacity: opacity);
+    if (bearsSeal) ForbiddenSeal.paintOnCard(canvas, size.x, opacity);
   }
+
+  /// Vrai si elle est en main et qu'une loi l'interdit (biomes, vague 4, F25).
+  bool get bearsSeal => !isPlayed && game.showsForbidden(card.data.type);
 
   void superRender(Canvas canvas) {
     super.render(canvas);

@@ -37,6 +37,8 @@ plus.
 
 **Complété le 2026-12-17 par [ADR-140](ADR-140-les-boss.md)** (vague 10 du chantier du bestiaire, dans `main` depuis le 2026-12-17, fusionnée et taguée `v0.7.0`) : `skipUnless: can_summon` saute une intention d'un cycle quand elle ne peut rien — le cycle et la condition se mêlent dans une même liste.
 
+**Amendé le 2026-12-23 par [ADR-150](ADR-150-aider-tous-les-autres.md)** (vague 4 du chantier des biomes) : `skipUnless: has_others` ; et une exception à B171 — annoncée, une aide à tous les autres qui n'a plus personne à aider est remplacée aussitôt, tant que les ennemis n'ont pas agi.
+
 ### Contexte
 
 Deux ennemis du tier 2 ne jouent pas un cycle fixe (B166) : le Rat alpha invoque tant qu'il a moins de

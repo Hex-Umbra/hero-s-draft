@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../game/systems/hud_layout.dart';
+
 /// Bandeau central "Tour du Joueur" / "Tour de l'Ennemi" affiché en transition de phase.
 class CombatPhaseBanner extends StatelessWidget {
   final String text;
@@ -13,7 +15,8 @@ class CombatPhaseBanner extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeInOut,
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 40),
+          height: phaseBannerHeight,
+          padding: const EdgeInsets.symmetric(horizontal: 40),
           decoration: BoxDecoration(
             color: Colors.black.withAlpha(180),
             border: Border.symmetric(
@@ -23,13 +26,16 @@ class CombatPhaseBanner extends StatelessWidget {
               ),
             ),
           ),
-          child: Text(
-            text,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 32,
-              fontWeight: FontWeight.bold,
-              letterSpacing: 4,
+          child: Center(
+            widthFactor: 1,
+            child: Text(
+              text,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                letterSpacing: 4,
+              ),
             ),
           ),
         ),

@@ -1,0 +1,40 @@
+{
+  "id": "damne",
+  "name_en": "Damned Soul",
+  "name_fr": "Damné",
+  "maxHp": 28,
+  "baseDamage": 3,
+  "spritePath": "assets/data/enemies/damne/sprite.png",
+  "shadowPath": "assets/data/enemies/damne/sprite_shadow.png",
+  "tier": 1,
+  "locations": ["hell"],
+  "critChance": 5,
+  "intents": [
+    {
+      "name_fr": "Étreinte",
+      "name_en": "Grasp",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 3,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "riposte",
+      "chance": { "normal": 20, "elite": 30, "champion": 40 },
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "weakness",
+          "value": 1,
+          "duration": 1,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

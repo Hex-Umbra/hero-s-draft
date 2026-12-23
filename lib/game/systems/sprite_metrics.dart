@@ -109,6 +109,12 @@ class SpriteMetrics {
   /// Le masque dilaté de [hitMaskRadius], calculé une fois.
   final SpriteMask hitMask;
 
+  /// Les couleurs de sa matière, dont ses éclats se font : celles de
+  /// [_tintCount] pixels pris à pas égal dans ses pixels opaques, de haut en
+  /// bas ; vide pour une image vide.
+  final List<Color> tints;
+  static const int _tintCount = 9;
+
   /// Les mesures du même sprite retourné en miroir (biomes, vague 3, M63),
   /// calculées une fois ; les siennes, retournées, sont celles-ci.
   SpriteMetrics get mirrored => _mirrored ??= _flipped();
@@ -133,6 +139,7 @@ class SpriteMetrics {
         height: height,
         mask: mask.mirrored,
         hitMask: hitMask.mirrored,
+        tints: tints,
       ).._mirrored = this;
 
   /// Le milieu de sa plus haute rangée : d'où pend une pièce qui balance.
@@ -158,6 +165,7 @@ class SpriteMetrics {
     required this.height,
     required this.mask,
     required this.hitMask,
+    required this.tints,
   });
 
   factory SpriteMetrics.fromRgba(Uint8List bytes, int width, int height) {
@@ -200,7 +208,26 @@ class SpriteMetrics {
       height: empty ? 0 : ground - top,
       mask: mask,
       hitMask: mask.dilated(hitMaskRadius),
+      tints: _tintsOf(bytes),
     );
+  }
+
+  static List<Color> _tintsOf(Uint8List rgba) {
+    var count = 0;
+    for (var i = 3; i < rgba.length; i += 4) {
+      if (rgba[i] == 255) count++;
+    }
+    final tints = <Color>[];
+    var seen = 0;
+    for (var i = 0; i < rgba.length && tints.length < _tintCount; i += 4) {
+      if (rgba[i + 3] != 255) continue;
+      while (tints.length < _tintCount &&
+          seen == (2 * tints.length + 1) * count ~/ (2 * _tintCount)) {
+        tints.add(Color.fromARGB(255, rgba[i], rgba[i + 1], rgba[i + 2]));
+      }
+      seen++;
+    }
+    return List.unmodifiable(tints);
   }
 }
 

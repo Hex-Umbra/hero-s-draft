@@ -282,6 +282,17 @@ List<int> depthRanks(List<double> feetY) {
   return ranks;
 }
 
+/// La profondeur où commence chaque entité de rang [ranks], dont chacune prend
+/// le nombre de profondeurs de [slots] : un corps et ses membres se suivent
+/// (biomes, vague 4, F23).
+List<int> depthSlots(List<int> ranks, List<int> slots) => [
+      for (final rank in ranks)
+        [
+          for (var i = 0; i < ranks.length; i++)
+            if (ranks[i] < rank) slots[i],
+        ].fold(0, (sum, slot) => sum + slot),
+    ];
+
 /// L'ordre des cartes d'ennemis sur l'arc (spec P-05 vague 5, §5.4,
 /// invariant 6) : une carte mourante garde son rang le temps de sa mort ; les
 /// autres rangs se remplissent dans l'ordre de l'état. [cardIds] contient

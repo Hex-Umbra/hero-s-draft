@@ -650,7 +650,7 @@ void main() {
         'apply_status',
         'might',
         {'value': EffectFamily.attack},
-        ally: true,
+        target: EnemyEffectTarget.ally,
       ),
     ]);
     final caster = CombatController.scaledEnemy(

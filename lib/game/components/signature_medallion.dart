@@ -11,6 +11,7 @@ import '../game_constants.dart';
 import '../heros_draft_game.dart';
 import '../systems/ornament_layout.dart';
 import '../systems/signature_state.dart';
+import 'widgets/forbidden_seal.dart';
 import 'widgets/ornament_paint.dart';
 
 /// Le médaillon d'une signature, autour du héros (spec P-05 vague 3 bis, §6.5,
@@ -33,6 +34,7 @@ class SignatureMedallion extends PositionComponent
   static const Color _grey = Color(0xFF5A5A64);
   static const Color _veil = Color(0x78000000);
   static const double _pulseSeconds = 0.7;
+  static const double _sealRadius = 16;
 
   SignatureTileState _state = SignatureTileState.inactive;
   Glyph? _icon;
@@ -142,6 +144,9 @@ class SignatureMedallion extends PositionComponent
             : const Color(0xFF448AFF),
     );
     _cost?.paintCentered(canvas, costCenter);
+    if (game.showsForbidden(signature.data.type)) {
+      ForbiddenSeal.paint(canvas, center + const Offset(28, -28), _sealRadius);
+    }
     final nameCenter = Offset(center.dx, size.y + 14 + 8);
     _name?.paintCentered(canvas, nameCenter);
     _chooseTarget?.paintCentered(canvas, nameCenter + const Offset(0, 18));

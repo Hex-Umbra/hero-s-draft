@@ -50,7 +50,7 @@ class EnemySheetPanel extends ConsumerWidget {
       l10n: l10n,
       locale: Localizations.localeOf(context).languageCode,
       burial: PitRules.burialOf(combat, enemyId),
-      owner: combat.fallenOf(enemyId),
+      owner: combat.dividedOf(enemyId),
     );
     final topLeft = SheetPlacement.topLeftFor(
       card: card,

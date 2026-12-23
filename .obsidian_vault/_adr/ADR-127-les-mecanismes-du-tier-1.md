@@ -61,6 +61,8 @@ invoqués ajouté à celui de l'invocateur ; plusieurs coups sur un seul `damage
 
 **Complété le 2026-12-22 par [ADR-147](ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md)** (vague 3 du chantier des biomes) : le trait `sack`, qui rend l'or volé au héros (B57 tient sans lui), et la dose de la riposte par phase, `perPhase`.
 
+**Complété le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)** (vague 4 du chantier des biomes) : le trait `contracts`, un avantage tendu au héros contre une dette.
+
 ### Contexte
 
 Le tier 1 du catalogue demande des mécanismes que le langage des intentions avait prévus sans les

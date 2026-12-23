@@ -1,5 +1,39 @@
 [
   {
+    "version": "0.7.4",
+    "date": "2026-12-23",
+    "title": "Aux Portes du Soleil Noir",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "L'acte 4 se joue désormais aux Enfers, sous un soleil noir ; l'acte 5 reste en Forêt.",
+          "Le Cerbère a trois têtes, chacune avec ses PV et son rôle : en trancher une donne de la Puissance aux autres.",
+          "Le Juge des damnés interdit à chaque tour les Attaques ou les Compétences : chaque faute alourdit sa Sentence, n'en commettre aucune le rend Vulnérable.",
+          "Le Marchand d'âmes vous tend des Contrats : signez pour un avantage payé en PV à chaque tour, ou refusez et il en profite.",
+          "Six nouvelles créatures peuplent les Enfers : le Diablotin, le Damné, le Chien des enfers, le Fondeur, le Tourmenteur et l'Ange déchu."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Six créatures de la Forêt et du Donjon vivent aussi aux Enfers."
+        ]
+      },
+      {
+        "category": "Corrections",
+        "emoji": "🐛",
+        "entries": [
+          "Votre héros ne reste plus trop petit à l'écran après plusieurs coups rapprochés.",
+          "L'infobulle d'une carte ne sort plus par le bas des petits écrans.",
+          "Un ennemi ne meurt plus avant que la carte qui l'achève ne l'ait touché."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.3",
     "date": "2026-12-22",
     "title": "Les Portes du Donjon",

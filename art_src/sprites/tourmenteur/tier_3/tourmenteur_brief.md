@@ -1,6 +1,6 @@
 # Brief — Le Tourmenteur (tourmenteur, tier 3)
 
-**État :** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 60738 du tour 1, son bras levé refait, à `H8` : `tourmenteur.aseprite` à 232 × 346, la créature 183 × 330. Pas encore dans `assets/` : la vague 4 l'intègre. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 60738 du tour 1, son bras levé refait, à `H8` : `tourmenteur.aseprite` à 232 × 346, la créature 183 × 330. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
 
 ## 1. Identité
 

@@ -657,6 +657,8 @@ void main() {
     const canvasByTier = <int, Map<String, (int, int)>>{
       2: {
         'archer/sprite': (168, 286),
+        'chien_enfers/sprite': (223, 256),
+        'fondeur/sprite': (216, 256),
         'golem_argile/sprite': (200, 286),
         'harpie/sprite': (184, 226),
         'loup_ombres/sprite': (103, 256),
@@ -674,8 +676,10 @@ void main() {
         'gargouille_animee/sprite': (209, 316),
         'gargouille_animee/sprite_eveil': (222, 316),
         'orc/sprite': (318, 346),
+        'tourmenteur/sprite': (232, 346),
       },
       4: {
+        'ange_dechu/sprite': (343, 376),
         'elementaire_feu/sprite': (206, 346),
         'elementaire_givre/sprite': (247, 346),
         'elementaire_foudre/sprite': (236, 346),
@@ -820,10 +824,15 @@ Future<List<String>> _spriteFaults(
 /// Le Demon a genoux : ses anneaux, plantes devant lui, font le bas de
 /// l'image ; l'ombre est sous ses genoux, plus haut que son sol. La Main
 /// rampante, posee a plat : son ombre, sous toute son empreinte, s'arrete a la
-/// rangee juste au-dessus de son sol.
+/// rangee juste au-dessus de son sol. Les trois tetes du Cerbere, au cadre de
+/// son corps : chacune n'a que la part de l'ombre qui part avec elle, et le corps
+/// porte celle qui touche le sol.
 int _shadowAboveFloor(String spritePath) => switch (spritePath) {
       'assets/data/enemies/demon_enchaine/sprite.png' => 12,
       'assets/data/enemies/main_rampante/sprite.png' => 1,
+      'assets/data/enemies/cerbere_mordeuse/sprite.png' => 6,
+      'assets/data/enemies/cerbere_veilleuse/sprite.png' => 48,
+      'assets/data/enemies/cerbere_hurleuse/sprite.png' => 14,
       _ => 0,
     };
 

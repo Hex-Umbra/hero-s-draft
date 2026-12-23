@@ -8,6 +8,32 @@ import 'hand_frame.dart';
 import '../../models/data/card_data.dart';
 
 class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame> {
+  /// La carte dont l'infobulle se lit au survol en ce moment.
+  CardComponent? _told;
+
+  /// L'infobulle d'une carte survolée qui en montre une ([CardComponent.tellsOnHover]) ;
+  /// celle d'une carte focalisée passe devant.
+  void _refreshHoverTooltip() {
+    final hovered = game.hoveredCard;
+    final card = game.focusedCard == null && (hovered?.tellsOnHover ?? false)
+        ? hovered
+        : null;
+    if (card == _told) return;
+    _told = card;
+    if (card != null) {
+      _showTooltip(card);
+    } else if (game.focusedCard == null) {
+      game.onHideTooltip();
+    }
+  }
+
+  void _showTooltip(CardComponent card) => game.onShowTooltip(
+        card.card.data.getName(card.activeLocale),
+        card.buildDetailedDescription(),
+        card.card.data.type,
+        game.cardTooltipAnchor(card),
+      );
+
   void setHoveredCard(CardComponent? card) {
     final hoveredCard = game.hoveredCard;
     final focusedCard = game.focusedCard;
@@ -35,6 +61,7 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
         _moveToPose(card, frame, Curves.easeOut);
       }
     }
+    _refreshHoverTooltip();
   }
 
   /// La carte rejoint sa pose de la main en 0,1 s : le déplacement, l'angle
@@ -100,13 +127,9 @@ class CardAnimationSystem extends Component with HasGameReference<HerosDraftGame
       }
       game.targetingLine.color = card.getElementalColor();
       applyTargetHighlights(card.card.data.target);
-      game.onShowTooltip(
-        card.card.data.getName(card.activeLocale),
-        card.buildDetailedDescription(),
-        card.card.data.type,
-        game.cardTooltipAnchor(card),
-      );
+      _showTooltip(card);
     }
+    _refreshHoverTooltip();
   }
 
   void clearTargetHighlights() {

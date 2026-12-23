@@ -1,12 +1,12 @@
 import 'package:flame/components.dart';
 import 'package:material_ui/material_ui.dart';
 import '../../game_constants.dart';
-import '../../systems/bone_layout.dart';
 import '../../systems/boss_bar_layout.dart';
 import '../../systems/health_trail.dart';
 import '../../systems/hud_layout.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_notch.dart';
+import '../../systems/slim_stack_layout.dart';
 import '../widgets/flame_shield_icon.dart';
 import '../widgets/linear_progress_bar.dart';
 
@@ -38,12 +38,12 @@ class CombatHealthBar extends PositionComponent {
           clearsText: true,
         );
 
-  CombatHealthBar.bone()
+  CombatHealthBar.slim()
       : this._(
           hero: false,
-          width: BoneLayout.boneBarWidth / markPixelScale,
-          height: BoneLayout.boneBarHeight / markPixelScale,
-          fontSize: _boneFontSize,
+          width: SlimStackLayout.barSize.width / markPixelScale,
+          height: SlimStackLayout.barSize.height / markPixelScale,
+          fontSize: _slimFontSize,
           showsArmor: true,
         );
 
@@ -129,8 +129,8 @@ class CombatHealthBar extends PositionComponent {
   static const double _bossFontSize = 9.5;
   static const double _textMargin = 2;
 
-  /// Celui de la page du combat, pour un os.
-  static const double _boneFontSize = 1.05 * hudCqw / markPixelScale;
+  /// Celui de la page du combat, pour un os ou un membre.
+  static const double _slimFontSize = 1.05 * hudCqw / markPixelScale;
 
   final bool _hero;
   final bool _showsArmor;

@@ -1,0 +1,44 @@
+{
+  "id": "chien_enfers",
+  "name_en": "Hellhound",
+  "name_fr": "Chien des enfers",
+  "maxHp": 22,
+  "baseDamage": 5,
+  "spritePath": "assets/data/enemies/chien_enfers/sprite.png",
+  "shadowPath": "assets/data/enemies/chien_enfers/sprite_shadow.png",
+  "facing": "left",
+  "tier": 2,
+  "locations": ["hell"],
+  "critChance": 10,
+  "intents": [
+    {
+      "name_fr": "Morsures",
+      "name_en": "Bites",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 3,
+          "hits": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Morsure ardente",
+      "name_en": "Burning Bite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "value": 1,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

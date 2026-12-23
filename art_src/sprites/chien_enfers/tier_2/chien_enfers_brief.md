@@ -1,6 +1,6 @@
 # Brief — Le Chien des enfers (chien_enfers, tier 2)
 
-**État :** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 644571 du tour 3, la gueule fermée et les extrémités noircies par le code, à `H5` : `chien_enfers.aseprite` à 223 × 256, la créature 215 × 240. Pas encore dans `assets/` : la vague 4 l'intègre. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 644571 du tour 3, la gueule fermée et les extrémités noircies par le code, à `H5` : `chien_enfers.aseprite` à 223 × 256, la créature 215 × 240. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
 
 ## 1. Identité
 

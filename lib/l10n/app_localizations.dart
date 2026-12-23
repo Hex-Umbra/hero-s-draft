@@ -1710,6 +1710,18 @@ abstract class AppLocalizations {
   /// **'On its turn, {enemy} will heal itself for {value} HP.'**
   String intentHealSelfExplanation(String enemy, int value);
 
+  /// Sentence of the tooltip on an enemy's Armor given to others; {target} is intentAllOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'On its turn, {enemy} will give {target} {value} Armor.'**
+  String intentGiveArmorExplanation(String enemy, String target, int value);
+
+  /// The {target} of a sentence about an enemy that helps every other living enemy.
+  ///
+  /// In en, this message translates to:
+  /// **'all the others'**
+  String get intentAllOthers;
+
   /// Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.
   ///
   /// In en, this message translates to:
@@ -1837,6 +1849,42 @@ abstract class AppLocalizations {
   /// **'Includes {value} per buried card.'**
   String intentPerBuried(int value);
 
+  /// Follows the sentence of an enemy's blow that grows with each fault, a forbidden card or skill the player played. The announced damage already counts them.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {value} per fault.'**
+  String intentPerFault(int value);
+
+  /// Follows the sentence of an enemy's blow that weighs the faults, while none is counted: the status the enemy takes if it lands without any. status is a status name.
+  ///
+  /// In en, this message translates to:
+  /// **'No faults: {value} {status} on it.'**
+  String intentInnocent(int value, String status);
+
+  /// Follows the law of an enemy whose announced intent does not weigh the faults: what each one will add to the blow, name, that does.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: +{value} damage per fault.'**
+  String intentFaultCost(String name, int value);
+
+  /// Next to the scale around the hero: the faults counted, forbidden cards or skills the player played. Never shown at 0.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 fault} other{{count} faults}}'**
+  String faultCount(int count);
+
+  /// The law of an enemy whose announced intent makes every Attack card or signature the player plays a fault. Also a sentence of its tooltip and of the enemy sheet, where a final period is added.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden: Attacks'**
+  String get lawAttacks;
+
+  /// Same as lawAttacks, for Skill cards and signatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden: Skills'**
+  String get lawSkills;
+
   /// Follows the sentence of an enemy's blow that grows with the gold it stole. The announced damage already counts it.
   ///
   /// In en, this message translates to:
@@ -1890,6 +1938,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The knell tolls! −{value} HP'**
   String tollShoutHp(int value);
+
+  /// Shouted on the combat board when a many-part enemy loses a part: its own cry, then the Might each remaining part gains.
+  ///
+  /// In en, this message translates to:
+  /// **'{shout} +{value} Might'**
+  String rageShout(String shout, int value);
 
   /// Replaces the sentence of an enemy's blow that needs Armor, once its Armor is gone.
   ///
@@ -2574,6 +2628,100 @@ abstract class AppLocalizations {
   /// **'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.'**
   String get traitSackHint;
 
+  /// No description provided for @traitContractsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Contracts'**
+  String get traitContractsTitle;
+
+  /// No description provided for @traitContractsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It offers Contracts. Each one you sign costs you {debt} HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.'**
+  String traitContractsHint(int debt);
+
+  /// No description provided for @traitContractsOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Offered: {contract}. Signed by you: {heroGain}. Signed by it: {bearerGain}.'**
+  String traitContractsOffer(
+    String contract,
+    String heroGain,
+    String bearerGain,
+  );
+
+  /// No description provided for @traitContractsOwed.
+  ///
+  /// In en, this message translates to:
+  /// **'You have signed: {contracts}. Debt: {debt} HP per turn.'**
+  String traitContractsOwed(String contracts, int debt);
+
+  /// No description provided for @traitContractsHeld.
+  ///
+  /// In en, this message translates to:
+  /// **'It has signed: {contracts}.'**
+  String traitContractsHeld(String contracts);
+
+  /// What signing a Contract grants, for the rest of the combat.
+  ///
+  /// In en, this message translates to:
+  /// **'+{value} Might'**
+  String contractGainMight(int value);
+
+  /// No description provided for @contractGainMana.
+  ///
+  /// In en, this message translates to:
+  /// **'+{value} mana per turn'**
+  String contractGainMana(int value);
+
+  /// What signing a Contract grants its bearer: more hits on its multiplying blow.
+  ///
+  /// In en, this message translates to:
+  /// **'{value, plural, =1{+1 hit} other{+{value} hits}}'**
+  String contractGainHits(int value);
+
+  /// No description provided for @contractGainHeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Restores {percent}% of max HP'**
+  String contractGainHeal(int percent);
+
+  /// No description provided for @contractHpGain.
+  ///
+  /// In en, this message translates to:
+  /// **'+{value} HP'**
+  String contractHpGain(int value);
+
+  /// What signed Contracts cost the hero, on their card and under the hanging sheets.
+  ///
+  /// In en, this message translates to:
+  /// **'−{debt} HP per turn'**
+  String contractDebt(int debt);
+
+  /// Title under the hanging sheets of the Contracts the enemy signed itself.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed by it'**
+  String contractSignedByBearer(int count);
+
+  /// No description provided for @contractCardHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing it is free, and is not playing a card.'**
+  String get contractCardHint;
+
+  /// No description provided for @contractCardSigned.
+  ///
+  /// In en, this message translates to:
+  /// **'Signed: {gain}, for {debt} HP at the end of every enemy turn, through Armor, as long as it lives.'**
+  String contractCardSigned(String gain, int debt);
+
+  /// No description provided for @contractCardRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Refused: it signs it instead, after its action. It gains {gain}.'**
+  String contractCardRefused(String gain);
+
   /// No description provided for @sheetSummonedTitle.
   ///
   /// In en, this message translates to:
@@ -2878,6 +3026,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Will mark the hero: {value} damage at the end of their {turns, select, 1{next} 2{second} 3{third} other{{turns}th}} turn.'**
   String sheetIntentMark(int value, String turns);
+
+  /// Sheet sentence of an enemy's Armor given to others; {target} is intentAllOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Will give {target} {value} Armor.'**
+  String sheetIntentGiveArmor(String target, int value);
 
   /// Sheet sentence of an enemy's Might given to an ally.
   ///

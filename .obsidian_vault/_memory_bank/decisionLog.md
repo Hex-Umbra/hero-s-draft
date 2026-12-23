@@ -5,21 +5,23 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 > [!IMPORTANT]
 > **Index, jamais contenu.** Une ligne : numéro, titre court lié au fichier, statut, version, relations (remplace, amende, complète). Plafonds et contrôle : `.claude/skills/memory-bank-sync/check.mjs`. Un nouvel ADR prend le numéro `max(index) + 1` lu ici.
 
-**Vérifié le 2026-12-22** — 148 décisions, `ADR-001` à `ADR-148`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
+**Vérifié le 2026-12-23** — 150 décisions, `ADR-001` à `ADR-150`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
 
 | N° | Décision | Statut | Version | Relations |
 |:---|:---|:---:|:---:|:---|
-| ADR-148 | [La Fin du Tour Ennemi](../_adr/ADR-148-la-fin-du-tour-ennemi.md) | ✅ | — | amende ADR-117 ; complète ADR-122 |
+| ADR-150 | [Aider Tous les Autres, et l'Aide qui n'a Plus Personne](../_adr/ADR-150-aider-tous-les-autres.md) | ✅ | — | amende ADR-130 ; complète ADR-124 et ADR-138 |
+| ADR-149 | [Les Têtes, la Loi et les Contrats : les Boss des Enfers en Donnée](../_adr/ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md) | ✅ | — | amende ADR-104 ; complète ADR-124, ADR-127, ADR-140, ADR-145 et ADR-148 |
+| ADR-148 | [La Fin du Tour Ennemi](../_adr/ADR-148-la-fin-du-tour-ennemi.md) | ✅ | — | amende ADR-117 ; complète ADR-122 ; complété par ADR-149 |
 | ADR-147 | [L'Abri, le Sac et la Porte : les Boss du Donjon en Donnée](../_adr/ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md) | ✅ | — | complète ADR-124, ADR-127, ADR-131 et ADR-145 |
 | ADR-146 | [Le Lieu Nommé, et la Partie Sauvée dès l'Ouverture d'un Acte](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md) | ✅ | — | amende ADR-069 et ADR-073 ; complète ADR-144 |
-| ADR-145 | [Les Mécanismes de Boss Portés par la Donnée](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md) | ✅ | — | complète ADR-124, ADR-127, ADR-131 et ADR-140 ; complété par ADR-147 |
+| ADR-145 | [Les Mécanismes de Boss Portés par la Donnée](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md) | ✅ | — | complète ADR-124, ADR-127, ADR-131 et ADR-140 ; complété par ADR-147 et ADR-149 |
 | ADR-144 | [Le Biome, Donnée de la Run](../_adr/ADR-144-le-biome-donnee-de-la-run.md) | ✅ | — | amende ADR-123 et ADR-140 ; complété par ADR-146 |
 | ADR-143 | [La Difficulté par Niveau](../_adr/ADR-143-la-difficulte-par-niveau.md) | ✅ | — | remplace en partie ADR-136 ; amende ADR-134, ADR-135 et ADR-140 |
 | ADR-142 | [Dix Retouches de Méthode Adoptées, et des Versions sans Trou](../_adr/ADR-142-dix-retouches-et-des-versions-sans-trou.md) | ✅ | — | complète ADR-102 et ADR-141 |
 | ADR-141 | [Ce que le Chantier du Bestiaire Lègue à la Méthode par Vagues](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md) | ✅ | — | complète ADR-133 ; complété par ADR-142 |
-| ADR-140 | [Les Boss : une Réserve par Lieu, une Courbe à Eux, des Phases qui Agissent](../_adr/ADR-140-les-boss.md) | ✅ | — | amende ADR-117, ADR-134 et ADR-136 ; complète ADR-124, ADR-125, ADR-129, ADR-130, ADR-131, ADR-138 et ADR-139 ; amendé par ADR-143 et ADR-144 ; complété par ADR-145 |
+| ADR-140 | [Les Boss : une Réserve par Lieu, une Courbe à Eux, des Phases qui Agissent](../_adr/ADR-140-les-boss.md) | ✅ | — | amende ADR-117, ADR-134 et ADR-136 ; complète ADR-124, ADR-125, ADR-129, ADR-130, ADR-131, ADR-138 et ADR-139 ; amendé par ADR-143 et ADR-144 ; complété par ADR-145 et ADR-149 |
 | ADR-139 | [Les Dégâts Différés : l'Élan, la Marque, et un Combat Fini qui n'Écrit Plus](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md) | ✅ | — | amende ADR-104, ADR-129 et ADR-130 ; complète ADR-122, ADR-124, ADR-131, ADR-136 et ADR-138 ; complété par ADR-140 |
-| ADR-138 | [Le Soutien et les Ennemis du Tier 4](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) | ✅ | — | complète ADR-124, ADR-127, ADR-130 et ADR-136 ; complété par ADR-139 et ADR-140 |
+| ADR-138 | [Le Soutien et les Ennemis du Tier 4](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) | ✅ | — | complète ADR-124, ADR-127, ADR-130 et ADR-136 ; complété par ADR-139, ADR-140 et ADR-150 |
 | ADR-137 | [Ce qu'un Test Garde : D77 Étendue aux Fonctions Pures, sans Valeur Livrée](../_adr/ADR-137-ce-qu-un-test-garde.md) | ✅ | — | amende ADR-113 ; complète ADR-133 |
 | ADR-136 | [La Difficulté sans Budget](../_adr/ADR-136-la-difficulte-sans-budget.md) | ⚠️ | — | remplace en partie ADR-134 ; amende ADR-107, ADR-127, ADR-129, ADR-131 et ADR-132 ; complété par ADR-138 et ADR-139 ; amendé par ADR-140 ; remplacé en partie par ADR-143 |
 | ADR-135 | [La Sélection du Champion d'Élite](../_adr/ADR-135-la-selection-du-champion-d-elite.md) | ✅ | — | complète ADR-134 et ADR-131 ; complété par ADR-143 |
@@ -27,13 +29,13 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 | ADR-133 | [La Méthode Allégée par Vagues : un Fichier de Lot Trié selon son Poids, à la Place de la Spec, des Plans et de leurs Boucles de Vérification](../_adr/ADR-133-la-methode-allegee-par-vagues.md) | ✅ | — | amende ADR-108 ; complète ADR-120 ; complété par ADR-137 et ADR-141 |
 | ADR-132 | [Le Coup Perçant et les Ennemis du Tier 3](../_adr/ADR-132-le-coup-percant-et-les-ennemis-du-tier-3.md) | ✅ | — | complète ADR-124, ADR-129 et ADR-130 ; amendé par ADR-136 |
 | ADR-131 | [Les Phases d'un Ennemi](../_adr/ADR-131-les-phases-d-un-ennemi.md) | ✅ | — | complète ADR-124 et ADR-130 ; amendé par ADR-136 ; complété par ADR-139, ADR-140, ADR-145 et ADR-147 |
-| ADR-130 | [Le Choix d'Intention](../_adr/ADR-130-le-choix-d-intention.md) | ✅ | — | complète ADR-124 ; complété par ADR-138 ; amendé par ADR-139 ; complété par ADR-140 |
+| ADR-130 | [Le Choix d'Intention](../_adr/ADR-130-le-choix-d-intention.md) | ✅ | — | complète ADR-124 ; complété par ADR-138 et ADR-140 ; amendé par ADR-139 et ADR-150 |
 | ADR-129 | [Les Mécanismes du Tier 2](../_adr/ADR-129-les-mecanismes-du-tier-2.md) | ✅ | — | complète ADR-127, ADR-122 et ADR-124 ; amende ADR-125 ; amendé par ADR-134 et ADR-139 ; complété par ADR-140 |
 | ADR-128 | [L'Écran de Sélection du Héros](../_adr/ADR-128-l-ecran-de-selection-du-heros.md) | ✅ | — | amende ADR-099 ; complète ADR-090 et ADR-125 |
-| ADR-127 | [Les Mécanismes du Tier 1](../_adr/ADR-127-les-mecanismes-du-tier-1.md) | ✅ | — | complète ADR-124, ADR-125 et ADR-118 ; amende ADR-028 et ADR-071 ; amendé par ADR-134 ; complété par ADR-138, ADR-145 et ADR-147 |
+| ADR-127 | [Les Mécanismes du Tier 1](../_adr/ADR-127-les-mecanismes-du-tier-1.md) | ✅ | — | complète ADR-124, ADR-125 et ADR-118 ; amende ADR-028 et ADR-071 ; amendé par ADR-134 ; complété par ADR-138, ADR-145, ADR-147 et ADR-149 |
 | ADR-126 | [Les Retouches des Tests de la Mise en Scène](../_adr/ADR-126-les-retouches-des-tests-de-la-mise-en-scene.md) | ✅ | — | amende ADR-125 |
 | ADR-125 | [La Mise en Scène : le Plateau sans Fond ni Cadre](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) | ✅ | — | amende ADR-123 ; complète ADR-119, ADR-109 et ADR-114 ; points 6 et 10 amendés par ADR-126 ; point 5 amendé par ADR-129 ; complété par ADR-140 |
-| ADR-124 | [Le Langage des Intentions](../_adr/ADR-124-le-langage-des-intentions.md) | ✅ | — | complète ADR-061 ; amendé par ADR-134 ; complété par ADR-138, ADR-139, ADR-140, ADR-145 et ADR-147 |
+| ADR-124 | [Le Langage des Intentions](../_adr/ADR-124-le-langage-des-intentions.md) | ✅ | — | complète ADR-061 ; amendé par ADR-134 ; complété par ADR-138, ADR-139, ADR-140, ADR-145, ADR-147, ADR-149 et ADR-150 |
 | ADR-123 | [Le Cadre de Tier et la Carte d'Ennemi Composée](../_adr/ADR-123-le-cadre-de-tier-et-la-carte-d-ennemi-composee.md) | ✅ | — | amende ADR-121 et ADR-002 ; compositing et placement amendés par ADR-125 ; couture de lieu amendée par ADR-144 |
 | ADR-122 | [Un Combat Fini ne Rouvre Aucun Tour (S9)](../_adr/ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md) | ✅ | — | complété par ADR-129, ADR-139 et ADR-148 |
 | ADR-121 | [L'Interface des Ennemis en Combat](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md) | ✅ | — | amende ADR-119 ; complète ADR-104, ADR-117 et ADR-013 ; amendé par ADR-123 ; amendé par ADR-125 |
@@ -53,7 +55,7 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 | ADR-107 | [Trouvaille et Progression : une Carte après Chaque Combat, la Main en Stat de Run, l'XP par Acte, la Difficulté sur les Rangs, l'Affûtage hors du Feu](../_adr/ADR-107-trouvaille-et-progression.md) | ✅ | — | amende ADR-078 ; complète ADR-096, ADR-097, ADR-098, ADR-099, ADR-101, ADR-105 et ADR-106 ; amendé par ADR-134 |
 | ADR-106 | [Fusion = Forge : la Fusion Donne la Rune, le Feu Affûte, le Puits Échange, la Boutique Copie](../_adr/ADR-106-fusion-egale-forge.md) | ✅ | — | amende ADR-074, ADR-094, ADR-105 et ADR-067 ; A4 amendée par ADR-119 |
 | ADR-105 | [Le Moteur de Runes Data-Driven : des Deltas Typés, un Applicateur, un Prédicat et un Plafond](../_adr/ADR-105-moteur-de-runes-data-driven.md) | ✅ | — | amende ADR-094 ; complète ADR-061 ; D1, D3, D7, D8 et D10 amendées par ADR-106 |
-| ADR-104 | [Un Statut par Source, et le ratio de la Règle de Classe](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md) | ✅ | — | complète ADR-097 ; amendé par ADR-139 |
+| ADR-104 | [Un Statut par Source, et le ratio de la Règle de Classe](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md) | ✅ | — | complète ADR-097 ; amendé par ADR-139 et ADR-149 |
 | ADR-103 | [La Méthode par Vagues, Relue avant la Première : la Fusion puis le Tag, une Référence de Simulation, un Compte Rendu Écrit et un Suivi en Clair](../_adr/ADR-103-vagues-fusion-puis-tag-reference-de-simulation-suivi.md) | ✅ | — | amende ADR-102 |
 | ADR-102 | [Un Chantier par Vagues : une Version par Vague, une Session par Vague, et le Propriétaire Garde le Tag](../_adr/ADR-102-chantier-par-vagues-une-version-par-vague.md) | ✅ | — | amendé par ADR-103 |
 | ADR-101 | [Le Prédicat de Proposabilité, Unique et Porté par CardData ; le Draft de Départ Reste Dehors](../_adr/ADR-101-predicat-de-proposabilite-unique-et-draft-de-depart.md) | ✅ | — | complète ADR-094 ; D1 et D3 amendées par ADR-109 |

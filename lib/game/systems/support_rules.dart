@@ -26,6 +26,15 @@ abstract final class SupportRules {
           ? PackRules.minionsOf(caster, board)
           : alliesOf(caster, board);
 
+  /// Les autres ennemis de [enemy] sur [board], à PV > 0, soutiens compris,
+  /// dans l'ordre du plateau : ceux que vise la cible `allies` (biomes, vague
+  /// 4, F6), et qu'attend `has_others`.
+  static Iterable<EnemyInstance> othersOf(
+    EnemyInstance enemy,
+    Iterable<EnemyInstance> board,
+  ) =>
+      board.where((e) => e.id != enemy.id && e.stats.currentPv > 0);
+
   /// Les alliés de [support] sur [board], dans l'ordre du plateau (A3) : les
   /// autres ennemis, à PV > 0, qui ne sont pas des soutiens. Un soutien ne
   /// vise donc jamais un soutien (A9), ni la réserve, qui n'est pas le
@@ -34,12 +43,7 @@ abstract final class SupportRules {
     EnemyInstance support,
     Iterable<EnemyInstance> board,
   ) =>
-      board.where(
-        (enemy) =>
-            enemy.id != support.id &&
-            enemy.stats.currentPv > 0 &&
-            !enemy.data.isSupport,
-      );
+      othersOf(support, board).where((enemy) => !enemy.data.isSupport);
 
   /// Le plus gros coup de [enemy] (A2) : parmi les effets `damage` de sa
   /// liste courante, la plus grande valeur effective — Puissance comprise —
