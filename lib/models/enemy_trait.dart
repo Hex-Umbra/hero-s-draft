@@ -1,11 +1,14 @@
 import 'package:meta/meta.dart';
 
+import 'data/bilingual_pair.dart';
+import 'data/contract_data.dart';
 import 'enemy_intent.dart';
 
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
-/// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1).
-enum TraitKind { dodge, riposte, pack, unearth, toll, sack }
+/// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1 ; les Contrats, vague
+/// 4, F1).
+enum TraitKind { dodge, riposte, pack, unearth, toll, sack, contracts }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
 /// le champion d'une élite, un ennemi d'un nœud d'élite ou un boss, ou tout
@@ -113,7 +116,10 @@ sealed class EnemyTrait {
   /// ligne dans la table des familles de `encounters.json`, qui la refuse
   /// manquante ou de trop (biomes, vague 2, C3). La meute n'en est pas : son
   /// aura ne suit aucune famille. Le glas non plus : son coup est un `damage`.
-  static const List<TraitKind> scaled = [TraitKind.unearth];
+  static const List<TraitKind> scaled = [
+    TraitKind.unearth,
+    TraitKind.contracts,
+  ];
 
   static const List<String> _admittedKeys = [
     'type',
@@ -123,10 +129,19 @@ sealed class EnemyTrait {
     'every',
     'perPhase',
     ..._sackImageKeys,
+    ..._contractKeys,
   ];
 
   /// Les deux images d'un sac qui se lance.
   static const List<String> _sackImageKeys = ['thrownPath', 'burstPath'];
+
+  /// Les clés des Contrats, `type` à part.
+  static const List<String> _contractKeys = [
+    'debt',
+    'shout_fr',
+    'shout_en',
+    'list',
+  ];
 
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
   /// type absent ou inconnu, toute autre clé que `type` et ses deux images sur
@@ -139,7 +154,9 @@ sealed class EnemyTrait {
   /// riposte `effects` absente, vide ou de plus d'un effet, tout effet hors
   /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle, qui n'est
   /// pas une liste non vide d'entiers d'au moins 1 ou dont la première n'est pas
-  /// la `value` de l'effet (biomes, vague 3, E2).
+  /// la `value` de l'effet (biomes, vague 3, E2). Les clés de `contracts` ne se
+  /// lisent que sur lui, qui n'en admet aucune autre : [_readContracts] les juge
+  /// (vague 4, F15).
   factory EnemyTrait.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -170,6 +187,17 @@ sealed class EnemyTrait {
         '`thrownPath` et `burstPath` ne se lisent que sur `sack`',
       );
     }
+    for (final key in json.keys) {
+      if (key == 'type') continue;
+      final isOfContracts = _contractKeys.contains(key);
+      if (isOfContracts == (kind == TraitKind.contracts)) continue;
+      throw FormatException(
+        isOfContracts
+            ? '`$key` ne se lit que sur `contracts`'
+            : 'clé `$key` refusée sur `contracts` — admises : `type`, '
+                '${_contractKeys.map((k) => '`$k`').join(', ')}',
+      );
+    }
     if (kind != TraitKind.pack &&
         kind != TraitKind.unearth &&
         json.containsKey('value')) {
@@ -192,6 +220,8 @@ sealed class EnemyTrait {
         return _readToll(json);
       case TraitKind.sack:
         return _readSack(json);
+      case TraitKind.contracts:
+        return _readContracts(json);
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -266,6 +296,42 @@ sealed class EnemyTrait {
       );
     }
     return SackTrait(images: (thrownPath: thrown, burstPath: burst));
+  }
+
+  /// Les Contrats de [json] : une dette d'au moins 1, le cri du refus en deux
+  /// langues, et une liste non vide d'ids distincts, dont chaque faute remonte
+  /// nommée `list[i]`, compté depuis 0.
+  static ContractsTrait _readContracts(Map<String, dynamic> json) {
+    final debt = json['debt'];
+    if (debt is! int || debt < 1) {
+      throw FormatException(
+        '`debt` est ce que chaque Contrat signé coûte au héros à la fin de '
+        'chaque phase ennemie, au moins 1 — reçu `$debt`',
+      );
+    }
+    final (shoutFr, shoutEn) = bilingualPair(json, 'shout');
+    final raw = json['list'];
+    if (raw is! List || raw.isEmpty) {
+      throw const FormatException('`list` est une liste de Contrats, non vide');
+    }
+    final list = <ContractData>[];
+    for (final (i, entry) in raw.indexed) {
+      try {
+        final contract = ContractData.fromJson(entry);
+        if (list.any((other) => other.id == contract.id)) {
+          throw FormatException('deux Contrats `${contract.id}`');
+        }
+        list.add(contract);
+      } on FormatException catch (e) {
+        throw FormatException('`list[$i]` : ${e.message}');
+      }
+    }
+    return ContractsTrait(
+      debt: debt,
+      shoutFr: shoutFr,
+      shoutEn: shoutEn,
+      list: List.unmodifiable(list),
+    );
   }
 
   /// La `value` d'un trait [kind] sans chance ni effets.
@@ -419,6 +485,43 @@ final class SackTrait extends EnemyTrait {
         'type': 'sack',
         'thrownPath': ?images?.thrownPath,
         'burstPath': ?images?.burstPath,
+      };
+}
+
+/// Les Contrats (biomes, vague 4, F15 à F22) : quand il annonce une intention
+/// qui porte `offers`, le porteur en tend un au héros, dans l'ordre de [list],
+/// puis de nouveau depuis le premier. Le héros le signe et doit [debt] à chaque
+/// fin de phase ennemie, ou le porteur le signe à sa place une fois joué.
+final class ContractsTrait extends EnemyTrait {
+  /// Les PV que coûte chaque Contrat signé par le héros, tels qu'écrits ;
+  /// `EnemyInstance.contractDebt` les met à l'échelle.
+  final int debt;
+
+  /// Son cri quand il signe à la place du héros.
+  final String shoutFr;
+  final String shoutEn;
+
+  final List<ContractData> list;
+
+  const ContractsTrait({
+    required this.debt,
+    required this.shoutFr,
+    required this.shoutEn,
+    required this.list,
+  });
+
+  String shoutOf(String locale) => locale == 'fr' ? shoutFr : shoutEn;
+
+  @override
+  TraitKind get kind => TraitKind.contracts;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'contracts',
+        'debt': debt,
+        'shout_fr': shoutFr,
+        'shout_en': shoutEn,
+        'list': [for (final contract in list) contract.toJson()],
       };
 }
 

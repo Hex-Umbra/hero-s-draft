@@ -19,6 +19,9 @@ enum GainSource {
   /// `applyHeroStatModifier`.
   progression,
   enemyIntent,
+
+  /// Un Contrat que le héros a signé (biomes, vague 4, F18).
+  contract,
 }
 
 /// Un gain décrit, pas encore appliqué.

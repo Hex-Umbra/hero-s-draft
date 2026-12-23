@@ -363,8 +363,7 @@ void main() {
           l10n,
           intent: intent,
           enemyName: 'Chaman',
-          targetName:
-              IntentTexts.targetNameOf(shaman, board, l10n.localeName),
+          targetName: IntentTexts.targetNameOf(shaman, board, l10n),
         );
       }
     }

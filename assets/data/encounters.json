@@ -1,7 +1,7 @@
 {
   "loop": {
     "order": ["forest", "graveyard", "dungeon", "hell", "abyss"],
-    "pending": ["hell", "abyss"],
+    "pending": ["abyss"],
     "standIn": "forest"
   },
   "levels": {
@@ -80,8 +80,9 @@
     "goldRate": 0.26
   },
   "families": [
-    { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten", "perBuried": "attack" },
+    { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten", "perBuried": "attack", "perFault": "attack" },
     { "type": "armor", "value": "hp" },
+    { "type": "armor", "target": "allies", "value": "hp" },
     { "type": "break_armor", "value": "hp" },
     { "type": "apply_status", "statusId": "poison", "value": "damped", "duration": "asWritten" },
     { "type": "apply_status", "statusId": "weakness", "value": "asWritten", "duration": "soft" },
@@ -91,6 +92,7 @@
     { "type": "apply_status", "statusId": "shock", "value": "soft" },
     { "type": "apply_status", "statusId": "might", "value": "soft" },
     { "type": "apply_status", "statusId": "might", "target": "ally", "value": "attack" },
+    { "type": "apply_status", "statusId": "might", "target": "allies", "value": "attack" },
     { "type": "apply_status", "statusId": "mark", "value": "attack", "duration": "asWritten" },
     { "type": "heal", "target": "ally", "value": "hp" },
     { "type": "heal", "value": "hp" },
@@ -102,6 +104,7 @@
     { "type": "countdown", "value": "asWritten" },
     { "type": "devour", "target": "ally", "value": "asWritten" },
     { "type": "summon", "value": "asWritten" },
-    { "type": "unearth", "value": "hp" }
+    { "type": "unearth", "value": "hp" },
+    { "type": "contracts", "value": "attack" }
   ]
 }

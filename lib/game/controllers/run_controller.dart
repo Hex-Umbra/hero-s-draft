@@ -1,4 +1,4 @@
-import 'dart:math' show Random, max;
+import 'dart:math' show Random, max, min;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -610,6 +610,30 @@ class RunController extends Notifier<RunState> {
     return hurt;
   }
 
+  /// La dette de ses Contrats, [debt], prise sur les PV du héros à la fin du
+  /// tour ennemi, après son Feu et son Poison (biomes, vague 4, F21) : son Armure
+  /// n'y fait rien. Hors de [takeDamage], comme eux : ni *Ferveur*, ni relique.
+  /// Le journal la reçoit comme eux, hors du pic, avant l'écriture, qui peut
+  /// clore le combat. Rend vrai s'il y a perdu des PV ; sans dette, ou si le Feu
+  /// ou le Poison vient de le tuer, rien ne s'écrit.
+  bool strikeDebt(int debt) {
+    final stats = state.heroStats;
+    final hpLost = min(stats.currentPv, debt);
+    if (hpLost <= 0) return false;
+    if (ref.read(runJournalProvider.notifier).isActive) {
+      ref.read(runJournalProvider.notifier).heroHit(
+            raw: debt,
+            absorbed: 0,
+            hpLost: hpLost,
+            ownStatus: true,
+          );
+    }
+    state = state.copyWith(
+      heroStats: stats.copyWith(currentPv: stats.currentPv - hpLost),
+    );
+    return true;
+  }
+
   /// Applique un effet de statut
   void addStatus(StatusEffect effect) {
     _playerStatsManager.addStatus(effect);
@@ -624,6 +648,11 @@ class RunController extends Notifier<RunState> {
   /// Retire tout statut portant [id]
   void removeStatus(String id) {
     _playerStatsManager.removeStatus(id);
+  }
+
+  /// Retire tout statut dont la source ([StatusSource]) est dans [sourceIds]
+  void removeStatusesFrom(Set<String> sourceIds) {
+    _playerStatsManager.removeStatusesFrom(sourceIds);
   }
 
   /// Déclenche les effets des reliques pour un trigger donné

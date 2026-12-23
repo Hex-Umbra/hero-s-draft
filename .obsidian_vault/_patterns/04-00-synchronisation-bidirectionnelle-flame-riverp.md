@@ -136,7 +136,7 @@ Un ennemi tué par le menu de debug pendant la phase ne s'élance plus (S7 du co
 Pour éliminer la condition de concurrence visuelle (race condition) où l'état logique de Riverpod met à jour les statistiques (points de vie, armure, statuts) ou supprime instantanément un ennemi alors que l'animation de la carte Flame est encore en route, le jeu implémente le patron Z-Sync étendu aux attributs visuels :
 
 1. **Drapeaux et Buffers de Verrouillage** :
-   - `game.isCardAnimating` (booléen global) : Flag de verrouillage positionné à `true` dès qu'une carte jouée initie sa phase d'attaque ou de lancer d'effet.
+   - `game.isCardAnimating` : vrai tant qu'**au moins une** carte vole. Le jeu tient l'ensemble des cartes en vol (`_cardsInFlight`), de `_launchCard` à `landCard` ; une carte retirée du jeu en sort d'elle-même (`CardComponent.onRemove`). Un booléen se levait à la première carte posée, l'autre encore en route (biomes, vague 4).
    - `enemyCard.isPendingDeath` (booléen local) : Flag indiquant que l'ennemi a été tué logiquement mais que sa suppression visuelle est mise en attente.
    - `enemyCard._pendingVisualInstance` (modèle `EnemyInstance?` local) : Buffer stockant l'état des statistiques logiques reçues durant le trajet de la carte afin d'en différer l'affichage HUD.
 
@@ -155,9 +155,9 @@ Pour éliminer la condition de concurrence visuelle (race condition) où l'état
    - Lorsque l'effet visuel de la carte se termine et impacte sa cible (physiquement ou magiquement) :
      - Le callback d'impact est déclenché sur la cible.
      - Il appelle `card.resolvePendingVisualStats()` : cela applique le `_pendingVisualInstance` mis en réserve, actualise de façon synchrone les barres de vie, l'armure, les icônes de statuts, **ET** déclenche à cet instant précis les effets visuels physiques d'impact (secousses, flashes, particules, et damage numbers).
-     - Le callback de fin de mouvement de la carte appelle `game.resolvePendingDeaths()`.
-     - Cette méthode bascule `game.isCardAnimating = false`.
-     - Elle lance simultanément l'animation de mort (réduction de taille via `ScaleEffect` et fondu d'opacité via `OpacityEffect` de Flame) pour toutes les `EnemyCard` ayant `isPendingDeath == true`.
+     - Le callback de fin de mouvement de la carte appelle `game.landCard`, qui joue `game.resolvePendingDeaths()`.
+     - Cette méthode ne montre les coups restés en attente (`resolvePendingHits`) que si plus rien ne vole.
+     - Elle lance l'animation de mort (`EnemyCard.die`) de chaque ennemi en `isPendingDeath` **dont le coup s'est vu** : celui que frappe une autre carte encore en vol attend la sienne (`awaitsImpact`). Puis vient le cri de rage (`showRages`, [`_patterns/05-16`](05-16-le-corps-la-balance-et-les-contrats.md)).
      - Les réactions dupliquées ont été nettoyées de `CardAnimator` pour prévenir tout double déclenchement visuel.
 
 5. **La fosse, la cloche et les os suivent la même règle** : ils ne montrent que l'état montré

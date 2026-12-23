@@ -3,7 +3,7 @@
 **Chantier** : faire traverser à une run cinq lieux, chacun avec ses créatures et ses boss, et lui donner une fin — P-10, P-11 et P-12 dans `docs/ROADMAP.md`
 **Versions** : de `0.7.1` à `0.7.7`
 **Ouvert le** : 18/12/2026
-**Avancement** : 3 vagues livrées sur 7 — dernière : vague 3, le 22/12/2026
+**Avancement** : 4 vagues livrées sur 7 — dernière : vague 4, le 23/12/2026
 **Ce qui fait foi techniquement** : le [chantier des biomes](../chantiers/chantier_biomes/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -46,3 +46,13 @@ Il avance en sept vagues. La première refait la difficulté, encore dans la seu
 **Pourquoi cette vague.** Après le Cimetière, l'acte 3 ramenait le joueur dans la Forêt. Il lui fallait son propre lieu. Deux choses gênaient aussi dans tous les combats. Les ennemis regardaient tous dans la direction de leur dessin, parfois dos au héros. Et le Feu ou le Poison du héros le frappait au début de son tour, quand son Armure venait de tomber : se protéger n'y changeait rien.
 
 **Ce qu'elle apporte au jeu.** L'acte 3 se joue désormais au Donjon, dans une immense salle de piliers fendue par le feu, qui s'ouvre au fond sur les profondeurs. On y croise quatre créatures nouvelles. Le Coffre mimique prend son élan avant de mordre, le Forçat devient plus fort à chaque colère, l'Archer vise avant de tirer, et le Geôlier fait sortir des Forçats. Ce dernier ne se montre qu'à la deuxième boucle. Trois boss gardent la sortie. La Bête en cage est un homme qui devient loup-garou : tant que sa cage est fermée, rien ne la blesse, et elle finit par la briser. Le Hobgobelin pillard vole de l'or, frappe plus fort à mesure que son sac se remplit, puis le lance à la figure du héros ; une partie de l'or revient. Le Gardien du gouffre brûle qui le frappe, de plus en plus fort à mesure que sa porte s'ouvre. Dans tous les lieux, les ennemis des côtés se tournent vers le héros. Le Feu et le Poison du héros le frappent maintenant à la fin du tour ennemi, et l'Armure qui lui reste l'en protège. Les actes 4 et 5 se jouent encore en Forêt, en attendant les Enfers et les Abysses. La force des trois boss est calculée, pas encore éprouvée en vraie partie, et plusieurs choix d'écran attendent l'avis du propriétaire : l'un et l'autre pourront bouger.
+
+---
+
+## Vague 4 — version `0.7.4` — Les Enfers
+
+*Livrée le 23/12/2026.*
+
+**Pourquoi cette vague.** Le Donjon s'ouvrait sur les profondeurs, mais l'acte 4 ramenait encore le joueur dans la Forêt. Il fallait descendre. C'était aussi l'occasion de boss qui posent une vraie question à chaque tour, au lieu de seulement frapper plus fort : laquelle abattre d'abord, que s'interdire, que vendre.
+
+**Ce qu'elle apporte au jeu.** L'acte 4 se joue désormais aux Enfers, sous un soleil noir. On y croise six créatures nouvelles. Le Diablotin excite le plus fort de ses compagnons, le Damné affaiblit parfois qui le touche, le Chien des enfers mord et enflamme. Le Fondeur fait fondre l'Armure avant de frapper, le Tourmenteur fouette puis laisse le héros vulnérable, et la lance de l'Ange déchu traverse toute protection. Trois boss les commandent. Le Cerbère est une seule bête à trois têtes : l'une mord, l'autre protège, la troisième excite les deux premières. On choisit laquelle trancher, et chaque tête coupée enrage celles qui restent. Le Juge des damnés interdit à chaque tour les Attaques ou les Compétences. On peut désobéir, mais il compte les fautes sur une balance et les fait payer ; à qui n'en commet aucune, il offre une ouverture. Le Marchand d'âmes tend des Contrats. Signer donne tout de suite de la force, du mana ou de la vie, contre des PV perdus à chaque fin de tour, que l'Armure n'arrête pas. Refuser laisse le Marchand prendre l'avantage pour lui. L'acte 5 se joue encore en Forêt, en attendant les Abysses. Les trois boss ont été battus aux essais, par un joueur automatique et sans relique ; leur force pourra encore bouger, comme plusieurs choix d'écran qui attendent l'avis du propriétaire.

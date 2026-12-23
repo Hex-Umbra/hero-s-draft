@@ -10,7 +10,7 @@ contrôleur, **un composant** qui ne montre que l'état montré.
 | | L'enterrement | Le glas | La chute |
 |:---|:---|:---|:---|
 | Donnée | `bury` et `perBuried` (`lib/models/enemy_intent.dart`), `UnearthTrait` | `TollTrait` (`lib/models/enemy_trait.dart`) | `EnemyCollapse`, `CollapsePiece` (`lib/models/data/enemy_collapse.dart`) |
-| État | `CombatState.pit` → `GravePit` (cartes, marque, compte du tour) ; `EnemyInstance.buriedCards` | `EnemyInstance.bell` → `TollBell` (compte, silence, glas sonnés, derniers PV perdus) | `CombatState.fallen` → `FallenEnemy` (l'ennemi, ses pièces, les brisées, son tour) |
+| État | `CombatState.pit` → `GravePit` (cartes, marque, compte du tour) ; `EnemyInstance.buriedCards` | `EnemyInstance.bell` → `TollBell` (compte, silence, glas sonnés, derniers PV perdus) | `CombatState.divided` (vue : `fallen`) → `FallenEnemy` (l'ennemi, ses pièces, les brisées, son tour) |
 | Règle pure | `PitRules` (`lib/game/systems/pit_rules.dart`) | `TollBell.counted`, `tolled`, `resumed` | `CollapseRules` (`lib/game/systems/collapse_rules.dart`) |
 | Appel | `markCard`, `releaseLostMark`, `buryMarkedCard`, `unearthCard` ; `PitRules.settle` dans le setter de `state` | `_ringBells`, dernier pas de `_afterCardPlayed` | `cleanDeadEnemies`, puis `endEnemyTurn` |
 | Composant | `GravePitBoard`, `bury_mark.dart` | `TollCounter` | `BoneCard`, `BoneCrest` |
@@ -30,7 +30,7 @@ contrôleur** : `StateSyncSystem` lui donne celui que son porteur vient de montr
 ([`_patterns/04-00`](04-00-synchronisation-bidirectionnelle-flame-riverp.md) §4.4).
 
 - `showPit` suit le porteur de la fosse ; une carte déterrée entre en main **depuis son trou**
-  (`enterHandFromPit`, `CardComponent.fromPit`).
+  (`enterHandFromPit`, `CardComponent.fromBoard`).
 - `_showFalls` fait tomber le Roi et naître ses os ensemble, à l'impact de la carte. **Un os brisé avant
   d'avoir paru** — par une riposte, une relique — tombe avec les autres, hors des cibles, puis se brise
   (`_showBonesBrokenUnseen`). Un os brisé quitte `enemyCards` pour `brokenBones`.
@@ -58,6 +58,6 @@ contrôleur** : `StateSyncSystem` lui donne celui que son porteur vient de montr
 #### La récompense retenue
 
 `VictoryHold` (`lib/game/systems/victory_hold.dart`), sans widget, donc testé seul. `GameScreen._onCombatWon` :
-si un vaincu du combat porte un `collapse`, la récompense attend la fin de la carte en vol puis 1,2 s, le
+si un vaincu du combat porte un `collapse` ou des `parts`, la récompense attend la fin de la carte en vol puis 1,2 s, le
 temps du cri ; sinon elle s'ouvre aussitôt. Elle part une fois, jamais après `cancel()`, ni une fois l'écran
 quitté.

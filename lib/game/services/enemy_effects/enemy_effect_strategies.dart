@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import '../../../models/data/charge_data.dart';
 import '../../../models/enemy_intent.dart';
+import '../../../models/entity_stats.dart';
 import '../../../models/status_effect.dart';
 import '../../systems/charge_rules.dart';
 import '../../systems/phase_rules.dart';
@@ -48,28 +49,33 @@ class StrikeHeroStrategy extends EnemyEffectStrategy {
   }
 }
 
-/// `armor` sur soi.
+/// `armor` sur soi, ou à tous les autres (biomes, vague 4, F6).
 class GainArmorStrategy extends EnemyEffectStrategy {
   const GainArmorStrategy();
 
   @override
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
-    assert(effect.target == EnemyEffectTarget.self);
-    final caster = cast.caster!;
-    cast.combat.updateEnemy(
-      caster.copyWith(
-        stats: StatGains.apply(
-          caster.stats,
+    assert(
+      effect.target == EnemyEffectTarget.self ||
+          effect.target == EnemyEffectTarget.allies,
+    );
+    EntityStats cover(EntityStats stats) => StatGains.apply(
+          stats,
           StatGain(GainResource.armor, effect.effect.value, GainSource.enemyIntent),
           const [],
-        ),
-      ),
-    );
+        );
+    if (effect.target == EnemyEffectTarget.allies) {
+      cast.updateOthers(cover);
+      return;
+    }
+    final caster = cast.caster!;
+    cast.combat.updateEnemy(caster.copyWith(stats: cover(caster.stats)));
   }
 }
 
-/// `apply_status` sur soi, vers le héros, ou vers l'allié que vise
-/// l'intention : la Puissance donnée porte le nom du lanceur, comme celle
+/// `apply_status` sur soi, vers le héros, vers l'allié que vise l'intention, ou
+/// vers tous les autres (biomes, vague 4, F6) : la Puissance donnée porte le
+/// nom du lanceur, comme celle
 /// qu'il se donne (bestiaire, vague 8, A11). Le montant d'une marque se fige
 /// ici : sa valeur effective, que la Faiblesse du lanceur réduit comme un coup
 /// (vague 9, A17, A36).
@@ -103,6 +109,14 @@ class ApplyStatusStrategy extends EnemyEffectStrategy {
         cast.combat.updateEnemy(
           target.copyWith(stats: target.stats.addStatus(status)),
         );
+      case EnemyEffectTarget.allies:
+        final status = EffectResolver.createStatus(
+          statusId,
+          effect.effect.value,
+          effect.effect.duration ?? 1,
+          sourceId: StatusSource.enemy(cast.caster!.data.id),
+        )!;
+        cast.updateOthers((stats) => stats.addStatus(status));
       case EnemyEffectTarget.hero:
         final charge = cast.charges[statusId];
         if (charge != null) {

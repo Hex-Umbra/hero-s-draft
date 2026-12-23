@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'dart:ui';
 
 import 'hand_geometry.dart';
@@ -146,3 +147,19 @@ typedef CardTooltipAnchor = ({bool onLeft, double medallionEdge});
     maxWidth: 300 * u,
   );
 }
+
+/// La hauteur du bandeau d'un changement de tour, au milieu de l'écran, en px.
+const double phaseBannerHeight = 90;
+
+/// Ce qu'une infobulle laisse au bord de l'écran, en px.
+const double _tooltipScreenMargin = 8;
+
+/// Le haut d'une infobulle de carte haute de [height] : [top], remonté de ce
+/// qu'il faut pour que son bas tienne dans l'écran.
+double cardTooltipTop({
+  required double top,
+  required double height,
+  required double screenHeight,
+}) =>
+    max(_tooltipScreenMargin,
+        min(top, screenHeight - height - _tooltipScreenMargin));

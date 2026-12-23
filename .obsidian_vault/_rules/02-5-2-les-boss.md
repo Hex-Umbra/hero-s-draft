@@ -11,7 +11,7 @@ intentions et les phases d'un ennemi ordinaire : [`_rules/02-5-1`](02-5-1-mecani
 > **Un boss habite un lieu, et un lieu a ses boss.** `"boss": "forest"` dans `enemy.json` : le lieu doit
 > exister, `head.png` est exigé, `tier` et `place` sont refusés. **Un lieu sans boss fait échouer le
 > chargement.** Un boss ne se croise qu'au bout d'un acte ; un ennemi `"summonedOnly": true` (la Couvée,
-> les os du Roi exhumé) n'entre qu'invoqué ou par une chute. Les combats ordinaires et d'élite ne tirent ni
+> les os du Roi exhumé, les têtes du Cerbère) n'entre qu'invoqué, par une chute ou à la place de son porteur. Les combats ordinaires et d'élite ne tirent ni
 > l'un ni l'autre.
 
 #### Le choix sur la carte
@@ -79,7 +79,8 @@ Tout ce qui suit est une donnée, ouverte à un ennemi ordinaire sauf mention.
 
 L'enterrement, le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md) ;
 l'abri, le sac, la phase qui coupe et la riposte par phase :
-[`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md).
+[`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md) ; les têtes, la loi et les Contrats :
+[`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md).
 
 #### Les trois boss de la forêt
 
@@ -108,6 +109,15 @@ l'abri, le sac, la phase qui coupe et la riposte par phase :
   ce qu'il annonçait. Le vaincre rend ce que le sac contient.
 - **Le Gardien du gouffre** : chaque coup qu'il reçoit pose du Feu au héros, de plus en plus à 75, 50 et
   25 %. L'Armure gardée absorbe ce Feu à la fin du tour ennemi.
+
+#### Les trois boss des Enfers
+
+- **Le Cerbère** : trois têtes, trois cibles, dans l'ordre du joueur. La Mordeuse frappe fort, la Veilleuse
+  couvre les autres, la Hurleuse les renforce ; chacune tranchée enrage celles qui restent.
+- **Le Juge des damnés** : il interdit les Attaques un tour, les Compétences le suivant. On peut désobéir :
+  chaque faute alourdit sa Sentence, le double sous 50 %. Sans faute, il devient vulnérable.
+- **Le Marchand d'âmes** : un tour sur deux, il tend un Contrat, un avantage contre des PV à chaque tour.
+  Refusé, il le signe pour lui. Sous 50 %, il en tend un à chaque tour.
 
 #### À l'écran
 

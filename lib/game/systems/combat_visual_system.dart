@@ -3,6 +3,7 @@ import '../heros_draft_game.dart';
 import '../game_constants.dart';
 import '../../models/fire_wave_report.dart';
 import '../components/entities/enemy_card.dart';
+import '../components/entities/part_card.dart';
 import '../components/visual_effects/fire_wave_effects.dart';
 import '../components/visual_effects/targeting_line.dart';
 import 'status_readout.dart';
@@ -86,9 +87,13 @@ class CombatVisualSystem extends Component with HasGameReference<HerosDraftGame>
   }
 
   /// La carte montee de l'ennemi [id], nulle si elle n'est plus en jeu ; un os
-  /// que sa propre chaine vient de briser l'est encore.
+  /// ou un membre que sa propre chaine vient de briser l'est encore.
   EnemyCard? _cardOf(String id) {
-    for (final card in [...game.enemyCards, ...game.brokenBones]) {
+    for (final card in [
+      ...game.enemyCards,
+      ...game.brokenBones,
+      ...game.children.whereType<PartCard>(),
+    ]) {
       if (card.id == id && card.isMounted) return card;
     }
     return null;

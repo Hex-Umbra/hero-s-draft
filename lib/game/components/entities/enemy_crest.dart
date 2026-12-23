@@ -27,6 +27,7 @@ abstract class Crest extends PositionComponent {
   MorePillPainter? _more;
   List<SupportMark> _shownMarks = const [];
   List<BarMedallionPainter> _supportMarks = const [];
+  int get supportMarkCount => _supportMarks.length;
 
   /// La pastille sous la souris, qui prend le liseré de l'infobulle (§6.4).
   int? hoveredPip;
@@ -39,6 +40,24 @@ abstract class Crest extends PositionComponent {
     _hoverColor = hoverColor;
     if (hoveredPip != null && hoveredPip! >= _pips.length) hoveredPip = null;
   }
+
+  String? _lawText;
+  OutlinedLabel? _law;
+
+  /// La loi de l'ennemi, écrite dans sa pile (biomes, vague 4, F25) ; nulle, il
+  /// n'interdit rien. La même loi ne recompose pas son texte.
+  set law(String? text) {
+    if (text == _lawText) return;
+    _lawText = text;
+    _law = text == null
+        ? null
+        : OutlinedLabel(text, fontSize: lawFontSize, color: OrnamentColors.law);
+  }
+
+  Rect? get lawBounds => switch (_law) {
+        null => null,
+        final law => layout.law(law.size.width),
+      };
 
   /// Les largeurs des textes des pastilles, et celles qui n'ont pas d'icône.
   List<double> get pipWidths => [for (final pip in _pips) pip.valueWidth];
@@ -80,10 +99,11 @@ abstract class Crest extends PositionComponent {
   }
 
   /// Ce que la zone de l'ennemi en prend (A5) : la barre, les pastilles, les
-  /// statuts montrés, le « +N » et les marques des soutiens.
+  /// statuts montrés, le « +N », les marques des soutiens et la loi.
   List<Rect> get zoneRects => [
         layout.bar,
         ?pipsBounds,
+        ?lawBounds,
         for (final center in layout.iconCenters(_statuses.length))
           Rect.fromCenter(center: center, width: statusPitch, height: statusPitch),
         if (_more != null) layout.morePill,
@@ -137,6 +157,20 @@ abstract class Crest extends PositionComponent {
       _statuses[i].paint(canvas, centers[i], valueRight: layout.statusValueRight);
     }
     _more?.paint(canvas, layout.morePill);
+    if (lawBounds case final rect?) _paintLaw(canvas, rect);
+  }
+
+  void _paintLaw(Canvas canvas, Rect rect) {
+    canvas
+      ..drawRect(rect, Paint()..color = OrnamentColors.lawFill)
+      ..drawRect(
+        rect.deflate(1),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = OrnamentColors.lawFrame,
+      );
+    _law!.paintCentered(canvas, rect.center);
   }
 }
 

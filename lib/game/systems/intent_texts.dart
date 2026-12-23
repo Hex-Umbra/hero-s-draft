@@ -1,15 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/data/card_data.dart' show CardType;
+import '../../models/data/contract_data.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/data/model_extensions.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
+import '../../models/entity_stats.dart';
+import 'contract_rules.dart';
 import 'phase_rules.dart';
 import 'pierce_glyph.dart';
 import 'pit_rules.dart';
 import 'sack_rules.dart';
 import 'spade_glyph.dart';
+import 'support_rules.dart';
 
 /// Peint une icône propre au jeu, de côté `size`, centrée en `center`.
 typedef GlyphPaint = void Function(
@@ -103,9 +108,10 @@ abstract final class IntentPips {
   }
 
   /// Les marques que porte [target] sur le plateau [board] du rendu (A19,
-  /// A20) : une par soutien vivant qui le vise, dans l'ordre du plateau, à
-  /// l'icône et à la couleur de la pastille de son effet vers un allié — grise
-  /// si ce soutien ne jouera pas. Aucune sur une cible à 0 PV.
+  /// A20) : une par soutien vivant qui le vise, et par lanceur vivant qui aide
+  /// tous les autres (biomes, vague 4, F6), dans l'ordre du plateau, à l'icône
+  /// et à la couleur de la pastille de cet effet — grise si le lanceur ne jouera
+  /// pas. Aucune sur une cible à 0 PV.
   static List<SupportMark> supportMarks(
     EnemyInstance target,
     Iterable<EnemyInstance> board,
@@ -113,11 +119,12 @@ abstract final class IntentPips {
     if (target.stats.currentPv <= 0) return const [];
     return [
       for (final support in board)
-        if (support.id != target.id &&
-            support.intentTargetId == target.id &&
-            support.stats.currentPv > 0)
+        if (support.id != target.id && support.stats.currentPv > 0)
           if (support.effectiveIntent?.effects
-                  .where((e) => e.target == EnemyEffectTarget.ally)
+                  .where((e) =>
+                      e.target == EnemyEffectTarget.allies ||
+                      (e.target == EnemyEffectTarget.ally &&
+                          support.intentTargetId == target.id))
                   .firstOrNull
               case final effect?)
             if (_look(effect, support.losesAction)
@@ -259,6 +266,10 @@ typedef HatchlingLine = ({String name, String gender, int hp, int attack});
 /// nom, sa valeur telle qu'elle s'écrit et ses dégâts entiers.
 typedef NoPreyBlow = ({String name, String damage, int total});
 
+/// Ce qu'une faute coûtera (biomes, vague 4, F12) : le nom du coup qui les pèse
+/// et ce que chacune lui ajoute.
+typedef FaultCost = ({String name, int value});
+
 /// Les trois textes d'une intention : la valeur de sa pastille, la phrase et le
 /// libellé de son infobulle.
 abstract final class IntentTexts {
@@ -332,19 +343,46 @@ abstract final class IntentTexts {
   }
 
   /// Le nom de la cible que [enemy] a annoncée, lu sur le plateau [board] du
-  /// rendu (A23, A27) : le nom nu de l'allié, dans [locale]. Nul sans cible,
-  /// ou si elle est absente du plateau ou à 0 PV — la phrase est alors celle
-  /// sans cible.
+  /// rendu (A23, A27) : le nom nu de l'allié, dans la langue de [l10n]. Nul
+  /// sans cible, ou si elle est absente du plateau ou à 0 PV — la phrase est
+  /// alors celle sans cible. Qui aide tous les autres les nomme ainsi (biomes,
+  /// vague 4, F6), tant qu'il en vit un.
   static String? targetNameOf(
     EnemyInstance enemy,
     Iterable<EnemyInstance> board,
-    String locale,
+    AppLocalizations l10n,
   ) {
+    if (enemy.currentIntent?.lead.target == EnemyEffectTarget.allies) {
+      return SupportRules.othersOf(enemy, board).isEmpty
+          ? null
+          : l10n.intentAllOthers;
+    }
     final id = enemy.intentTargetId;
     if (id == null) return null;
     final target = board.where((e) => e.id == id).firstOrNull;
     if (target == null || target.stats.currentPv <= 0) return null;
-    return target.data.getName(locale);
+    return target.data.getName(l10n.localeName);
+  }
+
+  /// Ce qu'une faute coûtera à [enemy] tant que sa loi court, si son intention
+  /// annoncée ne pèse pas elle-même les fautes : le premier coup de sa phase qui
+  /// les pèse, au prix de la phase et à l'échelle. Nul sans loi, ou si rien ne
+  /// les pèse.
+  static FaultCost? faultCostOf(EnemyInstance enemy, AppLocalizations l10n) {
+    bool weighs(EnemyEffect effect) => effect.perFault != null;
+    if (enemy.forbiddenType == null ||
+        enemy.effectiveIntent!.effects.any(weighs)) {
+      return null;
+    }
+    for (final intent in enemy.currentIntents) {
+      final blow = intent.effects.where(weighs).firstOrNull;
+      if (blow == null) continue;
+      return (
+        name: bareName(l10n, intent),
+        value: enemy.effectiveEffect(blow).perFault!.at(enemy.phaseIndex),
+      );
+    }
+    return null;
   }
 
   /// La phrase de l'infobulle d'une intention, sous son libellé complet,
@@ -354,12 +392,14 @@ abstract final class IntentTexts {
   /// l'intention. [statusName] nomme le statut ou la charge d'un complément ;
   /// `l10n.statusName` par défaut. [summon], lu par [summonOf], est exigé
   /// pour une invocation, [hatchling], lu par [hatchlingOf], pour un compte à
-  /// rebours. [targetName], lu par [targetNameOf], nomme la cible d'un soutien ou
-  /// d'un Festin ; nul, la phrase est celle sans cible, et [noPreyBlow], lu par
+  /// rebours. [targetName], lu par [targetNameOf], nomme la cible d'un soutien,
+  /// d'un Festin ou d'une aide à tous les autres ; nul, la phrase est
+  /// celle sans cible, et [noPreyBlow], lu par
   /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
   /// phrase remplacée. Toute autre phrase finit par [finished], qui lit
-  /// [burial] et [coins], les pièces du lanceur. L'abri se dit après elles
-  /// toutes ([withShelter]).
+  /// [burial], [coins], les pièces du lanceur, et [faults], ses fautes comptées.
+  /// L'abri, la loi et [faultCost], lu par [faultCostOf], se disent après elles
+  /// toutes ([withStanding]).
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -373,10 +413,12 @@ abstract final class IntentTexts {
     NoPreyBlow? noPreyBlow,
     Burial burial = Burial.marked,
     int coins = 0,
+    int faults = 0,
+    FaultCost? faultCost,
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     final lead = intent.lead;
-    return withShelter(
+    return withStanding(
       l10n,
       intent,
       switch (skippedState) {
@@ -397,20 +439,80 @@ abstract final class IntentTexts {
             ),
             burial: burial,
             coins: coins,
+            faults: faults,
+            statusName: statusName,
           ),
       },
+      faultCost: faultCost,
     );
   }
 
-  /// La phrase [sentence] de [intent], puis l'abri où elle met son porteur, s'il
-  /// y en a un (biomes, vague 3, M64) : même gelée ou annulée, elle l'y met. La
-  /// même dans l'infobulle et la fiche.
-  static String withShelter(
+  /// La phrase [sentence] de [intent], puis ce qu'elle fait tant qu'elle est
+  /// annoncée, même gelée ou annulée : l'abri où elle met son porteur (biomes,
+  /// vague 3, M64), sa loi (vague 4, F10), et ce qu'y coûtera une faute,
+  /// [faultCost]. La même dans l'infobulle et la fiche.
+  static String withStanding(
     AppLocalizations l10n,
     EnemyIntent intent,
-    String sentence,
+    String sentence, {
+    FaultCost? faultCost,
+  }) {
+    final standing = [
+      if (intent.shelter) l10n.shelteredHint,
+      if (intent.forbids case final type?) '${law(l10n, type)}.',
+      if (faultCost case (:final name, :final value))
+        l10n.intentFaultCost(name, value),
+    ];
+    if (standing.isEmpty) return sentence;
+    // Celle d'un tour perdu s'écrit sans point final.
+    final closed = sentence.endsWith('.') ? sentence : '$sentence.';
+    return [closed, ...standing].join(' ');
+  }
+
+  /// La loi qui interdit [type] (biomes, vague 4, F10), sans point final.
+  static String law(AppLocalizations l10n, CardType type) => switch (type) {
+        CardType.attack => l10n.lawAttacks,
+        CardType.skill => l10n.lawSkills,
+        CardType.power || CardType.status => throw ArgumentError.value(
+            type,
+            'type',
+            "aucune loi n'interdit ce type",
+          ),
+      };
+
+  /// Ce que gagne qui signe un Contrat (biomes, vague 4, F15), sans point final.
+  static String contractGain(AppLocalizations l10n, ContractGain gain) =>
+      switch (gain.kind) {
+        ContractGainKind.might => l10n.contractGainMight(gain.value),
+        ContractGainKind.mana => l10n.contractGainMana(gain.value),
+        ContractGainKind.hits => l10n.contractGainHits(gain.value),
+        ContractGainKind.heal => l10n.contractGainHeal(gain.value),
+      };
+
+  /// [gain] tel que l'écrit la carte d'un Contrat que signerait [signer] : un
+  /// soin y est en PV rendus.
+  static String contractCardGain(
+    AppLocalizations l10n,
+    ContractGain gain,
+    EntityStats signer,
   ) =>
-      intent.shelter ? '$sentence ${l10n.shelteredHint}' : sentence;
+      gain.kind == ContractGainKind.heal
+          ? l10n.contractHpGain(ContractRules.healOf(signer, gain.value))
+          : contractGain(l10n, gain);
+
+  /// [gain] tel que l'écrit la feuille d'un Contrat qu'a signé [signer] : son
+  /// chiffre, que l'image dit de quoi.
+  static String contractSheetGain(
+    AppLocalizations l10n,
+    ContractGain gain,
+    EntityStats signer,
+  ) =>
+      switch (gain.kind) {
+        ContractGainKind.might || ContractGainKind.mana => '+${gain.value}',
+        ContractGainKind.heal =>
+          '+${ContractRules.healOf(signer, gain.value)}',
+        ContractGainKind.hits => l10n.contractGainHits(gain.value),
+      };
 
   /// La phrase d'un compte à rebours, la même dans l'infobulle et la fiche :
   /// les tours qui restent et celui qui sortira.
@@ -506,8 +608,11 @@ abstract final class IntentTexts {
         hits > 1
             ? l10n.intentMultiAttackExplanation(enemyName, value, hits)
             : l10n.intentAttackExplanation(enemyName, value),
+      IntentKind.defend when intent.lead.target.isOthers => targetName == null
+          ? l10n.intentNoAllyExplanation(enemyName)
+          : l10n.intentGiveArmorExplanation(enemyName, targetName, value),
       IntentKind.defend => l10n.intentDefendExplanation(enemyName, value),
-      IntentKind.buff when intent.lead.target == EnemyEffectTarget.ally =>
+      IntentKind.buff when intent.lead.target.isOthers =>
         targetName == null
             ? l10n.intentNoAllyExplanation(enemyName)
             : l10n.intentGiveMightExplanation(enemyName, targetName, value),
@@ -546,8 +651,9 @@ abstract final class IntentTexts {
 
   /// La phrase [sentence] de [intent], finie : ce qu'ignore un coup perçant
   /// ([pierced]), ce que chaque carte enterrée lui ajoute (biomes, vague 2,
-  /// C42), ce que les [coins] pièces du lanceur y pèsent (biomes, vague 3,
-  /// M57), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
+  /// C42), chaque faute (vague 4, F12), ce que lui coûtera le héros innocent
+  /// tant que [faults] est nul (F14), ce que les [coins] pièces du lanceur y
+  /// pèsent (biomes, vague 3, M57), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
   /// (C8), le sac qui crève et l'or qu'il rend, puis, sur un coup qui en a
   /// besoin, ce qui l'annulerait (bestiaire, vague 10, A28). Lue par l'infobulle
   /// et la fiche.
@@ -557,11 +663,21 @@ abstract final class IntentTexts {
     String sentence, {
     Burial burial = Burial.marked,
     int coins = 0,
+    int faults = 0,
+    String Function(String id)? statusName,
   }) =>
       [
         pierced(l10n, intent.lead, sentence),
         if (intent.lead.perBuried case final perBuried?)
           l10n.intentPerBuried(perBuried),
+        // Le prix d'un coup effectif : un seul, celui de la phase.
+        if (intent.lead.perFault case final price?)
+          l10n.intentPerFault(price.at(0)),
+        if (intent.innocent case final innocent? when faults == 0)
+          l10n.intentInnocent(
+            innocent.value,
+            (statusName ?? l10n.statusName)(innocent.statusId),
+          ),
         if (intent.lead.coinBonus(coins) case final bonus when bonus > 0)
           l10n.intentFromCoins(bonus),
         if (intent.effects.any((effect) => effect.isBury))

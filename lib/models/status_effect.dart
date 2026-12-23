@@ -53,6 +53,19 @@ abstract final class StatusSource {
   /// `status:might_regen`.
   static String status(String statusId) => 'status:$statusId';
 
+  /// La rage des membres d'un ennemi fait de parties (biomes, vague 4, F8), par
+  /// l'id de la donnée de ce dernier : `rage:hydra`.
+  static String rage(String enemyId) => 'rage:$enemyId';
+
+  /// L'innocence du héros devant un ennemi (biomes, vague 4, F14), par l'id de
+  /// la donnée de ce dernier : `innocence:judge`.
+  static String innocence(String enemyId) => 'innocence:$enemyId';
+
+  /// Un Contrat (biomes, vague 4, F18, F22), par l'id de l'instance qui le
+  /// tendait : à sa mort, sa seule Puissance part, même face à un autre porteur
+  /// de la même espèce. La seule source qui nomme un exemplaire.
+  static String contract(String bearerId) => 'contract:$bearerId';
+
   /// Un ennemi, par l'id de sa donnée, jamais celui de l'instance :
   /// `enemy:orc`.
   static String enemy(String enemyId) => 'enemy:$enemyId';
@@ -67,8 +80,8 @@ class StatusEffect {
   final bool isStackable;
 
   /// Ce qui a posé le statut ([StatusSource]), ou `null` : « sans source ».
-  /// Seule la Puissance en reçoit une (spec P-43 E0, A1) ; tout autre statut
-  /// est posé sans source et fusionne comme avant.
+  /// La Puissance en reçoit une (spec P-43 E0, A1), et l'altération d'une
+  /// innocence (biomes, vague 4, F14) ; tout autre statut est posé sans source.
   final String? sourceId;
 
   const StatusEffect({

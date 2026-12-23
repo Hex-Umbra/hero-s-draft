@@ -8,7 +8,7 @@ description: End of the enemy turn (biomes wave 3; M60, M68) — the hero's Fire
 
 ✅ Accepté — 2026-12-22 (P-12, les biomes ; décision du propriétaire **M60** au
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3). **M68, l'ordre
-exact, est prise en continu, sur recommandation : le propriétaire ne l'a pas encore jugée**
+exact, a été prise en continu, sur recommandation, et validée par le propriétaire le 2026-12-22**
 ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_3_donjon_decisions_continu.md)). Vague 3 du
 [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), livrée avec
 [ADR-147](ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md).
@@ -16,6 +16,8 @@ exact, est prise en continu, sur recommandation : le propriétaire ne l'a pas en
 **Amende [ADR-117](ADR-117-les-charges-elementaires.md)** : le Feu du héros ne se résout plus au début de
 son tour. **Complète [ADR-122](ADR-122-un-combat-fini-ne-rouvre-aucun-tour.md)** : y mourir est une défaite,
 sans pioche ni relèvement. Les deux ne changent que de Statut.
+
+**Complété le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)** (vague 4 du chantier des biomes) : la dette des Contrats frappe juste après le Poison, à travers l'Armure.
 
 ### Contexte
 

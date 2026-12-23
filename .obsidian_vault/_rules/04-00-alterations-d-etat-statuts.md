@@ -57,11 +57,13 @@ if (isStackable) {
 ```
 
 > [!IMPORTANT]
-> **Seule la Puissance reçoit une source** — [ADR-104](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md).
-> Tout autre statut est posé sans source, et tous les statuts sans source d'un même `id`
-> fusionnent comme avant. La source est l'id du contenu qui pose, jamais l'exemplaire :
+> **La Puissance reçoit une source** — [ADR-104](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md) —,
+> et, depuis [ADR-149](../_adr/ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md), le
+> statut d'une innocence. Tout autre statut est posé sans source, et tous les statuts sans source d'un même
+> `id` fusionnent. La source est l'id du contenu qui pose, pas l'exemplaire :
 > `card:<id>`, `rule:<ressource>` (la conversion de classe), `passive:<id>`, `relic:<id>`,
-> `status:might_regen`, `enemy:<id>`. **La même source rejouée s'additionne** — deux *Forme
+> `status:might_regen`, `enemy:<id>`, `rage:<id>`, `innocence:<id>` ; seule exception, `contract:<id
+> d'instance>`, qui part avec son porteur. **La même source rejouée s'additionne** — deux *Forme
 > Démoniaque*, les conversions d'un tour, *Ferveur* d'un tour ennemi à l'autre, les charges de
 > *Shuriken* ; **deux sources différentes ne se confondent plus** : *Forme Démoniaque* (2 pendant
 > 4 tours) puis *Mur de Fer* chez le Berserker (5 pendant 1 tour) font **7** ce tour-ci, puis 2
@@ -197,7 +199,8 @@ durée de chaque entrée.
 - **Le tour du héros** : les régénérations, puis les déclins ; un gel en attente passe actif. **La phase
   ennemie** : la chaîne du Feu, puis les autres statuts de chaque ennemi et les déclins, puis les actions ;
   à sa fin, **le Feu du héros, puis son Poison**, que l'Armure restante absorbe sans nourrir *Ferveur*
-  ([ADR-148](../_adr/ADR-148-la-fin-du-tour-ennemi.md)).
+  ([ADR-148](../_adr/ADR-148-la-fin-du-tour-ennemi.md)), et enfin la dette des Contrats, que l'Armure
+  n'arrête pas ([`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md)).
 - **Les noms** (P-a) : Gel, Feu, Foudre ; Freeze, Burn, Shock ; états Gelé / Frozen et Chargé /
   Charged. La règle du Gel sur le héros (`heroDescription`) ne s'affiche nulle part tant qu'aucun
   ennemi ne pose de charge (Q-P1 (d)) — **des ennemis en posent depuis la vague 4, et elle n'a

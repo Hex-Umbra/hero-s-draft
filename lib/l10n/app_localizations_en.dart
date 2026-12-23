@@ -1047,6 +1047,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentGiveArmorExplanation(String enemy, String target, int value) {
+    return 'On its turn, $enemy will give $target $value Armor.';
+  }
+
+  @override
+  String get intentAllOthers => 'all the others';
+
+  @override
   String intentGiveMightExplanation(String enemy, String target, int value) {
     return 'On its turn, $enemy will give $target $value Might.';
   }
@@ -1170,6 +1178,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentPerFault(int value) {
+    return 'Includes $value per fault.';
+  }
+
+  @override
+  String intentInnocent(int value, String status) {
+    return 'No faults: $value $status on it.';
+  }
+
+  @override
+  String intentFaultCost(String name, int value) {
+    return '$name: +$value damage per fault.';
+  }
+
+  @override
+  String faultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count faults',
+      one: '1 fault',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lawAttacks => 'Forbidden: Attacks';
+
+  @override
+  String get lawSkills => 'Forbidden: Skills';
+
+  @override
   String intentFromCoins(int value) {
     return 'Includes $value from the gold in its sack.';
   }
@@ -1202,6 +1242,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String tollShoutHp(int value) {
     return 'The knell tolls! −$value HP';
+  }
+
+  @override
+  String rageShout(String shout, int value) {
+    return '$shout +$value Might';
   }
 
   @override
@@ -1746,6 +1791,88 @@ class AppLocalizationsEn extends AppLocalizations {
       'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.';
 
   @override
+  String get traitContractsTitle => 'Contracts';
+
+  @override
+  String traitContractsHint(int debt) {
+    return 'It offers Contracts. Each one you sign costs you $debt HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.';
+  }
+
+  @override
+  String traitContractsOffer(
+    String contract,
+    String heroGain,
+    String bearerGain,
+  ) {
+    return 'Offered: $contract. Signed by you: $heroGain. Signed by it: $bearerGain.';
+  }
+
+  @override
+  String traitContractsOwed(String contracts, int debt) {
+    return 'You have signed: $contracts. Debt: $debt HP per turn.';
+  }
+
+  @override
+  String traitContractsHeld(String contracts) {
+    return 'It has signed: $contracts.';
+  }
+
+  @override
+  String contractGainMight(int value) {
+    return '+$value Might';
+  }
+
+  @override
+  String contractGainMana(int value) {
+    return '+$value mana per turn';
+  }
+
+  @override
+  String contractGainHits(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '+$value hits',
+      one: '+1 hit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contractGainHeal(int percent) {
+    return 'Restores $percent% of max HP';
+  }
+
+  @override
+  String contractHpGain(int value) {
+    return '+$value HP';
+  }
+
+  @override
+  String contractDebt(int debt) {
+    return '−$debt HP per turn';
+  }
+
+  @override
+  String contractSignedByBearer(int count) {
+    return 'Signed by it';
+  }
+
+  @override
+  String get contractCardHint =>
+      'Signing it is free, and is not playing a card.';
+
+  @override
+  String contractCardSigned(String gain, int debt) {
+    return 'Signed: $gain, for $debt HP at the end of every enemy turn, through Armor, as long as it lives.';
+  }
+
+  @override
+  String contractCardRefused(String gain) {
+    return 'Refused: it signs it instead, after its action. It gains $gain.';
+  }
+
+  @override
   String get sheetSummonedTitle => 'Summoned';
 
   @override
@@ -1953,6 +2080,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'other': '${turns}th',
     });
     return 'Will mark the hero: $value damage at the end of their $_temp0 turn.';
+  }
+
+  @override
+  String sheetIntentGiveArmor(String target, int value) {
+    return 'Will give $target $value Armor.';
   }
 
   @override

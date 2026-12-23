@@ -1,0 +1,44 @@
+{
+  "id": "tourmenteur",
+  "name_en": "Tormentor",
+  "name_fr": "Tourmenteur",
+  "maxHp": 38,
+  "baseDamage": 9,
+  "spritePath": "assets/data/enemies/tourmenteur/sprite.png",
+  "shadowPath": "assets/data/enemies/tourmenteur/sprite_shadow.png",
+  "tier": 3,
+  "locations": ["hell"],
+  "critChance": 15,
+  "intents": [
+    {
+      "name_fr": "Fouet",
+      "name_en": "Whip",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 3,
+          "hits": 3,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Supplice",
+      "name_en": "Torment",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 9,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "vulnerable",
+          "value": 1,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

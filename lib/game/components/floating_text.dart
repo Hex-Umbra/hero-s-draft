@@ -11,6 +11,9 @@ class FloatingText extends TextComponent {
   final bool isPoison;
   final bool isShield;
 
+  /// La dette d'un Contrat (biomes, vague 4, F21) : à l'encre rouge.
+  final bool isDebt;
+
   final Color baseColor;
   final List<Shadow> baseShadows;
   double _opacity = 1.0;
@@ -23,9 +26,10 @@ class FloatingText extends TextComponent {
     this.isUpward = true,
     this.isPoison = false,
     this.isShield = false,
+    this.isDebt = false,
     bool isMark = false,
   }) : baseColor = color,
-       baseShadows = [
+       baseShadows = isDebt ? _debtShadows : [
          Shadow(
            color: Colors.black.withValues(alpha: 0.9),
            offset: const Offset(2, 2),
@@ -69,10 +73,10 @@ class FloatingText extends TextComponent {
          ],
        ],
        super(
-         text: '${isCritical ? "💥 CRIT " : (isPoison ? "🧪 " : (isShield ? "🛡️ " : (isMark ? "💀 " : "")))}$text',
+         text: '${isCritical ? "💥 CRIT " : (isPoison ? "🧪 " : (isShield ? "🛡️ " : (isMark ? "💀 " : (isDebt ? "📜 " : ""))))}$text',
          position: position,
          anchor: Anchor.center,
-         textRenderer: TextPaint(
+         textRenderer: isDebt ? debtPaint() : TextPaint(
            style: TextStyle(
              color: color,
              fontSize: isCritical
@@ -127,6 +131,24 @@ class FloatingText extends TextComponent {
            ),
          ),
        );
+
+  static const Color debtColor = Color(0xFFB3121A);
+
+  /// Le papier du parchemin, autour de l'encre.
+  static const List<Shadow> _debtShadows = [
+    Shadow(color: Color(0xFFFFF0CC), blurRadius: 3),
+    Shadow(color: Color(0xFFFFF0CC), blurRadius: 6),
+    Shadow(color: Color(0xFFF3DFB2), blurRadius: 12),
+  ];
+
+  static TextPaint debtPaint() => TextPaint(
+        style: const TextStyle(
+          color: debtColor,
+          fontSize: GameConstants.floatingTextFontSizeStandard,
+          fontWeight: FontWeight.bold,
+          shadows: _debtShadows,
+        ),
+      );
 
   @override
   double get opacity => _opacity;

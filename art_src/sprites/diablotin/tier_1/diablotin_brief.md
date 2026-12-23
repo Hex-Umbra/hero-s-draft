@@ -1,6 +1,6 @@
 # Brief — Le Diablotin (diablotin, tier 1)
 
-**État :** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 396750 du tour 1, la peau passée au gris cendre par le code (teinte B), à `H3` : `diablotin.aseprite` à 169 × 196, la créature 161 × 180. Pas encore dans `assets/` : la vague 4 l'intègre. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 396750 du tour 1, la peau passée au gris cendre par le code (teinte B), à `H3` : `diablotin.aseprite` à 169 × 196, la créature 161 × 180. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
 
 ## 1. Identité
 

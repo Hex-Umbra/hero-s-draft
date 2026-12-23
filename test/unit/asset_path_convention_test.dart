@@ -68,6 +68,16 @@ void main() {
     check('enemies', 'path', within: listed('pieces'));
     check('enemies', 'thrownPath', within: listed('traits'));
     check('enemies', 'burstPath', within: listed('traits'));
+    // Les trois images de chaque Contrat (biomes, vague 4, F28).
+    for (final key in const ['cardPath', 'heroSheetPath', 'bearerSheetPath']) {
+      check(
+        'enemies',
+        key,
+        within: (entry) => [
+          for (final trait in listed('traits')(entry)) ...listed('list')(trait),
+        ],
+      );
+    }
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });

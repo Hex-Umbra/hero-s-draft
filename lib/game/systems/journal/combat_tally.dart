@@ -118,9 +118,9 @@ class CombatTally {
   }
 
   /// Un coup reçu par le héros : à l'ennemi qui agit pendant la phase
-  /// ennemie, sinon à `other`. Son Feu et son Poison ([ownStatus]) y vont aussi,
-  /// et leur brut se note à part : ils n'entrent pas au pic (biomes, vague 3,
-  /// M60).
+  /// ennemie, sinon à `other`. Son Feu, son Poison et la dette de ses Contrats
+  /// ([ownStatus]) y vont aussi, et leur brut se note à part : ils n'entrent pas
+  /// au pic (biomes, vague 3, M60 ; vague 4, F21).
   void heroHit({
     required int raw,
     required int absorbed,

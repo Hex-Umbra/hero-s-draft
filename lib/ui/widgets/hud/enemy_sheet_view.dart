@@ -80,8 +80,9 @@ class EnemySheetView {
 
   /// La fiche de [enemy] ; [board] est le plateau que le rendu lit, où le nom
   /// de la cible d'un soutien se cherche (A23) ; [burial], ce que dit l'annonce
-  /// d'un enterrement (biomes, vague 2, C8) ; [owner], l'ennemi tombé dont
-  /// [enemy] est une pièce, qui n'agit pas (C44).
+  /// d'un enterrement (biomes, vague 2, C8) ; [owner], celui dont [enemy] tient
+  /// la place : la pièce d'un ennemi tombé n'agit pas (C44), le membre d'un
+  /// ennemi fait de parties se lit comme tout autre ennemi (vague 4, F4).
   static EnemySheetView of(
     EnemyInstance enemy, {
     required Iterable<EnemyInstance> board,
@@ -89,14 +90,14 @@ class EnemySheetView {
     required AppLocalizations l10n,
     required String locale,
     Burial burial = Burial.marked,
-    FallenEnemy? owner,
+    DividedEnemy? owner,
   }) {
     final stats = enemy.stats;
     final intent = enemy.effectiveIntent;
     final skippingCharge = enemy.skippingCharge;
     final readouts = StatusReadout.of(stats, charges, l10n, locale);
     final sentence = switch (intent) {
-      _ when owner != null => l10n.sheetIntentNone,
+      _ when owner is FallenEnemy => l10n.sheetIntentNone,
       null => l10n.sheetIntentWaiting,
       _ when skippingCharge != null => l10n.intentSkipped(
           charges[skippingCharge]?.brokenName(locale) ?? ''),
@@ -108,7 +109,7 @@ class EnemySheetView {
         ),
       _ when intent.lead.isDevour => IntentTexts.devourSentence(
           l10n,
-          IntentTexts.targetNameOf(enemy, board, locale),
+          IntentTexts.targetNameOf(enemy, board, l10n),
           IntentTexts.noPreyBlowOf(enemy, l10n),
         ),
       _ => IntentTexts.finished(
@@ -119,10 +120,12 @@ class EnemySheetView {
             l10n,
             (id) => statusOrChargeName(id, charges, l10n, locale),
             IntentTexts.summonOf(enemy, locale),
-            IntentTexts.targetNameOf(enemy, board, locale),
+            IntentTexts.targetNameOf(enemy, board, l10n),
           ),
           burial: burial,
           coins: enemy.loot,
+          faults: enemy.faults,
+          statusName: (id) => statusOrChargeName(id, charges, l10n, locale),
         ),
     };
 
@@ -132,7 +135,7 @@ class EnemySheetView {
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(enemy.effectiveMight),
-      pips: owner != null
+      pips: owner is FallenEnemy
           ? const []
           : IntentPips.of(
               intent,
@@ -143,7 +146,12 @@ class EnemySheetView {
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: intent == null
           ? sentence
-          : IntentTexts.withShelter(l10n, intent, sentence),
+          : IntentTexts.withStanding(
+              l10n,
+              intent,
+              sentence,
+              faultCost: IntentTexts.faultCostOf(enemy, l10n),
+            ),
       intentRule: _rule(
         enemy,
         enemy.currentIntents,
@@ -157,9 +165,9 @@ class EnemySheetView {
         for (final entry in [
           ...StatusReadout.ofTraits(enemy, charges, l10n, locale),
           ...StatusReadout.ofCollapse(enemy, l10n, locale),
-          if (owner != null)
+          if (owner is FallenEnemy)
             StatusReadout.ofPiece(enemy.id, owner, l10n)
-          else
+          else if (owner == null)
             ...StatusReadout.ofSummoned(enemy, l10n),
         ])
           SheetEntry.of(entry, l10n),
@@ -387,7 +395,8 @@ class EnemySheetView {
         [...enemy.data.openingAt(phase), ...enemy.data.intentsAt(phase)].first,
       );
 
-  /// La liste de la phase [phase] de [enemy], à la valeur effective : son
+  /// La liste de la phase [phase] de [enemy], à la valeur effective qu'elle y
+  /// aura, le prix des fautes compris (biomes, vague 4, F12) : son
   /// ouverture d'abord, tant qu'elle n'est pas jouée (vague 10, A39), puis le
   /// cycle, joint par « , puis », où une seule intention finit par « , à chaque
   /// tour » (A19) ; une liste tirée ou sous condition se lit par sa règle (A20),
@@ -404,8 +413,9 @@ class EnemySheetView {
         !written.contains(enemy.currentIntent);
     final opening = isPlayed ? const <EnemyIntent>[] : written;
     final intents = enemy.data.intentsAt(phase);
+    final there = enemy.copyWith(phaseIndex: phase);
     final rule = _rule(
-      enemy,
+      there,
       intents,
       enemy.data.intentModeAt(phase),
       l10n,
@@ -415,7 +425,7 @@ class EnemySheetView {
     final labels = [
       for (final (index, intent) in inOrder.indexed)
         _label(
-          enemy,
+          there,
           intent,
           l10n,
           locale,
@@ -488,8 +498,11 @@ class EnemySheetView {
         hits > 1
             ? l10n.sheetIntentMultiAttack(value, hits)
             : l10n.sheetIntentAttack(value),
+      IntentKind.defend when intent.lead.target.isOthers => targetName == null
+          ? l10n.sheetIntentNoAlly
+          : l10n.sheetIntentGiveArmor(targetName, value),
       IntentKind.defend => l10n.sheetIntentDefend(value),
-      IntentKind.buff when intent.lead.target == EnemyEffectTarget.ally =>
+      IntentKind.buff when intent.lead.target.isOthers =>
         targetName == null
             ? l10n.sheetIntentNoAlly
             : l10n.sheetIntentGiveMight(targetName, value),

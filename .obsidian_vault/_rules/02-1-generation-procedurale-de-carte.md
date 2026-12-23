@@ -12,7 +12,7 @@ avance par boucles de cinq biomes, un par acte.
   Donjon, Enfers, Abysses. **Les suivantes** : au hasard, tirées à l'ouverture de leur premier acte, jamais
   le dernier biome de la boucle d'avant en premier.
 - **Un biome pas encore fait** (`loop.pending`) se joue dans la Forêt (`loop.standIn`), avec son décor et ses
-  boss ; la run garde pourtant le vrai nom. Restent à faire : Enfers, Abysses.
+  boss ; la run garde pourtant le vrai nom. Reste à faire : les Abysses.
 - **La carte dit où l'on est** ([ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md), M45) :
   son titre est le lieu **joué** et l'acte, « Le Cimetière — Acte 2 » ; un biome absent s'y lit donc
   « La Forêt ». Le lieu s'annonce par-dessus la carte, 2,9 s, **une fois par acte** : il ne prend aucun

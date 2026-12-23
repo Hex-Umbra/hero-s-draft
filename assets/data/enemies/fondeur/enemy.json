@@ -1,0 +1,36 @@
+{
+  "id": "fondeur",
+  "name_en": "Smelter",
+  "name_fr": "Fondeur",
+  "maxHp": 26,
+  "baseDamage": 8,
+  "spritePath": "assets/data/enemies/fondeur/sprite.png",
+  "shadowPath": "assets/data/enemies/fondeur/sprite_shadow.png",
+  "tier": 2,
+  "locations": ["hell"],
+  "critChance": 10,
+  "intents": [
+    {
+      "name_fr": "Fonte",
+      "name_en": "Meltdown",
+      "effects": [
+        {
+          "type": "break_armor",
+          "value": 10,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Coulée",
+      "name_en": "Molten Pour",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 8,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

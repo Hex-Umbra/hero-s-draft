@@ -5,6 +5,8 @@ import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame/particles.dart';
+import 'package:flutter/animation.dart' show Curve;
+import 'package:meta/meta.dart';
 import 'package:material_ui/material_ui.dart' show Colors, Curves, Localizations;
 import '../../heros_draft_game.dart';
 import '../../../l10n/app_localizations.dart';
@@ -312,8 +314,8 @@ abstract class CombatEntity extends PositionComponent
           ? GameConstants.priorityInspectedEntity
           : restPriority;
 
-  /// Pose l'échelle de base, sauf si l'agrandissement y va déjà : une
-  /// reconstruction de `GameScreen` à taille inchangée ne le coupe pas.
+  /// Pose l'échelle de base, sauf si l'agrandissement ou un sursaut y va déjà :
+  /// une reconstruction de `GameScreen` à taille inchangée ne les coupe pas.
   void snapScale() {
     final target = baseScale;
     final running = _inspectionScale;
@@ -323,6 +325,14 @@ abstract class CombatEntity extends PositionComponent
         _inspectionScaleTarget == target) {
       return;
     }
+    final bump = _bump;
+    if (bump != null &&
+        !bump.isRemoving &&
+        !bump.isRemoved &&
+        _bumpBase == target) {
+      return;
+    }
+    bump?.removeFromParent();
     running?.removeFromParent();
     _inspectionScale = null;
     scale = Vector2.all(target);
@@ -419,6 +429,42 @@ abstract class CombatEntity extends PositionComponent
     refreshRestScale();
   }
 
+  /// Ce que ses élans et ses secousses déplacent : elle, ou la bête entière
+  /// d'une partie (biomes, vague 4, F23).
+  PositionComponent get swayed => this;
+
+  SequenceEffect? _bump;
+  double? _bumpBase;
+
+  /// Un sursaut d'échelle : jusqu'à [peak] fois sa taille de repos en [rise]
+  /// secondes, puis retour en [fall]. Il remplace celui qui joue, même ajouté à
+  /// la même image : deux à la fois laisseraient l'entité à une autre taille.
+  @protected
+  void bump(
+    double peak, {
+    required double rise,
+    required double fall,
+    Curve riseCurve = Curves.linear,
+    Curve fallCurve = Curves.linear,
+  }) {
+    _bump?.removeFromParent();
+    removeAll(children.where(_carriesScale).toList());
+    final base = entityBaseScale;
+    _bumpBase = base;
+    add(
+      _bump = SequenceEffect([
+        ScaleEffect.to(
+          Vector2.all(base * peak),
+          EffectController(duration: rise, curve: riseCurve),
+        ),
+        ScaleEffect.to(
+          Vector2.all(base),
+          EffectController(duration: fall, curve: fallCurve),
+        ),
+      ]),
+    );
+  }
+
   /// L'éclat cyan d'un coup encaissé sur l'armure (§5.8, D20).
   void flashArmorHit() => silhouette.flash();
 
@@ -427,45 +473,23 @@ abstract class CombatEntity extends PositionComponent
   void shieldHitAnimation({bool bumps = true}) {
     flashArmorHit();
     if (!bumps) return;
-    removeAll(children.whereType<ScaleEffect>());
-    final double bScale = entityBaseScale;
-
-    // Bump d'échelle pour l'armure
-    add(
-      SequenceEffect([
-        ScaleEffect.to(
-          Vector2.all(bScale * 1.08),
-          EffectController(duration: 0.06, curve: Curves.easeOut),
-        ),
-        ScaleEffect.to(
-          Vector2.all(bScale),
-          EffectController(duration: 0.2, curve: Curves.easeIn),
-          onComplete: () {
-            refreshBorderVisuals();
-          },
-        ),
-      ]),
+    bump(
+      1.08,
+      rise: 0.06,
+      riseCurve: Curves.easeOut,
+      fall: 0.2,
+      fallCurve: Curves.easeIn,
     );
   }
 
   void shakeAndFlashAnimation({bool isPoison = false, bool isCritical = false}) {
-    final double bScale = entityBaseScale;
-
-    removeAll(children.whereType<ScaleEffect>());
-
     // 1. Sleek Scale Bump (Elastic Out)
-    final double bumpMultiplier = isCritical ? 1.45 : (isPoison ? 1.12 : 1.22);
-    add(
-      SequenceEffect([
-        ScaleEffect.to(
-          Vector2.all(bScale * bumpMultiplier),
-          EffectController(duration: 0.08, curve: Curves.easeOut),
-        ),
-        ScaleEffect.to(
-          Vector2.all(bScale),
-          EffectController(duration: 0.35, curve: Curves.elasticOut),
-        ),
-      ]),
+    bump(
+      isCritical ? 1.45 : (isPoison ? 1.12 : 1.22),
+      rise: 0.08,
+      riseCurve: Curves.easeOut,
+      fall: 0.35,
+      fallCurve: Curves.elasticOut,
     );
 
     // 2. High-frequency Shake
@@ -473,7 +497,7 @@ abstract class CombatEntity extends PositionComponent
     final shakeIntensity = isCritical ? 28.0 : (isPoison ? 8.0 : 18.0);
     final shakeCount = isCritical ? 8 : 5;
     for (int i = 0; i < shakeCount; i++) {
-      add(
+      swayed.add(
         MoveEffect.by(
           Vector2(
             (rand.nextDouble() - 0.5) * shakeIntensity,
@@ -539,7 +563,7 @@ abstract class CombatEntity extends PositionComponent
 
   void dashAnimation({bool isDownward = false}) {
     final double direction = isDownward ? 1.0 : -1.0;
-    add(
+    swayed.add(
       SequenceEffect([
         MoveEffect.by(
           Vector2(0, 50 * direction),
@@ -555,22 +579,11 @@ abstract class CombatEntity extends PositionComponent
 
   /// Le serrement de la carte pendant la montee de la gangue : echelle de
   /// base × 1 → 0,97 → 1, creux a mi-course.
-  void _squeezeAnimation() {
-    removeAll(children.whereType<ScaleEffect>());
-    final double bScale = entityBaseScale;
-    add(
-      SequenceEffect([
-        ScaleEffect.to(
-          Vector2.all(bScale * 0.97),
-          EffectController(duration: FrostShell.riseSeconds / 2),
-        ),
-        ScaleEffect.to(
-          Vector2.all(bScale),
-          EffectController(duration: FrostShell.riseSeconds / 2),
-        ),
-      ]),
-    );
-  }
+  void _squeezeAnimation() => bump(
+        0.97,
+        rise: FrostShell.riseSeconds / 2,
+        fall: FrostShell.riseSeconds / 2,
+      );
 
   @override
   void onRemove() {
@@ -620,6 +633,7 @@ abstract class CombatEntity extends PositionComponent
     bool isPoison = false,
     bool isShield = false,
     bool isMark = false,
+    bool isDebt = false,
   }) {
     final ft = FloatingText(
       text: text,
@@ -630,6 +644,7 @@ abstract class CombatEntity extends PositionComponent
       isPoison: isPoison,
       isShield: isShield,
       isMark: isMark,
+      isDebt: isDebt,
     );
     ft.priority = GameConstants.priorityFloatingText;
     game.add(ft);
@@ -678,6 +693,7 @@ abstract class CombatEntity extends PositionComponent
           case TraitKind.unearth:
           case TraitKind.toll:
           case TraitKind.sack:
+          case TraitKind.contracts:
             // Ceux-là n'écrivent jamais dans le journal des traits.
             break;
         }
@@ -776,6 +792,7 @@ abstract class CombatEntity extends PositionComponent
     bool suppressArmorChange = false,
     bool fireDamage = false,
     bool markDamage = false,
+    bool debtDamage = false,
   }) {
     final isPoisonDamage = poisonDamage && !fireDamage && !markDamage;
     final splitsMark = markDamage &&
@@ -818,7 +835,9 @@ abstract class CombatEntity extends PositionComponent
       final lostHp = oldStats.currentPv - newStats.currentPv;
       final isCritical = newStats.lastActionWasCrit;
       game.audio.onMoment(isCritical ? GameMoment.impactCrit : GameMoment.impact);
-      final damageColor = isPoisonDamage
+      final damageColor = debtDamage
+          ? FloatingText.debtColor
+          : isPoisonDamage
           ? const Color(0xFF10B981) // Poison neon green
           : (isCritical
               ? const Color(0xFFF59E0B)
@@ -831,6 +850,7 @@ abstract class CombatEntity extends PositionComponent
         isCritical: isCritical,
         isPoison: isPoisonDamage,
         isMark: markDamage,
+        isDebt: debtDamage,
       );
 
       // Visual animations feedback

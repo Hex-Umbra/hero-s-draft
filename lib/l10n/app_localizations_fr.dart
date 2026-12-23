@@ -1070,6 +1070,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentGiveArmorExplanation(String enemy, String target, int value) {
+    return 'À son tour, $enemy donnera $value d\'Armure à $target.';
+  }
+
+  @override
+  String get intentAllOthers => 'tous les autres';
+
+  @override
   String intentGiveMightExplanation(String enemy, String target, int value) {
     return 'À son tour, $enemy donnera $value de Puissance à $target.';
   }
@@ -1230,6 +1238,44 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentPerFault(int value) {
+    return 'Dont $value par faute.';
+  }
+
+  @override
+  String intentInnocent(int value, String status) {
+    return 'Sans faute : $value $status sur lui.';
+  }
+
+  @override
+  String intentFaultCost(String name, int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return '$name : +$_temp0 par faute.';
+  }
+
+  @override
+  String faultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fautes',
+      one: '1 faute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get lawAttacks => 'Interdit : Attaques';
+
+  @override
+  String get lawSkills => 'Interdit : Compétences';
+
+  @override
   String intentFromCoins(int value) {
     return 'Dont $value grâce à l\'or de son sac.';
   }
@@ -1262,6 +1308,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String tollShoutHp(int value) {
     return 'Le glas sonne ! −$value PV';
+  }
+
+  @override
+  String rageShout(String shout, int value) {
+    return '$shout +$value Puissance';
   }
 
   @override
@@ -1855,6 +1906,94 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il y garde l\'or volé, qui pèse dans certains de ses coups. À sa mort, tout cet or revient au héros.';
 
   @override
+  String get traitContractsTitle => 'Contrats';
+
+  @override
+  String traitContractsHint(int debt) {
+    return 'Il tend des Contrats. Chacun de ceux que vous signez vous coûte $debt PV à la fin de chaque tour ennemi, à travers l\'Armure, tant qu\'il vit. Celui que vous refusez, il le signe à votre place après son action.';
+  }
+
+  @override
+  String traitContractsOffer(
+    String contract,
+    String heroGain,
+    String bearerGain,
+  ) {
+    return 'Tendu : $contract. Signé par vous : $heroGain. Signé par lui : $bearerGain.';
+  }
+
+  @override
+  String traitContractsOwed(String contracts, int debt) {
+    return 'Vous avez signé : $contracts. Dette : $debt PV par tour.';
+  }
+
+  @override
+  String traitContractsHeld(String contracts) {
+    return 'Il a signé : $contracts.';
+  }
+
+  @override
+  String contractGainMight(int value) {
+    return '+$value Puissance';
+  }
+
+  @override
+  String contractGainMana(int value) {
+    return '+$value mana par tour';
+  }
+
+  @override
+  String contractGainHits(int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '+$value coups',
+      one: '+1 coup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String contractGainHeal(int percent) {
+    return 'Rend $percent % des PV max';
+  }
+
+  @override
+  String contractHpGain(int value) {
+    return '+$value PV';
+  }
+
+  @override
+  String contractDebt(int debt) {
+    return '−$debt PV par tour';
+  }
+
+  @override
+  String contractSignedByBearer(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Signés par lui',
+      one: 'Signé par lui',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get contractCardHint =>
+      'Le signer est gratuit, et ce n\'est pas jouer une carte.';
+
+  @override
+  String contractCardSigned(String gain, int debt) {
+    return 'Signé : $gain, contre $debt PV à la fin de chaque tour ennemi, à travers l\'Armure, tant qu\'il vit.';
+  }
+
+  @override
+  String contractCardRefused(String gain) {
+    return 'Refusé : il le signe à votre place après son action. Il y gagne $gain.';
+  }
+
+  @override
   String get sheetSummonedTitle => 'Invoqué';
 
   @override
@@ -2088,6 +2227,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'other': 'du ${turns}e tour',
     });
     return 'Marquera le héros : $_temp0 à la fin $_temp1 du héros.';
+  }
+
+  @override
+  String sheetIntentGiveArmor(String target, int value) {
+    return 'Donnera $value d\'Armure à $target.';
   }
 
   @override

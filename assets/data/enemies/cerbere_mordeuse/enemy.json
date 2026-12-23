@@ -1,0 +1,35 @@
+{
+  "id": "cerbere_mordeuse",
+  "name_en": "Biter",
+  "name_fr": "Mordeuse",
+  "feminine_fr": true,
+  "maxHp": 24,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/cerbere_mordeuse/sprite.png",
+  "shadowPath": "assets/data/enemies/cerbere_mordeuse/sprite_shadow.png",
+  "summonedOnly": true,
+  "intents": [
+    {
+      "name_fr": "Morsure",
+      "name_en": "Bite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Mâchoires",
+      "name_en": "Crushing Jaws",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 8,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

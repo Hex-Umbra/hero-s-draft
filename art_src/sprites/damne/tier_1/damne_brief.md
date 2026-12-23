@@ -1,6 +1,6 @@
 # Brief — Le Damné (damne, tier 1)
 
-**État :** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 911825 du tour 1, la peau en ivoire cireux (teinte B) et le tas de cendre abaissé par le code, à `H4` : `damne.aseprite` à 214 × 226, la créature 206 × 210. Pas encore dans `assets/` : la vague 4 l'intègre. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** **livré le 22/12/2026, design et taille validés par le propriétaire** : la graine 911825 du tour 1, la peau en ivoire cireux (teinte B) et le tas de cendre abaissé par le code, à `H4` : `damne.aseprite` à 214 × 226, la créature 206 × 210. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
 
 ## 1. Identité
 

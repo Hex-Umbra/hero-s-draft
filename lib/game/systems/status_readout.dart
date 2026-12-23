@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
 import '../../models/charge_track.dart';
+import '../../models/contract_ledger.dart';
 import '../../models/data/charge_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_trait.dart';
@@ -10,6 +11,7 @@ import '../../models/fallen_enemy.dart';
 import '../../models/status_effect.dart';
 import '../services/proportional_status.dart';
 import 'charge_rules.dart';
+import 'intent_texts.dart';
 import 'mark_rules.dart';
 import 'pack_rules.dart';
 
@@ -308,8 +310,43 @@ class StatusReadout {
                 title: l10n.traitSackTitle,
                 hint: l10n.traitSackHint,
               ),
+            ContractsTrait() => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '📜',
+                restValue: '${enemy.contractDebt}',
+                tone: ReadoutTone.trait,
+                title: l10n.traitContractsTitle,
+                hint: _contractsHint(enemy, l10n, locale),
+              ),
           },
       ];
+
+  /// La règle des Contrats, puis où ils en sont (biomes, vague 4, F27) : celui
+  /// qui est tendu, ceux du héros et sa dette, ceux du porteur.
+  static String _contractsHint(
+    EnemyInstance enemy,
+    AppLocalizations l10n,
+    String locale,
+  ) {
+    final ledger = enemy.ledger;
+    String names(ContractParty party) => [
+          for (final (:contract, :count) in ledger.groupsOf(party))
+            '${contract.nameOf(locale)}${count > 1 ? ' ×$count' : ''}',
+        ].join(', ');
+    return [
+      l10n.traitContractsHint(enemy.contractDebt),
+      if (ledger.offer case final offer?)
+        l10n.traitContractsOffer(
+          offer.nameOf(locale),
+          IntentTexts.contractGain(l10n, offer.hero),
+          IntentTexts.contractGain(l10n, offer.bearer),
+        ),
+      if (ledger.countOf(ContractParty.hero) > 0)
+        l10n.traitContractsOwed(names(ContractParty.hero), enemy.owedDebt),
+      if (ledger.countOf(ContractParty.bearer) > 0)
+        l10n.traitContractsHeld(names(ContractParty.bearer)),
+    ].join(' ');
+  }
 
   /// L'entrée d'un invoqué, orphelin compris, que la fiche seule écrit après
   /// ses traits (spec §6.4, A25) : vide pour un ennemi libre.

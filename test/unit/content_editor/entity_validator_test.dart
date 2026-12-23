@@ -950,7 +950,7 @@ void main() {
           contains('`minLost` ne se lit que sur `most_wounded`'));
 
       final unknownTarget = judge(
-          '{"type": "heal", "value": 12, "target": "allies", '
+          '{"type": "heal", "value": 12, "target": "foes", '
           '"select": {"rule": "strongest"}}',
           when: 'has_target');
       expect(unknownTarget.single.field, 'intents[0].effects[0].target');
@@ -1003,6 +1003,31 @@ void main() {
             .single
             .field,
         'traits[0].effects[0].type',
+      );
+    });
+
+    test('un porteur de parties se cree sans PV, frappe ni intentions, que tout '
+        'autre ennemi ecrit', () {
+      List<ValidationFault> judge(String mechanics) =>
+          validatorWith().validate(EntityDraft(
+            descriptor: kEntityDescriptors[EntityCategory.enemy]!,
+            id: 'hydre',
+            bilingual: const {'name_fr': 'Hydre', 'name_en': 'Hydra'},
+            mechanics: mechanics,
+          ));
+      String parts(int rage) => '{"parts": {"members": ["gauche", "droite"], '
+          '"rage": $rage, "shout_fr": "Rage !", "shout_en": "Rage!"}}';
+
+      final sound = judge(parts(2));
+      expect(sound, isEmpty, reason: sound.join(' ; '));
+      expect(judge(parts(0)).single.message, contains('`rage`'));
+
+      const intents = '"intents": [{"effects": [{"type": "damage", '
+          '"value": 5, "target": "hero"}]}]';
+      expect(judge('{"baseDamage": 5, $intents}').single.field, 'maxHp');
+      expect(
+        judge('{$intents}').map((f) => f.field),
+        ['maxHp', 'baseDamage'],
       );
     });
 

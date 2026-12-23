@@ -29,26 +29,32 @@ enum EffectFamily {
 
 /// Une ligne de la table des familles : un type d'effet (et son `statusId`
 /// pour un `apply_status`) ou un trait chiffré ([EnemyTrait.scaled]), sa cible
-/// quand il vise un allié, et la famille de chacun de ses champs. Type, statut
+/// quand il vise un allié ou tous les autres, et la famille de
+/// chacun de ses champs. Type, statut
 /// et cible font sa clé (bestiaire, vague 8, A6) : la Puissance qu'un ennemi se
 /// donne et celle qu'il donne à un allié sont deux lignes.
 class EffectFamilyLine {
   final String type;
   final String? statusId;
 
-  /// Vrai pour un effet vers un allié, écrit `"target": "ally"` ; faux pour
-  /// tout autre, qui n'écrit pas de cible.
-  final bool ally;
+  /// La cible d'un effet vers un allié ou vers tous les autres, écrite sous
+  /// `target` ; nulle pour tout autre, qui n'en écrit pas.
+  final EnemyEffectTarget? target;
   final Map<String, EffectFamily> fields;
 
   const EffectFamilyLine(
     this.type,
     this.statusId,
     this.fields, {
-    this.ally = false,
+    this.target,
   });
 
-  String get label => EncounterRulesData._key(type, statusId, ally: ally);
+  /// [target] telle que la clé d'une ligne la porte : nulle vers le héros ou
+  /// vers soi.
+  static EnemyEffectTarget? keyed(EnemyEffectTarget? target) =>
+      target != null && target.isOthers ? target : null;
+
+  String get label => EncounterRulesData._key(type, statusId, target);
 }
 
 /// La table des familles de `encounters.json` (A17), la seule : l'instance
@@ -65,18 +71,18 @@ class EffectFamilyTable {
   const EffectFamilyTable(this.lines, {this.dampingExponent = 1});
 
   /// La famille du champ [field] de l'effet [type] (et de [statusId] pour un
-  /// `apply_status`), vers un allié si [ally] ; nulle si la table n'en porte
-  /// aucune.
+  /// `apply_status`) vers [target] ; nulle si la table n'en porte aucune.
   EffectFamily? familyOf(
     String type,
     String? statusId,
     String field, {
-    bool ally = false,
+    EnemyEffectTarget? target,
   }) {
+    final keyed = EffectFamilyLine.keyed(target);
     for (final line in lines) {
       if (line.type == type &&
           line.statusId == statusId &&
-          line.ally == ally) {
+          line.target == keyed) {
         return line.fields[field];
       }
     }
@@ -449,6 +455,7 @@ class EncounterRulesData {
     'hits',
     'pierce',
     'perBuried',
+    'perFault',
   ];
 
   /// L'écart à 1 admis sur la somme des parts d'une ligne de la table des
@@ -761,7 +768,8 @@ class EncounterRulesData {
   /// chiffrés, [EnemyTrait.scaled] : une ligne de la table des effets ou un trait
   /// chiffré sans famille, ou une famille sans l'un ni l'autre, est une faute. La
   /// cible compte dans la clé : une ligne écrit `"target": "ally"` pour un effet
-  /// vers un allié, et rien sinon (vague 8, A6).
+  /// vers un allié (vague 8, A6), `"target": "allies"` vers tous les autres
+  /// (biomes, vague 4, F6), et rien sinon.
   static List<EffectFamilyLine> _families(Object? raw) {
     if (raw is! List) {
       throw const FormatException('encounters : "families" doit etre une liste');
@@ -770,11 +778,7 @@ class EncounterRulesData {
     final lineFor = <String, CastableEffect>{
       for (final line in EnemyEffect.castable)
         for (final status in line.statusIds ?? <String?>{null})
-          _key(
-            line.type,
-            status,
-            ally: line.target == EnemyEffectTarget.ally,
-          ): line,
+          _key(line.type, status, EffectFamilyLine.keyed(line.target)): line,
     };
 
     final scaledTraits = {for (final kind in EnemyTrait.scaled) kind.name};
@@ -792,15 +796,17 @@ class EncounterRulesData {
       );
       final type = entry['type'];
       final statusId = entry['statusId'];
-      final target = entry['target'];
-      if (target != null && target != EnemyEffectTarget.ally.name) {
+      final rawTarget = entry['target'];
+      final target = EnemyEffectTarget.values
+          .where((t) => t.isOthers && t.name == rawTarget)
+          .firstOrNull;
+      if (rawTarget != null && target == null) {
         throw FormatException(
-          'encounters.families : "target" porte "$target" ; seule `ally` s '
-          'ecrit, une ligne sans cible vaut pour les autres',
+          'encounters.families : "target" porte "$rawTarget" ; seules `ally` et '
+          '`allies` s ecrivent, une ligne sans cible vaut pour les autres',
         );
       }
-      final ally = target != null;
-      final key = _key('$type', statusId as String?, ally: ally);
+      final key = _key('$type', statusId as String?, target);
       final castable = lineFor[key];
       if (castable == null && !scaledTraits.contains(key)) {
         throw FormatException(
@@ -834,14 +840,14 @@ class EncounterRulesData {
           'une "duration"',
         );
       }
-      for (final field in const ['hits', 'pierce', 'perBuried']) {
+      for (final field in const ['hits', 'pierce', 'perBuried', 'perFault']) {
         if (fields.containsKey(field) && type != 'damage') {
           throw FormatException(
             'encounters : `$key` ne porte pas "$field", propre a `damage`',
           );
         }
       }
-      lines.add(EffectFamilyLine(type as String, statusId, fields, ally: ally));
+      lines.add(EffectFamilyLine(type as String, statusId, fields, target: target));
     }
 
     for (final key in lineFor.keys) {
@@ -863,8 +869,13 @@ class EncounterRulesData {
     return lines;
   }
 
-  static String _key(String type, String? statusId, {required bool ally}) =>
-      '${statusId == null ? type : '$type/$statusId'}${ally ? ' → ally' : ''}';
+  static String _key(
+    String type,
+    String? statusId,
+    EnemyEffectTarget? target,
+  ) =>
+      '${statusId == null ? type : '$type/$statusId'}'
+      '${target == null ? '' : ' → ${target.name}'}';
 
   static void _checkKeys(
     Map<String, dynamic> json,

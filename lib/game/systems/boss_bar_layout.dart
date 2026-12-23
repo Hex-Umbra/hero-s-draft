@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'hud_layout.dart';
 import 'ornament_layout.dart';
 
 // La barre d'un boss en haut de l'écran, en règles pures (bestiaire, vague 10,
@@ -18,6 +19,9 @@ const double bossNameY = 14;
 const double bossNameFontSize = 20;
 const double bossNameStroke = 3;
 
+/// Où finit la ligne du nom : le haut de l'écran qu'il prend, seul.
+const double bossNameBottom = 32;
+
 /// Les statuts, contre le bout gauche de la barre : leur ligne, l'écart du
 /// dernier, et le nombre montré avant le « +N », l'Armure comprise.
 const double bossStatusY = 42;
@@ -34,6 +38,22 @@ const Offset bossMorePillOffset = Offset(-6, 4);
 
 /// Ce que l'arc garde au-dessus de la tête d'un boss, sans pile (B292).
 const double bossHeadClearance = 10;
+
+/// L'écart entre la barre d'un boss et sa loi : la pointe d'un seuil de phase y
+/// tient.
+const double bossLawGap = 12;
+
+/// Ce que l'arc garde au-dessus de la tête d'un boss qui porte une loi, en px
+/// réf de plateau : la loi, sous la barre, ne couvre pas sa tête.
+double bossLawStack({required double hudUnit, required double s}) =>
+    (bossBarTop +
+        bossBarSize.height +
+        bossLawGap +
+        lawHeight +
+        lawGap -
+        boardTopClearance) *
+    hudUnit /
+    s;
 
 /// La mise en page de la barre d'un boss. Sur un écran étroit, la barre se
 /// raccourcit de ce qui manque, des deux côtés pour rester centrée, jusqu'à
@@ -93,6 +113,10 @@ class BossBarLayout implements CrestLayout {
         bottom: bossPipsBottom,
         centerX: bar.right + bossPipsGap + _pipsWidth / 2,
       );
+
+  /// Sous la barre, en son milieu.
+  @override
+  Rect law(double textWidth) => lawRect(textWidth, top: bar.bottom + bossLawGap);
 
   /// Les statuts, de droite à gauche depuis le bout gauche de la barre : le
   /// dernier est contre elle.

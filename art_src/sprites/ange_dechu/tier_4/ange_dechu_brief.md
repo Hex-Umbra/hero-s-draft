@@ -1,6 +1,6 @@
 # Brief — L'Ange déchu (ange_dechu, tier 4)
 
-**État :** **livré le 22/12/2026, design et taille validés par le propriétaire** : le corps de 117024, les ailes de 662055 et un halo dessiné par le code, à `H9` : `ange_dechu.aseprite` à 343 × 376, la créature 335 × 360. Pas encore dans `assets/` : la vague 4 l'intègre. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** **livré le 22/12/2026, design et taille validés par le propriétaire** : le corps de 117024, les ailes de 662055 et un halo dessiné par le code, à `H9` : `ange_dechu.aseprite` à 343 × 376, la créature 335 × 360. Reste, si le propriétaire le veut : la retouche à la main (étape 9).
 
 ## 1. Identité
 

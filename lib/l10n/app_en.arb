@@ -740,6 +740,19 @@
       "value": { "type": "int" }
     }
   },
+  "intentGiveArmorExplanation": "On its turn, {enemy} will give {target} {value} Armor.",
+  "@intentGiveArmorExplanation": {
+    "description": "Sentence of the tooltip on an enemy's Armor given to others; {target} is intentAllOthers.",
+    "placeholders": {
+      "enemy": { "type": "String" },
+      "target": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentAllOthers": "all the others",
+  "@intentAllOthers": {
+    "description": "The {target} of a sentence about an enemy that helps every other living enemy."
+  },
   "intentGiveMightExplanation": "On its turn, {enemy} will give {target} {value} Might.",
   "@intentGiveMightExplanation": {
     "description": "Sentence of the tooltip on an enemy's Might given to an ally; {target} is the bare name of that ally.",
@@ -881,6 +894,44 @@
       "value": { "type": "int" }
     }
   },
+  "intentPerFault": "Includes {value} per fault.",
+  "@intentPerFault": {
+    "description": "Follows the sentence of an enemy's blow that grows with each fault, a forbidden card or skill the player played. The announced damage already counts them.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "intentInnocent": "No faults: {value} {status} on it.",
+  "@intentInnocent": {
+    "description": "Follows the sentence of an enemy's blow that weighs the faults, while none is counted: the status the enemy takes if it lands without any. status is a status name.",
+    "placeholders": {
+      "value": { "type": "int" },
+      "status": { "type": "String" }
+    }
+  },
+  "intentFaultCost": "{name}: +{value} damage per fault.",
+  "@intentFaultCost": {
+    "description": "Follows the law of an enemy whose announced intent does not weigh the faults: what each one will add to the blow, name, that does.",
+    "placeholders": {
+      "name": { "type": "String" },
+      "value": { "type": "int" }
+    }
+  },
+  "faultCount": "{count, plural, =1{1 fault} other{{count} faults}}",
+  "@faultCount": {
+    "description": "Next to the scale around the hero: the faults counted, forbidden cards or skills the player played. Never shown at 0.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "lawAttacks": "Forbidden: Attacks",
+  "@lawAttacks": {
+    "description": "The law of an enemy whose announced intent makes every Attack card or signature the player plays a fault. Also a sentence of its tooltip and of the enemy sheet, where a final period is added."
+  },
+  "lawSkills": "Forbidden: Skills",
+  "@lawSkills": {
+    "description": "Same as lawAttacks, for Skill cards and signatures."
+  },
   "intentFromCoins": "Includes {value} from the gold in its sack.",
   "@intentFromCoins": {
     "description": "Follows the sentence of an enemy's blow that grows with the gold it stole. The announced damage already counts it.",
@@ -927,6 +978,14 @@
   "@tollShoutHp": {
     "description": "Shouted on the combat board when an enemy's knell falls: the HP the hero really lost.",
     "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "rageShout": "{shout} +{value} Might",
+  "@rageShout": {
+    "description": "Shouted on the combat board when a many-part enemy loses a part: its own cry, then the Might each remaining part gains.",
+    "placeholders": {
+      "shout": { "type": "String" },
       "value": { "type": "int" }
     }
   },
@@ -1509,6 +1568,94 @@
   },
   "traitSackTitle": "Sack",
   "traitSackHint": "It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.",
+  "traitContractsTitle": "Contracts",
+  "traitContractsHint": "It offers Contracts. Each one you sign costs you {debt} HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.",
+  "@traitContractsHint": {
+    "placeholders": {
+      "debt": { "type": "int" }
+    }
+  },
+  "traitContractsOffer": "Offered: {contract}. Signed by you: {heroGain}. Signed by it: {bearerGain}.",
+  "@traitContractsOffer": {
+    "placeholders": {
+      "contract": { "type": "String" },
+      "heroGain": { "type": "String" },
+      "bearerGain": { "type": "String" }
+    }
+  },
+  "traitContractsOwed": "You have signed: {contracts}. Debt: {debt} HP per turn.",
+  "@traitContractsOwed": {
+    "placeholders": {
+      "contracts": { "type": "String" },
+      "debt": { "type": "int" }
+    }
+  },
+  "traitContractsHeld": "It has signed: {contracts}.",
+  "@traitContractsHeld": {
+    "placeholders": {
+      "contracts": { "type": "String" }
+    }
+  },
+  "contractGainMight": "+{value} Might",
+  "@contractGainMight": {
+    "description": "What signing a Contract grants, for the rest of the combat.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "contractGainMana": "+{value} mana per turn",
+  "@contractGainMana": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "contractGainHits": "{value, plural, =1{+1 hit} other{+{value} hits}}",
+  "@contractGainHits": {
+    "description": "What signing a Contract grants its bearer: more hits on its multiplying blow.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "contractGainHeal": "Restores {percent}% of max HP",
+  "@contractGainHeal": {
+    "placeholders": {
+      "percent": { "type": "int" }
+    }
+  },
+  "contractHpGain": "+{value} HP",
+  "@contractHpGain": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "contractDebt": "−{debt} HP per turn",
+  "@contractDebt": {
+    "description": "What signed Contracts cost the hero, on their card and under the hanging sheets.",
+    "placeholders": {
+      "debt": { "type": "int" }
+    }
+  },
+  "contractSignedByBearer": "Signed by it",
+  "@contractSignedByBearer": {
+    "description": "Title under the hanging sheets of the Contracts the enemy signed itself.",
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "contractCardHint": "Signing it is free, and is not playing a card.",
+  "contractCardSigned": "Signed: {gain}, for {debt} HP at the end of every enemy turn, through Armor, as long as it lives.",
+  "@contractCardSigned": {
+    "placeholders": {
+      "gain": { "type": "String" },
+      "debt": { "type": "int" }
+    }
+  },
+  "contractCardRefused": "Refused: it signs it instead, after its action. It gains {gain}.",
+  "@contractCardRefused": {
+    "placeholders": {
+      "gain": { "type": "String" }
+    }
+  },
   "sheetSummonedTitle": "Summoned",
   "sheetSummonedHint": "Grants no XP or gold, and its death triggers no \"on enemy killed\" effect.",
   "pieceBroken": "Broken",
@@ -1703,6 +1850,14 @@
     "placeholders": {
       "value": { "type": "int" },
       "turns": { "type": "String" }
+    }
+  },
+  "sheetIntentGiveArmor": "Will give {target} {value} Armor.",
+  "@sheetIntentGiveArmor": {
+    "description": "Sheet sentence of an enemy's Armor given to others; {target} is intentAllOthers.",
+    "placeholders": {
+      "target": { "type": "String" },
+      "value": { "type": "int" }
     }
   },
   "sheetIntentGiveMight": "Will give {target} {value} Might.",

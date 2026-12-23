@@ -1,6 +1,6 @@
 # Brief — Le Juge des damnés (juge_damnes, boss)
 
-**État :** ✅ **livré le 23/12/2026** : le design, la taille (464 × 340) et la tête de carte sont validés par le propriétaire dans l'arène des Enfers. **Sans balance :** elle passe au moteur, par décision du propriétaire du même jour.
+**État :** **En jeu depuis la vague 4 des biomes (`0.7.4`).** ✅ **livré le 23/12/2026** : le design, la taille (464 × 340) et la tête de carte sont validés par le propriétaire dans l'arène des Enfers. **Sans balance :** elle passe au moteur, par décision du propriétaire du même jour.
 
 ## 1. Identité
 
@@ -60,4 +60,4 @@ Réponses du propriétaire, le 23/12/2026 :
 - **La figure :** `juge_damnes_figure_brute.png` est la graine 144542. `python creature_juge_figure.py maillet` retire le petit maillet et dessine le grand ; `fondre` reprend de `juge_damnes_maillet_brut.png` (la graine 398122) la seule zone du maillet.
 - **Le masque :** `python comfy_masque.py` sur `juge_damnes_figure.png`.
 - **La grille fine :** `python creature_juge_sprite.py ../sprites/juge_damnes/boss/juge_damnes 464 ../sprites/juge_damnes/boss/juge_damnes.aseprite`. Un canevas de 348 × 480, 30 couleurs, les calques `Ombre` et `Corps`. La palette validée est fixée dans le script : la médiane seule jaunissait les cheveux et perdait le violet des yeux.
-- **La tête, pour la carte du monde :** `python export_jeu.py ../sprites/juge_damnes/boss/juge_damnes.aseprite ../sprites/juge_damnes/boss/juge_damnes_tete_trone.png --calques Corps --taille 348x480 --tete 110,26,230,146`, puis `python creature_juge_sprite.py tete` en tire `juge_damnes_tete.png`, sans le trône. Écartée : la tête devant la pierre, qui se mêlait aux cheveux blancs.
+- **La tête, pour la carte du monde :** `python export_jeu.py ../sprites/juge_damnes/boss/juge_damnes.aseprite ../sprites/juge_damnes/boss/juge_damnes_tete_trone.png --calques Corps --taille 348x480 --tete 110,26,230,146`, puis `python creature_juge_sprite.py tete` en tire `juge_damnes_tete.png`, sans le trône ; copiée telle quelle, c'est `head.png` dans le jeu. Écartée : la tête devant la pierre, qui se mêlait aux cheveux blancs.

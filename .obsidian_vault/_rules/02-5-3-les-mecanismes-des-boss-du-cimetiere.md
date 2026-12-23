@@ -72,11 +72,12 @@ longueur que le précédent, sans `opening`.
 
 #### L'ordre
 
-- **Après une carte ou une signature** : la marque d'une carte partie tombe ; passifs ; reliques ; morts et
-  chutes ; déterrement ; glas.
+- **Après une carte ou une signature** : la marque d'une carte partie tombe ; passifs ; reliques ; morts,
+  chutes et rage ; faute contre une loi ([`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md)) ;
+  déterrement ; glas.
 - **À la fin de la phase ennemie**, si le combat n'est pas déjà gagné — un dernier os brûlé pendant cette
   phase le gagne — : le relèvement ; l'éclosion ; l'Armure des côtes ; les cloches reprennent ; les
-  intentions ; puis le tour du joueur, sa pioche, et la marque.
+  intentions ; puis le tour du joueur, sa pioche, la marque, et le Contrat tendu.
 
 #### À l'écran
 

@@ -3,8 +3,10 @@ import 'dart:math' as math;
 import '../../services/audio/audio_source.dart';
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
+import 'contract_data.dart';
 import 'enemy_collapse.dart';
 import 'enemy_hatching.dart';
+import 'enemy_parts.dart';
 import 'enemy_phase_data.dart';
 import 'enemy_piece.dart';
 import 'sprite_facing.dart';
@@ -81,8 +83,9 @@ class EnemyData implements AudioSource {
   static const List<double> places = [1.0, 0.5];
 
   /// Le cycle des intentions, dans l'ordre (A2). Le chargement en exige une
-  /// au moins (A10), sauf de la pièce d'un [collapse], qui n'en écrit pas
-  /// (biomes, vague 2, C2) : un ennemi sans intention ne fait rien.
+  /// au moins (A10), sauf de la pièce d'un [collapse] (biomes, vague 2, C2) et
+  /// du porteur de [parts] (vague 4, F3), qui n'en écrivent pas : un ennemi sans
+  /// intention ne fait rien.
   final List<EnemyIntent> intents;
 
   /// Ses phases après la première, dans l'ordre de leurs seuils décroissants
@@ -100,6 +103,10 @@ class EnemyData implements AudioSource {
   /// fichier ; nulle s'il meurt à sa première chute.
   final EnemyCollapse? collapse;
 
+  /// Ses parties (biomes, vague 4, F3), le bloc `parts` de son fichier ; nulles
+  /// s'il se bat lui-même.
+  final EnemyParts? parts;
+
   /// Ses traits : des effets permanents qu'il porte dès le début du combat, au
   /// plus un par genre (spec P-05 vague 4, §4.3).
   final List<EnemyTrait> traits;
@@ -110,9 +117,10 @@ class EnemyData implements AudioSource {
   final SummonLink? summon;
 
   /// Les espèces que ses phases font entrer (bestiaire, vague 10, A18), celle
-  /// qu'il devient en éclosant (A14) et celles de ses pièces ([collapse]), par
-  /// id, résolues au registre par `resolveSummons` : jamais lues d'un fichier ;
-  /// vides sans rien de tout cela, ou avant la résolution.
+  /// qu'il devient en éclosant (A14), celles de ses pièces ([collapse]) et de
+  /// ses membres ([parts]), par id, résolues au registre par `resolveSummons` :
+  /// jamais lues d'un fichier ; vides sans rien de tout cela, ou avant la
+  /// résolution.
   final Map<String, EnemyData> entrants;
   @override
   final String? sfx; // Identifiant de son propre a l'ennemi (voir audio.json)
@@ -145,6 +153,7 @@ class EnemyData implements AudioSource {
     this.phases = const [],
     this.hatching,
     this.collapse,
+    this.parts,
     this.traits = const [],
     this.sfx,
   })  : summon = null,
@@ -158,12 +167,13 @@ class EnemyData implements AudioSource {
     List<EnemyTrait>? traits,
     SummonLink? summon,
     Map<String, EnemyData>? entrants,
+    int? maxHp,
   })  : id = source.id,
         nameEn = source.nameEn,
         nameFr = source.nameFr,
         namePluralEn = source.namePluralEn,
         namePluralFr = source.namePluralFr,
-        maxHp = source.maxHp,
+        maxHp = maxHp ?? source.maxHp,
         baseDamage = source.baseDamage,
         spritePath = source.spritePath,
         shadowPath = source.shadowPath,
@@ -182,6 +192,7 @@ class EnemyData implements AudioSource {
         phases = source.phases,
         hatching = source.hatching,
         collapse = source.collapse,
+        parts = source.parts,
         traits = traits ?? source.traits,
         summon = summon ?? source.summon,
         entrants = entrants ?? source.entrants,
@@ -199,10 +210,30 @@ class EnemyData implements AudioSource {
   EnemyData withEntrants(Map<String, EnemyData> entrants) =>
       EnemyData._copy(this, entrants: entrants);
 
+  /// Le même porteur de [parts], ses [members] résolus : ses PV sont la somme
+  /// des leurs (biomes, vague 4, F3).
+  EnemyData withMembers(List<EnemyData> members) => EnemyData._copy(
+        this,
+        entrants: {
+          ...entrants,
+          for (final member in members) member.id: member,
+        },
+        maxHp: members.fold<int>(0, (sum, member) => sum + member.maxHp),
+      );
+
+  /// Les espèces de ses membres, dans l'ordre de [parts] ; vide sans parties,
+  /// ou avant la résolution.
+  List<EnemyData> get members =>
+      [for (final id in parts?.members ?? const <String>[]) ?entrants[id]];
+
   /// Les intentions de toutes ses listes, la racine puis chaque phase, son
   /// ouverture d'abord (A10) : ce que lisent l'invocation, le prix et les
   /// parcours des lecteurs.
   Iterable<EnemyIntent> get allIntents => _everyIntent(intents, phases);
+
+  /// Vrai s'il porte une loi (biomes, vague 4, F10) : une de ses intentions
+  /// interdit un type de cartes.
+  bool get bearsLaw => allIntents.any((intent) => intent.forbids != null);
 
   static List<EnemyIntent> _everyIntent(
     List<EnemyIntent> intents,
@@ -269,6 +300,10 @@ class EnemyData implements AudioSource {
   /// Son sac ; nul sans trait `sack`.
   SackTrait? get sack => traits.whereType<SackTrait>().firstOrNull;
 
+  /// Ses Contrats ; nuls sans trait `contracts`.
+  ContractsTrait? get contracts =>
+      traits.whereType<ContractsTrait>().firstOrNull;
+
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
   /// aucun.
@@ -293,10 +328,12 @@ class EnemyData implements AudioSource {
             if (effect.isBury) effect.max!,
       };
 
-  /// Vrai s'il en fait venir d'autres, par une intention ou par le passage
-  /// d'une phase : un tel ennemi n'est jamais invoqué lui-même.
+  /// Vrai s'il en fait venir d'autres, par une intention, par le passage d'une
+  /// phase ou par ses parties : un tel ennemi n'est jamais invoqué lui-même.
   bool get callsEnemies =>
-      summonSpec != null || phases.any((phase) => phase.onEnter.isNotEmpty);
+      summonSpec != null ||
+      parts != null ||
+      phases.any((phase) => phase.onEnter.isNotEmpty);
 
   /// Comment il choisit son intention dans la phase [phase] : le mode se
   /// déduit de cette seule liste (A9).
@@ -336,12 +373,15 @@ class EnemyData implements AudioSource {
   /// nomment pas le même invoqué et le même `max`, toutes listes comprises
   /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
   /// pluriels, ou un pluriel vide.
-  /// Refuse enfin un `facing` inconnu, une fosse ou un sac fautifs (`_checkPit`,
-  /// `_checkSack`), des `pieces` fautives (`_readPieces`), un `toll` dont
-  /// `every`, ou une riposte dont `perPhase`, n'a pas une valeur par phase,
-  /// racine comprise, et un `collapse` fautif. Seul un `summonedOnly` peut ne
-  /// pas écrire `intents` : le registre juge s'il est la pièce d'un `collapse`
-  /// (biomes, vague 2, C2).
+  /// Refuse enfin un `facing` inconnu, une fosse, un sac, un prix des fautes ou
+  /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
+  /// `_checkContracts`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// `every`, une riposte dont `perPhase`, ou un coup dont `perFault`, écrit en
+  /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
+  /// fautif. Un `summonedOnly` peut ne pas écrire `intents` : le
+  /// registre juge s'il est la pièce d'un `collapse` (biomes, vague 2, C2). Un
+  /// porteur de `parts` n'écrit rien de [_ofMembers] (vague 4, F3) ; tout autre
+  /// ennemi écrit `maxHp` et `baseDamage`.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
     for (final field in const ['xp', 'gold']) {
@@ -396,7 +436,8 @@ class EnemyData implements AudioSource {
       }
     }
     final locations = _readLocations(id, json, isBoss: boss != null);
-    final isSilent =
+    final parts = _readParts(id, json);
+    final isSilent = parts != null ||
         json['summonedOnly'] == true && !json.containsKey('intents');
     final rawIntents = isSilent ? const [] : json['intents'];
     if (rawIntents is! List || (rawIntents.isEmpty && !isSilent)) {
@@ -458,12 +499,18 @@ class EnemyData implements AudioSource {
     }
     _checkPit(id, allIntents, traits);
     _checkSack(id, allIntents, traits);
-    for (final (key, values) in [
-      for (final toll in traits.whereType<TollTrait>()) ('every', toll.every),
+    _checkFaults(id, allIntents, traits);
+    _checkContracts(id, allIntents, traits);
+    for (final (key, given) in [
+      for (final toll in traits.whereType<TollTrait>())
+        ('every', toll.every.length),
       for (final riposte in traits.whereType<RiposteTrait>())
-        if (riposte.perPhase case final doses?) ('perPhase', doses),
+        if (riposte.perPhase case final doses?) ('perPhase', doses.length),
+      for (final intent in allIntents)
+        for (final effect in intent.effects)
+          if (effect.perFault case final price? when price.isPerPhase)
+            ('perFault', price.count),
     ]) {
-      final given = values.length;
       final expected = phases.length + 1;
       if (given != expected) {
         throw FormatException(
@@ -536,8 +583,8 @@ class EnemyData implements AudioSource {
       nameFr: nFr,
       namePluralEn: pluralEn as String?,
       namePluralFr: pluralFr as String?,
-      maxHp: json['maxHp'] as int,
-      baseDamage: json['baseDamage'] as int,
+      maxHp: parts == null ? _readStat(id, json, 'maxHp') : 0,
+      baseDamage: parts == null ? _readStat(id, json, 'baseDamage') : 0,
       spritePath: json['spritePath'] as String,
       shadowPath: shadowPath,
       facing: facing,
@@ -555,9 +602,51 @@ class EnemyData implements AudioSource {
       phases: phases,
       hatching: hatching,
       collapse: collapse,
+      parts: parts,
       traits: traits,
       sfx: json['sfx'] as String?,
     );
+  }
+
+  /// Ce qu'un porteur de `parts` n'écrit pas : ses membres l'ont à sa place.
+  static const _ofMembers = [
+    'intents',
+    'maxHp',
+    'baseDamage',
+    'phases',
+    'traits',
+    'collapse',
+  ];
+
+  /// Les parties de [json] (biomes, vague 4, F3) : aucune sans la clé `parts`.
+  /// Refuse un bloc fautif, et toute clé de [_ofMembers] à côté de lui.
+  static EnemyParts? _readParts(String id, Map<String, dynamic> json) {
+    if (!json.containsKey('parts')) return null;
+    for (final key in _ofMembers) {
+      if (json.containsKey(key)) {
+        throw FormatException(
+          "`$id` : `$key` ne s'écrit pas à côté de `parts` : ce sont ses "
+          "membres qui l'ont",
+        );
+      }
+    }
+    try {
+      return EnemyParts.fromJson(json['parts']);
+    } on FormatException catch (e) {
+      throw FormatException('`$id`, `parts` : ${e.message}');
+    }
+  }
+
+  /// La valeur de [key], `maxHp` ou `baseDamage`, que tout ennemi sans `parts`
+  /// écrit.
+  static int _readStat(String id, Map<String, dynamic> json, String key) {
+    final value = json[key];
+    if (value is! int) {
+      throw FormatException(
+        '`$id` : `$key` est exigé, un entier — reçu `$value`',
+      );
+    }
+    return value;
   }
 
   /// Refuse une fosse fautive (biomes, vague 2, C2) : deux `bury` qui ne nomment
@@ -611,6 +700,73 @@ class EnemyData implements AudioSource {
     if (orphan != null) {
       throw FormatException('`$id` : `$orphan` exige le trait `sack`');
     }
+  }
+
+  /// Refuse un `perFault` (biomes, vague 4, F12) sans aucun `forbids` dans
+  /// [intents], qui pèserait des fautes que rien ne compte, ou sur un glas de
+  /// [traits], que nulle intention ne joue ni ne remet à zéro.
+  static void _checkFaults(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    if (_everyEffect(const [], traits)
+        .any((effect) => effect.perFault != null)) {
+      throw FormatException(
+        "`$id` : `perFault` ne va que sur le coup d'une intention, jamais sur "
+        'un `toll`',
+      );
+    }
+    if (intents.any((intent) => intent.forbids != null)) return;
+    if (intents.any(
+      (intent) => intent.effects.any((effect) => effect.perFault != null),
+    )) {
+      throw FormatException(
+        '`$id` : `perFault` exige un `forbids` dans les intentions',
+      );
+    }
+  }
+
+  /// Refuse des Contrats fautifs (biomes, vague 4, F15) : un `perContract` sur
+  /// un glas, dont le coup reste unique ; sans le trait `contracts`, un `offers`
+  /// ou un `perContract` ; avec lui, aucun `offers` pour les tendre, un gain
+  /// `hits` sans coup à `perContract` pour le recevoir, ou l'inverse.
+  static void _checkContracts(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    if (_everyEffect(const [], traits).any((effect) => effect.perContract)) {
+      throw FormatException(
+        "`$id` : `perContract` ne va que sur le coup d'une intention, jamais "
+        'sur un `toll`',
+      );
+    }
+    final offers = intents.any((intent) => intent.offers);
+    final multiplies = intents.any(
+      (intent) => intent.effects.any((effect) => effect.perContract),
+    );
+    final trait = traits.whereType<ContractsTrait>().firstOrNull;
+    if (trait == null) {
+      if (!offers && !multiplies) return;
+      throw FormatException(
+        '`$id` : `${offers ? 'offers' : 'perContract'}` exige le trait '
+        '`contracts`',
+      );
+    }
+    if (!offers) {
+      throw FormatException(
+        '`$id` : `contracts` exige une intention qui porte `offers`',
+      );
+    }
+    final givesHits = trait.list
+        .any((contract) => contract.bearer.kind == ContractGainKind.hits);
+    if (givesHits == multiplies) return;
+    throw FormatException(
+      givesHits
+          ? '`$id` : un Contrat à `hits` exige un coup à `perContract`'
+          : '`$id` : `perContract` exige un Contrat à `hits`',
+    );
   }
 
   /// Les pièces de décor de [json] (biomes, vague 3, E23) : aucune sans la clé

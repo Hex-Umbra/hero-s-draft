@@ -735,7 +735,8 @@ void main() {
     // Aucun des fichiers livrés ne porte de phase (A1), hors l'Ogre et la
     // Gargouille de la vague 6 (B10), le Démon de la vague 9 (B280), les
     // boss et la Couvée de la vague 10 (C3 à C6), deux des boss du
-    // Cimetière (biomes, vague 2, M47) et les trois du Donjon (vague 3).
+    // Cimetière (biomes, vague 2, M47), les trois du Donjon (vague 3), et
+    // deux de ceux des Enfers (vague 4).
     final registry = await loadGameDataRegistry(rootBundle);
     expect(registry.enemies, isNotEmpty);
     expect(
@@ -756,6 +757,8 @@ void main() {
         'bete_cage',
         'hobgobelin_pillard',
         'gardien_gouffre',
+        'juge_damnes',
+        'marchand_ames',
       },
     );
     for (final shipped in registry.enemies) {
