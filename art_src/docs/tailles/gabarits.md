@@ -72,6 +72,7 @@ Les sprites livrés avant les index avaient d'abord **gardé leurs mesures** (d�
 | Seigneur cornu (`seigneur_cornu/boss/`), livré le 16/12/2026, hors de l'échelle : 464 pixels de haut | — | — | 464 × 451 | — |
 | Cerbère (`cerbere/boss/`), livré le 23/12/2026, hors de l'échelle : 464 pixels de haut | — | — | 464 × 497, les trois têtes comprises | — |
 | Juge des damnés (`juge_damnes/boss/`), livré le 23/12/2026, hors de l'échelle : 464 pixels de haut | — | — | 464 × 340, le trône compris | — |
+| Marchand d'âmes (`marchand_ames/boss/`), livré le 23/12/2026, hors de l'échelle : 464 pixels de haut | — | — | 464 × 266 | — |
 | Paladin (`heros/paladin/`) | H8 | L5 | 330 × 230 | `heros` |
 | Mage (`heros/mage/`) | H8 | L5 | 330 × 221 | `heros` |
 | Berserker (`heros/berserker/`) | H8 | L5 | 330 × 225 | `heros` |

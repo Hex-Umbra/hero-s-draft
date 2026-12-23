@@ -553,6 +553,12 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
 - **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
 
+**Ce que le Marchand d'âmes a appris** (23/12/2026), un boss à quatre bras dans une longue robe :
+- **Quatre bras sortent en génération libre deux fois sur six,** en décrivant chaque paire par son geste ; deux bras partagent alors une manche. Les autres images en ont deux ou trois.
+- **« leaning » et « holds out » ne sortent pas de face :** le corps reste droit, le contrat contre lui.
+- **« sharply pointed hood » ne sort que deux fois sur six.** Dressée par le code derrière le galon, puis fondue à 0.45, la pointe laisse le masque intact.
+- **« hiding the feet » laisse des chaussures** deux fois sur six ; les colonnes de la robe, prolongées jusqu'au sol, les couvrent.
+
 **Ce que le Juge des damnés a appris** (23/12/2026), un boss assis sur un trône :
 - **Un homme assis sort jambes croisées, le dos droit, les mains aux accoudoirs,** sur six images sur six, quoi que dise le prompt : une jambe repliée sur l'assise demande un guide.
 - **Un petit objet « posé sur » un accoudoir flotte ou se déforme.** Retiré puis redessiné en grand par le code, contre le trône, il se repeint à 0.45, et l'on ne reprend de la repeinte que sa zone.
