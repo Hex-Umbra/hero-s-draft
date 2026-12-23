@@ -1,10 +1,11 @@
 # Vague 4 des biomes — `0.7.4` — les Enfers — compte rendu
 
 **Branche** : `feat/v0.7.4-enfers` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M73 à M83 ; M84 à M90, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantiers/chantier_biomes/spec/vague_4_enfers_lourd_spec.md) · **Fiche** : [vague 4](../../chantiers/chantier_biomes/vague_4_enfers.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6), **en continu** (P12) : aucun arrêt avant la porte de sortie
+**Clôture, le 23/12/2026** : fusionnée, taguée `v0.7.4` et publiée ([journal du chantier](../../chantiers/chantier_biomes/README.md), §4). Tests manuels validés en bloc par le propriétaire. **M84 à M90 et les quatorze points à juger restent sans réponse.**
 
 ## 0. Pour le propriétaire
 
-**À tester d'abord, par risque** ([tests manuels](2026-12-23-biomes-vague-4-tests-manuels.md), le parcours court en premier) :
+**Les trois risques de la vague**, tels qu'annoncés avant le test ([tests manuels](2026-12-23-biomes-vague-4-tests-manuels.md)) :
 1. **Les sept décisions prises sans toi**, M84 à M90 (§2.1). La plus lourde est M85 : une tête du Cerbère restée seule change d'intention aussitôt. C'est une exception à B171, qui dit qu'une intention annoncée ne change plus.
 2. **Le Marchand d'âmes : signer doit valoir le coup.** Au banc comme au jeu lancé, tout signer coûte un peu plus de PV que tout refuser, alors que M79 calculait l'inverse. En échange, on gagne environ un tour.
 3. **Le son, Windows et un écran tactile** : seul le build web a été lancé, sans l'écouter.
@@ -101,7 +102,7 @@ Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, a
 
 ## 3. Les tests manuels
 
-[Le cahier](2026-12-23-biomes-vague-4-tests-manuels.md) : un parcours court de seize étapes, le détail par boss, quatorze points à juger. Chaque étape a été jouée sur un build web par un agent, qui a corrigé celles qui coinçaient ; les chiffres du tableau viennent du jeu. **Jamais essayés** (🆕) : un boss sans tricher avec chaque héros, le son, Windows ; ni un vrai écran tactile. **Joués en partie** : les fiches et infobulles en anglais, une seule des six créatures neuves en championne, un seul boss du Donjon rejoué.
+[Le cahier](2026-12-23-biomes-vague-4-tests-manuels.md) : un parcours court de seize étapes, le détail par boss, quatorze points à juger. Chaque étape a été jouée sur un build web par un agent, qui a corrigé celles qui coinçaient ; les chiffres du tableau viennent du jeu. **Le propriétaire a validé les 49 étapes en bloc le 23/12**, sans relevé étape par étape ni plateforme précisée ; les points à juger n'ont pas reçu de réponse. **Jamais essayés par un agent** (🆕) : un boss sans tricher avec chaque héros, le son, Windows ; ni un vrai écran tactile. **Joués en partie** : les fiches et infobulles en anglais, une seule des six créatures neuves en championne, un seul boss du Donjon rejoué.
 
 ## 4. Laissé ouvert, et pour la file
 

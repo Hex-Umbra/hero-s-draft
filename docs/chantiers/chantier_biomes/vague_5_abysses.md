@@ -12,7 +12,7 @@
 
 ## Prérequis — avant l'ouverture
 
-1. **La vague 4 close.**
+1. ✅ **La vague 4 close**, le 23/12.
 2. **Ce que sont les Abysses** : le cadrage les nomme sans les décrire. Un fond marin, un gouffre, un lieu hors du monde ? La réponse du propriétaire commande le décor et toutes les créatures. **À poser en premier, sur maquette**, en distinguant les Abysses du Vide (M6), qui les suit dans une run gagnée.
 3. **La répartition des créatures décidée** par le propriétaire (O7).
 4. **Le cadrage de chacun de ses trois boss** (M5), valeurs calculées sur les formules de la vague 1.
