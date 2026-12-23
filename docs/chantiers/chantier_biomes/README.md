@@ -130,7 +130,7 @@ Toutes partagent la porte d'entrée de l'orchestration, §3.1, avec une différe
 3. **Les sprites** : `/workflow-creature`, une créature à la fois, le propriétaire validant chaque étape. Le skill s'arrête au sprite ; la vague fait l'ennemi.
 4. **Le décor**, pour les Abysses et le Vide : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md).
 
-**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M82 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
+**Où s'écrivent les réponses.** Une décision du propriétaire, prise à un cadrage ou à la relecture d'un fichier de lot, devient une décision M du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), à la suite : M83 est la première libre. Prends le numéro suivant sur `origin/main`, plusieurs sessions pouvant cadrer en même temps. L'état de l'art se tient dans cette table et dans la fiche du lieu.
 
 **Une valeur proposée au propriétaire** (des PV, un coup, une dose) se calcule sur les formules du jeu, avant d'être posée, jamais à la main (ADR-133, D5). Avant la vague 1, les formules sont celles d'aujourd'hui ; après elle, celles de M22. **Les valeurs d'un boss se calculent donc après la vague 1**, ou se recalculent.
 

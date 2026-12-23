@@ -35,7 +35,7 @@ Leurs règles : M76 (Cerbère), M77 (Juge des damnés), M78 (Marchand d'âmes) ;
 |:---|:---|:---|:---|:---|
 | ✅ **Cerbère** | un, sans ses têtes, les trois cous tranchés déjà dessinés dessous | trois têtes, une par rôle : la Mordeuse, la Hurleuse, la Veilleuse | le corps ; une par tête, qui part avec elle | une, la Veilleuse seule (décision du propriétaire du 23/12, à la place des trois ensemble) |
 | ✅ **Juge des damnés** | un, son trône et son maillet compris | aucune : **la balance n'est plus dans le sprite** (décision du propriétaire du 23/12, à la place des trois images de M80) ; elle n'a rien de physique, le jeu la dessine autour du héros, en apparition violette, et elle penche avec les fautes (M81, [maquette](../../presentations/2026-12-23_balance_du_juge/index.html)) | le corps | une, sans le trône |
-| ✅ **Marchand d'âmes** | un, le contrat et la plume dans ses mains compris | aucune : **le parchemin suspendu n'est plus un sprite** (décision du propriétaire du 23/12, à la place de l'image de M80) ; le moteur s'en charge, son aspect est à décider par la vague | le corps | une |
+| ✅ **Marchand d'âmes** | un, le contrat et la plume dans ses mains compris | aucune : **le parchemin suspendu n'est plus un sprite** (décision du propriétaire du 23/12, à la place de l'image de M80) ; le jeu dessine un parchemin par sorte de Contrat signé, près de lui (M82, [maquette](../../presentations/2026-12-23_parchemins_du_marchand/index.html)) | le corps | une |
 
 Soit **trois corps, trois têtes de Cerbère et trois têtes de carte**, tous livrés, plus les ombres. La carte Contrat (force, mana, sang) a aussi besoin d'un dessin, hors des sprites de créature. Les sceaux, la loi et les barres sont de l'interface, dessinés par le code.
 
