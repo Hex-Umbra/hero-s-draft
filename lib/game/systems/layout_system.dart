@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart' hide Image;
 import '../components/card_component.dart';
 import '../components/entities/bone_card.dart';
 import '../components/entities/enemy_card.dart';
+import '../components/entities/part_card.dart';
 import '../../models/data/sprite_facing.dart';
 import '../heros_draft_game.dart';
 import 'arc_layout.dart';
@@ -116,6 +117,17 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     );
   }
 
+  /// Les cartes que l'arc place, dans son ordre : le corps d'un ennemi fait de
+  /// parties y prend le rang de son premier membre encore là (biomes, vague 4,
+  /// F23).
+  List<EnemyCard> get _arcCards => {
+        for (final card in game.enemyCards)
+          if (card is PartCard)
+            card.body
+          else if (card.isOnArc)
+            card,
+      }.toList();
+
   /// Pose les ennemis sur l'arc (spec P-05 vague 3 bis, §5.3) : leurs pieds,
   /// le facteur commun `k`, le rang de profondeur de chacun (A6). Tant qu'un
   /// boss vit, il tient le centre et les autres se rangent autour de lui
@@ -125,10 +137,7 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
   /// écrivain de la place et du sens d'un ennemi.
   void repositionEnemies({bool resized = false}) {
     _placeBones(resized: resized);
-    final enemyCards = [
-      for (final card in game.enemyCards)
-        if (card is! BoneCard) card,
-    ];
+    final enemyCards = _arcCards;
     if (enemyCards.isEmpty) {
       // Le dernier ennemi de l'arc vient de partir : il ne reste pas survolé.
       game.refreshEntityHover();
@@ -138,17 +147,7 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
     final unit = game.boardUnit;
     ArcPlacement placeAll(List<EnemyCard> cards, Gazes gazes) {
       final entities = [
-        for (final (enemy, metrics) in [
-          for (final enemy in cards)
-            (enemy, enemy.metricsLooking(gazes[enemy]!)),
-        ])
-          ArcEntity(
-            left: metrics.left.toDouble(),
-            right: metrics.right.toDouble(),
-            height: metrics.height.toDouble(),
-            stack: enemy.arcStack,
-            scale: enemy.growth,
-          ),
+        for (final enemy in cards) enemy.arcEntity(gazes[enemy]!),
       ];
       final bandHalfWidth = arcBandHalfWidth(game.size.x, unit.s);
       final boss = cards.indexWhere((enemy) => enemy.holdsCenter);
@@ -201,13 +200,17 @@ class LayoutSystem extends Component with HasGameReference<HerosDraftGame> {
 
     game.boardK = k;
     final ranks = depthRanks([for (final feet in places) feet.dy]);
+    final depths = depthSlots(
+      ranks,
+      [for (final enemy in enemyCards) enemy.depthSlots],
+    );
     for (var i = 0; i < enemyCards.length; i++) {
       final feet = unit.toScreen(places[i], screenWidth: game.size.x);
       enemyCards[i]
         ..look(shown[enemyCards[i]]!)
         ..place(
           Vector2(feet.dx, feet.dy),
-          depth: ranks[i],
+          depth: depths[i],
           glide: _bossFight && !resized,
         );
     }

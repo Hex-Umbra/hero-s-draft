@@ -131,6 +131,9 @@ class BoneCard extends EnemyCard {
     _boneCrest.scale = Vector2.all(_unit / game.boardUnit.s);
   }
 
+  @override
+  bool get isOnArc => false;
+
   /// Il n'agit pas : sa pile n'a pas de pastille (C32).
   @override
   void refreshIntent() {}

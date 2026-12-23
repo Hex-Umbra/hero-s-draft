@@ -11,22 +11,42 @@ import '../../systems/status_readout.dart';
 import '../widgets/ornament_paint.dart';
 import 'boss_crest.dart';
 import 'enemy_card.dart';
-import 'enemy_crest.dart';
+
+/// La place que le HUD laisse en haut de l'écran autour du nom de [boss], en px
+/// réf.
+({double left, double right}) bossTopRoom(EnemyCard boss) {
+  final game = boss.game;
+  final run = game.currentRunState;
+  final label =
+      run == null ? '' : boss.l10n.actLevel(run.act, run.currentLevel);
+  final context = game.buildContext;
+  final textScaler = context == null
+      ? TextScaler.noScaling
+      : MediaQuery.textScalerOf(context);
+  return hudTopCenterRoom(
+    Size(game.size.x, game.size.y),
+    labelWidth: OutlinedLabel(
+      label,
+      fontSize: textScaler.scale(hudActLevelFontSize),
+      color: OrnamentColors.amber,
+    ).size.width,
+  );
+}
 
 /// Un boss sur le plateau (bestiaire, vague 10, A31 à A35) : au centre de
 /// l'arc, sans pile sur sa tête ni marque de tier ; sa barre, en haut de
 /// l'écran, est dans sa zone comme la pile d'un autre ennemi.
-class BossCard extends EnemyCard {
+class BossCard extends EnemyCard with BoardCrestBearer {
   BossCard({
     required super.instance,
     required super.metrics,
     required super.onTapEnemy,
   }) : super(markPath: null, markPixels: Size.zero);
 
-  late final BossCrest _bossCrest = BossCrest(
+  @override
+  late final BossCrest boardCrest = BossCrest(
     isShown: () => ornaments.isVisible,
   );
-  bool _barMounted = false;
 
   @override
   double get arcStack => bossHeadClearance;
@@ -34,48 +54,28 @@ class BossCard extends EnemyCard {
   @override
   bool get holdsCenter => true;
 
-  @override
-  Crest mountCrest() {
-    game.add(_bossCrest);
-    _barMounted = true;
-    return _bossCrest;
-  }
-
   /// La barre se relit avec ses pastilles, l'écran et la langue : sur un écran
   /// étroit, sa largeur en dépend.
   void _layOutBar() {
-    final run = game.currentRunState;
-    final label = run == null ? '' : l10n.actLevel(run.act, run.currentLevel);
-    final context = game.buildContext;
-    final textScaler = context == null
-        ? TextScaler.noScaling
-        : MediaQuery.textScalerOf(context);
-    _bossCrest
+    boardCrest
       ..bossName = data.getName(activeLocale)
       ..layOut(
         screenWidth: game.size.x,
         u: game.hudUnit,
-        room: hudTopCenterRoom(
-          Size(game.size.x, game.size.y),
-          labelWidth: OutlinedLabel(
-            label,
-            fontSize: textScaler.scale(hudActLevelFontSize),
-            color: OrnamentColors.amber,
-          ).size.width,
-        ),
+        room: bossTopRoom(this),
       );
   }
 
   @override
   void refreshIntent() {
     super.refreshIntent();
-    if (_barMounted) _layOutBar();
+    if (isCrestMounted) _layOutBar();
   }
 
   @override
   void place(Vector2 feet, {required int depth, bool glide = false}) {
     super.place(feet, depth: depth, glide: glide);
-    if (_barMounted) _layOutBar();
+    if (isCrestMounted) _layOutBar();
   }
 
   /// Quatre statuts, l'Armure comprise (A33).
@@ -93,34 +93,13 @@ class BossCard extends EnemyCard {
         places: bossStatusPlaces,
       );
 
-  @override
-  List<Rect> get ornamentRects =>
-      _barMounted ? _bossCrest.zoneRects : const [];
-
-  @override
-  ({Vector2 origin, double scale}) get ornamentFrame =>
-      (origin: _bossCrest.position, scale: _bossCrest.scale.x);
-
-  @override
-  ({CrestLayout layout, Vector2 origin, double scale}) get drawerFrame => (
-        layout: _bossCrest.layout,
-        origin: ornamentFrame.origin,
-        scale: ornamentFrame.scale,
-      );
-
   /// Sur sa couronne, mais sous sa barre, que ses textes ne couvrent pas.
   @override
   Vector2 get pileTop => Vector2(
         crown.x,
         math.max(
           crown.y,
-          ornamentToScreen(_bossCrest.layout.morePill).bottom,
+          ornamentToScreen(boardCrest.layout.morePill).bottom,
         ),
       );
-
-  @override
-  void onRemove() {
-    _bossCrest.removeFromParent();
-    super.onRemove();
-  }
 }

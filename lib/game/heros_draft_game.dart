@@ -13,6 +13,7 @@ import 'components/entities/hero_card.dart';
 import 'components/entities/bone_card.dart';
 import 'components/entities/enemy_card.dart';
 import 'components/entities/grave_pit_board.dart';
+import 'components/entities/parted_body.dart';
 import 'components/visual_effects/champion_reveal_effect.dart';
 import 'components/visual_effects/inspection_veil.dart';
 import 'components/visual_effects/screen_shake.dart';
@@ -113,6 +114,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// cible, ils restent en vue jusqu'à ce qu'il se relève (biomes, vague 2,
   /// C32).
   final List<BoneCard> brokenBones = [];
+
+  /// Le corps de chaque ennemi fait de parties, par id de cet ennemi (biomes,
+  /// vague 4, F23) : hors de [enemyCards], donc de toute cible, il y reste
+  /// tant qu'un de ses membres tient.
+  final Map<String, PartedBody> partedBodies = {};
   List<CardComponent> handCards = [];
   CardComponent? hoveredCard;
   CardComponent? focusedCard;
@@ -933,8 +939,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     if (deadCards.isEmpty) return;
 
     for (var card in deadCards) {
-      audio.onMoment(GameMoment.enemyDeath, source: card.data);
-      card.playDeath();
+      card.die();
       enemyCards.remove(card);
     }
     repositionEnemies();

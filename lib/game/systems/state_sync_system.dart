@@ -9,7 +9,6 @@ import 'intent_texts.dart';
 import 'fault_rules.dart';
 import 'parts_rules.dart';
 import 'pit_rules.dart';
-import '../../services/audio/game_moment.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
 import '../../models/combat_state.dart';
@@ -21,6 +20,8 @@ import '../components/entities/bone_card.dart';
 import '../components/entities/boss_card.dart';
 import '../components/entities/hero_card.dart';
 import '../components/entities/enemy_card.dart';
+import '../components/entities/part_card.dart';
+import '../components/entities/parted_body.dart';
 import '../components/card_component.dart';
 import '../components/visual_effects/board_shout.dart';
 
@@ -218,8 +219,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         card.isPendingDeath = true;
         card.holdVisualStats();
       } else {
-        game.audio.onMoment(GameMoment.enemyDeath, source: card.data);
-        card.playDeath();
+        card.die();
         game.enemyCards.remove(card);
         immediateRemovals = true;
       }
@@ -250,8 +250,8 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       }
     }
 
-    // Un ennemi tombe, un os se brise : avant que les os n'entrent, et à
-    // l'impact de la carte ou de la boule de feu qui le frappe.
+    // Un ennemi tombe, un os se brise, un membre est tranché : avant que les os
+    // n'entrent, et à l'impact de la carte ou de la boule de feu qui le frappe.
     for (final card in fallen) {
       card.showLastBlow(fireDamage: fireIds.contains(card.id));
     }
@@ -318,24 +318,28 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   static bool _hasRisen(BoneCard bone, CombatState state) =>
       state.enemies.any((e) => e.id == bone.ownerId && e.hasRisen);
 
-  /// Vrai si [card], que [state] n'a plus, est un ennemi tombé en pièces, ou un
-  /// os brisé : au dernier os, son porteur n'est plus tombé, il est vaincu.
+  /// Vrai si [card], que [state] n'a plus, est un ennemi tombé en pièces, un os
+  /// brisé ou un membre tranché : au dernier, son porteur n'attend plus hors du
+  /// plateau, il est vaincu.
   static bool _fallsOrBreaks(EnemyCard card, CombatState state) {
-    if (card is! BoneCard) {
+    if (card is! BoneCard && card is! PartCard) {
       return state.fallen.any((fallen) => fallen.enemy.id == card.id);
     }
-    final owner = state.fallenOf(card.id);
+    final owner = state.dividedOf(card.id);
     return owner == null
         ? _defeatedOwnerOf(card, state) != null
         : owner.brokenIds.contains(card.id);
   }
 
-  static EnemyInstance? _defeatedOwnerOf(BoneCard bone, CombatState state) =>
-      state.defeatedEnemies.where((e) => e.id == bone.ownerId).firstOrNull;
+  static EnemyInstance? _defeatedOwnerOf(EnemyCard part, CombatState state) =>
+      state.defeatedEnemies
+          .where((e) => e.id == part.instance.summonerId)
+          .firstOrNull;
 
-  /// Montre les chutes et les os brisés de [state] dont le dernier coup s'est
-  /// vu (biomes, vague 2, C32, C46) : le geste, puis le cri, celui de la
-  /// défaite au dernier os (C47). Vrai si une carte a quitté le plateau.
+  /// Montre les chutes, les os brisés et les membres tranchés de [state] dont
+  /// le dernier coup s'est vu (biomes, vague 2, C32, C46 ; vague 4, F23) : le
+  /// geste, puis le cri, celui de la défaite au dernier os (C47) ; celui de la
+  /// rage est à [showRages]. Vrai si une carte a quitté le plateau.
   bool _showFalls(CombatState state) {
     final shown = {for (final enemy in state.enemies) enemy.id};
     final leaving = [
@@ -348,6 +352,10 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     final cries = <String>{};
     for (final card in leaving) {
       game.enemyCards.remove(card);
+      if (card is PartCard) {
+        card.die();
+        continue;
+      }
       if (card is! BoneCard) {
         card.fall();
         continue;
@@ -412,7 +420,9 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     for (final enemy in state.enemies) {
       if (cards.containsKey(enemy.id)) continue;
       if (cards[enemy.summonerId]?.awaitsImpact ?? false) continue;
-      final card = (_boneFor(enemy, state) ?? _cardFor(enemy))
+      final card = (_boneFor(enemy, state) ??
+          _partFor(enemy, state) ??
+          _cardFor(enemy))
         ..isRising = enemy.hasRisen;
       if (enemy.hasRisen) _clearBrokenBones(enemy.id);
       game.enemyCards.add(card);
@@ -550,6 +560,31 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
         count: fallen.pieces.length,
       );
 
+  /// La carte de [enemy] s'il est un membre d'un ennemi fait de parties
+  /// (biomes, vague 4, F23), sinon nulle ; le premier fait naître leur corps.
+  PartCard? _partFor(EnemyInstance enemy, CombatState state) {
+    final bearer = state.dividedOf(enemy.id);
+    if (bearer is! PartedEnemy) return null;
+    final body = game.partedBodies.putIfAbsent(bearer.enemy.id, () {
+      final body = PartedBody(
+        instance: bearer.enemy,
+        metrics: game.metricsOf(bearer.enemy.data.spritePath),
+      );
+      game.add(body);
+      return body;
+    });
+    return body.adopt(
+      PartCard(
+        instance: enemy,
+        metrics: game.metricsOf(
+          enemy.data.spriteAt(enemy.phaseIndex).spritePath,
+        ),
+        onTapEnemy: game.handlePlayerTargeting,
+        body: body,
+      ),
+    );
+  }
+
   /// La carte de [enemy] : un boss n'a pas de tier ; tout autre porte la marque
   /// de son tier, monté de ceux qu'il a gravis (biomes, M33, M35), et une marque
   /// absente est un bug de données.
@@ -612,6 +647,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     final state = currentCombatState;
     if (state == null) return;
     final fell = _showFalls(state);
+    if (fell) showRages();
     if (_showNewcomers(state).isEmpty && !fell) return;
     _followStateOrder(state);
     game.repositionEnemies();

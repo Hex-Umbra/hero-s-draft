@@ -5,6 +5,8 @@ import 'package:flame/components.dart';
 import 'package:flame/effects.dart';
 import 'package:flame/extensions.dart';
 import 'package:flame/particles.dart';
+import 'package:flutter/animation.dart' show Curve;
+import 'package:meta/meta.dart';
 import 'package:material_ui/material_ui.dart' show Colors, Curves, Localizations;
 import '../../heros_draft_game.dart';
 import '../../../l10n/app_localizations.dart';
@@ -419,6 +421,36 @@ abstract class CombatEntity extends PositionComponent
     refreshRestScale();
   }
 
+  /// Ce que ses élans et ses secousses déplacent : elle, ou la bête entière
+  /// d'une partie (biomes, vague 4, F23).
+  PositionComponent get swayed => this;
+
+  /// Un sursaut d'échelle : jusqu'à [peak] fois sa taille de repos en [rise]
+  /// secondes, puis retour en [fall].
+  @protected
+  void bump(
+    double peak, {
+    required double rise,
+    required double fall,
+    Curve riseCurve = Curves.linear,
+    Curve fallCurve = Curves.linear,
+  }) {
+    removeAll(children.whereType<ScaleEffect>());
+    final base = entityBaseScale;
+    add(
+      SequenceEffect([
+        ScaleEffect.to(
+          Vector2.all(base * peak),
+          EffectController(duration: rise, curve: riseCurve),
+        ),
+        ScaleEffect.to(
+          Vector2.all(base),
+          EffectController(duration: fall, curve: fallCurve),
+        ),
+      ]),
+    );
+  }
+
   /// L'éclat cyan d'un coup encaissé sur l'armure (§5.8, D20).
   void flashArmorHit() => silhouette.flash();
 
@@ -427,45 +459,23 @@ abstract class CombatEntity extends PositionComponent
   void shieldHitAnimation({bool bumps = true}) {
     flashArmorHit();
     if (!bumps) return;
-    removeAll(children.whereType<ScaleEffect>());
-    final double bScale = entityBaseScale;
-
-    // Bump d'échelle pour l'armure
-    add(
-      SequenceEffect([
-        ScaleEffect.to(
-          Vector2.all(bScale * 1.08),
-          EffectController(duration: 0.06, curve: Curves.easeOut),
-        ),
-        ScaleEffect.to(
-          Vector2.all(bScale),
-          EffectController(duration: 0.2, curve: Curves.easeIn),
-          onComplete: () {
-            refreshBorderVisuals();
-          },
-        ),
-      ]),
+    bump(
+      1.08,
+      rise: 0.06,
+      riseCurve: Curves.easeOut,
+      fall: 0.2,
+      fallCurve: Curves.easeIn,
     );
   }
 
   void shakeAndFlashAnimation({bool isPoison = false, bool isCritical = false}) {
-    final double bScale = entityBaseScale;
-
-    removeAll(children.whereType<ScaleEffect>());
-
     // 1. Sleek Scale Bump (Elastic Out)
-    final double bumpMultiplier = isCritical ? 1.45 : (isPoison ? 1.12 : 1.22);
-    add(
-      SequenceEffect([
-        ScaleEffect.to(
-          Vector2.all(bScale * bumpMultiplier),
-          EffectController(duration: 0.08, curve: Curves.easeOut),
-        ),
-        ScaleEffect.to(
-          Vector2.all(bScale),
-          EffectController(duration: 0.35, curve: Curves.elasticOut),
-        ),
-      ]),
+    bump(
+      isCritical ? 1.45 : (isPoison ? 1.12 : 1.22),
+      rise: 0.08,
+      riseCurve: Curves.easeOut,
+      fall: 0.35,
+      fallCurve: Curves.elasticOut,
     );
 
     // 2. High-frequency Shake
@@ -473,7 +483,7 @@ abstract class CombatEntity extends PositionComponent
     final shakeIntensity = isCritical ? 28.0 : (isPoison ? 8.0 : 18.0);
     final shakeCount = isCritical ? 8 : 5;
     for (int i = 0; i < shakeCount; i++) {
-      add(
+      swayed.add(
         MoveEffect.by(
           Vector2(
             (rand.nextDouble() - 0.5) * shakeIntensity,
@@ -539,7 +549,7 @@ abstract class CombatEntity extends PositionComponent
 
   void dashAnimation({bool isDownward = false}) {
     final double direction = isDownward ? 1.0 : -1.0;
-    add(
+    swayed.add(
       SequenceEffect([
         MoveEffect.by(
           Vector2(0, 50 * direction),
@@ -555,22 +565,11 @@ abstract class CombatEntity extends PositionComponent
 
   /// Le serrement de la carte pendant la montee de la gangue : echelle de
   /// base × 1 → 0,97 → 1, creux a mi-course.
-  void _squeezeAnimation() {
-    removeAll(children.whereType<ScaleEffect>());
-    final double bScale = entityBaseScale;
-    add(
-      SequenceEffect([
-        ScaleEffect.to(
-          Vector2.all(bScale * 0.97),
-          EffectController(duration: FrostShell.riseSeconds / 2),
-        ),
-        ScaleEffect.to(
-          Vector2.all(bScale),
-          EffectController(duration: FrostShell.riseSeconds / 2),
-        ),
-      ]),
-    );
-  }
+  void _squeezeAnimation() => bump(
+        0.97,
+        rise: FrostShell.riseSeconds / 2,
+        fall: FrostShell.riseSeconds / 2,
+      );
 
   @override
   void onRemove() {

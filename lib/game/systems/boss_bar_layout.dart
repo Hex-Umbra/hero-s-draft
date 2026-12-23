@@ -18,6 +18,9 @@ const double bossNameY = 14;
 const double bossNameFontSize = 20;
 const double bossNameStroke = 3;
 
+/// Où finit la ligne du nom : le haut de l'écran qu'il prend, seul.
+const double bossNameBottom = 32;
+
 /// Les statuts, contre le bout gauche de la barre : leur ligne, l'écart du
 /// dernier, et le nombre montré avant le « +N », l'Armure comprise.
 const double bossStatusY = 42;

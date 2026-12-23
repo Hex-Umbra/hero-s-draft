@@ -27,6 +27,7 @@ abstract class Crest extends PositionComponent {
   MorePillPainter? _more;
   List<SupportMark> _shownMarks = const [];
   List<BarMedallionPainter> _supportMarks = const [];
+  int get supportMarkCount => _supportMarks.length;
 
   /// La pastille sous la souris, qui prend le liseré de l'infobulle (§6.4).
   int? hoveredPip;

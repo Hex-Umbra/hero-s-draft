@@ -91,7 +91,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   /// Le détail d'une signature à poser à côté de son médaillon, ou nul.
   SignatureDetailRequest? _signatureDetail;
 
-  /// L'attente de la récompense derrière le cri d'un ennemi à `collapse` (C47).
+  /// L'attente de la récompense derrière la fin d'un ennemi à `collapse` (C47)
+  /// ou à `parts` (biomes, vague 4).
   late final VictoryHold _victoryHold = VictoryHold(
     isCardInFlight: () => _game.isCardAnimating,
     isOnScreen: () => mounted && (ModalRoute.of(context)?.isActive ?? true),
@@ -105,13 +106,15 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 
   /// Le combat est gagné : la récompense s'ouvre aussitôt, sauf derrière un
-  /// ennemi tombé en pièces, dont le cri se lit d'abord (C47).
+  /// ennemi tombé en pièces, dont le cri se lit d'abord (C47), ou fait de
+  /// parties, dont la dernière tombe d'abord.
   void _onCombatWon() {
-    final fellApart = ref
+    final hasLongEnd = ref
         .read(combatProvider)
         .defeatedEnemies
-        .any((enemy) => enemy.data.collapse != null);
-    if (fellApart) {
+        .any((enemy) =>
+            enemy.data.collapse != null || enemy.data.parts != null);
+    if (hasLongEnd) {
       _victoryHold.won();
     } else {
       _handleCombatVictory();
