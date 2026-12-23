@@ -21,7 +21,7 @@
 |:---|:---|
 | Décor | ✅ [sous le soleil noir](../../../art_src/decors/hell/arene/hell_arene_soleil_noir_brief.md), le 22/12 ([page](../../presentations/2026-12-22_decor_enfers/index.html)) |
 | Créatures nouvelles | six (M74), une par une : ✅ le [Diablotin](../../../art_src/sprites/diablotin/tier_1/diablotin_brief.md) et le [Damné](../../../art_src/sprites/damne/tier_1/damne_brief.md) (tier 1), le [Chien des enfers](../../../art_src/sprites/chien_enfers/tier_2/chien_enfers_brief.md) et le [Fondeur](../../../art_src/sprites/fondeur/tier_2/fondeur_brief.md) (tier 2), le [Tourmenteur](../../../art_src/sprites/tourmenteur/tier_3/tourmenteur_brief.md) (tier 3) et l'[Ange déchu](../../../art_src/sprites/ange_dechu/tier_4/ange_dechu_brief.md) (tier 4), tous validés le 22/12 ; plutôt pâles, cendre ou fer que rouges, ils se lisent sur le décor ; à exporter par la vague |
-| Le Cerbère, le Juge des damnés, le Marchand d'âmes | cadrés le 22/12 ; sprites à faire, liste ci-dessous |
+| Les trois boss | ✅ le [Cerbère](../../../art_src/sprites/cerbere/boss/cerbere_brief.md), validé le 23/12, à exporter par la vague ; le Juge des damnés et le Marchand d'âmes à faire, liste ci-dessous |
 
 **Chaque sprite se valide sur ce décor** : `creature_arc.py … --decor ../decors/hell/arene/hell_arene_soleil_noir.png`. Les âmes du fond sont pâles : une créature pâle, comme le Damné, se vérifie aussi à la place du centre, devant elles.
 
@@ -33,7 +33,7 @@ Leurs règles : M76 (Cerbère), M77 (Juge des damnés), M78 (Marchand d'âmes) ;
 
 | Boss | Corps | Pièces à part | Ombres | Tête sur la carte |
 |:---|:---|:---|:---|:---|
-| **Cerbère** | un, sans ses têtes, les trois cous tranchés déjà dessinés dessous | trois têtes, une par rôle : la Mordeuse, la Hurleuse, la Veilleuse | le corps ; une par tête, qui part avec elle | une, les trois têtes ensemble |
+| ✅ **Cerbère** | un, sans ses têtes, les trois cous tranchés déjà dessinés dessous | trois têtes, une par rôle : la Mordeuse, la Hurleuse, la Veilleuse | le corps ; une par tête, qui part avec elle | une, la Veilleuse seule (décision du propriétaire du 23/12, à la place des trois ensemble) |
 | **Juge des damnés** | un | la balance, en trois états : droite, penchée, au plus bas | le corps ; la balance si elle dépasse de lui | une |
 | **Marchand d'âmes** | un | le parchemin suspendu, une image répétée | le corps | une |
 

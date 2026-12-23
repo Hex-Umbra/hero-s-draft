@@ -553,6 +553,15 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
 - **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
 
+**Ce que le Cerbère a appris** (23/12/2026), un boss à trois têtes qui se retirent, dessiné par le code puis repeint :
+- **Une bête à plusieurs têtes ne sort pas en génération libre :** deux poitrails et des pattes en trop quatre fois sur six, et jamais la tête du milieu de face, gueule fermée. Dessinée en volume par le code (`creature_cerbere.py`) puis repeinte à 0.55, elle garde sa pose, ses têtes et ses quatre pattes sur trois images sur trois.
+- **Une tête de face veut un corps de face :** le montage d'une tête de face sur un corps de trois quarts, même bien fondu, a été refusé.
+- **Dessiner par le code donne les pièces :** le même rendu sans les têtes, calé sur les pattes, tombe juste sous la figure repeinte. Il se repeint à 0.45, et l'on n'en garde que ce que les têtes cachent : têtes posées, on retrouve la figure.
+- **Les images d'une même esquisse se superposent :** le poitrail de l'une se greffe sur l'autre sans retouche de forme ; une repeinte à 0.3 fond les raccords, mais recolore des joints : on n'en garde que la zone touchée.
+- **Des ombres translucides sur plusieurs calques ne se recouvrent pas :** sinon, l'arrondi d'Aseprite diffère de celui du code, et le contrôle de l'aller-retour refuse le sprite.
+- **`creature_arc.py` se lance une fois à la fois :** deux lancements ensemble écrivent les mêmes fichiers de travail.
+- **Une tête de carte montre un seul visage :** dans un rond de 84 pixels, trois têtes serrées sont confuses.
+
 **Ce que l'Ange déchu a appris** (22/12/2026), un guerrier ailé en armure, le corps d'une image et les ailes d'une autre :
 - **Deux images d'un même tour se combinent par le code,** quand leurs corps se superposent : le corps se découpe par un polygone, les ailes de l'autre passent dessous. Les plumes que cachait l'autre corps se prennent à l'aile d'en face, retournée. Aucune repeinte n'a été utile.
 - **« wings spread wide and raised » ne lève les ailes qu'une fois sur six ;** ailleurs, elles s'arrondissent et retombent, ouvertes.
