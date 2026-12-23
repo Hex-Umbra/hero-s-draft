@@ -1,6 +1,6 @@
 # Vague 4 — `0.7.4` — les Enfers : les décisions prises en continu
 
-> La vague se fait **en continu** (P12, choix du propriétaire le 23/12/2026) : partout où la méthode s'arrêterait pour lui demander une décision, la recommandation est prise et la vague avance. Chacune porte un numéro M au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), avec la mention « prise en continu, sur recommandation ». **Le propriétaire les lit à la porte de sortie et peut les renverser.** Fichier de lot : [vague 4](vague_4_enfers_lourd_spec.md).
+> La vague se fait **en continu** (P12, choix du propriétaire le 23/12/2026) : partout où la méthode s'arrêterait pour lui demander une décision, la recommandation est prise et la vague avance. Chacune porte un numéro M au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), avec la mention « prise en continu, sur recommandation ». **Le propriétaire les a validées en bloc le 23/12**, après la publication de la version. Fichier de lot : [vague 4](vague_4_enfers_lourd_spec.md).
 
 ## M84 — Les six créatures nouvelles : valeurs et intentions
 

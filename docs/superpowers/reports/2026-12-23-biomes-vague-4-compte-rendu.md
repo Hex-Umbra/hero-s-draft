@@ -1,10 +1,11 @@
 # Vague 4 des biomes — `0.7.4` — les Enfers — compte rendu
 
 **Branche** : `feat/v0.7.4-enfers` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M73 à M83 ; M84 à M90, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantiers/chantier_biomes/spec/vague_4_enfers_lourd_spec.md) · **Fiche** : [vague 4](../../chantiers/chantier_biomes/vague_4_enfers.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6), **en continu** (P12) : aucun arrêt avant la porte de sortie
+**Clôture, le 23/12/2026** : fusionnée, taguée `v0.7.4` et publiée ([journal du chantier](../../chantiers/chantier_biomes/README.md), §4). Tests manuels validés en bloc par le propriétaire. **M84 à M90 validées en bloc le même jour** ; les treize autres points à juger restent sans réponse.
 
 ## 0. Pour le propriétaire
 
-**À tester d'abord, par risque** ([tests manuels](2026-12-23-biomes-vague-4-tests-manuels.md), le parcours court en premier) :
+**Les trois risques de la vague**, tels qu'annoncés avant le test ([tests manuels](2026-12-23-biomes-vague-4-tests-manuels.md)) :
 1. **Les sept décisions prises sans toi**, M84 à M90 (§2.1). La plus lourde est M85 : une tête du Cerbère restée seule change d'intention aussitôt. C'est une exception à B171, qui dit qu'une intention annoncée ne change plus.
 2. **Le Marchand d'âmes : signer doit valoir le coup.** Au banc comme au jeu lancé, tout signer coûte un peu plus de PV que tout refuser, alors que M79 calculait l'inverse. En échange, on gagne environ un tour.
 3. **Le son, Windows et un écran tactile** : seul le build web a été lancé, sans l'écouter.
@@ -58,7 +59,7 @@ Le jeu compte 66 fichiers d'ennemis, dont les trois têtes du Cerbère, et 4 lie
 
 ADR nés de la vague : [ADR-149](../../../.obsidian_vault/_adr/ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md), les têtes, la loi et les Contrats portés par la donnée, et [ADR-150](../../../.obsidian_vault/_adr/ADR-150-aider-tous-les-autres.md), aider tous les autres et l'exception à B171. Les choix F1 à F34 sont au fichier de lot.
 
-### 2.1. Pris en continu, sur recommandation : à juger par le propriétaire
+### 2.1. Pris en continu, sur recommandation : validés en bloc par le propriétaire le 23/12
 
 Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, au [fichier des décisions](../../chantiers/chantier_biomes/spec/vague_4_enfers_decisions_continu.md).
 
@@ -101,7 +102,7 @@ Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, a
 
 ## 3. Les tests manuels
 
-[Le cahier](2026-12-23-biomes-vague-4-tests-manuels.md) : un parcours court de seize étapes, le détail par boss, quatorze points à juger. Chaque étape a été jouée sur un build web par un agent, qui a corrigé celles qui coinçaient ; les chiffres du tableau viennent du jeu. **Jamais essayés** (🆕) : un boss sans tricher avec chaque héros, le son, Windows ; ni un vrai écran tactile. **Joués en partie** : les fiches et infobulles en anglais, une seule des six créatures neuves en championne, un seul boss du Donjon rejoué.
+[Le cahier](2026-12-23-biomes-vague-4-tests-manuels.md) : un parcours court de seize étapes, le détail par boss, quatorze points à juger. Chaque étape a été jouée sur un build web par un agent, qui a corrigé celles qui coinçaient ; les chiffres du tableau viennent du jeu. **Le propriétaire a validé les 49 étapes en bloc le 23/12**, sans relevé étape par étape ni plateforme précisée ; des points à juger, seul le premier, M84 à M90, a reçu sa réponse. **Jamais essayés par un agent** (🆕) : un boss sans tricher avec chaque héros, le son, Windows ; ni un vrai écran tactile. **Joués en partie** : les fiches et infobulles en anglais, une seule des six créatures neuves en championne, un seul boss du Donjon rejoué.
 
 ## 4. Laissé ouvert, et pour la file
 
@@ -116,7 +117,7 @@ Chacun est expliqué, avec ses autres options et ce qu'il coûte à renverser, a
 - **La flamme du Chien des enfers** a une place prévue dans son brief, mais aucun champ dans les données.
 - **Pour la vague 5** : la Forêt n'a pas perdu de créature ; elle reste au minimum de M39 aux tiers 3 à 5.
 - **Un ennemi qui ne saurait qu'aider tous les autres n'est pas refusé au chargement**, alors que, seul, il n'aurait rien à jouer. Aucun cas livré.
-- **`CLAUDE.md` est incomplet, à compléter avec ton accord** : l'arbre des données ne cite ni les images des Contrats, ni un boss fait de parties ; la liste de `lib/models/data/` omet sept fichiers, dont `contract_data.dart` et `enemy_parts.dart`.
+- **`CLAUDE.md` était incomplet** : complété le 23/12 avec l'accord du propriétaire. L'arbre des données cite les images des Contrats et les boss faits de parties ; la liste de `lib/models/data/`, tous ses fichiers, vingt manquaient.
 - **La mémoire disait encore M64 à M72 « à juger » et la `0.7.3` non fusionnée** : corrigé.
 
 ## 5. Les leçons

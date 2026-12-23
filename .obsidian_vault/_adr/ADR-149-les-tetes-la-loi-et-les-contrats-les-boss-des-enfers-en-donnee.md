@@ -10,7 +10,7 @@ description: Hell boss mechanisms carried by data (biomes wave 4; M75 to M83, M8
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3). Vague 4 du
 [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), les Enfers ; sa clôture est à
 l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
-**M84 à M90 sont prises en continu, sur recommandation : le propriétaire ne les a pas encore jugées**
+**M84 à M90 ont été prises en continu, sur recommandation, et validées par le propriétaire le 2026-12-23**
 ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_4_enfers_decisions_continu.md)).
 [Fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_4_enfers_lourd_spec.md), lourd (F1 à F34,
 §2). Livrée avec [ADR-150](ADR-150-aider-tous-les-autres.md).
