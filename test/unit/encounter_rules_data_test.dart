@@ -420,6 +420,12 @@ void main() {
             .firstWhere((f) => f['type'] == 'armor')['perBuried'] = 'hp',
         'perBuried',
       ),
+      (
+        'un prix par faute hors d un coup',
+        (j) => families(j)
+            .firstWhere((f) => f['type'] == 'armor')['perFault'] = 'hp',
+        'perFault',
+      ),
     ];
     for (final (label, mutate, named) in cases) {
       expect(

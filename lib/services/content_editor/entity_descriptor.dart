@@ -746,6 +746,10 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
         ],
         // Ce dont un coup a besoin pour partir (A28).
         '$list.needs': [for (final need in IntentNeed.values) need.key],
+        // La loi d'une intention, et l'altération de l'innocence (biomes, vague
+        // 4, F10, F14).
+        '$list.forbids': _names(EnemyIntent.forbiddable),
+        '$list.innocent.statusId': [...EnemyEffect.timedAfflictions],
       },
       // La condition d'une intention choisie, écrite par sa clé, et celle du
       // pas qu'un cycle saute (A22) ; une ouverture n'en porte pas.

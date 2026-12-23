@@ -596,6 +596,8 @@ void main() {
       'when',
       'skipUnless',
       'needs',
+      'forbids',
+      'innocent.statusId',
     ]) {
       expect(enumKeys['phases[].intents[].$suffix'],
           enumKeys['intents[].$suffix'],
@@ -611,6 +613,9 @@ void main() {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
     expect(enumKeys['intents[].skipUnless'], ['can_summon', 'has_others']);
     expect(enumKeys['intents[].needs'], ['armor']);
+    expect(enumKeys['intents[].forbids'], ['attack', 'skill']);
+    expect(enumKeys['intents[].innocent.statusId'],
+        ['poison', 'weakness', 'vulnerable']);
     expect(enumKeys['phases[].when'], ['has_minion', 'no_minion']);
     for (final key in const ['facing', 'phases[].facing']) {
       expect(enumKeys[key], ['left', 'right', 'front'], reason: key);
@@ -623,6 +628,8 @@ void main() {
       'effects[].statusId',
       'effects[].select.rule',
       'needs',
+      'forbids',
+      'innocent.statusId',
     ]) {
       expect(enumKeys['phases[].opening[].$suffix'],
           enumKeys['intents[].$suffix'],

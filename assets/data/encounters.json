@@ -80,7 +80,7 @@
     "goldRate": 0.26
   },
   "families": [
-    { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten", "perBuried": "attack" },
+    { "type": "damage", "value": "attack", "hits": "asWritten", "pierce": "asWritten", "perBuried": "attack", "perFault": "attack" },
     { "type": "armor", "value": "hp" },
     { "type": "armor", "target": "allies", "value": "hp" },
     { "type": "break_armor", "value": "hp" },

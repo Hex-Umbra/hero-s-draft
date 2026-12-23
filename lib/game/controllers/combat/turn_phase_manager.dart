@@ -13,6 +13,7 @@ import '../run_journal_controller.dart';
 import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
 import '../../systems/collapse_rules.dart';
+import '../../systems/fault_rules.dart';
 import '../../systems/mark_rules.dart';
 import '../../systems/pack_rules.dart';
 import '../../services/enemy_effects/enemy_effect_resolver.dart';
@@ -328,8 +329,10 @@ class TurnPhaseManager {
   /// vague 3, A1) ; un ennemi gelé ne résout rien et dépense son gel, qu'il
   /// ait une intention ou non (spec P-53, A13). Un coup annulé ne résout rien
   /// non plus : le pas, avancé à l'annonce, ne revient pas (bestiaire, vague
-  /// 10, A28). Un ennemi qui éclôt compte ici le tour qu'il joue : gelé ou
-  /// annulé, aucun (A12).
+  /// 10, A28), et ses fautes restent pour le coup suivant (biomes, vague 4,
+  /// F13). Un ennemi qui éclôt compte ici le tour qu'il joue : gelé ou annulé,
+  /// aucun (A12). Son intention jouée, le compte des fautes se juge
+  /// ([FaultRules.judged]), sauf si elle vient de tuer le héros.
   void resolveEnemyIntent(String enemyId) {
     final index =
         controller.currentState.enemies.indexWhere((e) => e.id == enemyId);
@@ -355,6 +358,14 @@ class TurnPhaseManager {
     }
 
     castEffects(enemy.id, intent.effects);
+    if (controller.isCombatOver) return;
+    // Relu après le coup : ce qu'il a pu changer sur lui reste.
+    final struck = controller.currentState.enemies
+        .where((e) => e.id == enemyId)
+        .firstOrNull;
+    if (struck == null) return;
+    final judged = FaultRules.judged(struck, intent);
+    if (!identical(judged, struck)) controller.updateEnemy(judged);
   }
 
   /// L'ennemi [casterId] lance [effects], déjà effectifs, par l'interprète côté

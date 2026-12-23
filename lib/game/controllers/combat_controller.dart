@@ -23,6 +23,7 @@ import '../services/combat_debug_logger.dart';
 import '../systems/cancel_rules.dart';
 import '../systems/collapse_rules.dart';
 import '../systems/encounter_system.dart';
+import '../systems/fault_rules.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/pack_rules.dart';
 import '../systems/parts_rules.dart';
@@ -677,6 +678,7 @@ class CombatController extends Notifier<CombatState> {
     final runController = ref.read(runProvider.notifier);
     final deckController = ref.read(deckProvider.notifier);
     final shownTolls = _shownTolls();
+    final forbidding = FaultRules.forbidding(state.enemies, card.data.type);
 
     // 1. Résolution des effets
     final dodged = <String>{};
@@ -708,6 +710,7 @@ class CombatController extends Notifier<CombatState> {
           : null,
       dodgedEnemyIds: dodged,
       shownTolls: shownTolls,
+      forbidding: forbidding,
     );
   }
 
@@ -742,6 +745,7 @@ class CombatController extends Notifier<CombatState> {
     // même état : elle réussit.
     if (isSingleTarget) selectEnemy(enemyId);
     final shownTolls = _shownTolls();
+    final forbidding = FaultRules.forbidding(state.enemies, card.data.type);
     final dodged = <String>{};
     EffectResolver.resolveCard(
       card,
@@ -770,6 +774,7 @@ class CombatController extends Notifier<CombatState> {
       enemyId: isSingleTarget ? enemyId : null,
       dodgedEnemyIds: dodged,
       shownTolls: shownTolls,
+      forbidding: forbidding,
     );
     return true;
   }
@@ -777,8 +782,10 @@ class CombatController extends Notifier<CombatState> {
   /// Ce qui suit le jeu d'une carte comme celui d'une signature : les
   /// passifs (l'événement générique, celui du type, puis celui de la carte de
   /// dégâts, qui n'atteint pas les reliques), les reliques des deux premiers
-  /// événements, puis le nettoyage des morts, le déterrement, et enfin le glas,
-  /// aux seuils [shownTolls] (biomes, vague 2, C11, C14). La marque d'une carte
+  /// événements, puis le nettoyage des morts, la faute que comptent ceux de
+  /// [forbidding], dont la loi l'interdisait avant elle (biomes, vague 4, F11),
+  /// le déterrement, et enfin le glas, aux seuils [shownTolls] (vague 2, C11,
+  /// C14). La marque d'une carte
   /// sortie de la main tombe d'abord, avant qu'un passif la fasse repiocher (C5).
   /// Un seul chemin : tout ce qui écoute une carte jouée voit une signature jouée
   /// (spec P-43 E4, §4.4 ; Q-P1).
@@ -787,6 +794,7 @@ class CombatController extends Notifier<CombatState> {
     required String? enemyId,
     required Set<String> dodgedEnemyIds,
     required Map<String, int> shownTolls,
+    required Set<String> forbidding,
   }) {
     final runController = ref.read(runProvider.notifier);
     releaseLostMark();
@@ -838,6 +846,10 @@ class CombatController extends Notifier<CombatState> {
     if (typedTrigger != null) runController.applyRelics(typedTrigger);
 
     cleanDeadEnemies();
+    final counted = FaultRules.counted(state.enemies, forbidding);
+    if (!identical(counted, state.enemies)) {
+      state = state.copyWith(enemies: counted);
+    }
     unearthCard();
     _ringBells(shownTolls);
   }

@@ -364,9 +364,10 @@ class EnemyData implements AudioSource {
   /// nomment pas le même invoqué et le même `max`, toutes listes comprises
   /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
   /// pluriels, ou un pluriel vide.
-  /// Refuse enfin un `facing` inconnu, une fosse ou un sac fautifs (`_checkPit`,
-  /// `_checkSack`), des `pieces` fautives (`_readPieces`), un `toll` dont
-  /// `every`, ou une riposte dont `perPhase`, n'a pas une valeur par phase,
+  /// Refuse enfin un `facing` inconnu, une fosse, un sac ou un prix des fautes
+  /// fautifs (`_checkPit`, `_checkSack`, `_checkFaults`), des `pieces` fautives
+  /// (`_readPieces`), un `toll` dont `every`, une riposte dont `perPhase`, ou un
+  /// coup dont `perFault`, écrit en liste, n'a pas une valeur par phase,
   /// racine comprise, et un `collapse` fautif. Un `summonedOnly` peut ne pas
   /// écrire `intents` : le registre juge s'il est la pièce d'un `collapse`
   /// (biomes, vague 2, C2). Un porteur de `parts` n'écrit rien de [_ofMembers]
@@ -488,12 +489,17 @@ class EnemyData implements AudioSource {
     }
     _checkPit(id, allIntents, traits);
     _checkSack(id, allIntents, traits);
-    for (final (key, values) in [
-      for (final toll in traits.whereType<TollTrait>()) ('every', toll.every),
+    _checkFaults(id, allIntents, traits);
+    for (final (key, given) in [
+      for (final toll in traits.whereType<TollTrait>())
+        ('every', toll.every.length),
       for (final riposte in traits.whereType<RiposteTrait>())
-        if (riposte.perPhase case final doses?) ('perPhase', doses),
+        if (riposte.perPhase case final doses?) ('perPhase', doses.length),
+      for (final intent in allIntents)
+        for (final effect in intent.effects)
+          if (effect.perFault case final price? when price.isPerPhase)
+            ('perFault', price.count),
     ]) {
-      final given = values.length;
       final expected = phases.length + 1;
       if (given != expected) {
         throw FormatException(
@@ -682,6 +688,31 @@ class EnemyData implements AudioSource {
             : null;
     if (orphan != null) {
       throw FormatException('`$id` : `$orphan` exige le trait `sack`');
+    }
+  }
+
+  /// Refuse un `perFault` (biomes, vague 4, F12) sans aucun `forbids` dans
+  /// [intents], qui pèserait des fautes que rien ne compte, ou sur un glas de
+  /// [traits], que nulle intention ne joue ni ne remet à zéro.
+  static void _checkFaults(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    if (_everyEffect(const [], traits)
+        .any((effect) => effect.perFault != null)) {
+      throw FormatException(
+        "`$id` : `perFault` ne va que sur le coup d'une intention, jamais sur "
+        'un `toll`',
+      );
+    }
+    if (intents.any((intent) => intent.forbids != null)) return;
+    if (intents.any(
+      (intent) => intent.effects.any((effect) => effect.perFault != null),
+    )) {
+      throw FormatException(
+        '`$id` : `perFault` exige un `forbids` dans les intentions',
+      );
     }
   }
 

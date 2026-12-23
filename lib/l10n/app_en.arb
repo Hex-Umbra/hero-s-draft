@@ -894,6 +894,21 @@
       "value": { "type": "int" }
     }
   },
+  "intentPerFault": "Includes {value} per fault.",
+  "@intentPerFault": {
+    "description": "Follows the sentence of an enemy's blow that grows with each fault, a forbidden card or skill the player played. The announced damage already counts them.",
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "lawAttacks": "Forbidden: Attacks",
+  "@lawAttacks": {
+    "description": "The law of an enemy whose announced intent makes every Attack card or signature the player plays a fault. Also a sentence of its tooltip and of the enemy sheet, where a final period is added."
+  },
+  "lawSkills": "Forbidden: Skills",
+  "@lawSkills": {
+    "description": "Same as lawAttacks, for Skill cards and signatures."
+  },
   "intentFromCoins": "Includes {value} from the gold in its sack.",
   "@intentFromCoins": {
     "description": "Follows the sentence of an enemy's blow that grows with the gold it stole. The announced damage already counts it.",

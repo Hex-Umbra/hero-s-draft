@@ -57,6 +57,10 @@ abstract final class StatusSource {
   /// l'id de la donnée de ce dernier : `rage:hydra`.
   static String rage(String enemyId) => 'rage:$enemyId';
 
+  /// L'innocence du héros devant un ennemi (biomes, vague 4, F14), par l'id de
+  /// la donnée de ce dernier : `innocence:judge`.
+  static String innocence(String enemyId) => 'innocence:$enemyId';
+
   /// Un ennemi, par l'id de sa donnée, jamais celui de l'instance :
   /// `enemy:orc`.
   static String enemy(String enemyId) => 'enemy:$enemyId';

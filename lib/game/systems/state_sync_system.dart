@@ -5,6 +5,7 @@ import '../heros_draft_game.dart';
 import 'arc_layout.dart';
 import 'champion_reveal.dart';
 import 'intent_texts.dart';
+import 'fault_rules.dart';
 import 'parts_rules.dart';
 import 'pit_rules.dart';
 import '../../services/audio/game_moment.dart';
@@ -302,6 +303,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       }
     }
 
+    _showInnocence(state);
     currentCombatState = state;
     _showHourglasses(state);
     showRages();
@@ -504,6 +506,20 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
           hero.activeLocale,
         ),
     });
+  }
+
+  /// Crie les innocences que [state] prononce (biomes, vague 4, F14), à côté du
+  /// dernier état montré.
+  void _showInnocence(CombatState state) {
+    final hero = game.heroCard;
+    if (hero == null) return;
+    _shout(
+      FaultRules.cries(
+        currentCombatState?.enemies ?? const [],
+        state.enemies,
+        hero.activeLocale,
+      ),
+    );
   }
 
   void _shout(Set<String> cries) {

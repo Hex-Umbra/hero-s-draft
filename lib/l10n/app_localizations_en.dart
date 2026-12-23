@@ -1178,6 +1178,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String intentPerFault(int value) {
+    return 'Includes $value per fault.';
+  }
+
+  @override
+  String get lawAttacks => 'Forbidden: Attacks';
+
+  @override
+  String get lawSkills => 'Forbidden: Skills';
+
+  @override
   String intentFromCoins(int value) {
     return 'Includes $value from the gold in its sack.';
   }

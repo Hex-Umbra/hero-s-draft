@@ -1849,6 +1849,24 @@ abstract class AppLocalizations {
   /// **'Includes {value} per buried card.'**
   String intentPerBuried(int value);
 
+  /// Follows the sentence of an enemy's blow that grows with each fault, a forbidden card or skill the player played. The announced damage already counts them.
+  ///
+  /// In en, this message translates to:
+  /// **'Includes {value} per fault.'**
+  String intentPerFault(int value);
+
+  /// The law of an enemy whose announced intent makes every Attack card or signature the player plays a fault. Also a sentence of its tooltip and of the enemy sheet, where a final period is added.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden: Attacks'**
+  String get lawAttacks;
+
+  /// Same as lawAttacks, for Skill cards and signatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Forbidden: Skills'**
+  String get lawSkills;
+
   /// Follows the sentence of an enemy's blow that grows with the gold it stole. The announced damage already counts it.
   ///
   /// In en, this message translates to:

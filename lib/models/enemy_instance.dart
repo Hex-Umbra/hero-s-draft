@@ -3,7 +3,9 @@ import 'dart:math' show max, pow;
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 import 'entity_stats.dart';
+import 'data/card_data.dart' show CardType;
 import 'data/enemy_data.dart';
+import 'data/enemy_innocence.dart';
 import 'charge_track.dart';
 import 'data/charge_data.dart';
 import 'data/encounter_rules_data.dart';
@@ -59,6 +61,14 @@ class EnemyInstance {
   /// ses coups (biomes, vague 2, C9) : un champ calculé, écrit par
   /// `PitRules.settle` ; 0 pour tout autre.
   final int buriedCards;
+
+  /// Les fautes que sa loi a comptées depuis le dernier coup qui les a pesées,
+  /// que lit le `perFault` de ses coups (biomes, vague 4, F11, F13).
+  final int faults;
+
+  /// Les innocences prononcées, dans l'ordre (biomes, vague 4, F14) : ce que le
+  /// rendu lit pour crier chaque neuve.
+  final List<EnemyInnocence> acquittals;
 
   /// La cloche de son glas (biomes, vague 2, C12 à C16) : son compte, son
   /// silence et ce qu'elle a sonné ; muette à jamais sans trait `toll`. Elle vit
@@ -245,6 +255,12 @@ class EnemyInstance {
   /// tirage suivant qui l'en sort.
   bool get isSheltered => currentIntent?.shelter ?? false;
 
+  /// Sa loi : le type de cartes et de signatures que son intention annoncée
+  /// interdit (biomes, vague 4, F10), gelé ou annulé compris ; nul s'il
+  /// n'interdit rien, ou à 0 PV.
+  CardType? get forbiddenType =>
+      stats.currentPv > 0 ? currentIntent?.forbids : null;
+
   /// Les tours qu'il lui reste à jouer avant d'éclore (A12), 0 quand il éclôt à
   /// la fin de la phase ; nul s'il n'éclôt pas.
   int? get turnsToHatch {
@@ -288,16 +304,19 @@ class EnemyInstance {
   /// proie, [preyPv], hors de toute famille (A24). Un coup qui porte
   /// `perBuried` le compte, arrondi, une fois par carte de sa fosse
   /// (biomes, vague 2, C9) ; un coup qui porte `perCoin`, les pièces de [loot],
-  /// une fois sa valeur à l'échelle (vague 3, M57).
+  /// une fois sa valeur à l'échelle (vague 3, M57) ; un coup qui porte
+  /// `perFault`, le prix de sa phase actuelle, arrondi, une fois par faute de
+  /// [faults], celles d'avant le passage comprises (vague 4, F12).
   EnemyEffect effectiveEffect(EnemyEffect effect) {
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
-    final scaled = _byFamily(effect);
+    final scaled = _byFamily(effect.atPhase(phaseIndex));
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
     final int inBattleBonus = effectiveMight - stats.might;
     final int perHit = scaled.effect.value +
         inBattleBonus +
         buriedCards * (scaled.perBuried ?? 0) +
+        faults * (scaled.perFault?.at(phaseIndex) ?? 0) +
         scaled.coinBonus(loot);
     if (effect.isMark || scaled.effect.hits > 1) return scaled.withValue(perHit);
     return scaled.withValue(effectiveMight > perHit ? effectiveMight : perHit);
@@ -325,7 +344,7 @@ class EnemyInstance {
       final scaled = own != null && type == 'damage' && field == 'value'
           ? own
           : _scaled(table.familyOf(type, statusId, field, target: target), value);
-      return strikes && (field == 'value' || field == 'perBuried')
+      return strikes && const ['value', 'perBuried', 'perFault'].contains(field)
           ? shareOfBlow(scaled, attackShare)
           : scaled;
     });
@@ -381,7 +400,7 @@ class EnemyInstance {
   }
 
   /// [intent], chaque effet à sa valeur effective, son poids, ses conditions,
-  /// son besoin, ses textes et son abri gardés. Un élan prend la valeur
+  /// son besoin, ses textes, son abri, sa loi et son innocence gardés. Un élan prend la valeur
   /// effective et les coups du premier effet de [next], l'intention qui le suit dans sa liste
   /// (vague 9, A5) : recalculé à chaque lecture, jamais figé. Le chargement
   /// garantit à tout élan un coup derrière lui ; sans [next], il reste tel quel.
@@ -402,6 +421,8 @@ class EnemyInstance {
         nameFr: intent.nameFr,
         nameEn: intent.nameEn,
         shelter: intent.shelter,
+        forbids: intent.forbids,
+        innocent: intent.innocent,
       );
 
   EnemyInstance({
@@ -413,6 +434,8 @@ class EnemyInstance {
     this.intentTargetId,
     this.preyPv = 0,
     this.buriedCards = 0,
+    this.faults = 0,
+    this.acquittals = const [],
     this.bell = const TollBell(),
     this.isCancelled = false,
     this.phaseIndex = 0,
@@ -450,6 +473,8 @@ class EnemyInstance {
     String? intentTargetId,
     int? preyPv,
     int? buriedCards,
+    int? faults,
+    List<EnemyInnocence>? acquittals,
     TollBell? bell,
     bool? isCancelled,
     int? phaseIndex,
@@ -490,6 +515,8 @@ class EnemyInstance {
           : (intentTargetId ?? this.intentTargetId),
       preyPv: preyPv ?? this.preyPv,
       buriedCards: buriedCards ?? this.buriedCards,
+      faults: faults ?? this.faults,
+      acquittals: acquittals ?? this.acquittals,
       bell: bell ?? this.bell,
       isCancelled: isCancelled ?? this.isCancelled,
       phaseIndex: phaseIndex ?? this.phaseIndex,

@@ -144,7 +144,7 @@ class EnemySheetView {
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: intent == null
           ? sentence
-          : IntentTexts.withShelter(l10n, intent, sentence),
+          : IntentTexts.withStanding(l10n, intent, sentence),
       intentRule: _rule(
         enemy,
         enemy.currentIntents,
@@ -388,7 +388,8 @@ class EnemySheetView {
         [...enemy.data.openingAt(phase), ...enemy.data.intentsAt(phase)].first,
       );
 
-  /// La liste de la phase [phase] de [enemy], à la valeur effective : son
+  /// La liste de la phase [phase] de [enemy], à la valeur effective qu'elle y
+  /// aura, le prix des fautes compris (biomes, vague 4, F12) : son
   /// ouverture d'abord, tant qu'elle n'est pas jouée (vague 10, A39), puis le
   /// cycle, joint par « , puis », où une seule intention finit par « , à chaque
   /// tour » (A19) ; une liste tirée ou sous condition se lit par sa règle (A20),
@@ -405,8 +406,9 @@ class EnemySheetView {
         !written.contains(enemy.currentIntent);
     final opening = isPlayed ? const <EnemyIntent>[] : written;
     final intents = enemy.data.intentsAt(phase);
+    final there = enemy.copyWith(phaseIndex: phase);
     final rule = _rule(
-      enemy,
+      there,
       intents,
       enemy.data.intentModeAt(phase),
       l10n,
@@ -416,7 +418,7 @@ class EnemySheetView {
     final labels = [
       for (final (index, intent) in inOrder.indexed)
         _label(
-          enemy,
+          there,
           intent,
           l10n,
           locale,

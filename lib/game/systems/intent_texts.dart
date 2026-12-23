@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../models/data/card_data.dart' show CardType;
 import '../../models/data/enemy_data.dart';
 import '../../models/data/model_extensions.dart';
 import '../../models/enemy_instance.dart';
@@ -368,8 +369,8 @@ abstract final class IntentTexts {
   /// celle sans cible, et [noPreyBlow], lu par
   /// [noPreyBlowOf], suit le Festin. [cancelled] : le coup ne partira pas, sa
   /// phrase remplacée. Toute autre phrase finit par [finished], qui lit
-  /// [burial] et [coins], les pièces du lanceur. L'abri se dit après elles
-  /// toutes ([withShelter]).
+  /// [burial] et [coins], les pièces du lanceur. L'abri et la loi se disent
+  /// après elles toutes ([withStanding]).
   static String explanation(
     AppLocalizations l10n, {
     required EnemyIntent? intent,
@@ -386,7 +387,7 @@ abstract final class IntentTexts {
   }) {
     if (intent == null) return l10n.intentWaitingExplanation(enemyName);
     final lead = intent.lead;
-    return withShelter(
+    return withStanding(
       l10n,
       intent,
       switch (skippedState) {
@@ -412,15 +413,31 @@ abstract final class IntentTexts {
     );
   }
 
-  /// La phrase [sentence] de [intent], puis l'abri où elle met son porteur, s'il
-  /// y en a un (biomes, vague 3, M64) : même gelée ou annulée, elle l'y met. La
-  /// même dans l'infobulle et la fiche.
-  static String withShelter(
+  /// La phrase [sentence] de [intent], puis ce qu'elle fait tant qu'elle est
+  /// annoncée, même gelée ou annulée : l'abri où elle met son porteur (biomes,
+  /// vague 3, M64), et sa loi (vague 4, F10). La même dans l'infobulle et la
+  /// fiche.
+  static String withStanding(
     AppLocalizations l10n,
     EnemyIntent intent,
     String sentence,
   ) =>
-      intent.shelter ? '$sentence ${l10n.shelteredHint}' : sentence;
+      [
+        sentence,
+        if (intent.shelter) l10n.shelteredHint,
+        if (intent.forbids case final type?) '${law(l10n, type)}.',
+      ].join(' ');
+
+  /// La loi qui interdit [type] (biomes, vague 4, F10), sans point final.
+  static String law(AppLocalizations l10n, CardType type) => switch (type) {
+        CardType.attack => l10n.lawAttacks,
+        CardType.skill => l10n.lawSkills,
+        CardType.power || CardType.status => throw ArgumentError.value(
+            type,
+            'type',
+            "aucune loi n'interdit ce type",
+          ),
+      };
 
   /// La phrase d'un compte à rebours, la même dans l'infobulle et la fiche :
   /// les tours qui restent et celui qui sortira.
@@ -559,8 +576,8 @@ abstract final class IntentTexts {
 
   /// La phrase [sentence] de [intent], finie : ce qu'ignore un coup perçant
   /// ([pierced]), ce que chaque carte enterrée lui ajoute (biomes, vague 2,
-  /// C42), ce que les [coins] pièces du lanceur y pèsent (biomes, vague 3,
-  /// M57), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
+  /// C42), chaque faute (vague 4, F12), ce que les [coins] pièces du lanceur y
+  /// pèsent (biomes, vague 3, M57), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
   /// (C8), le sac qui crève et l'or qu'il rend, puis, sur un coup qui en a
   /// besoin, ce qui l'annulerait (bestiaire, vague 10, A28). Lue par l'infobulle
   /// et la fiche.
@@ -575,6 +592,9 @@ abstract final class IntentTexts {
         pierced(l10n, intent.lead, sentence),
         if (intent.lead.perBuried case final perBuried?)
           l10n.intentPerBuried(perBuried),
+        // Le prix d'un coup effectif : un seul, celui de la phase.
+        if (intent.lead.perFault case final price?)
+          l10n.intentPerFault(price.at(0)),
         if (intent.lead.coinBonus(coins) case final bonus when bonus > 0)
           l10n.intentFromCoins(bonus),
         if (intent.effects.any((effect) => effect.isBury))

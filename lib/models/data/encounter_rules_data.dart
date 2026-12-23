@@ -455,6 +455,7 @@ class EncounterRulesData {
     'hits',
     'pierce',
     'perBuried',
+    'perFault',
   ];
 
   /// L'écart à 1 admis sur la somme des parts d'une ligne de la table des
@@ -839,7 +840,7 @@ class EncounterRulesData {
           'une "duration"',
         );
       }
-      for (final field in const ['hits', 'pierce', 'perBuried']) {
+      for (final field in const ['hits', 'pierce', 'perBuried', 'perFault']) {
         if (fields.containsKey(field) && type != 'damage') {
           throw FormatException(
             'encounters : `$key` ne porte pas "$field", propre a `damage`',

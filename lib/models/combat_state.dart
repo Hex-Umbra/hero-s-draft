@@ -1,6 +1,7 @@
 import 'dart:math' show max;
 
 import 'package:meta/meta.dart';
+import 'data/card_data.dart' show CardType;
 import 'enemy_instance.dart';
 import 'fallen_enemy.dart';
 import 'fire_wave_report.dart';
@@ -197,6 +198,11 @@ class CombatState {
   /// un membre de `parts` compris.
   FallenEnemy? fallenOf(String enemyId) =>
       fallen.where((f) => f.holds(enemyId)).firstOrNull;
+
+  /// Vrai si la loi d'un ennemi interdit [type], celui d'une carte ou d'une
+  /// signature (biomes, vague 4, F10) : la jouer compte une faute.
+  bool forbids(CardType type) =>
+      enemies.any((enemy) => enemy.forbiddenType == type);
 
   /// Les cartes et signatures jouées pendant le tour courant : 0 dès qu'un
   /// nouveau tour s'ouvre.

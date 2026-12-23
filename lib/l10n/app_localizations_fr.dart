@@ -1238,6 +1238,17 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String intentPerFault(int value) {
+    return 'Dont $value par faute.';
+  }
+
+  @override
+  String get lawAttacks => 'Interdit : Attaques';
+
+  @override
+  String get lawSkills => 'Interdit : Compétences';
+
+  @override
   String intentFromCoins(int value) {
     return 'Dont $value grâce à l\'or de son sac.';
   }

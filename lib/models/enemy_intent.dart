@@ -1,6 +1,8 @@
 import 'package:meta/meta.dart';
 
 import 'data/card_data.dart';
+import 'data/enemy_innocence.dart';
+import 'data/fault_price.dart';
 import 'data/target_selector.dart';
 
 /// Une intention : ses effets, dans l'ordre où ils se résolvent (spec P-05
@@ -48,6 +50,15 @@ class EnemyIntent {
   /// de la phase ennemie où elle se joue.
   final bool shelter;
 
+  /// Le type de cartes et de signatures que son porteur interdit tant qu'elle
+  /// est annoncée (biomes, vague 4, F10) : en jouer une compte une faute, sans
+  /// rien empêcher. Nul si elle n'interdit rien.
+  final CardType? forbids;
+
+  /// Ce que son porteur prend si son coup à `perFault` tombe sans faute
+  /// (biomes, vague 4, F14) ; nul sans la clé.
+  final EnemyInnocence? innocent;
+
   const EnemyIntent(
     this.effects, {
     this.weight,
@@ -59,6 +70,8 @@ class EnemyIntent {
     this.nameFr,
     this.nameEn,
     this.shelter = false,
+    this.forbids,
+    this.innocent,
   });
 
   /// Son nom dans [locale] (`fr`, sinon l'anglais) ; nul sans nom.
@@ -78,7 +91,12 @@ class EnemyIntent {
     'name_fr',
     'name_en',
     'shelter',
+    'forbids',
+    'innocent',
   ];
+
+  /// Les types qu'une loi interdit : ni les Pouvoirs, ni les Statuts (M77).
+  static const List<CardType> forbiddable = [CardType.attack, CardType.skill];
 
   /// Refuse l'ancien format — `type` ou `value` à la racine (A15) —, toute
   /// autre clé que [_admittedKeys], et `effects` absente, vide ou de plus de
@@ -93,8 +111,9 @@ class EnemyIntent {
   /// un `skipUnless` hors de [IntentCondition.skipping] (vague 10, A22), un
   /// `needs` inconnu,
   /// sans ses deux textes, ou hors d'une intention qui ouvre par un coup vers le
-  /// héros (A28, B315), un seul des deux noms, ou un nom vide, et un `shelter`
-  /// autre que `true` (biomes, vague 3).
+  /// héros (A28, B315), un seul des deux noms, ou un nom vide, un `shelter`
+  /// autre que `true` (biomes, vague 3), un `forbids` hors de [forbiddable], et
+  /// un `innocent` fautif ou sans coup à `perFault` (vague 4, F10, F14).
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
       throw const FormatException(
@@ -222,6 +241,29 @@ class EnemyIntent {
         "`shelter` ne s'écrit que `true` — reçu `${json['shelter']}`",
       );
     }
+    final rawForbids = json['forbids'];
+    final forbids =
+        forbiddable.where((type) => type.name == rawForbids).firstOrNull;
+    if (json.containsKey('forbids') && forbids == null) {
+      throw FormatException(
+        '`forbids` est le type de cartes interdit : '
+        '${forbiddable.map((type) => '`${type.name}`').join(' ou ')} — '
+        'reçu `$rawForbids`',
+      );
+    }
+    EnemyInnocence? innocent;
+    if (json.containsKey('innocent')) {
+      if (!effects.any((effect) => effect.perFault != null)) {
+        throw const FormatException(
+          '`innocent` exige un coup à `perFault` dans la même intention',
+        );
+      }
+      try {
+        innocent = EnemyInnocence.fromJson(json['innocent']);
+      } on FormatException catch (e) {
+        throw FormatException('`innocent` : ${e.message}');
+      }
+    }
     return EnemyIntent(
       effects,
       weight: weight as int?,
@@ -233,6 +275,8 @@ class EnemyIntent {
       nameFr: nameFr as String?,
       nameEn: nameEn as String?,
       shelter: shelter,
+      forbids: forbids,
+      innocent: innocent,
     );
   }
 
@@ -298,6 +342,8 @@ class EnemyIntent {
         'broken_fr': ?brokenFr,
         'broken_en': ?brokenEn,
         if (shelter) 'shelter': true,
+        'forbids': ?forbids?.name,
+        'innocent': ?innocent?.toJson(),
         'effects': [for (final effect in effects) effect.toJson()],
       };
 
@@ -422,7 +468,7 @@ class CastableEffect {
 }
 
 /// Un effet de carte, plus la cible qu'il vise. Un `damage` peut porter `hits`
-/// coups, et, vers le héros, `pierce`, `perBuried` et `perCoin` ; un `summon`
+/// coups, et, vers le héros, `pierce`, `perBuried`, `perCoin` et `perFault` ; un `summon`
 /// nomme l'ennemi qu'il invoque et le plus d'invoqués vivants (spec P-05 vague
 /// 5, A14) ; un `bury`, les places de la fosse (biomes, vague 2, C1) ; un effet
 /// vers un allié porte son sélecteur (bestiaire, vague 8, A1) ; un complément,
@@ -456,6 +502,12 @@ class EnemyEffect {
   /// effet.
   final int? perCoin;
 
+  /// Ce qu'un `damage` vers le héros gagne par faute que compte son lanceur
+  /// (biomes, vague 4, F12), à la famille de son champ : arrondi d'abord,
+  /// multiplié ensuite. Une valeur effective n'en garde que le prix de la phase
+  /// du lanceur. Nul sur un coup ordinaire et sur tout autre effet.
+  final FaultPrice? perFault;
+
   /// Vrai si rien de cet effet ne suit la difficulté : il vaut ce que son
   /// fichier écrit, à tout acte (biomes, vague 3, M59, M67).
   final bool fixed;
@@ -477,9 +529,17 @@ class EnemyEffect {
     this.pierce,
     this.perBuried,
     this.perCoin,
+    this.perFault,
     this.fixed = false,
     this.select,
   });
+
+  /// Les altérations à durée qu'un ennemi sait poser.
+  static const Set<String> timedAfflictions = {
+    'poison',
+    'weakness',
+    'vulnerable',
+  };
 
   /// La table des effets qu'un ennemi sait lancer : l'unique déclaration, lue
   /// par le chargement, l'éditeur de contenu et les tests. Une ligne de plus
@@ -506,7 +566,7 @@ class EnemyEffect {
     CastableEffect(
       'apply_status',
       EnemyEffectTarget.hero,
-      statusIds: {'poison', 'weakness', 'vulnerable'},
+      statusIds: timedAfflictions,
       role: CastableRole.follow,
       needsDuration: true,
     ),
@@ -654,6 +714,7 @@ class EnemyEffect {
     'pierce',
     'perBuried',
     'perCoin',
+    'perFault',
     'fixed',
     'select',
   ];
@@ -666,9 +727,10 @@ class EnemyEffect {
   /// Festin réglé sur autre chose que `strongest` (vague 10, A23),
   /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
   /// `enemyId` hors d'un `summon`, `max` hors d'un `summon` ou d'un `bury`, l'un
-  /// d'eux sans ce qu'il exige, `pierce`, `perBuried` ou `perCoin` hors d'un
-  /// `damage` vers le héros, `pierce` hors de 1 à 100, `perBuried` ou `perCoin`
-  /// sous 1, `fixed` autre que `true`, puis tout effet absent de [castable].
+  /// d'eux sans ce qu'il exige, `pierce`, `perBuried`, `perCoin` ou `perFault`
+  /// hors d'un `damage` vers le héros, `pierce` hors de 1 à 100, `perBuried` ou
+  /// `perCoin` sous 1, un `perFault` fautif ([FaultPrice.fromJson]), `fixed`
+  /// autre que `true`, puis tout effet absent de [castable].
   factory EnemyEffect.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -795,6 +857,15 @@ class EnemyEffect {
         );
       }
     }
+    FaultPrice? perFault;
+    if (json.containsKey('perFault')) {
+      if (type != 'damage' || target != EnemyEffectTarget.hero) {
+        throw const FormatException(
+          '`perFault` ne se lit que sur un `damage` vers `hero`',
+        );
+      }
+      perFault = FaultPrice.fromJson(json['perFault']);
+    }
     final fixed = json.containsKey('fixed');
     if (fixed && json['fixed'] != true) {
       throw FormatException(
@@ -811,6 +882,7 @@ class EnemyEffect {
       pierce: pierce as int?,
       perBuried: perBuried as int?,
       perCoin: perCoin as int?,
+      perFault: perFault,
       fixed: fixed,
       select: select,
     );
@@ -912,13 +984,14 @@ class EnemyEffect {
         'pierce': ?pierce,
         'perBuried': ?perBuried,
         'perCoin': ?perCoin,
+        'perFault': ?perFault?.toJson(),
         if (fixed) 'fixed': true,
         'target': target.name,
         'select': ?select?.toJson(),
       };
 
   /// Cet élan, à la valeur et aux coups de [blow], le coup qui le suit
-  /// (vague 9, A5), et à ce que chaque pièce y pèse.
+  /// (vague 9, A5), et à ce que chaque pièce et chaque faute y pèsent.
   EnemyEffect announcing(EnemyEffect blow) => EnemyEffect(
         CardEffect(
           type: effect.type,
@@ -927,30 +1000,51 @@ class EnemyEffect {
         ),
         target,
         perCoin: blow.perCoin,
+        perFault: blow.perFault,
       );
 
-  EnemyEffect withValue(int value) => EnemyEffect(
-        effect.copyWithValue(value),
+  /// Cet effet, les champs donnés remplacés, tout le reste gardé.
+  EnemyEffect _with({
+    CardEffect? effect,
+    int? pierce,
+    int? perBuried,
+    FaultPrice? perFault,
+  }) =>
+      EnemyEffect(
+        effect ?? this.effect,
         target,
         enemyId: enemyId,
         max: max,
-        pierce: pierce,
-        perBuried: perBuried,
+        pierce: pierce ?? this.pierce,
+        perBuried: perBuried ?? this.perBuried,
         perCoin: perCoin,
+        perFault: perFault ?? this.perFault,
         fixed: fixed,
         select: select,
       );
 
+  EnemyEffect withValue(int value) =>
+      _with(effect: effect.copyWithValue(value));
+
+  /// Cet effet, le prix d'une faute réduit à celui de la phase [phase] (biomes,
+  /// vague 4, F12) ; le même sans [perFault].
+  EnemyEffect atPhase(int phase) {
+    final perFault = this.perFault;
+    return perFault == null
+        ? this
+        : _with(perFault: FaultPrice.flat(perFault.at(phase)));
+  }
+
   /// Cet effet, chacun de ses champs chiffrés — `value`, `duration`, `hits`,
-  /// `pierce`, `perBuried`, sous le nom que la table des familles leur
-  /// donne (spec P-05 vague 7, A17) — passé par [scale] ; un champ absent le
+  /// `pierce`, `perBuried`, `perFault`, sous le nom que la table des familles
+  /// leur donne (spec P-05 vague 7, A17) — passé par [scale] ; un champ absent le
   /// reste, tout le reste est gardé, [perCoin] compris, qu'aucune famille ne lit.
   EnemyEffect withScaledFields(int Function(String field, int value) scale) {
     final duration = effect.duration;
     final pierce = this.pierce;
     final perBuried = this.perBuried;
-    return EnemyEffect(
-      CardEffect(
+    return _with(
+      effect: CardEffect(
         type: effect.type,
         value: scale('value', effect.value),
         statusId: effect.statusId,
@@ -959,14 +1053,9 @@ class EnemyEffect {
         mightRatio: effect.mightRatio,
         scaleWith: effect.scaleWith,
       ),
-      target,
-      enemyId: enemyId,
-      max: max,
       pierce: pierce == null ? null : scale('pierce', pierce),
       perBuried: perBuried == null ? null : scale('perBuried', perBuried),
-      perCoin: perCoin,
-      fixed: fixed,
-      select: select,
+      perFault: perFault?.scaled((price) => scale('perFault', price)),
     );
   }
 }
