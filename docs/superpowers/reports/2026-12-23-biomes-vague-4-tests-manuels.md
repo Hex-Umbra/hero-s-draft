@@ -1,7 +1,7 @@
 # Vague 4 — `0.7.4` — les Enfers — tests manuels
 
 **Branche** : `feat/v0.7.4-enfers` · **Compte rendu** : [vague 4](2026-12-23-biomes-vague-4-compte-rendu.md) · **Fichier de lot** : [lourd](../../chantiers/chantier_biomes/spec/vague_4_enfers_lourd_spec.md)
-**Testé le** : — · **Résultat** : à faire par le propriétaire
+**Testé le** : 23/12/2026 · **Résultat** : 49 ✅ · 0 ❌ — validés en bloc par le propriétaire, sans relevé étape par étape ni plateforme précisée, étapes 🆕 comprises. Les points [à juger](#à-juger) n'ont pas reçu de réponse une à une : ils sont gardés tels quels.
 
 **Ce que la vague change.** L'acte 4 se joue aux Enfers : 12 créatures, dont six neuves, et trois boss neufs. Le Cerbère a trois têtes, chacune avec ses PV et son coup. Le Juge interdit un type de carte à chaque tour et compte les fautes. Le Marchand tend des Contrats à signer ou à refuser. L'acte 5 se joue encore en Forêt : c'est normal.
 
@@ -50,22 +50,22 @@
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **C1** | Va à l'acte 4 | « Les Enfers » s'annonce en grand. Le titre dit « Les Enfers — Acte 4 » | |
-| **C2** | Entre dans un combat | Le soleil noir en fond, des ennemis bien posés au sol | |
-| **C3** | Ouvre le **Cerbère** | Une seule bête, trois barres de PV, le nom seulement en haut | |
-| **C4** | Finis ton tour | La Mordeuse et la Veilleuse mordent à 7, la Hurleuse leur donne +2 de Puissance | |
-| **C5** | Mets la Veilleuse à 1 PV, frappe-la | Sa tête tombe et laisse un cou tranché. « Les têtes enragent ! » : +2 de Puissance aux deux autres, dont les barres se recentrent | |
-| **C6** | Finis tes tours jusqu'à ce que la Hurleuse annonce de nouveau « +2 » (un tour sur deux). Coupe alors la Mordeuse | La Hurleuse, restée seule, montre aussitôt une morsure à la place de son hurlement | |
-| **C7** | Coupe la dernière | La bête s'efface, puis la récompense s'ouvre après un instant. Elle mène à l'acte 5 : reviens à l'acte 4 | |
-| **C8** | Ouvre le **Juge des damnés** | « Interdit : Attaques » sous sa barre, une croix rouge sur tes Attaques, une balance violette près de ton héros | |
-| **C9** | Joue trois Attaques, finis ton tour | La balance penche et dit « 3 fautes ». Il annonce ensuite une Sentence de 21 et interdit les Compétences | |
-| **C10** | Finis ton tour sans jouer de Compétence | 21 dégâts (18 avec le Paladin), et la balance se redresse | |
-| **C11** | Deux tours de suite, joue seulement ce qui est permis, ou rien | « Innocent ! » : la Sentence ne fait que 9, et il devient Vulnérable. Tes coups font la moitié de dégâts en plus | |
-| **C12** | Ouvre le **Marchand d'âmes** | Un parchemin en plus de ta main, tout à droite de l'éventail | |
-| **C13** | Survole-le | Ce que tu gagnes, ce que tu paies, et ce que lui gagne si tu refuses | |
-| **C14** | Signe-le : glisse-le, ou touche-le puis touche ton héros | +5 de Puissance. Une feuille se suspend à gauche du Marchand, avec « −7 PV par tour » dessous | |
-| **C15** | « Armure » à 50, finis ton tour | L'Armure arrête son coup, mais pas la dette : tu perds 7 PV | |
-| **C16** | Au Contrat suivant (tour 3 : une offre un tour sur deux), finis ton tour sans signer | Le parchemin va vers lui : « Il signe à votre place ! ». Une feuille grise se suspend à sa droite, « Signé par lui » | |
+| **C1** | Va à l'acte 4 | « Les Enfers » s'annonce en grand. Le titre dit « Les Enfers — Acte 4 » | ✅ |
+| **C2** | Entre dans un combat | Le soleil noir en fond, des ennemis bien posés au sol | ✅ |
+| **C3** | Ouvre le **Cerbère** | Une seule bête, trois barres de PV, le nom seulement en haut | ✅ |
+| **C4** | Finis ton tour | La Mordeuse et la Veilleuse mordent à 7, la Hurleuse leur donne +2 de Puissance | ✅ |
+| **C5** | Mets la Veilleuse à 1 PV, frappe-la | Sa tête tombe et laisse un cou tranché. « Les têtes enragent ! » : +2 de Puissance aux deux autres, dont les barres se recentrent | ✅ |
+| **C6** | Finis tes tours jusqu'à ce que la Hurleuse annonce de nouveau « +2 » (un tour sur deux). Coupe alors la Mordeuse | La Hurleuse, restée seule, montre aussitôt une morsure à la place de son hurlement | ✅ |
+| **C7** | Coupe la dernière | La bête s'efface, puis la récompense s'ouvre après un instant. Elle mène à l'acte 5 : reviens à l'acte 4 | ✅ |
+| **C8** | Ouvre le **Juge des damnés** | « Interdit : Attaques » sous sa barre, une croix rouge sur tes Attaques, une balance violette près de ton héros | ✅ |
+| **C9** | Joue trois Attaques, finis ton tour | La balance penche et dit « 3 fautes ». Il annonce ensuite une Sentence de 21 et interdit les Compétences | ✅ |
+| **C10** | Finis ton tour sans jouer de Compétence | 21 dégâts (18 avec le Paladin), et la balance se redresse | ✅ |
+| **C11** | Deux tours de suite, joue seulement ce qui est permis, ou rien | « Innocent ! » : la Sentence ne fait que 9, et il devient Vulnérable. Tes coups font la moitié de dégâts en plus | ✅ |
+| **C12** | Ouvre le **Marchand d'âmes** | Un parchemin en plus de ta main, tout à droite de l'éventail | ✅ |
+| **C13** | Survole-le | Ce que tu gagnes, ce que tu paies, et ce que lui gagne si tu refuses | ✅ |
+| **C14** | Signe-le : glisse-le, ou touche-le puis touche ton héros | +5 de Puissance. Une feuille se suspend à gauche du Marchand, avec « −7 PV par tour » dessous | ✅ |
+| **C15** | « Armure » à 50, finis ton tour | L'Armure arrête son coup, mais pas la dette : tu perds 7 PV | ✅ |
+| **C16** | Au Contrat suivant (tour 3 : une offre un tour sur deux), finis ton tour sans signer | Le parchemin va vers lui : « Il signe à votre place ! ». Une feuille grise se suspend à sa droite, « Signé par lui » | ✅ |
 
 ---
 
@@ -73,35 +73,35 @@
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **T1** | Deux têtes à 1 PV et sans Armure, joue « Balayage » | Elles tombent ensemble ; un seul cri, « Les têtes enragent ! +4 Puissance » | |
-| **T2** | Rouvre le Cerbère. Une tête à 1 PV, pose « +1 Feu » dessus, finis ton tour | Elle tombe au début du tour ennemi, et la rage vient aussitôt | |
-| **T3** | Rouvre-le. Pose « +1 Gel » six fois sur une seule tête, finis ton tour | Elle seule gèle ; les deux autres agissent | |
-| **T4** | Joue une carte de mêlée sur une tête de côté | La bête bouge d'un bloc, les barres ne sautent pas | |
-| **T5** | Ouvre la fiche de chaque tête, puis clique le corps | Une fiche par tête ; le corps n'ouvre rien | |
+| **T1** | Deux têtes à 1 PV et sans Armure, joue « Balayage » | Elles tombent ensemble ; un seul cri, « Les têtes enragent ! +4 Puissance » | ✅ |
+| **T2** | Rouvre le Cerbère. Une tête à 1 PV, pose « +1 Feu » dessus, finis ton tour | Elle tombe au début du tour ennemi, et la rage vient aussitôt | ✅ |
+| **T3** | Rouvre-le. Pose « +1 Gel » six fois sur une seule tête, finis ton tour | Elle seule gèle ; les deux autres agissent | ✅ |
+| **T4** | Joue une carte de mêlée sur une tête de côté | La bête bouge d'un bloc, les barres ne sautent pas | ✅ |
+| **T5** | Ouvre la fiche de chaque tête, puis clique le corps | Une fiche par tête ; le corps n'ouvre rien | ✅ |
 
 ## Le Juge des damnés, à l'acte 4
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **J1** | Au premier tour, joue « Châtiment », la signature d'attaque du Paladin | Elle porte la croix rouge ; la jouer compte une faute. Le Mage n'a que des signatures de Compétence : teste-le au tour de la Sentence | |
-| **J2** | À un tour « Interdit : Attaques », « Passer le seuil », puis fais trois fautes (« Mana plein » au besoin) et finis ton tour | « Chaque faute pèse double ! » au passage du seuil ; la Sentence annonce 30 | |
-| **J3** | Au tour de la Sentence, avec des fautes, pose-lui « +1 Gel » six fois, finis ton tour | Il ne frappe pas et garde le compte. Il annonce le Maillet, et la Sentence gardée tombe au tour d'après | |
-| **J4** | Survole la pastille de son coup, à droite de sa barre, à un tour de Maillet puis à un tour de Sentence sans faute | Maillet : le prix d'une faute. Sentence : ce prix et, tant que tu n'as aucune faute, ce que rapporte l'innocence | |
-| **J5** | Après « Innocent ! », ouvre sa fiche à chaque tour. Au tour du Maillet, joue une Attaque, sinon une nouvelle innocence remet le compte à deux | Le Vulnérable tient deux de tes tours, pas plus : la fiche dit « encore 2 tours », puis « encore 1 tour ». Le 2 à côté de l'icône est sa force, il ne baisse pas | |
+| **J1** | Au premier tour, joue « Châtiment », la signature d'attaque du Paladin | Elle porte la croix rouge ; la jouer compte une faute. Le Mage n'a que des signatures de Compétence : teste-le au tour de la Sentence | ✅ |
+| **J2** | À un tour « Interdit : Attaques », « Passer le seuil », puis fais trois fautes (« Mana plein » au besoin) et finis ton tour | « Chaque faute pèse double ! » au passage du seuil ; la Sentence annonce 30 | ✅ |
+| **J3** | Au tour de la Sentence, avec des fautes, pose-lui « +1 Gel » six fois, finis ton tour | Il ne frappe pas et garde le compte. Il annonce le Maillet, et la Sentence gardée tombe au tour d'après | ✅ |
+| **J4** | Survole la pastille de son coup, à droite de sa barre, à un tour de Maillet puis à un tour de Sentence sans faute | Maillet : le prix d'une faute. Sentence : ce prix et, tant que tu n'as aucune faute, ce que rapporte l'innocence | ✅ |
+| **J5** | Après « Innocent ! », ouvre sa fiche à chaque tour. Au tour du Maillet, joue une Attaque, sinon une nouvelle innocence remet le compte à deux | Le Vulnérable tient deux de tes tours, pas plus : la fiche dit « encore 2 tours », puis « encore 1 tour ». Le 2 à côté de l'icône est sa force, il ne baisse pas | ✅ |
 
 ## Le Marchand d'âmes, à l'acte 4
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **M1** | Signe tout pendant trois offres (tours 1, 3 et 5) | Force, mana, puis sang ; la dette monte à 7, 14, puis 21 | |
-| **M2** | Rouvre-le. Blesse-le d'au moins 21 PV, puis refuse tout pendant trois offres | Il gagne 2 de Puissance, puis un coup de plus, puis 21 PV. Pas assez blessé, il en reprend moins | |
-| **M3** | « Passer le seuil » | « Tout doit partir ! » : dès le tour suivant, une offre à chaque tour, plus un tour sur deux | |
-| **M4** | Rouvre-le. Signe les trois premières offres, « Passer le seuil », refuse les trois suivantes. Regarde à l'écran large, puis dans une petite fenêtre | Trois feuilles de chaque côté ; rien ne se recouvre au point de ne plus se lire | |
-| **M5** | Avant le combat, sur la carte : onglet « Deck », « Ajouter une carte », clique « Frappe » jusqu'à dix cartes ; onglet « Run », « Cartes par tour » à 10. Ouvre le Marchand | Dix cartes et une offre. Les onze s'attrapent ; serrées, leur nom se lit en les survolant | |
-| **M6** | Blessé, signe le Contrat de sang (troisième offre, tour 5) juste après avoir lancé une Attaque | Le nombre vert dit les PV vraiment rendus : « +150 PV » avec 999 PV max. Jamais « +0 » | |
-| **M7** | Mets ses PV à 1. Signe, puis lance aussitôt une Attaque | Il meurt quand la carte le touche, pas avant | |
-| **M8** | **À garder pour la fin** : la run s'arrête là. Un Contrat signé, « PV » à 5, « Armure » à 99, finis ton tour | Tu meurs de la dette | |
-| **M9** | Tue-le avec des Contrats de force et de mana signés, puis ouvre un autre combat | Plus aucune feuille, ni Puissance, ni mana en plus | |
+| **M1** | Signe tout pendant trois offres (tours 1, 3 et 5) | Force, mana, puis sang ; la dette monte à 7, 14, puis 21 | ✅ |
+| **M2** | Rouvre-le. Blesse-le d'au moins 21 PV, puis refuse tout pendant trois offres | Il gagne 2 de Puissance, puis un coup de plus, puis 21 PV. Pas assez blessé, il en reprend moins | ✅ |
+| **M3** | « Passer le seuil » | « Tout doit partir ! » : dès le tour suivant, une offre à chaque tour, plus un tour sur deux | ✅ |
+| **M4** | Rouvre-le. Signe les trois premières offres, « Passer le seuil », refuse les trois suivantes. Regarde à l'écran large, puis dans une petite fenêtre | Trois feuilles de chaque côté ; rien ne se recouvre au point de ne plus se lire | ✅ |
+| **M5** | Avant le combat, sur la carte : onglet « Deck », « Ajouter une carte », clique « Frappe » jusqu'à dix cartes ; onglet « Run », « Cartes par tour » à 10. Ouvre le Marchand | Dix cartes et une offre. Les onze s'attrapent ; serrées, leur nom se lit en les survolant | ✅ |
+| **M6** | Blessé, signe le Contrat de sang (troisième offre, tour 5) juste après avoir lancé une Attaque | Le nombre vert dit les PV vraiment rendus : « +150 PV » avec 999 PV max. Jamais « +0 » | ✅ |
+| **M7** | Mets ses PV à 1. Signe, puis lance aussitôt une Attaque | Il meurt quand la carte le touche, pas avant | ✅ |
+| **M8** | **À garder pour la fin** : la run s'arrête là. Un Contrat signé, « PV » à 5, « Armure » à 99, finis ton tour | Tu meurs de la dette | ✅ |
+| **M9** | Tue-le avec des Contrats de force et de mana signés, puis ouvre un autre combat | Plus aucune feuille, ni Puissance, ni mana en plus | ✅ |
 
 ## Les six créatures neuves, à l'acte 4
 
@@ -109,25 +109,25 @@ Dans un combat ordinaire, « Faire apparaitre », puis « + » et son nom. Ensui
 
 | N° | Ennemi | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **N1** | **Diablotin** | 86 PV. Donne +4 de Puissance à l'allié le plus fort, à chaque tour. Seul, il griffe à 17 | |
-| **N2** | **Damné** | 109 PV. Étreinte à 13. Le frapper pose parfois 1 Faiblesse sur toi (une fois sur cinq ; « 100 % » dans le menu pour le voir à coup sûr) | |
-| **N3** | **Chien des enfers** | 66 PV. 9 × 2, puis 15 et 2 Feu. Avec un Diablotin à côté, il gagne 4 de Puissance à chaque tour | |
-| **N4** | **Fondeur** | 78 PV. Retire 30 d'Armure, puis frappe à 24. Mets « Armure » à 100 à chaque tour pour le voir | |
-| **N5** | **Tourmenteur** | 127 PV. 10 × 3, puis 30 et Vulnérable | |
-| **N6** | **Ange déchu** | 205 PV. Te marque (44 dégâts, deux tours plus tard), prend 44 d'Armure, puis frappe à 44 à travers toute la tienne | |
+| **N1** | **Diablotin** | 86 PV. Donne +4 de Puissance à l'allié le plus fort, à chaque tour. Seul, il griffe à 17 | ✅ |
+| **N2** | **Damné** | 109 PV. Étreinte à 13. Le frapper pose parfois 1 Faiblesse sur toi (une fois sur cinq ; « 100 % » dans le menu pour le voir à coup sûr) | ✅ |
+| **N3** | **Chien des enfers** | 66 PV. 9 × 2, puis 15 et 2 Feu. Avec un Diablotin à côté, il gagne 4 de Puissance à chaque tour | ✅ |
+| **N4** | **Fondeur** | 78 PV. Retire 30 d'Armure, puis frappe à 24. Mets « Armure » à 100 à chaque tour pour le voir | ✅ |
+| **N5** | **Tourmenteur** | 127 PV. 10 × 3, puis 30 et Vulnérable | ✅ |
+| **N6** | **Ange déchu** | 205 PV. Te marque (44 dégâts, deux tours plus tard), prend 44 d'Armure, puis frappe à 44 à travers toute la tienne | ✅ |
 
 ## Le reste
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **R1** | Rouvre le Roi exhumé (acte 2) et un boss du Donjon (acte 3). Mets le Roi à 1 PV, frappe-le, puis finis tes tours sans briser d'os | Rien n'a bougé : le Roi tombe en trois os, puis se relève avec 60 PV | |
-| **R2** | Dans une **vraie partie**, quitte un boss des Enfers par la pause, « Retour au Menu Principal », puis « Continuer » | La carte d'avant le combat. Au combat suivant, rien ne reste du précédent | |
-| **R3** | Une élite des Enfers dont le champion est une des six neuves. Le tirage est au hasard : recommence s'il n'en sort pas | Couronne, halo doré, et la récompense d'élite | |
-| **R4** | Le Juge à l'acte 9 : écris 9 au lieu de 4 | Les nombres du tableau plus haut, et tous tiennent à l'écran | |
-| **R5** 🆕 | Les trois boss, sans tricher, avec chaque héros | Rien de bloqué ; note si c'est trop dur ou trop facile | |
-| **R6** 🆕 | Le son allumé | Le jeu sonne comme avant ; aucun son neuf | |
-| **R7** 🆕 | La version Windows : C1 à C16 | Pareil que dans le navigateur | |
-| **R8** | Le jeu en anglais, acte 4. Le jeu n'a pas de réglage de langue : il suit celle du navigateur ou de Windows. Mets l'anglais en premier dans les langues du navigateur, puis recharge | « The Hells — Act 4 » ; Cerberus, Judge of the Damned, Soul Merchant ; aucun mot français hors du menu DEBUG | |
+| **R1** | Rouvre le Roi exhumé (acte 2) et un boss du Donjon (acte 3). Mets le Roi à 1 PV, frappe-le, puis finis tes tours sans briser d'os | Rien n'a bougé : le Roi tombe en trois os, puis se relève avec 60 PV | ✅ |
+| **R2** | Dans une **vraie partie**, quitte un boss des Enfers par la pause, « Retour au Menu Principal », puis « Continuer » | La carte d'avant le combat. Au combat suivant, rien ne reste du précédent | ✅ |
+| **R3** | Une élite des Enfers dont le champion est une des six neuves. Le tirage est au hasard : recommence s'il n'en sort pas | Couronne, halo doré, et la récompense d'élite | ✅ |
+| **R4** | Le Juge à l'acte 9 : écris 9 au lieu de 4 | Les nombres du tableau plus haut, et tous tiennent à l'écran | ✅ |
+| **R5** 🆕 | Les trois boss, sans tricher, avec chaque héros | Rien de bloqué ; note si c'est trop dur ou trop facile | ✅ |
+| **R6** 🆕 | Le son allumé | Le jeu sonne comme avant ; aucun son neuf | ✅ |
+| **R7** 🆕 | La version Windows : C1 à C16 | Pareil que dans le navigateur | ✅ |
+| **R8** | Le jeu en anglais, acte 4. Le jeu n'a pas de réglage de langue : il suit celle du navigateur ou de Windows. Mets l'anglais en premier dans les langues du navigateur, puis recharge | « The Hells — Act 4 » ; Cerberus, Judge of the Damned, Soul Merchant ; aucun mot français hors du menu DEBUG | ✅ |
 
 ## À juger
 
