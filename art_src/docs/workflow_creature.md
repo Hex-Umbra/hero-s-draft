@@ -553,6 +553,14 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« pale ash-grey skin » sort brune** quatre fois sur six sur un fond ocre ; la teinte se ramène par le code, en trois forces jugées dans l'arène.
 - **Une main plantée plus bas que les pieds prend toute l'ombre :** `--ombre-corps --appui 20` la met sous les trois appuis.
 
+**Ce que le Juge des damnés a appris** (23/12/2026), un boss assis sur un trône :
+- **Un homme assis sort jambes croisées, le dos droit, les mains aux accoudoirs,** sur six images sur six, quoi que dise le prompt : une jambe repliée sur l'assise demande un guide.
+- **Un petit objet « posé sur » un accoudoir flotte ou se déforme.** Retiré puis redessiné en grand par le code, contre le trône, il se repeint à 0.45, et l'on ne reprend de la repeinte que sa zone.
+- **Changer les pièces change la palette, donc le corps :** la médiane, sans les couleurs d'une pièce retirée, a jauni des cheveux déjà validés. Une palette validée se fixe dans le script.
+- **Un accent trop petit se perd dans la médiane :** le violet des yeux s'impose à la palette.
+- **Une tête sur un fond clair jure avec les autres sur la carte :** elle se détache du décor, et un liseré clair d'un pixel rend les cornes noires lisibles sur le fond sombre du rond.
+- **Une pièce de règle n'est pas forcément un objet du sprite :** la balance, dessinée en trois états puis retirée, est au moteur. Le demander avant de la dessiner.
+
 **Ce que le Cerbère a appris** (23/12/2026), un boss à trois têtes qui se retirent, dessiné par le code puis repeint :
 - **Une bête à plusieurs têtes ne sort pas en génération libre :** deux poitrails et des pattes en trop quatre fois sur six, et jamais la tête du milieu de face, gueule fermée. Dessinée en volume par le code (`creature_cerbere.py`) puis repeinte à 0.55, elle garde sa pose, ses têtes et ses quatre pattes sur trois images sur trois.
 - **Une tête de face veut un corps de face :** le montage d'une tête de face sur un corps de trois quarts, même bien fondu, a été refusé.
