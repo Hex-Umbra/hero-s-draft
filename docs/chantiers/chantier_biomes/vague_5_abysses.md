@@ -1,6 +1,6 @@
 # Vague 5 — `0.7.5` — les Abysses
 
-> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; répartition écrite le 24/12 ; **à compléter quand les trois boss seront cadrés**. La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md).
+> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; répartition et boss écrits le 24/12. La marche à suivre pour un biome est au [README](README.md), §6.4, écrite à l'entrée du [Cimetière](vague_2_cimetiere.md).
 
 **Poids** : à fixer au triage, selon les boss et les mécanismes des créatures nouvelles.
 
@@ -15,8 +15,8 @@
 1. ✅ **La vague 4 close**, le 23/12.
 2. ✅ **Ce que sont les Abysses** : « l'autre côté », un lieu hors du monde (M91), choisi par le propriétaire le 23/12 sur [quatre maquettes](../../presentations/2026-12-23_theme_abysses/index.html). **Reste à les distinguer du Vide** (M6), qui les suit dans une run gagnée.
 3. ✅ **La répartition des créatures**, décidée par le propriétaire le 24/12 (M92 à M94), [ci-dessous](#les-créatures-décidées-le-2412-o7).
-4. **Le cadrage de chacun de ses trois boss** (M5), valeurs calculées sur les formules de la vague 1.
-5. **Tous les sprites** : les créatures nouvelles, les trois boss et leurs petits, les ombres, une tête par boss.
+4. ✅ **Le cadrage de chacun de ses trois boss** (M5), le 24/12 : le Reflet, la Tentatrice et le Passeur (M95 à M100), [ci-dessous](#les-trois-boss).
+5. **Tous les sprites** : les créatures nouvelles, les trois boss, qui n'ont pas de petits, les ombres, les têtes de carte.
 6. **Le décor de combat, à produire** : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md), validée par le propriétaire avant les sprites.
 
 | Art des Abysses | État |
@@ -24,11 +24,11 @@
 | Le thème | ✅ « l'autre côté » (M91) |
 | Décor | à faire |
 | Créatures nouvelles | huit (M93), neuf sprites avec les deux du Cultiste : à faire |
-| Boss 1, 2 et 3 | à choisir sur une liste de noms, puis à cadrer ; en réserve : le Peseur d'âmes et la Tentatrice (M75) |
+| Les trois boss | cadrés (M95 à M100) ; sprites à faire, [liste ci-dessous](#les-trois-boss) |
 
 ## Les questions que la vague tranche
 
-**O7, pour les Abysses** : ✅ tranchée le 24/12, et **la répartition est finie** : chaque ennemi a ses biomes définitifs. Restent les boss.
+**O7, pour les Abysses** : ✅ tranchée le 24/12, et **la répartition est finie** : chaque ennemi a ses biomes définitifs. Les boss sont cadrés le même jour (M95).
 
 ## Les créatures, décidées le 24/12 (O7)
 
@@ -57,11 +57,25 @@ Décisions [M92 à M94](../../possible_upgrades/18-12-2026_cadrage_biomes_et_fin
 
 La colonne « Pour le sprite » est une proposition de l'agent, à reprendre avec le propriétaire dans `/workflow-creature`. L'eau est sombre (M91) : toutes gagnent à être claires.
 
+## Les trois boss
+
+Leurs règles : M96 (le Reflet), M97 (la Tentatrice), M98 (le Passeur) ; leurs valeurs de départ, M99 ; les trois paliers qu'ils partagent, M95. Tout se joue étape par étape sur la [maquette](../../presentations/2026-12-24_boss_abysses/index.html) ; calculs : [`valeurs_abysses.py`](../../presentations/2026-12-24_boss_abysses/valeurs_abysses.py).
+
+**Les sprites à produire.** Le propriétaire a décidé l'allure du Reflet (M100) ; le découpage des images est le conseil de l'agent, à confirmer au `/workflow-creature` de chacun.
+
+| Boss | Corps | Pièces à part | Ombres | Tête sur la carte |
+|:---|:---|:---|:---|:---|
+| **Le Reflet** | trois, un par classe : une silhouette toute blanche ; l'arme et deux yeux ronds en noir (M100). Le code les tire des portraits ([`encre.py`](../../presentations/2026-12-24_boss_abysses/encre.py)) : à reprendre à la main, pas à générer | une, la même pour les trois : le tourbillon noir du torse, qui tourne ; 24 images pour un demi-tour, déjà tirées par le même script | trois, une par corps | trois, une par classe |
+| **La Tentatrice** | un | aucune : le jeu dessine la carte volée à côté d'elle | une | une |
+| **Le Passeur** | un, debout dans sa barque | aucune : la barque qui avance est sur la piste, dessinée par le jeu | une | une |
+
+Soit **cinq corps, cinq ombres, cinq têtes de carte et le tourbillon**. Les paliers ne changent pas les corps. Les cartes retenues, la Séduction et ses chances, la piste et l'obole sont de l'interface. Les grains du tourbillon et le liseré violet du Reflet sont des particules du code ([`particules.js`](../../presentations/2026-12-24_boss_abysses/particules.js)).
+
 ## Le fichier de lot doit fixer
 
 1. **La répartition définitive** (M92, M94), en donnée : les `locations` de cinq ennemis existants, l'Élémentaire de foudre, l'Élémentaire de givre, le Golem moine, la Liche mineure et le Démon enchaîné.
 2. **Les huit créatures nouvelles** (M93) : valeurs, intentions, mécanismes, textes en français et en anglais.
-3. **Les trois boss**, d'après leurs cadrages, et leurs mécanismes neufs.
+3. **Les trois boss** (M95 à M100) et leurs mécanismes neufs, portés par la donnée et symétriques quand ils peuvent l'être : la mémoire des cartes jouées, le vol d'une carte, la Séduction, la traversée et l'obole. **Un sprite de boss choisi selon la classe du héros** est neuf aussi, tête de carte comprise.
 4. **Le sort du repli sur la Forêt** (A9) : ne servant plus, il se retire, ou il reste comme garde-fou annoncé au chargement.
 5. **La mesure de la boucle entière**, au journal de run, une fois les cinq biomes en jeu.
 
@@ -71,6 +85,10 @@ Ceux des vagues [2](vague_2_cimetiere.md), [3](vague_3_donjon.md) et [4](vague_4
 
 - **Le boss de l'acte 5 est aujourd'hui un boss comme les autres.** Il deviendra le dernier avant le portail : ses cadrages doivent savoir qu'ils précèdent le choix de la vague 6, sans le construire.
 - **Les Abysses et le Vide peuvent se ressembler**, plus encore depuis M91 : deux lieux hors du monde, qui se suivent. Leurs décors se jugent côte à côte.
+- **La carte volée est hors des piles** : l'invariant de conservation des cartes doit la compter, comme la fosse du Fossoyeur, et elle revient à la mort de la Tentatrice.
+- **Classer une carte par ce qu'elle fait**, et non par son type : le Mage blesse surtout avec des Compétences.
+- **L'obole passe avant *Canalisation***, qui met en réserve le mana non dépensé (M98).
+- **Le Berserker n'a jamais d'Armure** : rien n'absorbe ses coups sur lui-même. À jouer contre la Tentatrice.
 - **Retirer le repli de la Forêt est une suppression d'ancien chemin** : à prouver par comparaison (P11, README §6.3).
 - **La Foudre et les coups multiples** : l'Élémentaire de foudre charge le héros d'un seul coup, et chaque coup suivant fait 8 de plus. À l'élite de l'acte 5, une attaque de base 12 en trois coups passe de 57 à 81. Les rencontres se calculent à plusieurs.
 - **Trois ennemis dès le combat ordinaire**, pour la première fois : la Méduse et la Stèle à côté d'un troisième ennemi peuvent allonger le combat. À calculer ensemble.
@@ -78,7 +96,7 @@ Ceux des vagues [2](vague_2_cimetiere.md), [3](vague_3_donjon.md) et [4](vague_4
 
 ## À arbitrer
 
-Le thème et la répartition ont leur réponse, les boss auront la leur avant l'ouverture. Toute autre question P naît du fichier de lot.
+Le thème, la répartition et les boss ont leur réponse. Toute autre question P naît du fichier de lot.
 
 ## Ne pas absorber
 
@@ -86,7 +104,7 @@ Ni le portail, ni le Vide, ni l'écran des scores ; aucune variante de biome (M4
 
 ## Tâches à risque
 
-Les boss, selon leurs cadrages ; le retrait du repli, s'il est décidé.
+Le vol de carte et la Séduction, qui touchent au jeu des cartes du héros ; l'obole, à la fin du tour ; le retrait du repli, s'il est décidé.
 
 ## Pour `memory-bank-sync`
 
