@@ -1,6 +1,6 @@
 # Produire un décor d'écran en pixel art
 
-**État au 22/12/2026 : un décor se dessine entièrement par le code, sans génération d'image.** Le propriétaire l'a demandé sur l'abbaye du Cimetière ([son brief](../decors/graveyard/arene/graveyard_arene_abbaye_brief.md)), qu'il a préférée à quatre images de ComfyUI. Il a validé cette méthode le même jour. Les quatre décors retenus en sortent aujourd'hui : l'abbaye, [les pins au matin](../decors/forest/arene/forest_arene_matin_brief.md) de la Forêt, et [la salle des piliers](../decors/dungeon/arene/dungeon_arene_piliers_brief.md) du Donjon, premier intérieur et première lumière de feu, et [le soleil noir](../decors/hell/arene/hell_arene_soleil_noir_brief.md) des Enfers. La méthode d'avant, un plan par le code puis une image peinte par ComfyUI, devient un repli : elle a son document, [le décor par ComfyUI](workflow_decor_comfyui.md), avec ses essais.
+**État au 24/12/2026 : un décor se dessine entièrement par le code, sans génération d'image.** Le propriétaire l'a demandé sur l'abbaye du Cimetière ([son brief](../decors/graveyard/arene/graveyard_arene_abbaye_brief.md)), qu'il a préférée à quatre images de ComfyUI. Il a validé cette méthode le même jour. Les cinq décors retenus en sortent aujourd'hui : l'abbaye, [les pins au matin](../decors/forest/arene/forest_arene_matin_brief.md) de la Forêt, et [la salle des piliers](../decors/dungeon/arene/dungeon_arene_piliers_brief.md) du Donjon, premier intérieur et première lumière de feu, [le soleil noir](../decors/hell/arene/hell_arene_soleil_noir_brief.md) des Enfers, et [l'autre côté](../decors/abyss/arene/abyss_arene_autre_cote_brief.md) des Abysses, premier noir et blanc et premier décor animé. La méthode d'avant, un plan par le code puis une image peinte par ComfyUI, devient un repli : elle a son document, [le décor par ComfyUI](workflow_decor_comfyui.md), avec ses essais.
 
 Les commandes se lancent depuis `art_src/tools/`. Leurs prérequis et les règles communes à toutes les images sont dans le [README des outils](../tools/README.md).
 
@@ -146,9 +146,18 @@ Ce que le soleil noir a appris, le 22/12 :
 - **Le grand objet va sur un côté.** Au centre, l'ennemi du milieu le cache.
 - **Des créatures rouges sur un sol rouge** se perdent. Éclaircir la cendre sous l'arc a fait passer le Slime de braise de 8 à 27 et le Démon de 13 à 34, sans éclaircir le premier plan.
 
+## Une eau noire et un décor animé
+
+Ce que l'autre côté a appris, le 24/12 :
+
+- **Une eau noire s'éclaire par ce qu'elle reflète.** Une bande claire, placée dans le ciel plus haut que l'écran, ne se voit que dans la mer : le Chevalier spectral est passé de 12 à 33 au centre, sans rien de clair derrière lui.
+- **La couleur dit le lieu avant le dessin.** Le même dessin, en bleu et en violet, disait « espace » ; en noir et blanc et sans étoiles, il dit « tréfonds ». Juger la palette à part.
+- **Sans couleur, la clarté sépare tout.** Il a fallu noircir le ciel et éclaircir les objets, qui s'y fondaient.
+- **Un objet animé se tire en poses du décor entier.** Le script rejoue la scène avec un autre réglage et découpe le même cadre : ce qui passe devant l'objet et son reflet suivent seuls. Il vérifie que rien ne bouge hors du cadre, et que la pose de repos est l'image fixe ([`decor_autre_cote_oeil.py`](../tools/decor_autre_cote_oeil.py)).
+
 ## Ce qui reste ouvert
 
-- **L'animation.** Les calques séparés la rendent plus simple à préparer : des nuages qui glissent, une herbe qui bouge, une lumière qui tremble. Rien n'est essayé, et le jeu ne charge aujourd'hui qu'une image par décor.
+- **L'animation dans le jeu.** Il ne charge aujourd'hui qu'une image par décor ; la vague 5 des biomes lui apprend à jouer l'œil des Abysses (M102). Des nuages qui glissent, une herbe qui bouge ou une lumière qui tremble restent à essayer.
 
 ## Le dossier d'un décor
 

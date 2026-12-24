@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décor des Abysses</title>
+<meta name="claude:search" content="La page de suivi du décor de combat des Abysses, l’acte 5 d’un jeu de cartes roguelike en pixel art : tout en noir et blanc, une mer noire, un œil géant à demi levé, des tentacules et des stèles gravées. Avec ou sans étoiles, à comparer, avec ou sans les créatures, des détails agrandis et la mesure de lisibilité. En français.">
+<style>
+:root{color-scheme:dark;--bg:#1d1d1d;--deep:#0a0a0a;--ink:#f0f0f0;--mut:#b4b4b4;--or:#f0f0f0;--line:#4c4c4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:24px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}
+.b>*+*{margin-top:18px}
+.fonce{background:var(--deep)}header.b{padding-top:26px}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.scene img:first-child,.gros{image-rendering:pixelated}.gros{width:100%;display:block}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:6.2em}.barre[hidden]{display:none}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#101010;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:22px}.deux article>*+*{margin-top:12px}
+figure{margin:0}figcaption{margin-top:8px}
+.tab{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;min-width:700px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}th:first-child{text-align:left;font-weight:600}thead th{color:var(--mut);font-size:15px;vertical-align:bottom}
+td.k{color:#ff9c7c;font-weight:700}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.note{color:var(--mut);font-size:15px}
+</style></head><body>
+<header class="b fonce"><h1>Les tréfonds, en noir et blanc</h1>
+<p>L’arène des Abysses garde tout son dessin et perd toutes ses couleurs. Les créatures, le héros et les cartes sont les seuls à en avoir.</p>
+<div class="barre" id="choix"><span>Décor</span></div><div class="barre" id="qui"><span>Créatures</span></div>
+<div class="barre" id="ecran"><span>Interface</span><button data-i="1">Avec</button><button data-i="">Sans</button></div>
+<div class="scene" id="grand"></div><p class="note" id="sous"></p><p class="note">Interface simplifiée ; points de vie et coups d’exemple.</p></header>
+<section class="b"><h2>Avec ou sans étoiles</h2><div class="deux">
+<article><div class="scene"><img src="img/sans.webp" alt="Le décor sans étoiles"><img src="img/c_reflet.webp" alt=""></div><h3>Sans étoiles, retenue</h3><p>Le ciel est un noir plein : on ne sait plus si l’on est dehors ou au fond d’un gouffre. L’œil devient la seule lumière du lieu. Contre elle : elle retire deux détails, la galaxie et les étoiles.</p></article>
+<article><div class="scene"><img src="img/noir.webp" alt="Le décor avec les étoiles et la galaxie"><img src="img/c_reflet.webp" alt=""></div><h3>Avec les étoiles et la galaxie</h3><p>Tous les détails du premier tour. Contre elle : même en noir et blanc, une galaxie dit encore « espace ».</p></article></div></section>
+<section class="b fonce"><h2>De près</h2><div class="deux">
+<figure><img class="gros" src="img/d_oeil.webp" alt="L’œil géant, agrandi"><figcaption><b>L’œil.</b> Sur la maquette, il ressemblait à un hangar. Il a maintenant un globe, des veines, une paupière plissée ; son reflet, plus sombre et coupé par l’eau, fait la moitié qui manque.</figcaption></figure>
+<figure><img class="gros" src="img/d_bras.webp" alt="Le grand tentacule et la galaxie, agrandis"><figcaption><b>Les tentacules.</b> Quatre, du plus proche au plus lointain. Le ciel presque noir les détache, sans l’aide de la couleur.</figcaption></figure>
+<figure><img class="gros" src="img/d_steles.webp" alt="Les stèles gravées, agrandies"><figcaption><b>Les stèles.</b> Six, sur deux files qui s’éloignent. Leurs signes sont creusés et sont ce qu’il y a de plus blanc, avec l’œil.</figcaption></figure></div></section>
+<section class="b"><h2>Les créatures se voient-elles ?</h2>
+<p>L’écart de clarté entre chaque créature et le décor juste à côté, de 0 à 255. En orange, sous 20. Sans couleur derrière elles, les teintes des créatures aident encore plus que ces chiffres. Le Chevalier spectral n’ira pas aux Abysses ; il reste ici comme la créature la plus sombre.</p>
+<div class="tab"><table id="mesures"></table></div></section>
+<section class="b fonce"><h2>Historique</h2><dl><dt>23/12, idées</dt><dd>« L’autre côté » choisi sur quatre maquettes.</dd><dt>24/12, tour 1</dt><dd>La première arène complète, en deux couleurs d’eau, bleue et violette. Écartées : elles font penser à l’espace, alors que les Abysses sont les tréfonds, là où tout le monde a peur d’être.</dd><dt>24/12, tour 2</dt><dd>Le même dessin en noir et blanc, avec un ciel plus noir et des objets plus clairs ; avec ou sans étoiles. Validé sans étoiles ; l’œil sera animé, sur sa propre page : il rôde.</dd></dl></section>
+<script>{
+const N=["Élém. de foudre","Golem moine","Liche mineure","Élém. de givre","Chevalier, au centre","Chevalier, au bord"];
+const C=[["groupe","Cinq créatures"],["reflet","Le Reflet"],["","Aucune"]];
+const D=[
+{id:"sans",n:"Sans étoiles",m:[71,43,27,53,33,23],p:"Noir et blanc, sans étoiles ni galaxie."},
+{id:"noir",n:"Avec étoiles",m:[71,43,27,50,33,23],p:"Noir et blanc, avec tous les détails du premier tour."},
+{id:"encre",n:"Tour 1, bleue",m:[69,40,23,52,28,21],p:"L’eau s’éclaire sous l’arc des ennemis, et reste noire sous les cartes."},
+{id:"violet",n:"Tour 1, violette",m:[66,39,29,46,36,26],p:"Le même dessin, dans les couleurs de la maquette."},
+{id:"maquette",n:"La maquette",m:[80,49,10,67,12,13],p:"Le point de départ, choisi le 23 décembre."},
+{id:"gabarit",n:"Sous le gabarit",g:"1920/1314",p:"En vert, la place des ennemis et du héros : rien ne s’y dresse. En voile clair, ce que l’interface recouvre."},
+{id:"enfers",n:"Les Enfers, pour comparer",p:"Le décor de l’acte 4, que le joueur vient de quitter."}];
+const $=i=>document.getElementById(i);let dec="sans",qui="groupe",itf="1";
+$('choix').insertAdjacentHTML('beforeend',D.map(x=>`<button data-d="${x.id}">${x.n}</button>`).join(''));
+$('qui').insertAdjacentHTML('beforeend',C.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join(''));
+const voir=()=>{const x=D.find(d=>d.id===dec);$('grand').innerHTML=`<img src="img/${x.id}.webp" alt="${x.n}">`+(qui&&!x.g?`<img src="img/c_${qui}.webp" alt="">`+(itf?`<img src="img/i_${qui}.webp" alt="">`:''):'');$('grand').style.aspectRatio=x.g||'';$('qui').hidden=!!x.g;$('ecran').hidden=!!x.g||!qui;$('sous').textContent=x.p;
+document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dec));
+document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===qui));
+document.querySelectorAll('[data-i]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===itf))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('d' in b.dataset)dec=b.dataset.d;if('c' in b.dataset)qui=b.dataset.c;if('i' in b.dataset)itf=b.dataset.i;voir()});
+$('mesures').innerHTML='<thead><tr><th></th>'+N.map(n=>`<th>${n}</th>`).join('')+'</tr></thead><tbody>'+D.filter(x=>x.m).map(x=>`<tr><th>${x.n}</th>`+x.m.map(v=>`<td${v<20?' class="k"':''}>${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+voir();
+}</script></body></html>

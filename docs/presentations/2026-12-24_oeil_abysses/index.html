@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’œil des Abysses</title>
+<meta name="claude:search" content="Une maquette animée : l’œil géant du décor des Abysses, en noir et blanc, dans un jeu de cartes roguelike en pixel art. Il regarde, cligne, et sa pupille s’ouvre et se ferme ; son reflet dans l’eau suit. Deux comportements à comparer, l’œil qui rôde et l’œil qui suit le combat. En français.">
+<style>
+:root{color-scheme:dark;--bg:#1d1d1d;--deep:#0a0a0a;--ink:#f0f0f0;--mut:#b4b4b4;--line:#4c4c4c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:24px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+.fonce{background:var(--deep)}header.b{padding-top:26px}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img,.scene canvas{position:absolute;display:block}
+.scene canvas{inset:0;width:100%;height:100%;image-rendering:pixelated}
+#corps img{transition:transform .12s}
+#pres{width:100%;aspect-ratio:238/112;image-rendering:pixelated;display:block}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#101010}
+button:focus-visible{outline:3px solid #8fb7ff;outline-offset:2px}
+#dit{min-height:1.6em;color:var(--mut)}
+.deux{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:26px}.deux article>*+*{margin-top:10px}
+dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+</style></head><body>
+<header class="b fonce"><h1>L’œil des Abysses est vivant</h1>
+<div class="barre" id="modes"><button data-m="rode">Il rôde</button><button data-m="combat">Il suit le combat</button><button data-m="fixe">Immobile</button><button id="voir" aria-pressed="false">Cacher les créatures</button></div>
+<div class="scene"><canvas id="c" width="640" height="360"></canvas><div id="corps"></div></div>
+<p id="dit" aria-live="off"></p></header>
+<section class="b"><h2>De près</h2><canvas id="pres" width="238" height="112"></canvas></section>
+<section class="b fonce"><h2>Ce qui le fait bouger</h2><div class="deux">
+<article><h3>Il suit le combat, écarté</h3><p>Il regarde qui agit : l’ennemi que tu frappes, puis chaque ennemi à son tour. Quand le héros est touché, sa pupille se resserre. Il cligne entre deux tours. Le reste du temps, il te fixe.</p><p>On comprend qu’il te voit : c’est la peur du lieu. Il demande au jeu de lui dire qui agit.</p></article>
+<article><h3>Il rôde, retenu</h3><p>Une boucle tranquille de 17 secondes : il regarde à gauche, à droite, sa pupille s’ouvre, il cligne. Elle ne dépend pas de ce qui se passe.</p><p>Plus simple à mettre en jeu. Mais on finit par voir la boucle, et l’œil devient un ornement.</p></article></div></section>
+<section class="b"><h2>Ce qui est dessiné</h2><p>27 poses, tirées du décor par le code : 18 regards, 4 largeurs de pupille, 5 hauteurs de paupière. Chacune contient son reflet dans l’eau. Tout le reste du décor est immobile.</p></section>
+<section class="b fonce"><h2>Historique</h2><dl><dt>24/12, tour 1</dt><dd>Les trois gestes, regard, pupille et paupière, en deux comportements. Retenu : il rôde.</dd></dl></section>
+<script>const DONNEES = {"cadre": [68, 6, 306, 118], "poses": ["regard_-32", "regard_-28", "regard_-24", "regard_-20", "regard_-16", "regard_-12", "regard_-8", "regard_-4", "regard_0", "regard_4", "regard_8", "regard_12", "regard_16", "regard_20", "regard_24", "regard_28", "regard_32", "regard_36", "pupille_35", "pupille_65", "pupille_140", "pupille_190", "ouvert_82", "ouvert_60", "ouvert_38", "ouvert_18", "ouvert_0"], "corps": [{"n": "elementaire_foudre", "x": 159, "y": 364, "l": 236}, {"n": "golem_moine", "x": 458, "y": 332, "l": 199}, {"n": "liche_mineure", "x": 829, "y": 166, "l": 263}, {"n": "elementaire_givre", "x": 1240, "y": 242, "l": 247}, {"n": "chevalier_spectral", "x": 1547, "y": 364, "l": 193}, {"n": "paladin", "x": 870, "y": 606, "l": 180}]};</script>
+<script>{
+const $=i=>document.getElementById(i),[X0,Y0,X1,Y1]=DONNEES.cadre,L=X1-X0,H=Y1-Y0,rang=n=>DONNEES.poses.indexOf(n);
+const c=$('c').getContext('2d'),p=$('pres').getContext('2d'),decor=new Image,oeil=new Image;
+$('corps').innerHTML=DONNEES.corps.map(b=>`<img src="img/${b.n}.webp" alt="" style="left:${b.x/19.2}%;top:${b.y/10.8}%;width:${b.l/19.2}%">`).join('');
+const corps=[...$('corps').children],HEROS=5,VERS=[-32,-12,20,36,36];   // où l’iris va pour chaque place de l’arc
+const NOMS=['l’Élémentaire de foudre','le Golem moine','la Liche mineure','l’Élémentaire de givre','le Chevalier spectral'],DE=NOMS.map(n=>n.startsWith('le ')?'du '+n.slice(3):'de '+n);
+// un geste : [durée en ms, regard visé, pupille ou paupière, qui bouge, ce qu’on lit]
+const cligne=(lent=1)=>[82,60,38,18].map(o=>[60*lent,0,'ouvert_'+o]).concat([[190*lent,0,'ouvert_0']],[18,38,60,82].map(o=>[85*lent,0,'ouvert_'+o]));
+const serre=t=>[[60,0,'pupille_65'],[t,0,'pupille_35'],[130,0,'pupille_65']];
+const frappe=i=>[[900,VERS[i],0,-1,`Le héros vise ${NOMS[i]}.`],[260,VERS[i],0,HEROS,`Le héros frappe ${NOMS[i]}.`],[650,VERS[i]]];
+const attaque=i=>[[800,VERS[i],0,-1,`Au tour ${DE[i]}.`],[240,VERS[i],0,i],[420,0,0,-1,'Le héros est touché.'],...serre(520),[260,0]];
+const SCENARIOS={
+combat:[[1700,0,0,-1,'Il te fixe.'],...frappe(3),[700,0,0,-1,'Il revient au héros.'],...frappe(1),[800,0,0,-1,'Fin du tour.'],...attaque(0),...attaque(2),...attaque(4),[500,0,0,-1,'Un nouveau tour commence.'],...cligne()],
+rode:[[2400,0],[1300,-24],[400,0],[1700,28],[2200,0],[120,0,'pupille_140'],[1500,0,'pupille_190'],[140,0,'pupille_140'],[1900,0],...cligne(1.5),[2600,0],[900,-12],[600,0]],
+fixe:[[1e9,0]]};
+let mode=matchMedia('(prefers-reduced-motion:reduce)').matches?'fixe':'rode',k=0,debut=0,ou=0,pas=0,mis='';
+const peindre=n=>{if(n===mis)return;mis=n;const i=rang(n);c.drawImage(oeil,i*L,0,L,H,X0,Y0,L,H);p.drawImage(oeil,i*L,0,L,H,0,0,L,H)};
+const entrer=t=>{debut=t;const[,,,qui=-1,mot]=SCENARIOS[mode][k];if(mot||mode!=='combat')$('dit').textContent=mot||(mode==='rode'?'Il rôde, sans regarder le combat.':'L’image fixe.');
+corps.forEach((e,i)=>e.style.transform=i===qui?`translateY(${i===HEROS?-7:7}%)`:'')};
+const tour=t=>{let g=SCENARIOS[mode][k];if(!debut)entrer(t);
+if(t-debut>=g[0]&&ou===g[1]){k=(k+1)%SCENARIOS[mode].length;g=SCENARIOS[mode][k];entrer(t)}
+if(ou!==g[1]&&t-pas>28){const r=g[1]-ou;ou+=Math.sign(r)*Math.min(Math.abs(r),Math.abs(r)>16?8:4);pas=t}   // l’œil part vite et se pose
+peindre(ou===g[1]&&g[2]?g[2]:'regard_'+ou);requestAnimationFrame(tour)};
+const boutons=()=>document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===mode));
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.m){mode=b.dataset.m;k=0;debut=0;ou=0;boutons()}
+else{const h=$('corps').hidden=!$('corps').hidden;b.setAttribute('aria-pressed',h)}});
+boutons();
+decor.src='img/decor.webp';oeil.src='img/oeil.webp';
+Promise.all([decor.decode(),oeil.decode()]).then(()=>{c.drawImage(decor,0,0);requestAnimationFrame(tour)});
+}</script></body></html>
