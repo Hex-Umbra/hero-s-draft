@@ -17,12 +17,13 @@
 3. ✅ **La répartition des créatures**, décidée par le propriétaire le 24/12 (M92 à M94), [ci-dessous](#les-créatures-décidées-le-2412-o7).
 4. ✅ **Le cadrage de chacun de ses trois boss** (M5), le 24/12 : le Reflet, la Tentatrice et le Passeur (M95 à M100), [ci-dessous](#les-trois-boss).
 5. **Tous les sprites** : les créatures nouvelles, les trois boss, qui n'ont pas de petits, les ombres, les têtes de carte.
-6. **Le décor de combat, à produire** : une arène, selon [`workflow_decor.md`](../../../art_src/docs/workflow_decor.md), validée par le propriétaire avant les sprites.
+6. ✅ **Le décor de combat**, retenu par le propriétaire le 24/12 : [l'autre côté](../../../art_src/decors/abyss/arene/abyss_arene_autre_cote_brief.md), en noir et blanc, avec un œil animé (M101, M102).
 
 | Art des Abysses | État |
 |:---|:---|
-| Le thème | ✅ « l'autre côté » (M91) |
-| Décor | à faire |
+| Le thème | ✅ « l'autre côté » (M91), en noir et blanc (M101) |
+| Décor | ✅ [l'autre côté](../../../art_src/decors/abyss/arene/abyss_arene_autre_cote_brief.md), dessiné par le code, retenu le 24/12 ([page](../../presentations/2026-12-24_decor_abysses/index.html)) ; à exporter par la vague |
+| L'œil du décor | ✅ 27 poses et leur boucle, « il rôde » (M102, [page](../../presentations/2026-12-24_oeil_abysses/index.html)) ; à exporter par la vague |
 | Créatures nouvelles | huit (M93), neuf sprites avec les deux du Cultiste : à faire |
 | Les trois boss | cadrés (M95 à M100) ; sprites à faire, [liste ci-dessous](#les-trois-boss) |
 
@@ -78,13 +79,14 @@ Soit **cinq corps, cinq ombres, cinq têtes de carte et le tourbillon**. Les pal
 3. **Les trois boss** (M95 à M100) et leurs mécanismes neufs, portés par la donnée et symétriques quand ils peuvent l'être : la mémoire des cartes jouées, le vol d'une carte, la Séduction, la traversée et l'obole. **Un sprite de boss choisi selon la classe du héros** est neuf aussi, tête de carte comprise.
 4. **Le sort du repli sur la Forêt** (A9) : ne servant plus, il se retire, ou il reste comme garde-fou annoncé au chargement.
 5. **La mesure de la boucle entière**, au journal de run, une fois les cinq biomes en jeu.
+6. **L'animation du décor** (M102) : le jeu ne charge qu'une image par décor. Fixer où vont la planche des poses et sa boucle, en donnée, pour qu'un autre lieu puisse s'en servir, et ce que voit un joueur qui réduit les animations. **Le chargeur refuse aujourd'hui tout fichier d'un dossier de lieu qui n'est ni `location.json` ni un PNG attendu.**
 
 ## Pièges
 
 Ceux des vagues [2](vague_2_cimetiere.md), [3](vague_3_donjon.md) et [4](vague_4_enfers.md) valent ici. S'y ajoutent :
 
 - **Le boss de l'acte 5 est aujourd'hui un boss comme les autres.** Il deviendra le dernier avant le portail : ses cadrages doivent savoir qu'ils précèdent le choix de la vague 6, sans le construire.
-- **Les Abysses et le Vide peuvent se ressembler**, plus encore depuis M91 : deux lieux hors du monde, qui se suivent. Leurs décors se jugent côte à côte.
+- **Les Abysses et le Vide peuvent se ressembler**, plus encore depuis M91 : deux lieux hors du monde, qui se suivent. Leurs décors se jugent côte à côte. Le noir et blanc et l'œil géant sont pris par les Abysses (M101).
 - **La carte volée est hors des piles** : l'invariant de conservation des cartes doit la compter, comme la fosse du Fossoyeur, et elle revient à la mort de la Tentatrice.
 - **Classer une carte par ce qu'elle fait**, et non par son type : le Mage blesse surtout avec des Compétences.
 - **L'obole passe avant *Canalisation***, qui met en réserve le mana non dépensé (M98).

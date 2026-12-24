@@ -8,7 +8,7 @@ Tout ce que la chaîne pixel art a produit, par catégorie, avec une vignette de
 |:---|:---|:---|:---|
 | [Sprites](#sprites) | `sprites/<famille>/tier_<n>/`, `sprites/<famille>/boss/`, `sprites/heros/<classe>/` | Une créature ou un héros détouré, sur la grille fine ×1 depuis le 27/11/2026 (en 128 × 192 avant, avec son aperçu sur un fond de fenêtre) | 73 |
 | [Fonds de fenêtre](#fonds-de-fenêtre) | `fonds/<lieu>/` | L'image derrière une créature, dans la fenêtre de son cadre, en 128 × 192 | 3 |
-| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | 12 |
+| [Décors d'écran](#décors-décran) | `decors/<lieu>/<écran>/` | L'image derrière tout un écran, en 640 × 360 | 13 |
 | [Décors de la première méthode](#décors-de-la-première-méthode) | `decors/anciens_320x180/<thème>/` | Trois décors en 320 × 180, gardés à part : aucun n'est repris tel quel | 3 |
 | [Cadres](#cadres) | `cadres/` | Le cadre d'un tier d'ennemi, autour de la fenêtre | 5 |
 
@@ -110,6 +110,7 @@ Méthode : [le workflow des décors](docs/workflow_decor.md).
 
 | Aperçu | Nom | Lieu · écran | Taille | Fichier | État |
 |:---|:---|:---|:---|:---|:---|
+| <img src="apercus/decor_abyss_arene_autre_cote.png" width="320" alt=""> | **abyss_arene_autre_cote** | abyss · arene | 640 × 360 · 16 calques | `decors/abyss/arene/abyss_arene_autre_cote_detail.aseprite` | **retenu par le propriétaire le 24/12/2026**, dessiné entièrement par le code (`art_src/tools/decor_autre_cote.py`), avec un œil animé ; à exporter par la vague 5 des biomes — [brief](decors/abyss/arene/abyss_arene_autre_cote_brief.md) |
 | <img src="apercus/decor_dungeon_arene_donjon.png" width="320" alt=""> | **dungeon_arene_donjon** | dungeon · arene | 640 × 360 · 1 calque | `decors/dungeon/arene/dungeon_arene_donjon_detail.aseprite` | — |
 | <img src="apercus/decor_dungeon_arene_piliers.png" width="320" alt=""> | **dungeon_arene_piliers** | dungeon · arene | 640 × 360 · 20 calques | `decors/dungeon/arene/dungeon_arene_piliers_detail.aseprite` | **retenu par le propriétaire le 22/12/2026**, dessiné entièrement par le code (`art_src/tools/decor_piliers.py`) ; c'est `assets/data/locations/dungeon/combat.png` — [brief](decors/dungeon/arene/dungeon_arene_piliers_brief.md) |
 | <img src="apercus/decor_dungeon_combat.png" width="320" alt=""> | **dungeon_combat** | dungeon · combat | 640 × 360 · 1 calque | `decors/dungeon/combat/dungeon_combat_detail.aseprite` | refait le 28/11/2026 sur le gabarit de perspective (B111, B112), par Z-Image et elusarca, puis retouché ; retenu par le propriétaire le même jour — [brief](decors/dungeon/combat/dungeon_combat_brief.md) |
