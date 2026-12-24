@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les trois boss des Abysses</title>
+<meta name="claude:search" content="Maquette de combats de boss pour un jeu de cartes roguelike, au lieu des Abysses, une mer noire hors du monde. On passe d'une étape à l'autre pour voir ce que le Reflet, la Tentatrice et le Passeur changent à l'écran, puis on lit leurs paliers, leurs cas limites et leurs valeurs de départ. En français.">
+<style>
+:root{color-scheme:dark;--bg:#1b1730;--deep:#0f0c1d;--ink:#eeeaf6;--mut:#b3aac9;--or:#f2b84b;--line:#3d3560}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:clamp(24px,3vw,34px)}h3{font-size:21px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(24px,4vw,48px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:16px}
+header.b,.mes{background:var(--deep)}
+.barre{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#1d1405;border-color:var(--or)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#texte{min-height:4.6em;font-size:18px}
+table{border-collapse:collapse;width:100%;max-width:1000px}th,td{text-align:left;padding:9px 14px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:600}.tab{overflow-x:auto}
+ul{margin:0;padding-left:1.2em;max-width:74ch}li+li{margin-top:7px}.note{color:var(--mut);font-size:15px}
+.trois{display:flex;flex-wrap:wrap;gap:24px;justify-content:space-evenly;background:#241d44;padding:24px 16px}.trois figure{margin:0;text-align:center}.trois img{height:372px;max-width:100%;image-rendering:pixelated;display:block}
+#jeu{position:relative;overflow:hidden;container-type:inline-size;aspect-ratio:16/9;background:url(img/ailleurs.webp) center/cover;image-rendering:pixelated;font:600 1.25cqw/1.1 "Segoe UI",system-ui,sans-serif;color:#fff;text-shadow:0 0 .25cqw #000,0 0 .25cqw #000}
+#jeu div,#jeu svg.fig,#mage,#jeu .boss{position:absolute}#hud{inset:0}
+#mage{left:46%;bottom:13%;width:8.8%;image-rendering:pixelated}
+.boss{left:38.9%;top:7%;width:22%;image-rendering:pixelated}.boss img{display:block;width:100%}
+.corps{position:relative;display:inline-block}.tb{position:absolute;aspect-ratio:1;transform:translate(-50%,-50%);background:url(img/tourbillon.webp) 0 0/2400% 100%;image-rendering:pixelated;pointer-events:none}
+.mer{background:#1b1433 url(img/ailleurs.webp) center 78%/260% auto;image-rendering:pixelated}.mer figure{width:250px}.mer figcaption{background:#0f0c1dd9;padding:6px 8px;margin-top:10px;font-size:15px;line-height:1.35}
+.part{position:absolute;image-rendering:pixelated;pointer-events:none}
+@keyframes tourne{to{background-position:100% 0}}
+.fig{left:0;top:0;width:100%;height:100%}
+.nom{left:0;right:0;top:.35cqw;text-align:center;color:#ffecb3}
+.pv{top:2cqw;height:1.75cqw;background:#101010cc;border:.1cqw solid #777;border-radius:.4cqw;overflow:hidden}.pv i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#8b0000,#ff6b6b)}.pv b{position:absolute;inset:0;text-align:center;line-height:1.6cqw}
+.cran{top:3.8cqw;border:.45cqw solid transparent;border-bottom-color:#ffecb3;border-top:0;transform:translateX(-50%)}
+.pips{display:flex;gap:.4cqw}.pip{position:static!important;white-space:nowrap;background:#0d0a14;border:.14cqw solid;border-radius:.5cqw;padding:.12cqw .55cqw;font-size:1.35cqw}
+.coup{color:#ff8585}.rage{color:#ffb14d}.bouc{color:#7cc7ff}.gris{color:#bbb}.or{color:#ffd76a}.rose{color:#ff9ad0}
+.cri{left:0;right:0;top:50%;text-align:center;font-size:2.5cqw;color:#ffcf7a}
+.carte{width:8.4cqw;height:12.72cqw;transform-origin:50% 140%}.carte img,.mini img{width:100%;height:100%;display:block}
+.boite{background:#0d0a14d9;border:.14cqw solid #b9b4cc;padding:.6cqw;text-align:center;line-height:1.3}
+.mini{position:relative!important;display:inline-block;width:4.6cqw;margin:.35cqw .25cqw 0;vertical-align:top}.mini .v{position:static!important;width:4.6cqw;height:7cqw;border:.14cqw dashed #77708f}.mini .im{position:static!important;height:7cqw}.mini b{display:block;margin-top:.25cqw;font-size:1.3cqw}
+.jeton{left:16%;right:16%;top:-1.5cqw;background:#5d1740;border:.14cqw solid #ff9ad0;text-align:center;padding:.15cqw 0;font-size:1.25cqw}
+.vise{inset:-.35cqw;border:.35cqw solid #ff9ad0;box-shadow:0 0 1.2cqw #ff9ad0}
+.trav{left:20%;width:21%;top:21cqw;height:1px}.trav .l{left:0;right:0;top:0;height:.4cqw;background:#8f86ad}.trav .c{top:-.55cqw;width:1.5cqw;height:1.5cqw;border-radius:50%;background:#1b1730;border:.25cqw solid #cfc8e6;transform:translateX(-50%)}.trav .c.fait{background:#cfc8e6}.trav .c.rive{border-color:#ff8585;background:#6d1f24;width:2cqw;height:2cqw;top:-.8cqw}.trav .bq{top:-3.1cqw;transform:translateX(-50%);width:4cqw}.trav .bq svg{display:block;width:100%}.trav .t{left:0;right:0;top:1.9cqw;text-align:center;line-height:1.35}
+.orbe{left:25%;bottom:15.5cqw;transform:translateX(-50%);text-align:center;font-size:1.5cqw;line-height:1.5;color:#8fe9ff}.orbe b{color:#ffd76a;display:block}
+@media(prefers-reduced-motion:no-preference){.tb{animation:tourne 2.4s steps(24,jump-none) infinite}.pv i{transition:width .25s}.bq{transition:left .35s}}
+</style></head><body>
+<header class="b"><h1>Les trois boss des Abysses</h1>
+<p>Le Reflet, la Tentatrice et le Passeur, étape par étape, à l’acte 5. Le Reflet porte l’allure retenue ; les deux silhouettes grises sont provisoires et ne disent rien de l’allure des boss.</p>
+<div class="barre" id="boss"></div>
+<div id="jeu"><img id="mage" src="img/mage.webp" alt="La Mage, de dos"><div id="hud"></div></div>
+<div class="barre" id="etapes"></div><p id="texte" aria-live="polite"></p></header>
+<main id="suite"></main>
+<script src="contours.js"></script><script src="particules.js"></script><script src="boss.js"></script>
+<script>{
+const $=i=>document.getElementById(i);
+let b=BOSS.find(x=>x.id===location.hash.slice(1))||BOSS[0],k=0;
+const rangee=(l,f,n)=>l.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===n}">${f(x,i)}</button>`).join('');
+function voir(){const e=b.etapes[k],l=e.main,n=l.length;
+$('boss').innerHTML=rangee(BOSS,x=>x.nom,BOSS.indexOf(b));
+$('etapes').innerHTML=rangee(b.etapes,(x,i)=>`${i+1}. ${x.t}`,k);
+$('texte').textContent=e.p;
+$('hud').innerHTML=b.dessin(e)+(e.cri?`<div class="cri">${e.cri}</div>`:'')+l.map((m,i)=>{const d=i-(n-1)/2;return `<div class="carte" style="left:${45.8+d*7.6}%;bottom:${-3.4-Math.abs(d)*.25}cqw;transform:rotate(${d*4}deg)"><img src="img/${m}.webp" alt="">${b.sur?.(m,e)??''}</div>`}).join('');
+$('suite').innerHTML=b.suite}
+const lie=(id,f)=>$(id).addEventListener('click',e=>{const x=e.target.closest('button');if(x){f(+x.dataset.i);voir();$(id).children[+x.dataset.i]?.focus({preventScroll:true})}});
+lie('boss',i=>{b=BOSS[i];k=0;history.replaceState(null,'','#'+b.id)});lie('etapes',i=>k=i);voir();
+}</script></body></html>
