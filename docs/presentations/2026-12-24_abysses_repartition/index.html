@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Répartition des Abysses</title>
+<meta name="claude:search" content="Une page de décisions de conception pour un jeu de cartes roguelike en pixel art : quelles créatures peuplent les Abysses, l'acte 5, lesquelles viennent d'autres lieux, et lesquelles dessiner. Les sprites des cinq lieux par tier, les tirages de l'acte 5, et ce que garde la Forêt. En français.">
+<style>
+:root{color-scheme:dark;--bg:#1d1836;--deep:#130f26;--ink:#efeaf4;--mut:#b3a9c6;--or:#f08a86;--line:#41386a;--own:#3a2c5c;--both:#2a2547}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,52px);max-width:24ch}h2{font-size:clamp(26px,3vw,36px)}h3{font-size:21px}
+p,ul{margin:0;max-width:70ch}ul{padding-left:1.2em}li+li{margin-top:6px}
+header img{display:block;width:100%;max-height:62vh;object-fit:cover;object-position:50% 30%}
+.b{padding:clamp(28px,4vw,54px) max(16px,calc((100vw - 1240px)/2));display:grid;gap:18px}
+.b:nth-of-type(even){background:var(--deep)}
+.etat{color:var(--or);font-weight:600}
+.lieu{display:grid;grid-template-columns:64px 1fr 1.25fr;gap:6px}.lieu h3{padding:8px 12px}
+.t{align-self:center;font-weight:600;color:var(--or)}
+.c{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px;padding:12px;background:var(--both)}.c.n{background:var(--own)}
+figure{margin:0;display:grid;justify-items:center;align-content:end;gap:4px;width:104px;text-align:center;font-size:14px;line-height:1.25}
+figure img{max-width:100%;object-fit:contain}figure em,.vide{display:block;color:var(--mut);font-style:normal}
+figure i{border:2px dashed var(--or);width:62px}
+.idees{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:24px}.idees p{margin-top:6px}.idees b{color:var(--mut);font-weight:400}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--mut);font-size:15px}
+tr.k>*{color:var(--or);font-weight:600}
+#tous{min-width:1320px;table-layout:fixed}#tous th:first-child{width:70px}#tous div{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end}
+#tous figure{width:72px;font-size:13px}#tous .part{color:var(--mut)}#tous .part img{opacity:.6}#tous .neuf{color:var(--or)}
+@media(max-width:700px){.lieu{grid-template-columns:minmax(0,1fr)}.lieu>:first-child,.lieu>h3{display:none}.t{padding-top:12px;font-size:20px}.c::before{content:"Existantes";flex-basis:100%;font-weight:600}.c.n::before{content:"À dessiner"}.b td,.b th{padding:8px}}
+</style></head><body>
+<header><img src="combat.webp" width="1440" height="810" alt="Élémentaire de foudre, Élémentaire de givre, Golem moine et Liche mineure sur la maquette des Abysses"></header>
+<section class="b"><h1>Huit créatures à dessiner pour les Abysses</h1>
+<p>Quatre créatures existantes y ont leur place, ci-dessus sur la maquette du lieu. Aucune ne se rencontre avant l'acte 5 dans une première boucle : tout y sera inédit. Huit nouvelles complètent, dont trois au tier 3, qui remplit l'élite.</p>
+<p class="etat" id="etat">Décidé le 24 décembre 2026 : M92 à M94.</p></section>
+
+<section class="b"><h2>La répartition retenue</h2>
+<p>Douze créatures : 2, 2, 3, 3 et 2 du tier 1 au tier 5. Sous chaque existante, le lieu où elle vit aujourd'hui.</p>
+<div class="lieu" id="lieu"><div></div><h3>Existantes</h3><h3>À dessiner</h3></div>
+<ul><li><b>Les deux Élémentaires, le Golem moine et la Liche</b> sont de tier 4 et 5 : dans une première boucle, les actes 1 à 4 ne les montrent pas. Le joueur découvre les Élémentaires à l'élite des Abysses, les deux autres dans les boucles suivantes.</li>
+<li><b>L'Élémentaire de givre</b> quitte la Forêt : il n'appartient plus qu'aux Abysses.</li>
+<li><b>Le Golem moine</b> flotte déjà sur son rocher, comme les îlots du décor. Il vit désormais dans trois lieux, avec la Forêt et le Donjon.</li>
+<li><b>Non retenus</b> : le Slime de givre, le seul déjà croisé avant l'acte 5 ; la Gargouille, qui vit déjà dans trois lieux ; le Chevalier spectral, qui se perd sur l'eau noire ; la Sorcière des marais, trop attachée à la Forêt.</li></ul></section>
+
+<section class="b"><h2>Les huit nouvelles</h2>
+<p>L'acte 5 est le premier où un combat ordinaire peut compter trois ennemis. Deux des nouvelles en profitent et aident les autres, et l'ordre dans lequel on les tue compte. Les deux de tier 1 sont promues à l'acte 5, qui ne tire rien sous le tier 2. Toutes se jouent avec des effets qui existent déjà.</p>
+<div class="idees" id="idees"></div>
+<p><b>À savoir</b> : le Cultiste demande deux sprites, avant et après. Et la Roue d'yeux est la seule à frapper plusieurs fois, à cause de la Foudre : après un Élémentaire de foudre, chaque coup reçu fait 8 de plus. À l'élite de l'acte 5, une attaque de base 12 en trois coups passe ainsi de 57 à 81 dégâts avant l'Armure.</p>
+<p><b>Gardés pour les boss</b> : l'œil géant, un prophète, un passeur sur sa barque, et un reflet du héros. Le Peseur d'âmes et la Tentatrice sont déjà en réserve.</p></section>
+
+<section class="b"><h2>Combien en dessiner</h2>
+<p>L'acte 5, avec les quatre existantes. Un combat a deux ou trois ennemis, de tier 2 trois fois sur quatre, de tier 3 sinon ; l'élite tire du tier 3 trois fois sur quatre, du tier 4 sinon. « Espèces » : celles qu'on croise en cinq combats et une élite.</p>
+<div class="scroll"><table><thead><tr><th>Nouvelles</th><th>Combat : la plus fréquente</th><th>Élite : la plus fréquente</th><th>Espèces</th></tr></thead><tbody id="nb"></tbody></table></div>
+<p><b>La troisième de tier 3</b> évite une élite qui se répète. <b>La seconde de tier 1</b> compte surtout ensuite : aux Abysses de l'acte 6, la Méduse seule ferait 45 % des ennemis ordinaires ; à deux, 23 % chacune.</p></section>
+
+<section class="b"><h2>Ce que garde la Forêt</h2>
+<p>La Forêt ne remplace plus aucun lieu : elle n'a plus à garder trois créatures par tier. Elle rend celles qui ont un meilleur chez-soi, et en garde 19. L'acte 1 n'y change pas, il ne tire que les tiers 1 et 2.</p>
+<div class="scroll"><table><thead><tr><th>La Forêt</th><th>Par tier, de 1 à 5</th><th>Élite de Forêt, acte 10 : la plus fréquente</th><th>Ce que ça donne</th></tr></thead><tbody id="foret"></tbody></table></div>
+<p>Partout, chaque lieu garde au moins deux créatures par tier.</p></section>
+
+<section class="b"><h2>Les cinq lieux, une fois la boucle complète</h2>
+<p>En retrait, les créatures partagées entre plusieurs lieux ; en couleur, celles à dessiner.</p>
+<div class="scroll"><table id="tous"></table></div></section>
+<section class="b"><h2>Historique</h2><p>24 décembre, premier tour : cinq existantes et sept nouvelles proposées. Le propriétaire a écarté le Slime de givre ; l'Étoile tombée est alors entrée, pour que la Méduse ne soit pas seule au tier 1. La Forêt rend le Démon enchaîné et l'Élémentaire de givre.</p></section>
+<script src="sprites.js"></script>
+<script>{
+const E={"ame_errante":["Âme errante",1,["graveyard"],150],"ange_dechu":["Ange déchu",4,["hell"],360],"araignee_venimeuse":["Araignée venimeuse",1,["forest"],182],"archer":["Archer",2,["dungeon"],270],"bourreau":["Bourreau",5,["forest","dungeon","hell"],390],"cavalier_mort":["Cavalier de la mort",5,["graveyard"],390],"chaman_orc":["Chaman orc",4,["dungeon"],330],"chevalier_dechu":["Chevalier déchu",3,["dungeon","hell"],330],"chevalier_spectral":["Chevalier spectral",4,["graveyard"],330],"chien_enfers":["Chien des enfers",2,["hell"],240],"coffre_mimique":["Coffre mimique",1,["dungeon"],150],"corbeau_charognard":["Corbeau charognard",1,["graveyard"],180],"crane_mordeur":["Crâne mordeur",1,["graveyard"],120],"damne":["Damné",1,["hell"],210],"demon_enchaine":["Démon enchaîné",5,["hell"],240],"diablotin":["Diablotin",1,["hell"],179],"docteur_peste":["Docteur de la peste",4,["graveyard"],300],"elementaire_feu":["Élémentaire de feu",4,["forest","hell"],330],"elementaire_foudre":["Élémentaire de foudre",4,["forest","abyss"],330],"elementaire_givre":["Élémentaire de givre",4,["abyss"],330],"fondeur":["Fondeur",2,["hell"],240],"forcat":["Forçat",1,["dungeon"],270],"gargouille_animee":["Gargouille animée",3,["forest","graveyard","dungeon"],300],"geolier":["Geôlier",4,["dungeon"],330],"gobelin":["Gobelin",1,["forest","dungeon"],180],"golem_argile":["Golem d'argile",2,["forest","dungeon"],270],"golem_moine":["Golem moine",5,["forest","dungeon","abyss"],240],"harpie":["Harpie",2,["forest"],210],"kobold_eclaireur":["Kobold éclaireur",1,["dungeon"],270],"liche_mineure":["Liche mineure",5,["graveyard","abyss"],360],"loup_ombres":["Loup des ombres",2,["forest"],240],"main_rampante":["Main rampante",1,["graveyard"],150],"necromancien_novice":["Nécromancien novice",3,["graveyard"],300],"ogre_bourrin":["Ogre bourrin",3,["forest","hell"],330],"orc":["Orc Furieux",3,["dungeon"],330],"rat":["Rat",1,["forest","graveyard"],120],"rat_alpha":["Rat alpha",2,["forest"],180],"slime":["Slime",1,["forest"],106],"slime_braise":["Slime de braise",1,["forest","hell"],108],"slime_givre":["Slime de givre",1,["forest"],113],"slime_orage":["Slime d'orage",1,["forest"],120],"sorciere_marais":["Sorcière des marais",3,["forest"],330],"squelette":["Squelette",2,["graveyard"],300],"squelette_faucheuse":["Squelette faucheuse",3,["graveyard"],360],"tourmenteur":["Tourmenteur",3,["hell"],330],"voleur_cryptes":["Voleur des cryptes",2,["forest","graveyard","dungeon"],270],"zombie_enrage":["Zombie enragé",2,["graveyard"],270]};
+const D={elementaire_foudre:"Forêt",elementaire_givre:"Forêt",golem_moine:"Forêt et Donjon",liche_mineure:"Cimetière"};
+const N=[["Méduse luisante",1,150,"Elle soigne l'ennemi le plus blessé ; seule, elle pique. Faut-il la tuer d'abord ?"],
+["Étoile tombée",1,130,"Une petite étoile qui éblouit : chaque coup qu'elle reçoit peut rendre le héros Vulnérable. Elle punit les petits coups répétés."],
+["Œil errant",2,200,"Il fixe le héros et le rend Vulnérable, puis tire un rayon qui traverse l'Armure. Le petit de l'œil à l'horizon."],
+["Tentacule",2,270,"Ses ventouses se soignent des PV qu'elles prennent. Si l'Armure absorbe tout, il ne récupère rien."],
+["Stèle éveillée",3,300,"Une pierre gravée qui se lève. Elle donne de l'Armure à tous les ennemis, puis frappe lourdement."],
+["Cultiste",3,330,"Un fidèle de l'œil, plutôt faible. À la moitié de ses PV son masque tombe, et ce qui l'habite frappe bien plus fort. Il faut choisir quand le faire basculer."],
+["Murène d'étoiles",3,300,"Elle plonge, puis surgit d'une énorme morsure au tour suivant. Glissante, elle esquive parfois un coup."],
+["Roue d'yeux",4,330,"Un ange de l'autre côté : des anneaux couverts d'yeux. Trois rayons, puis un éclat qui affaiblit le héros."]];
+const L=[["forest","Forêt"],["graveyard","Cimetière"],["dungeon","Donjon"],["hell","Enfers"],["abyss","Abysses"]],$=i=>document.getElementById(i),T=[1,2,3,4,5];
+const fig=(id,k,sous,c="")=>`<figure class="${c}"><img src="${SPRITES[id]}" style="height:${E[id][3]*k}px" alt=""><span>${E[id][0]}${sous?`<em>${sous}</em>`:""}</span></figure>`;
+const neuf=(n,k,c="")=>`<figure class="${c}"><i style="height:${n[2]*k}px"></i><span>${n[0]}</span></figure>`;
+$("lieu").insertAdjacentHTML("beforeend",T.map(t=>{const a=Object.keys(D).filter(i=>E[i][1]===t),b=N.filter(n=>n[1]===t);return `<div class="t">Tier ${t}</div><div class="c">${a.map(i=>fig(i,.36,D[i])).join("")||'<span class="vide">aucune</span>'}</div><div class="c n">${b.map(n=>neuf(n,.36)).join("")||'<span class="vide">aucune</span>'}</div>`}).join(""));
+$("idees").innerHTML=N.map(n=>`<div><h3>${n[0]} <b>tier ${n[1]}</b></h3><p>${n[3]}</p></div>`).join("");
+const lig=(r,k)=>r.map((l,i)=>`<tr${i===k?' class="k"':""}>${l.map((c,j)=>j?`<td>${c}</td>`:`<th>${c}</th>`).join("")}</tr>`).join("");
+$("nb").innerHTML=lig([["4 : deux au tier 2, une au 3, une au 4","38 %","75 %","3,6"],["5 : une de plus au tier 3","38 %","38 %","4,5"],["6 : et une troisième au tier 3","38 %","25 %","5,1"],["7 : et une au tier 1","25 %","25 %","6,0"],["8 : et une seconde au tier 1 (retenue)","19 %","25 %","6,8"]],4);
+$("foret").innerHTML=lig([["Garde tout","7, 5, 3, 3, 3","16 %","Rien ne bouge. Le Démon enchaîné et l'Élémentaire de givre restent chez les pins."],["Rend le Démon enchaîné et l'Élémentaire de givre (retenu)","7, 5, 3, 2, 2","24 %","Le Démon n'est plus qu'aux Enfers, le Givre qu'aux Abysses. Aux boucles suivantes, chaque lieu se ressemble moins."]],1);
+$("tous").innerHTML=`<thead><tr><th></th>${L.map(l=>`<th>${l[1]}</th>`).join("")}</tr></thead><tbody>`+T.map(t=>`<tr><th class="t">Tier ${t}</th>${L.map(l=>`<td><div>${Object.keys(E).filter(i=>E[i][1]===t&&E[i][2].includes(l[0])).sort((a,b)=>E[a][2].length-E[b][2].length).map(i=>fig(i,.2,"",E[i][2].length>1?"part":"")).join("")}${l[0]==="abyss"?N.filter(n=>n[1]===t).map(n=>neuf(n,.2,"neuf")).join(""):""}</div></td>`).join("")}</tr>`).join("")+"</tbody>";
+}</script></body></html>
