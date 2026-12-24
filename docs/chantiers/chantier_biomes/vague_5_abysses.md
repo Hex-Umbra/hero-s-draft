@@ -24,7 +24,7 @@
 | Le thème | ✅ « l'autre côté » (M91), en noir et blanc (M101) |
 | Décor | ✅ [l'autre côté](../../../art_src/decors/abyss/arene/abyss_arene_autre_cote_brief.md), dessiné par le code, retenu le 24/12 ([page](../../presentations/2026-12-24_decor_abysses/index.html)) ; à exporter par la vague |
 | L'œil du décor | ✅ 27 poses et leur boucle, « il rôde » (M102, [page](../../presentations/2026-12-24_oeil_abysses/index.html)) ; à exporter par la vague |
-| Créatures nouvelles | huit (M93), neuf sprites avec les deux du Cultiste : ✅ la [Méduse luisante](../../../art_src/sprites/meduse_luisante/tier_1/meduse_luisante_brief.md), et l'[Étoile tombée](../../../art_src/sprites/etoile_tombee/tier_1/etoile_tombee_brief.md), livrées le 24/12 ; les six autres à faire |
+| Créatures nouvelles | huit (M93), neuf sprites avec les deux du Cultiste : ✅ la [Méduse luisante](../../../art_src/sprites/meduse_luisante/tier_1/meduse_luisante_brief.md), et l'[Étoile tombée](../../../art_src/sprites/etoile_tombee/tier_1/etoile_tombee_brief.md), livrées le 24/12, et l'[Œil errant](../../../art_src/sprites/oeil_errant/tier_2/oeil_errant_brief.md), le 25/12 ; les cinq autres à faire |
 | Les trois boss | cadrés (M95 à M100) ; sprites à faire, [liste ci-dessous](#les-trois-boss) |
 
 ## Les questions que la vague tranche

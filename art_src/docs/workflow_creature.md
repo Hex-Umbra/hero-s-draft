@@ -621,6 +621,12 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« dead fallen star », avec la matière, l'appui au sol et « the only light » au cœur, ne ramène ni ciel, ni halo, ni comète.**
 - **Deux créatures du même tier se jugent côte à côte, en largeur aussi :** à 150 pixels, l'étoile, aussi large que haute, écrasait la Méduse, plus haute mais deux fois plus étroite.
 
+**Ce que l'Œil errant a appris** (25/12/2026), un œil porté par des tentacules, une figure repeinte au quatrième tour :
+- **« lowered halfway in a cold hostile squint » ne ferme pas une paupière :** l'œil reste grand ouvert, surpris, sur presque toutes les graines de trois tours. **Le regard se redessine par le code sur la figure retenue** (paupière en V qui coupe l'iris, fente noire, aucun reflet, crocs, cornes), puis se repeint en img2img : il a tenu sur les six images, à 0.45 comme à 0.6, sans que la pose bouge.
+- **À 0.45, l'esquisse garde ses aplats ; à 0.6, elle se fond dans la matière.** On montre les deux : le propriétaire a retenu une 0.45.
+- **La pupille en fente se perd quand le prompt s'allonge :** elle devient un trou de serrure. Elle se redessine de même.
+- **Des tentacules « growing from the sides, coiling outward » décorent ; « crawling forward on them like an octopus walking on the sea floor, body held up high above the ground » les fait porter le corps,** sur les six.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**
