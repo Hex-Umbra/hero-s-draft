@@ -650,6 +650,14 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **« hunched forward, head bowed » n'a pas voûté une figure en prière :** elle reste droite, et va donc à la même taille que l'autre.
 - **Une flaque noire peinte touche le trait noir de l'ourlet :** on garde la matière claire, on l'élargit d'un trait, puis on rebouche les creux.
 
+**Ce que la Murène d'étoiles a appris** (25/12/2026), un long corps sans membre, six tours :
+- **La menace vient de la pose avant le visage.** Dressée et gueule fermée, elle a l'air triste ou d'attendre, sur les six ; « its huge head held low near the ground and thrust forward toward the viewer, the back arched high above and behind the head, ready to pounce » la rend dangereuse d'un coup.
+- **« coiled in one loose loop » fait un pneu fermé, sans queue ; « winding behind the head in big S curves » fait un vrai corps,** avec son bout de queue.
+- **« giant moray eel sea monster » seul donne un serpent au ventre annelé.** « a real moray eel fish, smooth wet scaleless skin, blunt fish head » donne la murène.
+- **La gueule fermée et la tête basse ne sortent pas ensemble :** elle s'entrouvre sur les six. Une bouche « downturned » donne un air triste, pas fâché.
+- **Fermer une gueule béante par le code, puis repeindre, ne marche pas :** la tête tourne au reptile et au masque. Trop de surface à inventer ; mieux vaut un tour neuf.
+- **Un corps sombre ne s'éclaircit pas par une courbe :** l'écart avec le décor ne monte pas et la rouille vire au violet.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**
