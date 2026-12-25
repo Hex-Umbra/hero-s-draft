@@ -14,6 +14,7 @@ import 'data/encounter_rules_data.dart';
 import 'data/gesture_table.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
+import 'ferry_boat.dart';
 import 'stolen_card.dart';
 import 'toll_bell.dart';
 
@@ -66,6 +67,14 @@ class EnemyInstance {
   /// La carte qu'il a volée au héros, qui n'est plus dans aucune pile, jusqu'à ce
   /// qu'il la rende (biomes, vague 5, V11) ; nulle sans vol.
   final StolenCard? stolen;
+
+  /// Sa barque (biomes, vague 5, V18) : où elle en est de la traversée ; au
+  /// départ à jamais sans trait `crossing`.
+  final FerryBoat boat;
+
+  /// La rame dont la rive annoncée tient la place, tirée avec elle : ce qu'il
+  /// jouera si l'obole est payée (biomes, vague 5, V20) ; nulle hors d'elle.
+  final EnemyIntent? oar;
 
   /// L'id de l'allié que vise son intention annoncée, quand elle porte un
   /// effet vers un allié (bestiaire, vague 8, A7) ; nul sinon, ou sans cible.
@@ -469,6 +478,46 @@ class EnemyInstance {
   /// qu'elle montre à côté de son compte ; nul sans trait `toll`.
   int? get cardsToToll => toll?.cardsAt(phaseIndex);
 
+  /// Les tours que dure sa traversée en cours, la rive comprise (biomes, vague
+  /// 5, V18) ; nuls sans trait `crossing`.
+  int? get crossingLength => boat.length ?? data.crossing?.turnsAt(0);
+
+  /// Les tours avant que l'autre rive frappe, si rien ne retient sa barque : 1
+  /// quand elle frappe à la fin de celui-ci ; nuls sans trait `crossing`.
+  int? get turnsToShore => switch (crossingLength) {
+        null => null,
+        final length => length - boat.covered,
+      };
+
+  /// Vrai si l'intention qu'il annonce est celle de l'autre rive.
+  bool get isLanding => oar != null;
+
+  /// Le coup de l'accostage à venir, à ses valeurs effectives : annoncé, il
+  /// garde la part de son tirage ; en chemin, celle de sa phase. Nul sans trait
+  /// `crossing`.
+  EnemyIntent? get effectiveLanding => switch (data.crossing) {
+        null => null,
+        final crossing => effectiveIntentOf(
+            crossing.landing,
+            share: isLanding ? intentShare : null,
+          ),
+      };
+
+  /// Ce que la rive annoncée deviendra si l'obole est payée, à la part de son
+  /// tirage ; nul hors d'elle.
+  EnemyIntent? get effectiveOar => switch (oar) {
+        null => null,
+        final oar => effectiveIntentOf(oar, share: intentShare),
+      };
+
+  /// Lui, l'obole payée (biomes, vague 5, V20) : sa barque est retenue, et la
+  /// rive annoncée laisse sa place à la rame, à la part de l'annonce.
+  EnemyInstance heldBack() => copyWith(
+        currentIntent: oar,
+        clearOar: true,
+        boat: boat.held(),
+      );
+
   /// Les gestes qu'il renverrait s'il tirait à cet instant : les derniers de
   /// [watched], autant que la mémoire de sa phase (biomes, vague 5, V7).
   List<CardGesture> get heldGestures {
@@ -635,23 +684,29 @@ class EnemyInstance {
   /// Lui, [intent] annoncée, le pas à [step] et [targetId] pour cible : le seul
   /// point où une annonce se fige, un tirage comme le passage d'un palier qui
   /// coupe. Elle prend la part de sa phase (biomes, vague 5, V4) et les gestes
-  /// qu'il retient, dont le compte repart à vide (V7) ; rien ne reste de
-  /// l'annonce d'avant.
+  /// qu'il retient, dont le compte repart à vide (V7) ; sa barque, à un cran de
+  /// l'autre rive, l'annonce à la place d'[intent], sa rame, et n'est plus
+  /// retenue (V18, V20). Rien ne reste de l'annonce d'avant.
   EnemyInstance announcing(
     EnemyIntent intent, {
     required int step,
     String? targetId,
-  }) =>
-      copyWith(
-        currentIntent: intent,
-        intentStep: step,
-        intentShare: _phaseShare,
-        reflected: heldGestures,
-        watched: const [],
-        intentTargetId: targetId,
-        clearIntentTarget: targetId == null,
-        isCancelled: false,
-      );
+  }) {
+    final landing = turnsToShore == 1 ? data.crossing?.landing : null;
+    return copyWith(
+      currentIntent: landing ?? intent,
+      oar: landing == null ? null : intent,
+      clearOar: landing == null,
+      boat: boat.released(),
+      intentStep: step,
+      intentShare: _phaseShare,
+      reflected: heldGestures,
+      watched: const [],
+      intentTargetId: targetId,
+      clearIntentTarget: targetId == null,
+      isCancelled: false,
+    );
+  }
 
   EnemyInstance({
     String? id,
@@ -663,6 +718,8 @@ class EnemyInstance {
     this.reflected = const [],
     this.watched = const [],
     this.stolen,
+    this.boat = const FerryBoat(),
+    this.oar,
     this.intentTargetId,
     this.preyPv = 0,
     this.buriedCards = 0,
@@ -707,6 +764,8 @@ class EnemyInstance {
     List<CardGesture>? reflected,
     List<CardGesture>? watched,
     StolenCard? stolen,
+    FerryBoat? boat,
+    EnemyIntent? oar,
     String? intentTargetId,
     int? preyPv,
     int? buriedCards,
@@ -740,6 +799,7 @@ class EnemyInstance {
     bool clearIntent = false,
     bool clearIntentTarget = false,
     bool clearStolen = false,
+    bool clearOar = false,
     bool clearPackRole = false,
   }) {
     return EnemyInstance(
@@ -748,11 +808,13 @@ class EnemyInstance {
       stats: stats ?? this.stats,
       currentIntent: clearIntent ? null : (currentIntent ?? this.currentIntent),
       intentStep: intentStep ?? this.intentStep,
-      // Une intention effacée emporte sa part, ses gestes et sa cible.
+      // Une intention effacée emporte sa part, ses gestes, sa rame et sa cible.
       intentShare: clearIntent ? null : (intentShare ?? this.intentShare),
       reflected: clearIntent ? const [] : (reflected ?? this.reflected),
       watched: watched ?? this.watched,
       stolen: clearStolen ? null : (stolen ?? this.stolen),
+      boat: boat ?? this.boat,
+      oar: clearIntent || clearOar ? null : (oar ?? this.oar),
       intentTargetId: clearIntent || clearIntentTarget
           ? null
           : (intentTargetId ?? this.intentTargetId),

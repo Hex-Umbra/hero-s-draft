@@ -734,7 +734,8 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'pieces[].when': _names(PieceMoment.values),
       // Les listes d'intentions valent sous la racine, sous chaque phase
       // (`phases[].intents[]`, A31) et dans son ouverture (bestiaire, vague 10,
-      // A17) : une même table, trois chemins.
+      // A17) : une même table, trois chemins. La rive d'une traversée (biomes,
+      // vague 5, V18) n'en prend que les effets, plus bas.
       for (final list in const [
         'intents[]',
         'phases[].intents[]',
@@ -786,6 +787,17 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       ],
       'traits[].effects[].statusId': [
         ...{for (final row in RiposteTrait.castable) ...?row.statusIds},
+      ],
+      // La rive d'une traversée ouvre par un coup vers le héros, et le suit de ce
+      // qui suit un coup (biomes, vague 5, V18).
+      'traits[].landing.effects[].type': [
+        ...{for (final row in CrossingTrait.castable) row.type},
+      ],
+      'traits[].landing.effects[].target': [
+        ...{for (final row in CrossingTrait.castable) row.target.name},
+      ],
+      'traits[].landing.effects[].statusId': [
+        ...{for (final row in CrossingTrait.castable) ...?row.statusIds},
       ],
       // Ce qu'un Contrat donne au héros, puis au porteur (biomes, vague 4, F15).
       'traits[].list[].hero.type': _names(ContractGainKind.ofHero),

@@ -2712,6 +2712,18 @@ abstract class AppLocalizations {
   /// **'Each card and each signature that wounds has a {chance}% chance of being seduced. In {refusal}% of cases, the hero then refuses to attack: nothing is paid, the card goes to the discard pile, the signature on cooldown. Otherwise they strike themselves for {share}% of its damage, and it does nothing else. The chance grows at each of its HP thresholds and vanishes when it dies.'**
   String traitSeductionHint(int chance, int refusal, int share);
 
+  /// No description provided for @traitCrossingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossing'**
+  String get traitCrossingTitle;
+
+  /// No description provided for @traitCrossingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each of its actions moves its boat one notch forward. {turns, plural, =1{At the end of this turn} other{In {turns} turns}}, if nothing holds it, the crossing ends: \"{landing}\", a hit of {blow}, replaces its action, then another crossing begins. Ending your turn with at least {fare} Mana holds the boat: that Mana is taken before any other end-of-turn effect, and it does not move.'**
+  String traitCrossingHint(int turns, String landing, String blow, int fare);
+
   /// No description provided for @traitContractsTitle.
   ///
   /// In en, this message translates to:

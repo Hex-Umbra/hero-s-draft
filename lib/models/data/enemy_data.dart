@@ -233,9 +233,10 @@ class EnemyData implements AudioSource {
       [for (final id in parts?.members ?? const <String>[]) ?entrants[id]];
 
   /// Les intentions de toutes ses listes, la racine puis chaque phase, son
-  /// ouverture d'abord (A10) : ce que lisent l'invocation, le prix et les
-  /// parcours des lecteurs.
-  Iterable<EnemyIntent> get allIntents => _everyIntent(intents, phases);
+  /// ouverture d'abord (A10), et enfin la rive de sa traversée (biomes, vague 5,
+  /// V18) : ce que lisent l'invocation, le prix et les parcours des lecteurs.
+  Iterable<EnemyIntent> get allIntents =>
+      [..._everyIntent(intents, phases), ?crossing?.landing];
 
   /// Vrai s'il porte une loi (biomes, vague 4, F10) : une de ses intentions
   /// interdit un type de cartes.
@@ -324,6 +325,9 @@ class EnemyData implements AudioSource {
   SeductionTrait? get seduction =>
       traits.whereType<SeductionTrait>().firstOrNull;
 
+  /// Sa traversée ; nulle sans trait `crossing`.
+  CrossingTrait? get crossing => traits.whereType<CrossingTrait>().firstOrNull;
+
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
   /// aucun.
@@ -395,9 +399,10 @@ class EnemyData implements AudioSource {
   /// pluriels, ou un pluriel vide.
   /// Refuse enfin un `share` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
   /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
-  /// `_checkContracts`), un miroir ou un vol incomplet (`_checkMirror`,
-  /// `_checkTheft`), des `pieces` fautives (`_readPieces`), un `toll` dont
-  /// `every`, une riposte ou une Séduction dont `perPhase`, ou un coup dont `perFault`, écrit en
+  /// `_checkContracts`), un miroir, un vol ou une traversée incomplets
+  /// (`_checkMirror`, `_checkTheft`, `_checkCrossing`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// `every`, une traversée dont `turns`, une riposte ou une Séduction dont
+  /// `perPhase`, ou un coup dont `perFault`, écrit en
   /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
   /// fautif. Un `summonedOnly` peut ne pas écrire `intents` : le
   /// registre juge s'il est la pièce d'un `collapse` (biomes, vague 2, C2). Un
@@ -481,16 +486,16 @@ class EnemyData implements AudioSource {
     final (:phases, :hatching) =
         _readPhases(id, json, intents, isBoss: boss != null);
     _checkWindUps(id, intents, phases);
-    final allIntents = _everyIntent(intents, phases);
+    final listed = _everyIntent(intents, phases);
     if (hatching == null &&
-        allIntents.any((intent) => intent.lead.isCountdown)) {
+        listed.any((intent) => intent.lead.isCountdown)) {
       throw FormatException(
         '`$id` : un `countdown` exige une phase `afterTurns`, dont il montre '
         'les tours restants',
       );
     }
     final summons = {
-      for (final intent in allIntents)
+      for (final intent in listed)
         for (final effect in intent.effects)
           if (effect.effect.type == 'summon') (effect.enemyId, effect.max),
     };
@@ -518,6 +523,9 @@ class EnemyData implements AudioSource {
         throw FormatException('`$id`, trait $i : ${e.message}');
       }
     }
+    final crossing = traits.whereType<CrossingTrait>().firstOrNull;
+    if (crossing != null) _checkCrossing(id, intents, phases);
+    final allIntents = [...listed, ?crossing?.landing];
     _checkPit(id, allIntents, traits);
     _checkSack(id, allIntents, traits);
     _checkFaults(id, allIntents, traits);
@@ -533,6 +541,7 @@ class EnemyData implements AudioSource {
         ('memory', mirror.memory.length),
       for (final seduction in traits.whereType<SeductionTrait>())
         ('perPhase', seduction.perPhase.length),
+      if (crossing != null) ('turns', crossing.turns.length),
       for (final intent in allIntents)
         for (final effect in intent.effects)
           if (effect.perFault case final price? when price.isPerPhase)
@@ -840,6 +849,26 @@ class EnemyData implements AudioSource {
     throw FormatException(
       '`$id` : le trait `theft`, un `steal_card` et un `betray` vont ensemble '
       '— il manque ${missing.join(' et ')}',
+    );
+  }
+
+  /// Refuse une traversée (biomes, vague 5, V18) à qui a plus, ou moins, que sa
+  /// rame : une seule intention dans chaque phase, et aucune ouverture, dont le
+  /// passage pourrait couper la rive annoncée.
+  static void _checkCrossing(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyPhaseData> phases,
+  ) {
+    if (intents.length == 1 &&
+        phases.every(
+          (phase) => phase.intents.length == 1 && phase.opening.isEmpty,
+        )) {
+      return;
+    }
+    throw FormatException(
+      '`$id` : le porteur de `crossing` a dans chaque phase une seule intention, '
+      'sa rame, et aucune `opening`',
     );
   }
 

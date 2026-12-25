@@ -2000,6 +2000,20 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get traitCrossingTitle => 'Traversée';
+
+  @override
+  String traitCrossingHint(int turns, String landing, String blow, int fare) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'Dans $turns tours',
+      one: 'À la fin de ce tour',
+    );
+    return 'À chaque action, sa barque avance d\'un cran. $_temp0, si rien ne la retient, elle touche au but : « $landing », un coup de $blow, remplace son action, puis une autre traversée commence. Finir votre tour avec au moins $fare Mana la retient : ce Mana est pris avant tout autre effet de fin de tour, et elle n\'avance pas.';
+  }
+
+  @override
   String get traitContractsTitle => 'Contrats';
 
   @override

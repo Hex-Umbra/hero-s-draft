@@ -345,6 +345,19 @@ class StatusReadout {
                   selfShare,
                 ),
               ),
+            CrossingTrait(:final fare) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '🛶',
+                restValue: '${enemy.turnsToShore!}',
+                tone: ReadoutTone.trait,
+                title: l10n.traitCrossingTitle,
+                hint: l10n.traitCrossingHint(
+                  enemy.turnsToShore!,
+                  IntentTexts.bareName(l10n, enemy.effectiveLanding!),
+                  IntentTexts.compactValue(enemy.effectiveLanding!.lead, l10n),
+                  fare,
+                ),
+              ),
             TheftTrait(:final gestures) => StatusReadout(
                 key: 'trait:${trait.kind.name}',
                 emoji: '✋',

@@ -13,6 +13,7 @@ import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/fallen_enemy.dart';
+import '../../../models/ferry_boat.dart';
 import '../../../models/grave_pit.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/encounter_rules_data.dart';
@@ -716,6 +717,7 @@ class CombatController extends Notifier<CombatState> {
       phaseIndex: 0,
       intentStep: 0,
       turnsPlayed: 0,
+      boat: const FerryBoat(),
     );
   }
 
@@ -1076,6 +1078,10 @@ class CombatController extends Notifier<CombatState> {
   void startPlayerTurn() {
     _turnPhaseManager.startPlayerTurn();
   }
+
+  /// La fin du tour du joueur : l'obole, le passif et les reliques, la défausse
+  /// (biomes, vague 5, V20).
+  void endPlayerTurn() => _turnPhaseManager.endPlayerTurn();
 
   /// Les marques dues du héros le frappent, une par appel, dans la phase
   /// ennemie, après le Feu et le Poison des ennemis ; faux quand il n'y en a

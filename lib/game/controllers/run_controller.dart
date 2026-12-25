@@ -778,8 +778,9 @@ class RunController extends Notifier<RunState> {
   }
 
   /// Fin du tour du joueur : le passif, puis les reliques de fin de tour, dans
-  /// l'ordre que suivait `game_screen.dart` (spec P-49, §5.4). La défausse et
-  /// le tour ennemi restent à l'écran : ils ne relèvent pas de ce controller.
+  /// l'ordre que suivait `game_screen.dart` (spec P-49, §5.4). Un pas de
+  /// `TurnPhaseManager.endPlayerTurn`, entre l'obole et la défausse, qui ne
+  /// relèvent pas de ce controller.
   void endTurn() {
     TraitSystem.dispatch(this, const PassiveEvent(RelicTrigger.endOfTurn));
     applyRelics(RelicTrigger.endOfTurn);

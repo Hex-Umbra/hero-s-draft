@@ -12,6 +12,7 @@ import '../../game/controllers/run_location_providers.dart';
 import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/reward_controller.dart';
+import '../../game/systems/crossing_rules.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
 import '../../game/systems/pit_rules.dart';
@@ -615,8 +616,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       _showRemainingManaWarning = false;
     });
     _disarmSignature();
-    ref.read(runProvider.notifier).endTurn();
-    ref.read(deckProvider.notifier).discardHand();
+    ref.read(combatProvider.notifier).endPlayerTurn();
     _game.executeTurn();
   }
 
@@ -717,6 +717,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             runState,
             enemyTurn: combatState.turnPhase == TurnPhase.enemy ||
                 _game.currentPhase == TurnPhase.enemy,
+            fare: CrossingRules.fareDue(combatState, runState.heroStats),
           );
 
     // Le glas peut tuer pendant que la carte vole encore : la mort ne se

@@ -660,7 +660,17 @@ void main() {
       'mirror',
       'theft',
       'seduction',
+      'crossing',
     ]);
+    // La rive d une traversee : un coup vers le heros, et ce qui le suit.
+    for (final key in const ['type', 'target', 'statusId']) {
+      final admitted = enumKeys['traits[].landing.effects[].$key']!;
+      expect(admitted, isNotEmpty, reason: key);
+      expect(enumKeys['intents[].effects[].$key'], containsAll(admitted),
+          reason: key);
+    }
+    expect(enumKeys['traits[].landing.effects[].type'],
+        isNot(anyElement(isIn(const ['summon', 'heal', 'wind_up']))));
     expect(enumKeys['traits[].list[].hero.type'], ['might', 'mana', 'heal']);
     expect(enumKeys['traits[].list[].bearer.type'], ['might', 'hits', 'heal']);
     expect(enumKeys['traits[].effects[].type'], ['apply_status', 'damage']);

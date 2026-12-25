@@ -1867,6 +1867,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get traitCrossingTitle => 'Crossing';
+
+  @override
+  String traitCrossingHint(int turns, String landing, String blow, int fare) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'In $turns turns',
+      one: 'At the end of this turn',
+    );
+    return 'Each of its actions moves its boat one notch forward. $_temp0, if nothing holds it, the crossing ends: \"$landing\", a hit of $blow, replaces its action, then another crossing begins. Ending your turn with at least $fare Mana holds the boat: that Mana is taken before any other end-of-turn effect, and it does not move.';
+  }
+
+  @override
   String get traitContractsTitle => 'Contracts';
 
   @override

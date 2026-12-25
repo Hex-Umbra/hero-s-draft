@@ -14,6 +14,7 @@ import 'status_effect_processor.dart';
 import '../../systems/charge_rules.dart';
 import '../../systems/collapse_rules.dart';
 import '../../systems/contract_rules.dart';
+import '../../systems/crossing_rules.dart';
 import '../../systems/fault_rules.dart';
 import '../../systems/mark_rules.dart';
 import '../../systems/pack_rules.dart';
@@ -79,6 +80,25 @@ class TurnPhaseManager {
     controller.markCard();
     controller.unearthCard();
     controller.offerContracts();
+  }
+
+  /// Finit le tour du joueur, le seul chemin qui le fasse (biomes, vague 5, V20,
+  /// M106) : l'obole d'abord, sur le mana que l'écran montre ; puis le passif et
+  /// les reliques de fin de tour ; enfin la défausse de la main. La phase
+  /// ennemie reste à la scène ([startEnemyTurn]). Sans effet hors du tour du
+  /// joueur ou sur un combat fini.
+  void endPlayerTurn() {
+    if (controller.isCombatOver || _isEnemyPhaseOpen) return;
+    final run = ref.read(runProvider.notifier);
+    final combat = controller.currentState;
+    final hero = run.currentState.heroStats;
+    final fare = CrossingRules.fareDue(combat, hero);
+    if (fare > 0) {
+      controller.updateState(CrossingRules.paid(combat, hero));
+      run.consumeResource(mana: fare);
+    }
+    run.endTurn();
+    ref.read(deckProvider.notifier).discardHand();
   }
 
   /// Une fermeture de phase chez tous les porteurs, héros et ennemis (spec
@@ -356,7 +376,8 @@ class TurnPhaseManager {
   /// ([FaultRules.judged]) sur l'intention écrite : un élan montre le prix du
   /// coup qui le suit et ne le pèse pas. Rien si elle vient de tuer le héros.
   /// Puis il signe le Contrat qu'il tendait et que le héros a laissé (vague 4,
-  /// F19) ; un coup annulé ne l'en empêche pas, le gel éteint l'offre. Sa
+  /// F19) ; un coup annulé ne l'en empêche pas, le gel éteint l'offre. Sa barque
+  /// avance de même, ni gelé ni annulé ([CrossingRules.rowed] ; vague 5, V19). Sa
   /// Trahison jouée, gelée ou annulée, il rend la carte volée (vague 5, V13).
   void resolveEnemyIntent(String enemyId) {
     final betrays = controller.currentState.enemies
@@ -407,8 +428,10 @@ class TurnPhaseManager {
         .where((e) => e.id == enemyId)
         .firstOrNull;
     if (struck == null) return;
-    final settled = ContractRules.signedByBearer(
-      FaultRules.judged(struck, enemy.currentIntent!),
+    final settled = CrossingRules.rowed(
+      ContractRules.signedByBearer(
+        FaultRules.judged(struck, enemy.currentIntent!),
+      ),
     );
     if (!identical(settled, struck)) controller.updateEnemy(settled);
   }

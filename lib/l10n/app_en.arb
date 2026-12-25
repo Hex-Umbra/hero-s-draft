@@ -1638,6 +1638,16 @@
       "share": { "type": "int" }
     }
   },
+  "traitCrossingTitle": "Crossing",
+  "traitCrossingHint": "Each of its actions moves its boat one notch forward. {turns, plural, =1{At the end of this turn} other{In {turns} turns}}, if nothing holds it, the crossing ends: \"{landing}\", a hit of {blow}, replaces its action, then another crossing begins. Ending your turn with at least {fare} Mana holds the boat: that Mana is taken before any other end-of-turn effect, and it does not move.",
+  "@traitCrossingHint": {
+    "placeholders": {
+      "turns": { "type": "int" },
+      "landing": { "type": "String" },
+      "blow": { "type": "String" },
+      "fare": { "type": "int" }
+    }
+  },
   "traitContractsTitle": "Contracts",
   "traitContractsHint": "It offers Contracts. Each one you sign costs you {debt} HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.",
   "@traitContractsHint": {
