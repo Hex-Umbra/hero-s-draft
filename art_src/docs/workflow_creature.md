@@ -641,6 +641,15 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Un signe gravé se dore sans repeinte :** on remplace les bruns du creux par deux ors, en gardant ses traits noirs et clairs. Pour effacer un vieux signe, une teinte de pierre prise à gauche et à droite sur chaque ligne ne laisse pas de rectangle visible, à l'inverse d'un aplat.
 - **« one foot lifted in mid-step » ne sort sur aucune graine :** la dalle penchée porte seule le mouvement.
 
+**Ce que le Cultiste a appris** (25/12/2026), la deuxième créature à deux sprites, masquée puis révélée :
+- **La même graine, la phrase de pose et celle du visage changées, garde l'homme** : même robe, même capuche, même couleur, même hauteur, sur les quatre images. La forme la plus difficile d'abord, comme pour la Gargouille.
+- **Un masque à un seul œil : « smooth egg-shaped porcelain mask, completely blank except for one single large black eye symbol painted in its center ».** « an eye symbol engraved in the middle, no eye holes » donne deux yeux percés.
+- **Un masque tombé au sol sort en crâne, sur les six :** il se redessine par le code. Brisé par le milieu, il se lit comme une coquille d'œuf ; **un grand morceau qui garde le signe entier, et un éclat**, se lit tout de suite.
+- **Un objet présent sur les deux sprites se dessine avec la même forme** (ici l'œil fendu) : c'est lui qui relie les deux.
+- **La bascule se dit par la silhouette,** fermée puis ouverte : un trou noir sous une capuche se voit peu de loin.
+- **« hunched forward, head bowed » n'a pas voûté une figure en prière :** elle reste droite, et va donc à la même taille que l'autre.
+- **Une flaque noire peinte touche le trait noir de l'ourlet :** on garde la matière claire, on l'élargit d'un trait, puis on rebouche les creux.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**
