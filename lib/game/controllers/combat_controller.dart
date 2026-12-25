@@ -1171,8 +1171,8 @@ class CombatController extends Notifier<CombatState> {
   /// condition tient sur [board] (le plateau courant par défaut), sinon la
   /// dernière. Sans intention, il n'en a pas, et ne fait rien (A10). L'annonce
   /// écrit aussi la cible d'une intention qui vise un allié, lue sur [board],
-  /// seuil compris, nulle sinon (vague 8, A7), et efface l'annulation du coup
-  /// d'avant (vague 10, A28).
+  /// seuil compris, nulle sinon (vague 8, A7), et le reste de ce qu'une annonce
+  /// fige ([EnemyInstance.announcing]).
   EnemyInstance rollIntent(
     EnemyInstance enemy, {
     Iterable<EnemyInstance>? board,
@@ -1196,13 +1196,7 @@ class CombatController extends Notifier<CombatState> {
               ),
           };
     final target = SupportRules.targetOf(enemy, intent, onBoard);
-    return enemy.copyWith(
-      currentIntent: intent,
-      intentStep: step,
-      intentTargetId: target,
-      clearIntentTarget: target == null,
-      isCancelled: false,
-    );
+    return enemy.announcing(intent, step: step, targetId: target);
   }
 
   /// L'intention que le cycle de [enemy], ses [opening] pas d'ouverture passés,

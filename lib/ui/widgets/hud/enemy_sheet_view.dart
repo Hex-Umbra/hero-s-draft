@@ -369,8 +369,13 @@ class EnemySheetView {
   ) {
     final riposte = EnemyTraitRules.riposteOf(enemy);
     if (riposte == null) return null;
-    int doseAt(int phase) =>
-        enemy.effectiveEffect(riposte.effectsAt(phase).single).effect.value;
+    int doseAt(int phase) => enemy
+        .effectiveEffect(
+          riposte.effectsAt(phase).single,
+          share: enemy.data.shareAt(phase),
+        )
+        .effect
+        .value;
     final dose = doseAt(next);
     if (dose == doseAt(enemy.phaseIndex)) return null;
     return l10n.sheetPhaseRiposte(

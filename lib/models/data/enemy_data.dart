@@ -88,6 +88,10 @@ class EnemyData implements AudioSource {
   /// intention ne fait rien.
   final List<EnemyIntent> intents;
 
+  /// La part de ses valeurs qu'il joue dans sa première phase, en % (biomes,
+  /// vague 5, V3) : 100 sans la clé `share`. Chaque phase écrit la sienne.
+  final int share;
+
   /// Ses phases après la première, dans l'ordre de leurs seuils décroissants
   /// (bestiaire, vague 6, A1) : la phase 0 est la racine [intents], la phase
   /// `i` est `phases[i - 1]`. Vide pour l'ennemi d'aujourd'hui. Deux phases
@@ -150,6 +154,7 @@ class EnemyData implements AudioSource {
     this.feminineFr = false,
     this.place = 1.0,
     this.intents = const [],
+    this.share = 100,
     this.phases = const [],
     this.hatching,
     this.collapse,
@@ -189,6 +194,7 @@ class EnemyData implements AudioSource {
         feminineFr = source.feminineFr,
         place = source.place,
         intents = source.intents,
+        share = source.share,
         phases = source.phases,
         hatching = source.hatching,
         collapse = source.collapse,
@@ -252,6 +258,10 @@ class EnemyData implements AudioSource {
   /// 10, A17) ; la racine n'en a pas.
   List<EnemyIntent> openingAt(int phase) =>
       phase == 0 ? const [] : phases[phase - 1].opening;
+
+  /// La part de ses valeurs qu'il joue dans la phase [phase], en % (biomes,
+  /// vague 5, V3).
+  int shareAt(int phase) => phase == 0 ? share : phases[phase - 1].share;
 
   /// Le sprite et l'ombre de la phase [phase] : ceux de la plus proche phase,
   /// elle comprise, qui en écrit, la racine au bout (A12).
@@ -373,7 +383,7 @@ class EnemyData implements AudioSource {
   /// nomment pas le même invoqué et le même `max`, toutes listes comprises
   /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
   /// pluriels, ou un pluriel vide.
-  /// Refuse enfin un `facing` inconnu, une fosse, un sac, un prix des fautes ou
+  /// Refuse enfin un `share` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
   /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
   /// `_checkContracts`), des `pieces` fautives (`_readPieces`), un `toll` dont
   /// `every`, une riposte dont `perPhase`, ou un coup dont `perFault`, écrit en
@@ -534,7 +544,9 @@ class EnemyData implements AudioSource {
       );
     }
     final SpriteFacing facing;
+    final int share;
     try {
+      share = EnemyPhaseData.readShare(json);
       facing = SpriteFacing.read(json);
     } on FormatException catch (e) {
       throw FormatException('`$id` : ${e.message}');
@@ -599,6 +611,7 @@ class EnemyData implements AudioSource {
       feminineFr: json['feminine_fr'] as bool? ?? false,
       place: rawPlace.toDouble(),
       intents: intents,
+      share: share,
       phases: phases,
       hatching: hatching,
       collapse: collapse,
@@ -613,6 +626,7 @@ class EnemyData implements AudioSource {
     'intents',
     'maxHp',
     'baseDamage',
+    'share',
     'phases',
     'traits',
     'collapse',

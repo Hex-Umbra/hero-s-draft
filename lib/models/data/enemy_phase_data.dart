@@ -53,6 +53,10 @@ class EnemyPhaseData {
   /// seule liste (A9).
   final List<EnemyIntent> intents;
 
+  /// La part de ses valeurs qu'il y joue, en % (biomes, vague 5, V3) : 100 sans
+  /// la clé, quelle que soit celle de la phase d'avant.
+  final int share;
+
   /// Les ennemis que son passage fait entrer, dans l'ordre, chacun à ses
   /// valeurs propres (bestiaire, vague 10, A18) ; vide sans la clé `onEnter`.
   final List<EnemyValues> onEnter;
@@ -87,6 +91,7 @@ class EnemyPhaseData {
     this.cutsIntent = false,
     this.opening = const [],
     required this.intents,
+    this.share = 100,
     this.onEnter = const [],
     this.icon,
     this.nameFr,
@@ -122,6 +127,7 @@ class EnemyPhaseData {
   static const List<String> _admittedKeys = [
     'below',
     'when',
+    'share',
     'keepStep',
     'cutsIntent',
     ..._voiceKeys,
@@ -134,7 +140,7 @@ class EnemyPhaseData {
   ];
 
   /// Refuse toute autre clé que [_admittedKeys], un `below` qui n'est pas un
-  /// entier de 1 à 99, un `when` inconnu, un `keepStep` qui n'est pas un
+  /// entier de 1 à 99, un `when` inconnu, un `share` fautif ([readShare]), un `keepStep` qui n'est pas un
   /// booléen, ou à côté d'une `opening`, un `cutsIntent` qui n'est pas un
   /// booléen, sans `opening`, ou devant une première intention qui porte
   /// `needs`, `intents` absente, vide ou aux intentions refusées (nommées par
@@ -167,6 +173,7 @@ class EnemyPhaseData {
         '${PhaseCondition.values.map((c) => '`${c.key}`').join(', ')}',
       );
     }
+    final share = readShare(json);
     final keepStep = json['keepStep'] ?? false;
     if (keepStep is! bool) {
       throw FormatException('`keepStep` est un booléen — reçu `$keepStep`');
@@ -255,6 +262,7 @@ class EnemyPhaseData {
       cutsIntent: cutsIntent,
       opening: opening,
       intents: intents,
+      share: share,
       onEnter: onEnter,
       icon: icon as String?,
       nameFr: nameFr,
@@ -267,6 +275,20 @@ class EnemyPhaseData {
       shadowPath: shadowPath as String?,
       facing: SpriteFacing.read(json),
     );
+  }
+
+  /// La part de [json], à la racine d'un ennemi ou sur une phase (biomes, vague
+  /// 5, V3) : un pourcentage entier, 100 sans la clé `share`.
+  static int readShare(Map<String, dynamic> json) {
+    if (!json.containsKey('share')) return 100;
+    final share = json['share'];
+    if (share is! int || share < 1) {
+      throw FormatException(
+        '`share` est la part de ses valeurs, en %, un entier au moins 1 — '
+        'reçu `$share`',
+      );
+    }
+    return share;
   }
 
   /// L'ouverture de [json] : aucune sans la clé `opening` ; sinon une liste non
@@ -323,6 +345,7 @@ class EnemyPhaseData {
   Map<String, dynamic> toJson() => {
         'below': below,
         'when': ?when?.key,
+        if (share != 100) 'share': share,
         if (keepStep) 'keepStep': true,
         if (cutsIntent) 'cutsIntent': true,
         'icon': ?icon,

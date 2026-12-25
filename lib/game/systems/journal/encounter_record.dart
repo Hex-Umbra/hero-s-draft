@@ -117,7 +117,7 @@ class EncounterRecord {
                 ? enemy.data.tier + enemy.promotion.tiers
                 : null,
             hp: enemy.stats.maxPv,
-            damage: enemy.stats.might,
+            damage: enemy.strikeMight,
             coefficient: enemy.coefficient,
             softSteps: enemy.softSteps,
             isChampion: enemy.isChampion,

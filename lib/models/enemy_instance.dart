@@ -48,6 +48,11 @@ class EnemyInstance {
   final EnemyIntent? currentIntent;
   final int intentStep;
 
+  /// La part que son intention annoncée a prise à son tirage, en % (biomes,
+  /// vague 5, V4) : un palier franchi depuis ne la change pas. Nulle sans
+  /// tirage ; celle de sa phase vaut alors.
+  final int? intentShare;
+
   /// L'id de l'allié que vise son intention annoncée, quand elle porte un
   /// effet vers un allié (bestiaire, vague 8, A7) ; nul sinon, ou sans cible.
   /// Le soin et le renfort se résolvent sur lui (A11). Jamais sauvegardé : un
@@ -235,8 +240,27 @@ class EnemyInstance {
   /// donc chaque valeur telle qu'écrite.
   final EffectFamilyTable families;
 
+  /// La part de ses valeurs dans sa phase, en % (biomes, vague 5, V3).
+  int get _phaseShare => data.shareAt(phaseIndex);
+
+  /// Sa Puissance de frappe dans sa phase : ce que [stats] porte, à la part de
+  /// cette phase.
+  int get strikeMight => _strikeMightAt(_phaseShare);
+
+  /// Sa Puissance de frappe à [share] %, d'un seul arrondi depuis `baseDamage`
+  /// (V3), jamais depuis celle de [stats], déjà arrondie.
+  int _strikeMightAt(int share) => share == 100
+      ? stats.might
+      : shareOfBlow(
+          mightOf(data.baseDamage, attackCoefficient * (share / 100)),
+          attackShare,
+        );
+
+  /// La Puissance gagnée en combat, meute comprise.
+  int get _mightGained => stats.effectiveMight - stats.might + auraMight;
+
   /// Sa Puissance effective, meute comprise : ce que la fiche écrit.
-  int get effectiveMight => stats.effectiveMight + auraMight;
+  int get effectiveMight => strikeMight + _mightGained;
 
   /// L'id de la charge qui lui ôte sa prochaine action : sa piste `skipAction`
   /// rompue et en attente ; `null` sans elle. Sans catalogue, la piste porte
@@ -316,21 +340,25 @@ class EnemyInstance {
   /// [faults], celles d'avant le passage comprises (vague 4, F12). Un coup qui
   /// porte `perContract` frappe une fois de plus par coup qu'ont donné les
   /// Contrats que l'ennemi a signés, chacun au dégât du coup écrit, plancher
-  /// compris (vague 4, F20).
-  EnemyEffect effectiveEffect(EnemyEffect effect) {
+  /// compris (vague 4, F20). [share] % de ce que donnent les familles `hp` et
+  /// `attack`, le plancher compris (vague 5, V3) : la part de sa phase par
+  /// défaut.
+  EnemyEffect effectiveEffect(EnemyEffect effect, {int? share}) {
+    final part = share ?? _phaseShare;
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
-    final scaled = _byFamily(effect.atPhase(phaseIndex));
+    final scaled = _byFamily(effect.atPhase(phaseIndex), part);
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
-    final int inBattleBonus = effectiveMight - stats.might;
     final int perHit = scaled.effect.value +
-        inBattleBonus +
+        _mightGained +
         buriedCards * (scaled.perBuried ?? 0) +
         faults * (scaled.perFault?.at(phaseIndex) ?? 0) +
         scaled.coinBonus(loot);
     final hits = scaled.effect.hits;
     final blow = scaled.withValue(
-      effect.isMark || hits > 1 ? perHit : max(effectiveMight, perHit),
+      effect.isMark || hits > 1
+          ? perHit
+          : max(_strikeMightAt(part) + _mightGained, perHit),
     );
     if (!effect.perContract) return blow;
     return blow.withHits(
@@ -347,8 +375,9 @@ class EnemyInstance {
   /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
   /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`. Ce qui frappe,
   /// coup ou marque, se réduit ensuite à [attackShare] (biomes, vague 2, C22).
-  /// Un effet [EnemyEffect.fixed] n'en suit aucune (vague 3, M59, M67).
-  EnemyEffect _byFamily(EnemyEffect effect) {
+  /// Un effet [EnemyEffect.fixed] n'en suit aucune (vague 3, M59, M67). Les
+  /// familles PV et attaque prennent [share] % avant leur arrondi (vague 5, V3).
+  EnemyEffect _byFamily(EnemyEffect effect, int share) {
     if (effect.fixed) return effect;
     final table = families;
     final type = effect.effect.type;
@@ -359,7 +388,11 @@ class EnemyInstance {
     return effect.withScaledFields((field, value) {
       final scaled = own != null && type == 'damage' && field == 'value'
           ? own
-          : _scaled(table.familyOf(type, statusId, field, target: target), value);
+          : _scaled(
+              table.familyOf(type, statusId, field, target: target),
+              value,
+              share: share,
+            );
       return strikes && const ['value', 'perBuried', 'perFault'].contains(field)
           ? shareOfBlow(scaled, attackShare)
           : scaled;
@@ -372,13 +405,17 @@ class EnemyInstance {
   static int shareOfBlow(int value, int share) =>
       value <= 0 ? value : max(1, (value * share / 100).round());
 
-  /// [value] à l'échelle de la famille [family] ; telle qu'écrite sans famille.
-  int _scaled(EffectFamily? family, int value) => switch (family) {
+  /// [value] à l'échelle de la famille [family], à [share] % pour les PV et
+  /// l'attaque ; telle qu'écrite sans famille.
+  int _scaled(EffectFamily? family, int value, {int share = 100}) =>
+      switch (family) {
         EffectFamily.hp => max(
             1,
-            (value * pow(coefficient, hpExponent) * promotion.hp).round(),
+            (value * pow(coefficient, hpExponent) * promotion.hp * (share / 100))
+                .round(),
           ),
-        EffectFamily.attack => max(1, (value * attackCoefficient).round()),
+        EffectFamily.attack =>
+          max(1, (value * (attackCoefficient * (share / 100))).round()),
         EffectFamily.damped =>
           max(1, (value * pow(coefficient, families.dampingExponent)).round()),
         EffectFamily.soft => value + softSteps,
@@ -419,12 +456,14 @@ class EnemyInstance {
   /// L'intention courante à ses valeurs effectives. L'annonce a déjà avancé
   /// le pas, et un passage de phase le remet à 0 sur la liste neuve : en
   /// cycle, l'intention du pas est celle qui viendra, celle que montre un élan
-  /// (bestiaire, vague 9, A5, A7).
+  /// (bestiaire, vague 9, A5, A7). Elle garde la part de son tirage,
+  /// [intentShare] (biomes, vague 5, V4).
   EnemyIntent? get effectiveIntent {
     final intent = currentIntent;
     if (intent == null) return null;
     return effectiveIntentOf(
       intent,
+      share: intentShare,
       next: [...data.openingAt(phaseIndex), ...currentIntents]
           .elementAtOrNull(intentStep),
     );
@@ -435,14 +474,20 @@ class EnemyInstance {
   /// gardés. Un élan prend la valeur effective et les coups du premier effet de
   /// [next], l'intention qui le suit dans sa liste (vague 9, A5) : recalculé à
   /// chaque lecture, jamais figé. Le chargement garantit à tout élan un
-  /// coup derrière lui ; sans [next], il reste tel quel.
-  EnemyIntent effectiveIntentOf(EnemyIntent intent, {EnemyIntent? next}) =>
+  /// coup derrière lui ; sans [next], il reste tel quel. [share] est la part
+  /// des effets, celle de la phase par défaut ; le coup que montre un élan,
+  /// encore à tirer, prend toujours celle de la phase (biomes, vague 5, V4).
+  EnemyIntent effectiveIntentOf(
+    EnemyIntent intent, {
+    EnemyIntent? next,
+    int? share,
+  }) =>
       EnemyIntent(
         [
           for (final effect in intent.effects)
             effect.isWindUp && next != null
                 ? effect.announcing(effectiveEffect(next.lead))
-                : effectiveEffect(effect),
+                : effectiveEffect(effect, share: share),
         ],
         weight: intent.weight,
         when: intent.when,
@@ -458,12 +503,31 @@ class EnemyInstance {
         offers: intent.offers,
       );
 
+  /// Lui, [intent] annoncée, le pas à [step] et [targetId] pour cible : le seul
+  /// point où une annonce se fige, un tirage comme le passage d'un palier qui
+  /// coupe. Elle prend la part de sa phase (biomes, vague 5, V4), et rien ne
+  /// reste de l'annonce d'avant.
+  EnemyInstance announcing(
+    EnemyIntent intent, {
+    required int step,
+    String? targetId,
+  }) =>
+      copyWith(
+        currentIntent: intent,
+        intentStep: step,
+        intentShare: _phaseShare,
+        intentTargetId: targetId,
+        clearIntentTarget: targetId == null,
+        isCancelled: false,
+      );
+
   EnemyInstance({
     String? id,
     required this.data,
     required this.stats,
     this.currentIntent,
     this.intentStep = 0,
+    this.intentShare,
     this.intentTargetId,
     this.preyPv = 0,
     this.buriedCards = 0,
@@ -504,6 +568,7 @@ class EnemyInstance {
     EntityStats? stats,
     EnemyIntent? currentIntent,
     int? intentStep,
+    int? intentShare,
     String? intentTargetId,
     int? preyPv,
     int? buriedCards,
@@ -544,7 +609,8 @@ class EnemyInstance {
       stats: stats ?? this.stats,
       currentIntent: clearIntent ? null : (currentIntent ?? this.currentIntent),
       intentStep: intentStep ?? this.intentStep,
-      // Une intention effacée emporte sa cible.
+      // Une intention effacée emporte sa part et sa cible.
+      intentShare: clearIntent ? null : (intentShare ?? this.intentShare),
       intentTargetId: clearIntent || clearIntentTarget
           ? null
           : (intentTargetId ?? this.intentTargetId),
