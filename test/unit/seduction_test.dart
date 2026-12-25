@@ -7,6 +7,8 @@ import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
+import 'package:roguelike_card_game/game/services/effect_resolver.dart';
+import 'package:roguelike_card_game/game/systems/charge_rules.dart';
 import 'package:roguelike_card_game/game/systems/seduction_rules.dart';
 import 'package:roguelike_card_game/game/systems/theft_rules.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
@@ -14,6 +16,7 @@ import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/card_delta.dart';
+import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/gesture_table.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
@@ -267,6 +270,22 @@ void main() {
       fight();
       fallTo(300);
       expect(chance(), 30);
+    });
+
+    test('jamais plus de 100, d un porteur comme de plusieurs', () {
+      const heavy = SeductionTrait(
+        [1, 1, 1],
+        chance: 40,
+        refusal: 50,
+        selfShare: 75,
+      );
+      expect([for (final phase in [0, 1, 2]) heavy.chanceAt(phase)],
+          [40, 80, 100]);
+      final bearers = [
+        for (final id in const ['A', 'B'])
+          built(bearer(traits: [{...seduction, 'chance': 60}]), id),
+      ];
+      expect(SeductionRules.chanceOf(bearers), 100);
     });
 
     test('plus rien a sa mort, ni sans porteur', () {
@@ -523,33 +542,63 @@ void main() {
       expect(hero().charges, isEmpty);
     });
 
-    test('c est une carte jouee : compte, relique et miroir', () {
-      fight(passive: shippedPassive('bloodthirst'));
-      container
-          .read(inventoryProvider.notifier)
-          .addRelic(shippedRelic('kunai'));
-      play(card([damage(20)]), turned);
-      expect(combat.currentState.cardsPlayedThisTurn, 1);
-      expect(foe('B').watched, [CardGesture.damage]);
-      expect(hero().statuses.map((s) => s.id), contains('kunai_charge'));
-      expect(hero().statuses.map((s) => s.id), contains('lifesteal'));
+    test('c est une carte jouee, ou une signature : compte, relique et miroir',
+        () {
+      for (final act in <void Function()>[
+        () => play(card([damage(20)]), turned),
+        () => cast(signature(), turned),
+      ]) {
+        fight(passive: shippedPassive('bloodthirst'));
+        container
+            .read(inventoryProvider.notifier)
+            .addRelic(shippedRelic('kunai'));
+        act();
+        expect(combat.currentState.cardsPlayedThisTurn, 1);
+        expect(foe('B').watched, [CardGesture.damage]);
+        expect(hero().statuses.map((s) => s.id), contains('kunai_charge'));
+        expect(hero().statuses.map((s) => s.id), contains('lifesteal'));
+      }
     });
 
     test('le heros peut en mourir, une fois, et rien ne repond ensuite', () {
-      fight(heroHp: 10, passive: shippedPassive('bloodthirst'));
-      var ends = 0;
-      container.listen(runProvider.select((r) => r.isDead), (_, dead) {
-        if (dead) ends++;
-      });
       final played = card([damage(20)]);
-      play(played, turned);
-      expect(run.currentState.isDead, isTrue);
-      expect(ends, 1);
-      expect(hero().statuses, isEmpty);
-      expect(combat.currentState.isCombatEnded, isFalse);
+      for (final act in <void Function()>[
+        () => play(played, turned),
+        () => cast(signature(), turned),
+      ]) {
+        fight(heroHp: 10, passive: shippedPassive('bloodthirst'));
+        var ends = 0;
+        final watch =
+            container.listen(runProvider.select((r) => r.isDead), (_, dead) {
+          if (dead) ends++;
+        });
+        act();
+        watch.close();
+        expect(run.currentState.isDead, isTrue);
+        expect(ends, 1);
+        expect(hero().statuses, isEmpty);
+        expect(combat.currentState.isCombatEnded, isFalse);
+        play(card([damage(20)]), const []);
+        expect(combat.currentState.cardsPlayedThisTurn, 0);
+      }
       expect(isIn(deck.state.discardPile, played), isTrue);
-      play(card([damage(20)]), const []);
-      expect(combat.currentState.cardsPlayedThisTurn, 0);
+    });
+
+    test('un heros Vulnerable et charge de Foudre ne se frappe pas plus fort',
+        () {
+      fight();
+      run.updateHeroStats(
+        (s) => ChargeRules.pose(
+          s.addStatus(EffectResolver.createStatus('vulnerable', 50, 2)!),
+          shippedChargeCatalog()['shock']!,
+          3,
+          ChargeBearer.hero,
+        ),
+      );
+      final charged = hero().charges;
+      expect(charged, isNotEmpty);
+      expect(lost(() => play(card([damage(20)]), turned)), 15);
+      expect(hero().charges, charged);
     });
   });
 

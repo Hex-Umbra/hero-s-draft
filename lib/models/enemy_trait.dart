@@ -1,3 +1,5 @@
+import 'dart:math' show min;
+
 import 'package:meta/meta.dart';
 
 import 'data/bilingual_pair.dart';
@@ -757,9 +759,12 @@ final class SeductionTrait extends EnemyTrait {
   });
 
   /// La chance d'être séduite dans la phase [phase], en % : toutes les charges
-  /// posées jusqu'à elle, deux paliers franchis d'un coup compris.
-  int chanceAt(int phase) =>
-      chance * perPhase.take(phase + 1).fold(0, (sum, count) => sum + count);
+  /// posées jusqu'à elle, deux paliers franchis d'un coup compris ; jamais plus
+  /// de 100.
+  int chanceAt(int phase) => min(
+        100,
+        chance * perPhase.take(phase + 1).fold(0, (sum, count) => sum + count),
+      );
 
   @override
   TraitKind get kind => TraitKind.seduction;

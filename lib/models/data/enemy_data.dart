@@ -531,7 +531,14 @@ class EnemyData implements AudioSource {
     _checkFaults(id, allIntents, traits);
     _checkContracts(id, allIntents, traits);
     _checkMirror(id, allIntents, traits);
-    _checkTheft(id, allIntents, traits);
+    _checkTheft(
+      id,
+      intents,
+      phases,
+      traits,
+      landing: crossing?.landing,
+      hatches: hatching != null,
+    );
     for (final (key, given) in [
       for (final toll in traits.whereType<TollTrait>())
         ('every', toll.every.length),
@@ -830,18 +837,56 @@ class EnemyData implements AudioSource {
   }
 
   /// Refuse l'un sans les autres du trait `theft`, du coup qui vole et de la
-  /// Trahison qui joue la carte volée puis la rend (biomes, vague 5, V9).
+  /// Trahison qui joue la carte volée puis la rend (biomes, vague 5, V9) ; une
+  /// Trahison à l'abri, que la carte rendue emporterait avec l'intention ; et un
+  /// voleur qui pourrait garder sa carte : une éclosion ([hatches]), dont l'espèce
+  /// neuve ne trahit pas, ou, depuis la première phase qui vole, une phase sans
+  /// Trahison dans son cycle. [landing], la rive d'une traversée, est de toutes
+  /// les phases.
   static void _checkTheft(
     String id,
     List<EnemyIntent> intents,
-    List<EnemyTrait> traits,
-  ) {
+    List<EnemyPhaseData> phases,
+    List<EnemyTrait> traits, {
+    required EnemyIntent? landing,
+    required bool hatches,
+  }) {
+    final listed = [..._everyIntent(intents, phases), ?landing];
     final given = {
       '`theft`': traits.any((trait) => trait is TheftTrait),
-      '`steal_card`': intents.any((intent) => intent.stealsCard),
-      '`betray`': intents.any((intent) => intent.betrays),
+      '`steal_card`': listed.any((intent) => intent.stealsCard),
+      '`betray`': listed.any((intent) => intent.betrays),
     };
-    if (!given.containsValue(true) || !given.containsValue(false)) return;
+    if (!given.containsValue(true)) return;
+    if (!given.containsValue(false)) {
+      if (hatches) {
+        throw FormatException(
+          '`$id` : `theft` ne va pas avec une phase `afterTurns` : éclos, le '
+          'voleur ne rendrait jamais sa carte',
+        );
+      }
+      if (listed.any((intent) => intent.betrays && intent.shelter)) {
+        throw FormatException(
+          '`$id` : `shelter` ne va pas sur un `betray` : la carte rendue emporte '
+          "l'intention, et l'abri avec elle",
+        );
+      }
+      var steals = false;
+      for (final (i, (opening, cycle)) in [
+        (const <EnemyIntent>[], intents),
+        for (final phase in phases) (phase.opening, phase.intents),
+      ].indexed) {
+        steals = steals ||
+            [...opening, ...cycle, ?landing].any((intent) => intent.stealsCard);
+        if (steals && ![...cycle, ?landing].any((intent) => intent.betrays)) {
+          throw FormatException(
+            '`$id` : ${i == 0 ? 'la racine' : '`phases[${i - 1}]`'} exige un '
+            '`betray` dans ses `intents` : une carte volée y resterait au voleur',
+          );
+        }
+      }
+      return;
+    }
     final missing = [
       for (final MapEntry(:key, :value) in given.entries)
         if (!value) key,

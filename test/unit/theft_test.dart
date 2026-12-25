@@ -13,6 +13,7 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
+import 'package:roguelike_card_game/models/data/card_delta.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/gesture_table.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
@@ -97,6 +98,7 @@ void main() {
     int armorCost = 0,
     CardType type = CardType.skill,
     bool isExhaust = false,
+    List<CardDelta> deltas = const [],
   }) =>
       CardInstance(
         data: CardData(
@@ -110,6 +112,7 @@ void main() {
           isExhaust: isExhaust,
           effects: effects,
         ),
+        extraDeltas: [for (final delta in deltas) (delta, 1)],
       );
   CardInstance blow({int cost = 1, int value = 1}) => card(
         [CardEffect(type: 'damage', value: value)],
@@ -330,6 +333,49 @@ void main() {
       }
     });
 
+    test('celle qui tient une carte n en prend pas d autre', () {
+      final first = blow();
+      final second = guard();
+      fight(
+        [first, second],
+        json: bearer(intents: const [kiss, kiss, betrayal]),
+      );
+      play(first);
+      nextTurn();
+      expect(foe().stolen?.card.uniqueId, first.uniqueId);
+      play(second);
+      expect(aimed(), isNull);
+      nextTurn();
+      expect(foe().stolen?.card.uniqueId, first.uniqueId);
+      expect(discard().map((c) => c.uniqueId), contains(second.uniqueId));
+    });
+
+    test('deux voleuses prennent deux cartes, et rendent chacune la leur', () {
+      final first = blow();
+      final last = guard();
+      fight([first, last]);
+      combat.state = combat.currentState.copyWith(
+        enemies: [
+          for (final id in const ['A', 'B'])
+            combat.rollIntent(scaled(bearer(), id: id)),
+        ],
+      );
+      play(first);
+      play(last);
+      nextTurn();
+      expect(foeOf('A')!.stolen?.card.uniqueId, last.uniqueId);
+      expect(foeOf('B')!.stolen?.card.uniqueId, first.uniqueId);
+
+      Iterable<String> inDiscard() => discard().map((c) => c.uniqueId);
+      combat.updateEnemyStats('A', foe().stats.copyWith(currentPv: 0));
+      combat.cleanDeadEnemies();
+      expectWhole();
+      expect(inDiscard(), contains(last.uniqueId));
+      expect(inDiscard(), isNot(contains(first.uniqueId)));
+      nextTurn();
+      expect(inDiscard(), contains(first.uniqueId));
+    });
+
     test('gelee, elle ne vise ni ne vole', () {
       final only = guard();
       fight([only]);
@@ -364,10 +410,20 @@ void main() {
       expectWhole();
     });
 
-    test('le cout compte est celui de la carte en mana, au moins 1', () {
+    test('le cout compte est celui que la carte affiche en mana, au moins 1',
+        () {
       for (final (played, cost) in [
         (guard(cost: 0), 1),
         (guard(cost: 3), 3),
+        // Une rune qui l'allège se compte.
+        (
+          card(
+            const [CardEffect(type: 'armor', value: 1)],
+            cost: 3,
+            deltas: const [ReduceCostDelta(valuePerLevel: 1)],
+          ),
+          2,
+        ),
         (card(const [CardEffect(type: 'armor', value: 1)], cost: 0, hpCost: 5), 1),
         (
           card(
@@ -603,6 +659,43 @@ void main() {
       refused(bearer(intents: const [kiss]), '`betray`');
       refused(bearer(intents: const [betrayal]), '`steal_card`');
       refused(bearer(intents: const [plainBlow]), '`theft`');
+      // Une carte prise doit pouvoir revenir de toute phase qui suit le vol.
+      const both = [kiss, betrayal];
+      Map<String, dynamic> phased(List<List<Object?>> lists) => {
+            ...bearer(intents: lists.first),
+            'phases': [
+              for (final (i, list) in lists.skip(1).indexed)
+                {'below': 60 - 20 * i, 'intents': list},
+            ],
+          };
+      refused(phased(const [both, [plainBlow]]), '`phases[0]`');
+      refused(phased(const [both, both, [plainBlow, kiss]]), '`phases[1]`');
+      refused(phased(const [[kiss], both]), 'la racine');
+      expect(
+        () => EnemyData.fromJson(phased(const [[plainBlow], both])),
+        returnsNormally,
+      );
+      refused(
+        {
+          ...bearer(),
+          'phases': [
+            {
+              'afterTurns': 2,
+              'becomes': {
+                'enemyId': 'autre_test',
+                'maxHp': 10,
+                'attack': 2,
+                'shares': [100],
+              },
+            },
+          ],
+        },
+        '`afterTurns`',
+      );
+      refused(
+        bearer(intents: const [kiss, {...betrayal, 'shelter': true}]),
+        '`shelter`',
+      );
       for (final bad in <Object?>[
         null,
         const {'damage': 2, 'armor': 1},
