@@ -658,6 +658,11 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Fermer une gueule béante par le code, puis repeindre, ne marche pas :** la tête tourne au reptile et au masque. Trop de surface à inventer ; mieux vaut un tour neuf.
 - **Un corps sombre ne s'éclaircit pas par une courbe :** l'écart avec le décor ne monte pas et la rouille vire au violet.
 
+**Ce que le Reflet a appris** (25/12/2026), une silhouette tirée des portraits, sans génération :
+- **En aplat, seul le contour parle :** un bouclier ou un livre fondu dans le corps disparaît, et le personnage avec lui. Ce que le héros tient passe en noir ; un trait clair (la tranche du livre) suffit à le nommer.
+- **Un filet blanc d'un pixel** autour du noir le détache d'un décor sombre.
+- **La tête de carte perd ses armes noires,** invisibles sur le fond de la carte, et porte dans l'image l'aura que le moteur dessine en combat.
+
 **Ce que la Roue d'yeux a appris** (25/12/2026), un ange sans corps, fait d'anneaux et d'ailes :
 - **« two pairs of wings » donne une seule paire, sur les six ;** « exactly four wings: two big upper wings raised…, two smaller lower wings below them pointing down, clearly separated by a gap » en donne quatre, sur les six.
 - **Un objet composé se décrit pièce par pièce,** une phrase chacune : combien, quelle forme, où, ce qu'elle porte et ce qu'elle ne touche pas. L'anneau principal est alors sorti juste sur les six.

@@ -25,7 +25,7 @@
 | Décor | ✅ [l'autre côté](../../../art_src/decors/abyss/arene/abyss_arene_autre_cote_brief.md), dessiné par le code, retenu le 24/12 ([page](../../presentations/2026-12-24_decor_abysses/index.html)) ; à exporter par la vague |
 | L'œil du décor | ✅ 27 poses et leur boucle, « il rôde » (M102, [page](../../presentations/2026-12-24_oeil_abysses/index.html)) ; à exporter par la vague |
 | Créatures nouvelles | huit (M93), neuf sprites avec les deux du Cultiste : ✅ la [Méduse luisante](../../../art_src/sprites/meduse_luisante/tier_1/meduse_luisante_brief.md), et l'[Étoile tombée](../../../art_src/sprites/etoile_tombee/tier_1/etoile_tombee_brief.md), livrées le 24/12, l'[Œil errant](../../../art_src/sprites/oeil_errant/tier_2/oeil_errant_brief.md), le [Tentacule](../../../art_src/sprites/tentacule/tier_2/tentacule_brief.md), la [Stèle éveillée](../../../art_src/sprites/stele_eveillee/tier_3/stele_eveillee_brief.md), le [Cultiste](../../../art_src/sprites/cultiste/tier_3/cultiste_brief.md), la [Murène d'étoiles](../../../art_src/sprites/murene_etoiles/tier_3/murene_etoiles_brief.md) et la [Roue d'yeux](../../../art_src/sprites/roue_yeux/tier_4/roue_yeux_brief.md), le 25/12 ; toutes livrées |
-| Les trois boss | cadrés (M95 à M100) ; sprites à faire, [liste ci-dessous](#les-trois-boss) |
+| Les trois boss | cadrés (M95 à M100) ; sprites, [liste ci-dessous](#les-trois-boss) : ✅ [le Reflet](../../../art_src/sprites/reflet/boss/reflet_brief.md), le 25/12 ; à faire, la Tentatrice et le Passeur |
 
 ## Les questions que la vague tranche
 
@@ -66,7 +66,7 @@ Leurs règles : M96 (le Reflet), M97 (la Tentatrice), M98 (le Passeur) ; leurs v
 
 | Boss | Corps | Pièces à part | Ombres | Tête sur la carte |
 |:---|:---|:---|:---|:---|
-| **Le Reflet** | trois, un par classe : une silhouette toute blanche ; l'arme et deux yeux ronds en noir (M100). Le code les tire des portraits ([`encre.py`](../../presentations/2026-12-24_boss_abysses/encre.py)) : à reprendre à la main, pas à générer | une, la même pour les trois : le tourbillon noir du torse, qui tourne ; 24 images pour un demi-tour, déjà tirées par le même script | trois, une par corps | trois, une par classe |
+| ✅ **[Le Reflet](../../../art_src/sprites/reflet/boss/reflet_brief.md)** | trois, un par classe, à 330 pixels, la taille du héros : une silhouette toute blanche ; l'arme et deux yeux ronds en noir (M100), et, par décision du propriétaire du 25/12, le bouclier du Paladin et le livre de la Mage. Le code les tire des portraits ([`creature_reflet.py`](../../../art_src/tools/creature_reflet.py)) | une, la même pour les trois : le tourbillon noir du torse, qui tourne ; 24 images pour un demi-tour ; sa place sur chaque corps est au brief | trois, une par corps | trois, une par classe, le liseré violet dessiné dedans |
 | **La Tentatrice** | un | aucune : le jeu dessine la carte volée à côté d'elle | une | une |
 | **Le Passeur** | un, debout dans sa barque | aucune : la barque qui avance est sur la piste, dessinée par le jeu | une | une |
 
