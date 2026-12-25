@@ -7,7 +7,6 @@ import '../../../models/enemy_instance.dart';
 import '../../game_constants.dart';
 import '../../systems/hud_layout.dart';
 import '../../systems/intent_texts.dart';
-import '../../systems/theft_pips.dart';
 import '../card_component.dart';
 import '../widgets/ornament_paint.dart';
 import 'mechanism_board.dart';
@@ -166,7 +165,7 @@ class TheftBoard extends MechanismBoard {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _border
-          ..color = TheftPips.color,
+          ..color = IntentPips.charmColor,
       );
     _title!.paintCentered(
       canvas,

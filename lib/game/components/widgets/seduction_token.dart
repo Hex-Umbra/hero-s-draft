@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/app_localizations.dart';
+import '../../systems/intent_texts.dart';
 import '../../systems/ornament_layout.dart';
 import 'ornament_paint.dart';
 
@@ -16,7 +18,6 @@ abstract final class SeductionToken {
   static const double _fontSize = 1.25 * _share;
 
   static const Color _fill = Color(0xFF5D1740);
-  static const Color _rose = Color(0xFFFF9AD0);
 
   /// La carte à laquelle le jeton d'un médaillon est taillé.
   static const double _medallionCard = 105;
@@ -28,6 +29,7 @@ abstract final class SeductionToken {
     Canvas canvas,
     double cardWidth, {
     required int chance,
+    required String locale,
     required double opacity,
   }) {
     if (opacity <= 0) return;
@@ -40,7 +42,7 @@ abstract final class SeductionToken {
     if (opacity < 1) {
       canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, opacity));
     }
-    _paint(canvas, rect, cardWidth, chance);
+    _paint(canvas, rect, cardWidth, chance, locale);
     if (opacity < 1) canvas.restore();
   }
 
@@ -50,6 +52,7 @@ abstract final class SeductionToken {
     Canvas canvas,
     Offset center, {
     required int chance,
+    required String locale,
   }) =>
       _paint(
         canvas,
@@ -60,9 +63,16 @@ abstract final class SeductionToken {
         ),
         _medallionCard,
         chance,
+        locale,
       );
 
-  static void _paint(Canvas canvas, Rect rect, double unit, int chance) {
+  static void _paint(
+    Canvas canvas,
+    Rect rect,
+    double unit,
+    int chance,
+    String locale,
+  ) {
     canvas
       ..drawRect(rect, Paint()..color = _fill)
       ..drawRect(
@@ -70,23 +80,25 @@ abstract final class SeductionToken {
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = _border * unit
-          ..color = _rose,
+          ..color = IntentPips.charmColor,
       )
       ..save()
       ..translate(rect.center.dx, rect.center.dy)
       ..scale(_fontSize * unit / _TokenLabel.fontSize);
-    final label = _label?.chance == chance ? _label! : _TokenLabel(chance);
-    _label = label;
+    var label = _label;
+    if (label == null || label.chance != chance || label.locale != locale) {
+      _label = label = _TokenLabel(chance, locale);
+    }
     label.paint(canvas);
     canvas.restore();
   }
 }
 
-/// « ♥ 10 % », centré, à la taille [fontSize].
+/// « ♥ 10 % », à l'écriture de sa langue, centré, à la taille [fontSize].
 class _TokenLabel {
-  _TokenLabel(this.chance)
+  _TokenLabel(this.chance, this.locale)
       : _text = OutlinedLabel(
-          '$chance %',
+          lookupAppLocalizations(Locale(locale)).intentPercent(chance),
           fontSize: fontSize,
           color: const Color(0xFFFFFFFF),
         );
@@ -96,6 +108,7 @@ class _TokenLabel {
   static const double _gap = 4;
 
   final int chance;
+  final String locale;
   final OutlinedLabel _text;
   final Glyph _heart = Glyph.icon(
     Icons.favorite_rounded,

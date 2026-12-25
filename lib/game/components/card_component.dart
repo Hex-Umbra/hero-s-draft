@@ -557,6 +557,7 @@ class CardComponent extends PositionComponent
         canvas,
         size.x,
         chance: seduction,
+        locale: activeLocale,
         opacity: opacity,
       );
     }

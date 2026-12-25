@@ -57,11 +57,13 @@ Chaque événement est aussi écrit dans la console de debug, `[journal] ` suivi
 
 Depuis la `0.7.1`, `encounter` n'a plus de `m` d'acte, et dit où se joue l'acte :
 
-- `biome` : le biome que l'ordre de la run nomme, même quand il n'est pas encore fait ; `location` : le lieu qui le joue ;
+- `biome` : le biome que l'ordre de la run nomme ; `location` : le lieu qui le joue. Les deux sont égaux, sauf pour une run sans biome ou au biome inconnu, qui joue le premier de l'ordre ; de la `0.7.1` à la `0.7.4`, un biome pas encore fait se jouait aussi dans un autre lieu ;
 - `loop` et `loopPlace` : la boucle et la place de l'acte, à partir de 1 ;
 - `actLevel` : le niveau de l'acte. `level`, dans le socle commun, reste le niveau du héros.
 
 Ces cinq clés sont toujours écrites, nulles quand l'acte ne se lit pas (sans registre, sans règles de rencontre ou sans lieu). Chaque ennemi garde `tier`, son tier naturel, et gagne `drawnTier`, le tier sous lequel il est tiré, sans plafond ; les deux sont nuls pour un boss. Le `m` d'un ennemi est sa force, sans la hausse de sa promotion ; ses `hp` et son `damage` la comptent.
+
+Dans le `turn_end` du héros, `manaSpent` compte tout le Mana dépensé pendant le tour du héros, l'obole payée au Passeur comprise. Une carte ou une signature que le héros refuse de jouer, séduite, ne laisse aucune trace : ni carte jouée, ni Mana.
 
 Depuis la `0.6.8`, `economy` a une quatrième ressource, `hp` : chaque mouvement des PV ou des PV max du héros **hors d'un combat ouvert** (repos, boutique, événement, montée de niveau, récompense d'après combat). Ses champs : `source`, `delta` (PV gagnés ou perdus), `balance` (PV après), `maxDelta` (écart de PV max) et `maxHp` (PV max après). Les PV d'un combat restent dans son `combat_end` ; ceux qui bougent pendant la récompense, avant la fin du nœud, ont la source `reward` et sont aussi dans le `hpEnd` de ce `combat_end`.
 

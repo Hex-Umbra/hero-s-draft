@@ -22,10 +22,12 @@ const double bossNameStroke = 3;
 /// Où finit la ligne du nom : le haut de l'écran qu'il prend, seul.
 const double bossNameBottom = 32;
 
-/// Les statuts, contre le bout gauche de la barre : leur ligne, l'écart du
-/// dernier, et le nombre montré avant le « +N », l'Armure comprise.
+/// Les statuts, à gauche de la barre : leur ligne, l'écart du milieu du
+/// dernier, celui que garde sa valeur, et le nombre montré avant le « +N »,
+/// l'Armure comprise.
 const double bossStatusY = 42;
-const double bossStatusGap = 32;
+const double bossStatusGap = 42;
+const double bossStatusValueGap = 10;
 const int bossStatusPlaces = 4;
 
 /// Les pastilles, à droite de la barre : leur écart et leur bas.
@@ -119,7 +121,7 @@ class BossBarLayout implements CrestLayout {
   Rect law(double textWidth) => lawRect(textWidth, top: bar.bottom + bossLawGap);
 
   /// Les statuts, de droite à gauche depuis le bout gauche de la barre : le
-  /// dernier est contre elle.
+  /// dernier est le plus près d'elle.
   @override
   List<Offset> iconCenters(int count) => [
         for (var i = 0; i < count; i++)
@@ -130,7 +132,7 @@ class BossBarLayout implements CrestLayout {
       ];
 
   @override
-  double? get statusValueRight => bar.left;
+  double? get statusValueRight => bar.left - bossStatusValueGap;
 
   @override
   Rect get morePill => (bar.bottomLeft + bossMorePillOffset) & morePillSize;

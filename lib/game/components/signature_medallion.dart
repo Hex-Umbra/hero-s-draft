@@ -154,7 +154,12 @@ class SignatureMedallion extends PositionComponent
     }
     final seduction = game.seductionOf(_asCard);
     if (seduction > 0) {
-      SeductionToken.paintOnMedallion(canvas, center, chance: seduction);
+      SeductionToken.paintOnMedallion(
+        canvas,
+        center,
+        chance: seduction,
+        locale: _locale,
+      );
     }
     final nameCenter = Offset(center.dx, size.y + 14 + 8);
     _name?.paintCentered(canvas, nameCenter);

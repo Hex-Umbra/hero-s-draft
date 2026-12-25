@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 
 import '../../../game/systems/hud_layout.dart';
+import '../../../game/systems/intent_texts.dart';
 import '../../../models/card_instance.dart';
 import '../ui_card.dart';
 import 'hud_text.dart';
@@ -26,8 +27,6 @@ class AimedCard extends StatelessWidget {
   /// La hauteur à laquelle la carte se dessine, avant d'être réduite.
   static const double _faceHeight = 220;
 
-  static const Color _rose = Color(0xFFFF9AD0);
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -45,8 +44,8 @@ class AimedCard extends StatelessWidget {
               Container(
                 decoration: BoxDecoration(
                   color: const Color(0xFF0D0A14),
-                  border: Border.all(color: _rose, width: _frame * u),
-                  boxShadow: [BoxShadow(color: _rose, blurRadius: _glow * u)],
+                  border: Border.all(color: IntentPips.charmColor, width: _frame * u),
+                  boxShadow: [BoxShadow(color: IntentPips.charmColor, blurRadius: _glow * u)],
                 ),
                 child: SizedBox(
                   width: _card.width * u,
@@ -68,7 +67,7 @@ class AimedCard extends StatelessWidget {
               HudText(
                 l10n.theftAimedLabel,
                 size: _labelSize * u,
-                color: _rose,
+                color: IntentPips.charmColor,
               ),
             ],
           ),

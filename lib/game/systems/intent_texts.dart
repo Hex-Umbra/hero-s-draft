@@ -68,6 +68,9 @@ abstract final class IntentPips {
   /// (B267).
   static const Color countColor = Color(0xFFBDBDBD);
 
+  /// Le rose du vol de carte et de la Séduction (biomes, vague 5, V29).
+  static const Color charmColor = Color(0xFFFF9AD0);
+
   /// Le nombre de pastilles d'effet montrées avant la pastille de compte.
   static const int shownEffects = 2;
 
@@ -249,7 +252,7 @@ abstract final class IntentPips {
       'steal_gold' => (Icons.paid_rounded, const Color(0xFFFFD54F)),
       'bury' => (null, const Color(0xFFE0A85A)),
       'burst_sack' => (Icons.savings_rounded, const Color(0xFFFFD54F)),
-      'steal_card' => (Icons.back_hand_rounded, const Color(0xFFFF9AD0)),
+      'steal_card' => (Icons.back_hand_rounded, charmColor),
       _ => throw ArgumentError.value(
           key,
           'effect',

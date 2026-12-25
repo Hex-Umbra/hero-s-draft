@@ -161,11 +161,9 @@ class FerryBoard extends MechanismBoard {
 
   void _place() {
     final unit = game.hudUnit;
-    final body =
-        owner.restPosition.x - owner.metrics.left * owner.restScale;
     final right = min(
       game.size.x / 2 - _shoreFromMiddle * unit,
-      body - (_ownerGap + _shoreRadius) * unit,
+      bodyLeft - (_ownerGap + _shoreRadius) * unit,
     );
     final room = right - _screenMargin * unit;
     final fit = min(unit, room / _length);
@@ -246,7 +244,7 @@ class FerryBoard extends MechanismBoard {
         const Offset(52, 38),
         Paint()
           ..strokeWidth = 3
-          ..color = const Color(0xFFFFD76A),
+          ..color = CrossingPips.gold,
       )
       ..restore();
   }

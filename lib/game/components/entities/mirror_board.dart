@@ -126,13 +126,11 @@ class MirrorBoard extends MechanismBoard {
     super.update(dt);
     _popLeft = max(0, _popLeft - dt);
     final unit = game.hudUnit;
-    final body =
-        owner.restPosition.x - owner.metrics.left * owner.restScale;
     scale.setAll(unit);
     position.setValues(
       max(
         _screenMargin * unit,
-        min(game.size.x * _leftShare, body - (_bodyGap + _width) * unit),
+        min(game.size.x * _leftShare, bodyLeft - (_bodyGap + _width) * unit),
       ),
       game.size.y * _topShare,
     );

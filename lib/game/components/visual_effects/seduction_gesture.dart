@@ -8,6 +8,7 @@ import 'package:flutter/animation.dart' show Curves;
 import '../../../models/seduced_play.dart';
 import '../../game_constants.dart';
 import '../../systems/hud_layout.dart';
+import '../../systems/intent_texts.dart';
 import '../card_component.dart';
 import '../entities/hero_card.dart';
 import 'board_shout.dart';
@@ -17,8 +18,6 @@ import 'slash_effect.dart';
 /// V17, V29), à la place de l'élan du héros et du vol de la carte. Qui réduit
 /// les animations n'en garde que le cri et l'état (V31).
 abstract final class SeductionGesture {
-  static const Color _rose = Color(0xFFFF9AD0);
-
   // --- Le héros ---
 
   static const int _sparks = 22;
@@ -46,7 +45,7 @@ abstract final class SeductionGesture {
       ),
     );
     if (game.reducesAnimations) return;
-    hero.spawnDamageParticles(color: _rose, count: _sparks);
+    hero.spawnDamageParticles(color: IntentPips.charmColor, count: _sparks);
     if (!seduced.isRefused) return;
     hero.swayed.add(
       MoveEffect.by(
@@ -179,7 +178,7 @@ abstract final class SeductionGesture {
                 SlashEffect(
                   position: hero.bodyCenter,
                   size: Vector2(body.width, body.height) * 1.2,
-                  color: _rose,
+                  color: IntentPips.charmColor,
                 ),
               )
               ..shake.jolt(hudCqw * game.hudUnit);

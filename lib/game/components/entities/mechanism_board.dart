@@ -19,6 +19,11 @@ abstract class MechanismBoard extends PositionComponent
 
   final EnemyCard owner;
 
+  /// Le bord gauche du corps de [owner] au repos, à l'écran : ni secousse ni
+  /// fiche ne le déplacent.
+  double get bodyLeft =>
+      owner.restPosition.x - owner.metrics.left * owner.restScale;
+
   /// Ceux de [owner], un par trait qu'il porte ; vide pour tout autre ennemi.
   static List<MechanismBoard> of(EnemyCard owner) => [
         if (owner.data.mirror != null) MirrorBoard(owner),

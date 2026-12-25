@@ -8,9 +8,6 @@ import 'intent_texts.dart';
 /// V29), après celle de ce qu'elle fera ; grise et barrée si l'ennemi ne jouera
 /// pas, et absente s'il ne tient aucune carte.
 abstract final class TheftPips {
-  /// Le rose du vol, celui de la pastille qui l'annonce.
-  static const Color color = Color(0xFFFF9AD0);
-
   static List<IntentPip> of(EnemyInstance enemy, AppLocalizations l10n) {
     final stolen = enemy.stolen;
     if (stolen == null || !(enemy.currentIntent?.betrays ?? false)) {
@@ -19,7 +16,7 @@ abstract final class TheftPips {
     return [
       IntentPip(
         icon: Icons.style_rounded,
-        color: enemy.losesAction ? Colors.white38 : color,
+        color: enemy.losesAction ? Colors.white38 : IntentPips.charmColor,
         value: l10n.intentPlaysCard(stolen.card.data.getName(l10n.localeName)),
         struck: enemy.losesAction,
         waiting: false,
