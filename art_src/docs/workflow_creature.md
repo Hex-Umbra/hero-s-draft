@@ -610,6 +610,78 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Un tas « low » sort haut :** il s'abaisse par le code, figure et masque ensemble, à 70 %, sans que l'écrasement se voie à la grille.
 - **Une cendre d'un gris pur, claire, fait papier d'aluminium** sur un sol brun-rouge ; un gris chaud, un ton plus sombre, fait la cendre.
 
+**Ce que la Méduse luisante a appris** (24/12/2026), une méduse d'après une image du propriétaire, une figure du premier tour :
+- **Une image décrite en mots donne la pose et la répartition des couleurs sur les six,** quand chaque couleur est dite avec sa place (« cobalt blue along its top edge, … warm orange at its heart just above the rim »).
+- **« ruffled ribbon arms » et « frilly arms » donnent des rubans lisses,** sur les six ; « low detail, simple shapes, simple shading » donne aussi des aplats de dessin vectoriel.
+- **Une créature tout en longueur devient minuscule à hauteur égale :** à 180 pixels, elle n'en fait que 73 de large. On montre trois tailles dans l'arène.
+- **La couleur la plus sombre d'une palette vive n'est pas une ombre :** ici, un violet franc. L'ombre se donne à la main, presque noire.
+
+**Ce que l'Étoile tombée a appris** (24/12/2026), une roche en étoile, une figure du premier tour :
+- **« five-pointed star » emporte la pointe cassée :** « the upper right point snapped off in a flat broken stump » ne l'a cassée sur aucune des six. Une forme géométrique sort entière et régulière ; ce qui l'abîme se pose par le code.
+- **« dead fallen star », avec la matière, l'appui au sol et « the only light » au cœur, ne ramène ni ciel, ni halo, ni comète.**
+- **Deux créatures du même tier se jugent côte à côte, en largeur aussi :** à 150 pixels, l'étoile, aussi large que haute, écrasait la Méduse, plus haute mais deux fois plus étroite.
+
+**Ce que l'Œil errant a appris** (25/12/2026), un œil porté par des tentacules, une figure repeinte au quatrième tour :
+- **« lowered halfway in a cold hostile squint » ne ferme pas une paupière :** l'œil reste grand ouvert, surpris, sur presque toutes les graines de trois tours. **Le regard se redessine par le code sur la figure retenue** (paupière en V qui coupe l'iris, fente noire, aucun reflet, crocs, cornes), puis se repeint en img2img : il a tenu sur les six images, à 0.45 comme à 0.6, sans que la pose bouge.
+- **À 0.45, l'esquisse garde ses aplats ; à 0.6, elle se fond dans la matière.** On montre les deux : le propriétaire a retenu une 0.45.
+- **La pupille en fente se perd quand le prompt s'allonge :** elle devient un trou de serrure. Elle se redessine de même.
+- **Des tentacules « growing from the sides, coiling outward » décorent ; « crawling forward on them like an octopus walking on the sea floor, body held up high above the ground » les fait porter le corps,** sur les six.
+
+**Ce que le Tentacule a appris** (25/12/2026), un corps sans tête ni membre, sorti d'un anneau d'eau :
+- **« one curved pale horn hook in its center » ne met pas de crochet dans une ventouse :** sur les six graines, au mieux une rangée de dents sous le bout. **Les pièces répétées se dessinent par le code sur la figure retenue,** une par ventouse, dans le sens de la courbe, puis se repeignent en img2img : elles ont tenu sur les six, à 0.45 comme à 0.6.
+- **À 0.6, la repeinte invente sur les grands aplats :** taches noires, ligne de petits ronds, ventouse abîmée. À 0.45, la peau d'origine reste ; c'est là que le propriétaire a choisi.
+- **Une griffe sur chaque ventouse, du bout à la base, fait une rangée de doigts :** celles du bas restent nues.
+- **Un bout effilé et recourbé devient vite une tête** (un œil, un bec, des dents) : à chercher sur chaque graine, et à effacer dans l'esquisse.
+- **Un anneau d'eau peint avec la figure la pose sans ombre** (`--sans-ombre`). Le masque garde le gris du fond entre les vagues : il se repeint en gris-bleu sombre, et le bord se ramène à une ellipse.
+- **Une créature mince se prend plus haute que son brief :** `H5` au lieu de `H4`, pour une largeur qui reste sous celle de l'Œil errant.
+
+**Ce que la Stèle éveillée a appris** (25/12/2026), un objet dressé sur des jambes, sans tête ni bras :
+- **« no head, no face, no arms, the slab itself is the whole body » suffit** à garder un objet sans visage, sur les six graines, sans « golem » dans le prompt.
+- **La spirale et le croissant sortent presque toujours justes ; le double chevron, une fois sur six.** Un signe précis se dessine par le code.
+- **Un signe gravé se dore sans repeinte :** on remplace les bruns du creux par deux ors, en gardant ses traits noirs et clairs. Pour effacer un vieux signe, une teinte de pierre prise à gauche et à droite sur chaque ligne ne laisse pas de rectangle visible, à l'inverse d'un aplat.
+- **« one foot lifted in mid-step » ne sort sur aucune graine :** la dalle penchée porte seule le mouvement.
+
+**Ce que le Cultiste a appris** (25/12/2026), la deuxième créature à deux sprites, masquée puis révélée :
+- **La même graine, la phrase de pose et celle du visage changées, garde l'homme** : même robe, même capuche, même couleur, même hauteur, sur les quatre images. La forme la plus difficile d'abord, comme pour la Gargouille.
+- **Un masque à un seul œil : « smooth egg-shaped porcelain mask, completely blank except for one single large black eye symbol painted in its center ».** « an eye symbol engraved in the middle, no eye holes » donne deux yeux percés.
+- **Un masque tombé au sol sort en crâne, sur les six :** il se redessine par le code. Brisé par le milieu, il se lit comme une coquille d'œuf ; **un grand morceau qui garde le signe entier, et un éclat**, se lit tout de suite.
+- **Un objet présent sur les deux sprites se dessine avec la même forme** (ici l'œil fendu) : c'est lui qui relie les deux.
+- **La bascule se dit par la silhouette,** fermée puis ouverte : un trou noir sous une capuche se voit peu de loin.
+- **« hunched forward, head bowed » n'a pas voûté une figure en prière :** elle reste droite, et va donc à la même taille que l'autre.
+- **Une flaque noire peinte touche le trait noir de l'ourlet :** on garde la matière claire, on l'élargit d'un trait, puis on rebouche les creux.
+
+**Ce que la Murène d'étoiles a appris** (25/12/2026), un long corps sans membre, six tours :
+- **La menace vient de la pose avant le visage.** Dressée et gueule fermée, elle a l'air triste ou d'attendre, sur les six ; « its huge head held low near the ground and thrust forward toward the viewer, the back arched high above and behind the head, ready to pounce » la rend dangereuse d'un coup.
+- **« coiled in one loose loop » fait un pneu fermé, sans queue ; « winding behind the head in big S curves » fait un vrai corps,** avec son bout de queue.
+- **« giant moray eel sea monster » seul donne un serpent au ventre annelé.** « a real moray eel fish, smooth wet scaleless skin, blunt fish head » donne la murène.
+- **La gueule fermée et la tête basse ne sortent pas ensemble :** elle s'entrouvre sur les six. Une bouche « downturned » donne un air triste, pas fâché.
+- **Fermer une gueule béante par le code, puis repeindre, ne marche pas :** la tête tourne au reptile et au masque. Trop de surface à inventer ; mieux vaut un tour neuf.
+- **Un corps sombre ne s'éclaircit pas par une courbe :** l'écart avec le décor ne monte pas et la rouille vire au violet.
+
+**Ce que le Passeur a appris** (25/12/2026), un torse soudé à une barque :
+- **Pour ôter des jambes, dire ce qui occupe leur place, pas qu'il n'y en a pas.** « no legs » les laisse sur les six images, un tronc de bois aussi ; « a dense mass of thick roots rises from inside the boat and becomes his belly », avec un corps « sunk waist-deep into the hull », les enlève des six.
+- **Un objet long passe devant un autre si l'on dit ce qu'il cache :** « it crosses in front of the planks of the hull and hides a strip of them ». C'est encore rare, une image sur six ; « outside the boat » seul ne donne rien.
+- **Un corps posé dans un objet paraît petit :** à hauteur égale, la barque en prend la moitié. Viser le haut de la fourchette.
+
+**Ce que la Tentatrice a appris** (25/12/2026), une grande dame en robe, aux tentacules :
+- **« a few small tentacles » en donne deux à quatre ; « about ten », avec leur place (à gauche, à droite, devant), leur forme et leurs longueurs inégales, en donne huit à douze,** et la robe s'ouvre sur elles.
+- **« crown of black coral » donne des bois de cerf,** « fins instead of ears » des oreilles d'elfe, « fin veils » un châle : le modèle ramène l'inconnu au connu. Ici, les tentacules ont suffi à faire la créature des profondeurs.
+- **Pour une image envoyée par le propriétaire,** mesurer ses couleurs et dire ce qu'on prend et ce qu'on laisse.
+- **Les mèches d'un trait et les pièces flottantes** s'ôtent au masque, avant la grille.
+- **Un boss debout tient au centre jusqu'à 435 pixels environ :** au-delà, sa barre de PV passe sous la barre du haut ; `creature_arc.py` le dit.
+
+**Ce que le Reflet a appris** (25/12/2026), une silhouette tirée des portraits, sans génération :
+- **En aplat, seul le contour parle :** un bouclier ou un livre fondu dans le corps disparaît, et le personnage avec lui. Ce que le héros tient passe en noir ; un trait clair (la tranche du livre) suffit à le nommer.
+- **Un filet blanc d'un pixel** autour du noir le détache d'un décor sombre.
+- **La tête de carte perd ses armes noires,** invisibles sur le fond de la carte, et porte dans l'image l'aura que le moteur dessine en combat.
+
+**Ce que la Roue d'yeux a appris** (25/12/2026), un ange sans corps, fait d'anneaux et d'ailes :
+- **« two pairs of wings » donne une seule paire, sur les six ;** « exactly four wings: two big upper wings raised…, two smaller lower wings below them pointing down, clearly separated by a gap » en donne quatre, sur les six.
+- **Un objet composé se décrit pièce par pièce,** une phrase chacune : combien, quelle forme, où, ce qu'elle porte et ce qu'elle ne touche pas. L'anneau principal est alors sorti juste sur les six.
+- **Réunir deux images par les mots marche** quand on décrit ce que l'œil y voit (« fanned like blades », « curving inward like scythes »), sans montage.
+- **« thick solid gold hoops, interlocked like a gyroscope » donne de vrais anneaux ; « like an atom » donne des arcs fins, ou deux barres en croix.**
+- **Le propriétaire ne veut pas de pièces copiées par le code** là où le modèle peut les dessiner : on demande d'abord au prompt.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**
