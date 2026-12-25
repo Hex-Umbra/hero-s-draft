@@ -125,6 +125,23 @@ void main() {
     setMana(0);
   }
 
+  /// Une seule carte, en main.
+  void holdOneCard() {
+    deck.initializeStarterDeck([
+      CardInstance(
+        data: const CardData(
+          id: 'carte_test',
+          cost: 1,
+          type: CardType.skill,
+          rarity: CardRarity.common,
+          target: CardTarget.self,
+          effects: [CardEffect(type: 'armor', value: 1)],
+        ),
+      ),
+    ]);
+    deck.startCombat(handSize: 1, maxHandSize: 10);
+  }
+
   void setShare(int percent) => combat.updateEnemyStats(
         'A',
         foe().stats.copyWith(currentPv: foe().stats.maxPv * percent ~/ 100),
@@ -341,23 +358,34 @@ void main() {
 
     test('la fin du tour defausse la main', () {
       fight();
-      deck.initializeStarterDeck([
-        CardInstance(
-          data: const CardData(
-            id: 'carte_test',
-            cost: 1,
-            type: CardType.skill,
-            rarity: CardRarity.common,
-            target: CardTarget.self,
-            effects: [CardEffect(type: 'armor', value: 1)],
-          ),
-        ),
-      ]);
-      deck.startCombat(handSize: 1, maxHandSize: 10);
+      holdOneCard();
       expect(deck.state.hand, hasLength(1));
       combat.endPlayerTurn();
       expect(deck.state.hand, isEmpty);
       expect(deck.state.discardPile, hasLength(1));
+    });
+
+    test('les effets de fin de tour jouent avant la defausse', () {
+      fight();
+      holdOneCard();
+      container.read(inventoryProvider.notifier).addRelic(
+            const RelicData(
+              id: 'relique_test',
+              trigger: RelicTrigger.endOfTurn,
+              effectType: 'gain_armor',
+              value: 1,
+              rarity: RelicRarity.common,
+              emoji: '',
+            ),
+          );
+      final handAtEffect = <int>[];
+      container.listen(
+        runProvider.select((run) => run.heroStats.armure),
+        (_, _) => handAtEffect.add(deck.state.hand.length),
+      );
+      combat.endPlayerTurn();
+      expect(handAtEffect, [1]);
+      expect(deck.state.hand, isEmpty);
     });
 
     group('rien n est pris', () {
