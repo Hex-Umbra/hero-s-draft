@@ -26,7 +26,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 209 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 221 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -65,7 +65,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      66,
+      77,
     );
     expect(
       json
@@ -75,7 +75,7 @@ void main() {
                 a.endsWith('/location.json'),
           )
           .length,
-      4,
+      5,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -123,8 +123,10 @@ void main() {
       'elementaire_feu',
       'elementaire_foudre',
       'elementaire_givre',
+      'etoile_tombee',
       'corbeau_charognard',
       'couvee',
+      'cultiste',
       'crane_mordeur',
       'damne',
       'diablotin',
@@ -146,10 +148,14 @@ void main() {
       'loup_ombres',
       'main_rampante',
       'marchand_ames',
+      'meduse_luisante',
       'mere_araignees',
+      'murene_etoiles',
       'necromancien_novice',
+      'oeil_errant',
       'ogre_bourrin',
       'orc',
+      'passeur',
       'rat',
       'rat_alpha',
       'roi_cotes',
@@ -157,6 +163,7 @@ void main() {
       'roi_epee',
       'roi_exhume',
       'roi_slimes',
+      'roue_yeux',
       'seigneur_cornu',
       'slime',
       'slime_braise',
@@ -166,6 +173,9 @@ void main() {
       'sorciere_marais',
       'squelette',
       'squelette_faucheuse',
+      'stele_eveillee',
+      'tentacule',
+      'tentatrice',
       'tourmenteur',
       'voleur_cryptes',
       'zombie_enrage',
@@ -182,6 +192,10 @@ void main() {
       assets,
       contains('assets/data/enemies/gargouille_animee/sprite_eveil_shadow.png'),
     );
+    // Le Cultiste demasque et son ombre (biomes, vague 5, M93).
+    for (final image in ['sprite_revele', 'sprite_revele_shadow']) {
+      expect(assets, contains('assets/data/enemies/cultiste/$image.png'));
+    }
     // Les images de phase du Demon : debout et dechaine (tier 5).
     for (final phase in ['sprite_debout', 'sprite_dechaine']) {
       expect(assets, contains('assets/data/enemies/demon_enchaine/$phase.png'));
@@ -207,6 +221,18 @@ void main() {
       expect(assets, contains('assets/data/enemies/$sprite.png'));
       expect(assets, contains('assets/data/enemies/${sprite}_shadow.png'));
     }
+    // Le Reflet : un corps, une ombre et une tete par classe, et son
+    // tourbillon (biomes, vague 5, V22).
+    for (final heroClass in ['paladin', 'mage', 'berserker']) {
+      for (final image in [
+        'sprite_$heroClass',
+        'sprite_${heroClass}_shadow',
+        'head_$heroClass',
+      ]) {
+        expect(assets, contains('assets/data/enemies/reflet/$image.png'));
+      }
+    }
+    expect(assets, contains('assets/data/enemies/reflet/vortex.png'));
     // Les tetes des boss, que la carte montre (A40).
     for (final id in [
       'bete_cage',
@@ -217,10 +243,12 @@ void main() {
       'juge_damnes',
       'marchand_ames',
       'mere_araignees',
+      'passeur',
       'roi_exhume',
       'roi_slimes',
       'seigneur_cornu',
       'sonneur_glas',
+      'tentatrice',
     ]) {
       expect(assets, contains('assets/data/enemies/$id/head.png'));
     }
@@ -242,9 +270,11 @@ void main() {
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
-    for (final id in ['forest', 'graveyard', 'dungeon', 'hell']) {
+    for (final id in ['forest', 'graveyard', 'dungeon', 'hell', 'abyss']) {
       expect(assets, contains('assets/data/locations/$id/combat.png'));
     }
+    // La planche de l oeil des Abysses (biomes, vague 5, M102).
+    expect(assets, contains('assets/data/locations/abyss/combat_anim.png'));
   });
 
   test('le registre se charge entierement depuis le vrai bundle', () async {
@@ -263,7 +293,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(66));
+    expect(registry.enemies, hasLength(77));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.

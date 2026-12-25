@@ -1,6 +1,6 @@
 # Brief — Cultiste (cultiste, tier 3)
 
-**État :** ✅ **livré le 25/12/2026**, deux sprites sur la graine 571287, à `H7` : masqué, 124 × 300 ; révélé, 244 × 300 ; design et taille retenus par le propriétaire
+**État :** **En jeu depuis la vague 5 des biomes (`0.7.5`).** ✅ **livré le 25/12/2026**, deux sprites sur la graine 571287, à `H7` : masqué, 124 × 300 ; révélé, 244 × 300 ; design et taille retenus par le propriétaire
 
 ## 1. Identité
 

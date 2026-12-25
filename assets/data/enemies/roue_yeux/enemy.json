@@ -1,0 +1,45 @@
+{
+  "id": "roue_yeux",
+  "name_en": "Wheel of Eyes",
+  "name_fr": "Roue d'yeux",
+  "feminine_fr": true,
+  "maxHp": 54,
+  "baseDamage": 14,
+  "spritePath": "assets/data/enemies/roue_yeux/sprite.png",
+  "shadowPath": "assets/data/enemies/roue_yeux/sprite_shadow.png",
+  "tier": 4,
+  "locations": ["abyss"],
+  "critChance": 15,
+  "intents": [
+    {
+      "name_fr": "Rayons",
+      "name_en": "Rays",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "hits": 3,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Éclat",
+      "name_en": "Burst",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "weakness",
+          "value": 1,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

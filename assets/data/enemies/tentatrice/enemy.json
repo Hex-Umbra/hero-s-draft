@@ -1,0 +1,136 @@
+{
+  "id": "tentatrice",
+  "name_en": "Temptress",
+  "name_fr": "Tentatrice",
+  "feminine_fr": true,
+  "boss": "abyss",
+  "maxHp": 44,
+  "baseDamage": 3,
+  "share": 75,
+  "spritePath": "assets/data/enemies/tentatrice/sprite.png",
+  "shadowPath": "assets/data/enemies/tentatrice/sprite_shadow.png",
+  "headPath": "assets/data/enemies/tentatrice/head.png",
+  "intents": [
+    {
+      "name_fr": "Baiser",
+      "name_en": "Kiss",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 3,
+          "target": "hero"
+        },
+        {
+          "type": "steal_card",
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Trahison",
+      "name_en": "Betrayal",
+      "effects": [
+        {
+          "type": "betray",
+          "value": 3,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 67,
+      "share": 100,
+      "keepStep": true,
+      "icon": "💋",
+      "name_fr": "l'envoûtement",
+      "name_en": "the enchantment",
+      "state_fr": "Envoûtante",
+      "state_en": "Enchanting",
+      "shout_fr": "Elle t'envoûte !",
+      "shout_en": "She enchants you!",
+      "intents": [
+        {
+          "name_fr": "Baiser",
+          "name_en": "Kiss",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 3,
+              "target": "hero"
+            },
+            {
+              "type": "steal_card",
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Trahison",
+          "name_en": "Betrayal",
+          "effects": [
+            {
+              "type": "betray",
+              "value": 3,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 34,
+      "share": 125,
+      "keepStep": true,
+      "icon": "💋",
+      "name_fr": "la passion",
+      "name_en": "the passion",
+      "state_fr": "Irrésistible",
+      "state_en": "Irresistible",
+      "shout_fr": "Tu ne peux plus lui résister !",
+      "shout_en": "You can no longer resist her!",
+      "intents": [
+        {
+          "name_fr": "Baiser",
+          "name_en": "Kiss",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 3,
+              "target": "hero"
+            },
+            {
+              "type": "steal_card",
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Trahison",
+          "name_en": "Betrayal",
+          "effects": [
+            {
+              "type": "betray",
+              "value": 3,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "theft",
+      "gestures": { "damage": 3, "armor": 2, "might": 1 }
+    },
+    {
+      "type": "seduction",
+      "perPhase": [1, 1, 1],
+      "chance": 10,
+      "refusal": 50,
+      "selfShare": 75
+    }
+  ]
+}

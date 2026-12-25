@@ -7,7 +7,7 @@
   "spritePath": "assets/data/enemies/golem_moine/sprite.png",
   "shadowPath": "assets/data/enemies/golem_moine/sprite_shadow.png",
   "tier": 5,
-  "locations": ["forest", "dungeon"],
+  "locations": ["forest", "dungeon", "abyss"],
   "critChance": 10,
   "intents": [
     {

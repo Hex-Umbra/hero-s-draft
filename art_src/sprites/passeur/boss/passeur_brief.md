@@ -1,6 +1,6 @@
 # Brief — Le Passeur (passeur, boss des Abysses)
 
-**État :** ✅ **livré le 25/12/2026**, graine 389243, à 420 pixels (449 × 420) ; design et taille retenus par le propriétaire, tête de carte comprise
+**État :** **En jeu depuis la vague 5 des biomes (`0.7.5`).** ✅ **livré le 25/12/2026**, graine 389243, à 420 pixels (449 × 420) ; design et taille retenus par le propriétaire, tête de carte comprise
 
 ## 1. Identité
 
@@ -62,4 +62,4 @@ Validé par le propriétaire le 25/12/2026 :
 - **Grille :** `creature_grille.py … --hauteur 420 --ombre-corps`, 24 couleurs, canevas de 457 × 436.
 - **Dans l'arène :** 340 (364 de large), 380 (407) et 420 (449) comparés ; à 420, clarté 47 pour 20 visés, et la barre de PV 19 pixels sous la barre du haut.
 - **Ombre :** deux ellipses inclinées comme la coque, par `creature_passeur.py ombre` ; `--ombre-corps` la posait trop à gauche, sous la perche.
-- **La tête, pour la carte du monde :** `passeur_tete.png`, 100 × 100, par `creature_passeur.py tete` : le visage seul, et un liseré brun clair d'un pixel.
+- **La tête, pour la carte du monde :** `passeur_tete.png`, 100 × 100, copiée telle quelle : c'est `head.png` dans le jeu. Faite par `creature_passeur.py tete` : le visage seul, et un liseré brun clair d'un pixel.

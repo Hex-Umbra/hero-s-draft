@@ -696,8 +696,10 @@ void main() {
         'golem_argile/sprite': (200, 286),
         'harpie/sprite': (184, 226),
         'loup_ombres/sprite': (103, 256),
+        'oeil_errant/sprite': (200, 166),
         'rat_alpha/sprite': (162, 196),
         'squelette/sprite': (183, 316),
+        'tentacule/sprite': (143, 256),
         'voleur_cryptes/sprite': (217, 286),
         'zombie_enrage/sprite': (188, 286),
       },
@@ -711,6 +713,10 @@ void main() {
         'gargouille_animee/sprite_eveil': (222, 316),
         'orc/sprite': (318, 346),
         'tourmenteur/sprite': (232, 346),
+        'stele_eveillee/sprite': (151, 286),
+        'cultiste/sprite': (132, 316),
+        'cultiste/sprite_revele': (252, 316),
+        'murene_etoiles/sprite': (283, 226),
       },
       4: {
         'ange_dechu/sprite': (343, 376),
@@ -721,6 +727,7 @@ void main() {
         'chaman_orc/sprite': (222, 346),
         'geolier/sprite': (213, 346),
         'docteur_peste/sprite': (152, 316),
+        'roue_yeux/sprite': (367, 338),
       },
       5: {
         'liche_mineure/sprite': (263, 376),
@@ -740,13 +747,14 @@ void main() {
         final sprite = 'assets/data/enemies/$name.png';
         final shadow = 'assets/data/enemies/${name}_shadow.png';
         // L'Elementaire de foudre flotte : pas d'ombre, comme le Corbeau ; le
-        // Golem moine est sans ombre lui aussi, et la robe de la Liche mineure
-        // traine au sol.
+        // Golem moine est sans ombre lui aussi, la robe de la Liche mineure
+        // traine au sol, et l'anneau d'eau du Tentacule le pose.
         offenders.addAll(await _spriteFaults(id, sprite, shadow,
             allowEmptyShadow: const {
               'elementaire_foudre',
               'golem_moine',
               'liche_mineure',
+              'tentacule',
             }.contains(id),
             maxShadowAboveFloor: _shadowAboveFloor(sprite)));
         for (final file in [sprite, shadow]) {
@@ -882,13 +890,16 @@ List<(String, String?, String)> _enemyImages(EnemyData enemy) => [
 /// rampante, posee a plat : son ombre, sous toute son empreinte, s'arrete a la
 /// rangee juste au-dessus de son sol. Les trois tetes du Cerbere, au cadre de
 /// son corps : chacune n'a que la part de l'ombre qui part avec elle, et le corps
-/// porte celle qui touche le sol.
+/// porte celle qui touche le sol. La Tentatrice et le Passeur, sur l'eau : la leur
+/// s'arrete un peu plus haut que la bande du sol.
 int _shadowAboveFloor(String spritePath) => switch (spritePath) {
       'assets/data/enemies/demon_enchaine/sprite.png' => 12,
       'assets/data/enemies/main_rampante/sprite.png' => 1,
       'assets/data/enemies/cerbere_mordeuse/sprite.png' => 6,
       'assets/data/enemies/cerbere_veilleuse/sprite.png' => 48,
       'assets/data/enemies/cerbere_hurleuse/sprite.png' => 14,
+      'assets/data/enemies/tentatrice/sprite.png' => 6,
+      'assets/data/enemies/passeur/sprite.png' => 3,
       _ => 0,
     };
 

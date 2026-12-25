@@ -1,0 +1,41 @@
+{
+  "id": "etoile_tombee",
+  "name_en": "Fallen Star",
+  "name_fr": "Étoile tombée",
+  "feminine_fr": true,
+  "maxHp": 24,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/etoile_tombee/sprite.png",
+  "shadowPath": "assets/data/enemies/etoile_tombee/sprite_shadow.png",
+  "tier": 1,
+  "locations": ["abyss"],
+  "critChance": 5,
+  "intents": [
+    {
+      "name_fr": "Éclat",
+      "name_en": "Flare",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "riposte",
+      "chance": { "normal": 15, "elite": 25, "champion": 35 },
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "vulnerable",
+          "value": 1,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

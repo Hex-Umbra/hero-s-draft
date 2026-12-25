@@ -1,6 +1,6 @@
 # Brief — Le Reflet (reflet, boss des Abysses)
 
-**État :** ✅ **livré le 25/12/2026**, trois corps à 330 pixels, trois têtes de carte et le tourbillon ; tout est validé par le propriétaire
+**État :** **En jeu depuis la vague 5 des biomes (`0.7.5`).** ✅ **livré le 25/12/2026**, trois corps à 330 pixels, trois têtes de carte et le tourbillon ; tout est validé par le propriétaire
 
 ## 1. Identité
 
@@ -42,4 +42,4 @@ Tous écrits par `python creature_reflet.py ../sprites/reflet/boss`, depuis `art
 
 - **Les corps :** `reflet_paladin.aseprite`, `reflet_mage.aseprite`, `reflet_berserker.aseprite`, au cadre du portrait de chaque héros, deux calques, `Ombre` et `Créature`.
 - **Le tourbillon :** `reflet_tourbillon.png`, 24 poses de 57 × 57 bout à bout, un demi-tour ; identique à celui de la maquette.
-- **Les têtes de carte, une par classe :** le visage seul, 104 × 104, sans l'arme, qui se perd en noir sur le fond de la carte. Le liseré violet est dessiné dedans, en trois bandes, car la carte n'a pas les particules du combat (le propriétaire, 25/12/2026). Écartées : blanches seules. `reflet_<classe>_tete.png`.
+- **Les têtes de carte, une par classe :** le visage seul, 104 × 104, sans l'arme, qui se perd en noir sur le fond de la carte. Le liseré violet est dessiné dedans, en trois bandes, car la carte n'a pas les particules du combat (le propriétaire, 25/12/2026). Écartées : blanches seules. `reflet_<classe>_tete.png`, copiées telles quelles : ce sont `head_<classe>.png` dans le jeu.
