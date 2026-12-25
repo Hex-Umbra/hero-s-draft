@@ -4,6 +4,8 @@
 
 ## M103 — Les huit créatures nouvelles : valeurs et intentions
 
+> **Une exception à une décision acquise** (P9) : M93 dit que la Stèle donne de l'Armure « à tous les ennemis ». Ici, elle couvre **tous les autres**, pas elle-même.
+
 - **Question.** M93 dit ce que chacune fait. Avec quels nombres ?
 - **Retenu**, à l'acte 1 du tier (« dur. » : durée en tours) :
 
@@ -21,7 +23,8 @@
 - **Raison.** Alignées sur leurs voisines de tier déjà en jeu : 20 à 28 PV au tier 1, 18 à 30 au tier 2, 26 à 60 au tier 3, 40 à 70 au tier 4, et le même dégât moyen par tour. La Roue tire 4 et non 5 : après un Élémentaire de foudre, chacun de ses trois rayons fait 8 de plus.
 - **Le Vulnérable de l'Étoile dure 2** : posé pendant le tour du héros, il perd un tour à la fin de ce tour. À 1, il ne servirait à rien.
 - **Mesure.** Le banc de la vague compare les rencontres des actes 5 et 10 à celles des vagues passées ; ses résultats s'écrivent ici.
-- **Autres options.** Une Stèle qui se couvre aussi : elle durerait trop, seule.
+- **La Stèle ne se couvre pas** : l'effet qui existe, celui de la Veilleuse du Cerbère, exclut son lanceur, et M93 veut des effets existants. Seule, elle frappe à chaque tour.
+- **Autres options.** Une Stèle qui se couvre aussi, à la lettre de M93 : une règle neuve, et une créature qui dure trop.
 - **Renverser.** Des nombres dans huit fichiers.
 
 ## M104 — Quelle carte la Tentatrice vole
@@ -37,7 +40,7 @@
 - **Question.** M97 dit que la carte refusée est « sans effet », et que le héros se frappe « à 75 % des dégâts de sa carte ». Les passifs, les reliques, les autres effets de la carte et la recharge d'une signature ?
 - **Retenu.**
   - **Refusée, elle n'est pas jouée** : rien n'est payé, aucun passif ni aucune relique ne répond, le Reflet ne la verrait pas. Une signature refusée part quand même en recharge.
-  - **Retournée, elle est jouée** : elle est payée, les passifs et les reliques répondent, mais **toute la carte devient le coup**. Son Armure, sa pioche ou ses statuts ne viennent pas. Les dégâts sont ceux qu'elle affiche, tous coups additionnés, une seule fois même si elle vise un groupe.
+  - **Retournée, elle est jouée** : elle est payée, les passifs et les reliques répondent, mais **toute la carte devient le coup**. Son Armure, sa pioche ou ses statuts ne viennent pas. Les dégâts sont ceux qu'elle affiche, tous coups additionnés, une seule fois même si elle vise un groupe. Ni écho, ni remboursement de *Transfusion*. L'Armure qui absorbe ce coup nourrit *Ferveur*, comme toute autre.
 - **Raison.** « Une attaque séduite ne touche jamais la Tentatrice », et le joueur peut prévoir le coup d'un regard : 75 % du nombre écrit sur sa carte. Sans la recharge, une signature refusée se rejouerait aussitôt jusqu'à passer.
 - **Autres options.** Garder les effets sur soi : une carte qui blesse et protège s'annulerait presque.
 - **Renverser.** Une ligne pour chacun.
