@@ -658,6 +658,13 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Fermer une gueule béante par le code, puis repeindre, ne marche pas :** la tête tourne au reptile et au masque. Trop de surface à inventer ; mieux vaut un tour neuf.
 - **Un corps sombre ne s'éclaircit pas par une courbe :** l'écart avec le décor ne monte pas et la rouille vire au violet.
 
+**Ce que la Tentatrice a appris** (25/12/2026), une grande dame en robe, aux tentacules :
+- **« a few small tentacles » en donne deux à quatre ; « about ten », avec leur place (à gauche, à droite, devant), leur forme et leurs longueurs inégales, en donne huit à douze,** et la robe s'ouvre sur elles.
+- **« crown of black coral » donne des bois de cerf,** « fins instead of ears » des oreilles d'elfe, « fin veils » un châle : le modèle ramène l'inconnu au connu. Ici, les tentacules ont suffi à faire la créature des profondeurs.
+- **Pour une image envoyée par le propriétaire,** mesurer ses couleurs et dire ce qu'on prend et ce qu'on laisse.
+- **Les mèches d'un trait et les pièces flottantes** s'ôtent au masque, avant la grille.
+- **Un boss debout tient au centre jusqu'à 435 pixels environ :** au-delà, sa barre de PV passe sous la barre du haut ; `creature_arc.py` le dit.
+
 **Ce que le Reflet a appris** (25/12/2026), une silhouette tirée des portraits, sans génération :
 - **En aplat, seul le contour parle :** un bouclier ou un livre fondu dans le corps disparaît, et le personnage avec lui. Ce que le héros tient passe en noir ; un trait clair (la tranche du livre) suffit à le nommer.
 - **Un filet blanc d'un pixel** autour du noir le détache d'un décor sombre.
