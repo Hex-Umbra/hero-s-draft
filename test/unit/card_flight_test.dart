@@ -4,6 +4,8 @@ import 'package:flame/components.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/components/card_component.dart';
 import 'package:roguelike_card_game/game/components/contract_card.dart';
+import 'package:roguelike_card_game/game/components/entities/hero_card.dart';
+import 'package:roguelike_card_game/game/components/visual_effects/seduction_gesture.dart';
 import 'package:roguelike_card_game/game/heros_draft_game.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
@@ -11,7 +13,9 @@ import 'package:roguelike_card_game/models/data/audio_data.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/models/seduced_play.dart';
 import 'package:roguelike_card_game/services/audio/audio_director.dart';
 import 'package:roguelike_card_game/services/audio/audio_settings.dart';
@@ -40,6 +44,52 @@ const _brute = EnemyData(
   shadowPath: 'brute_shadow.png',
 );
 
+const _hero = HeroData(
+  id: 'hero',
+  nameEn: 'Hero',
+  classCard: 'hero.png',
+  combatSprite: 'hero.png',
+  combatShadow: 'hero_shadow.png',
+  maxHp: 80,
+  maxMana: 3,
+);
+
+/// Le jeu d'un joueur qui réduit les animations si [still] est vrai, réglage
+/// qu'un jeu sans écran ne lit pas.
+class _FlightGame extends HerosDraftGame {
+  _FlightGame({
+    required super.audio,
+    required super.imagesToPreload,
+    required super.creatureSprites,
+    required super.chargeCatalog,
+    required super.tierMarks,
+    required super.isCombatEnded,
+    required super.onEnemiesDead,
+    required super.onPhaseChanged,
+    required super.onShowTooltip,
+    required super.onHideTooltip,
+    required super.onPlayCard,
+    required super.onSignContract,
+    required super.onResolveEnemyIntent,
+    required super.onEnemyActions,
+    required super.onStrikeNextMark,
+    required super.onStartEnemyTurn,
+    required super.onResolveFireWave,
+    required super.onResolveEnemyStatuses,
+    required super.onCloseEnemyPhase,
+    required super.onEndEnemyTurn,
+    required super.onSelectEnemy,
+    required super.onUpdateEnemyStats,
+    required super.onInspectionChanged,
+    required super.onAnimationStateChanged,
+  });
+
+  bool still = false;
+
+  @override
+  bool get reducesAnimations => still;
+}
+
 Future<Image> _opaqueImage() {
   final recorder = PictureRecorder();
   Canvas(recorder).drawRect(
@@ -56,7 +106,7 @@ void main() {
 
   final peddler = EnemyData.fromJson({...peddlerJson(), 'tier': 1});
 
-  late HerosDraftGame game;
+  late _FlightGame game;
   SeducedPlay? seduced;
   var flightChanges = 0;
 
@@ -97,7 +147,7 @@ void main() {
   setUp(() async {
     seduced = null;
     flightChanges = 0;
-    game = HerosDraftGame(
+    game = _FlightGame(
       audio: AudioDirector(
         backend: const SilentAudioBackend(),
         data: const AudioData.disabled(),
@@ -194,6 +244,44 @@ void main() {
       expect(strike.isRemoved, isTrue);
       expect(game.handCards, isEmpty);
     });
+
+    for (final (state, hasHero, still) in [
+      ('devant le heros', true, false),
+      ('sans heros', false, false),
+      ('animations reduites', true, true),
+    ]) {
+      test('le geste d une carte $outcome, $state : son impact, puis sa fin, '
+          'une fois chacun', () async {
+        if (hasHero) {
+          game.heroCard = HeroCard(
+            EntityStats(
+              maxPv: 80,
+              currentPv: 80,
+              maxMana: 3,
+              currentMana: 3,
+              armure: 0,
+              might: 0,
+            ),
+            hero: _hero,
+            metrics: game.metricsOf(_brute.spritePath),
+          )..game = game;
+        }
+        game.still = still;
+        final card = CardComponent(CardInstance(data: _strike));
+        game.add(card);
+        game.update(0);
+        await game.ready();
+        final calls = <String>[];
+        SeductionGesture.ofCard(
+          card,
+          play,
+          onImpact: () => calls.add('impact'),
+          onComplete: () => calls.add('fin'),
+        );
+        run(3);
+        expect(calls, ['impact', 'fin']);
+      });
+    }
   }
 
   test('une carte retiree avant la fin de son geste ne retient plus rien',
