@@ -16,7 +16,7 @@
 2. ✅ **Ce que sont les Abysses** : « l'autre côté », un lieu hors du monde (M91), choisi par le propriétaire le 23/12 sur [quatre maquettes](../../presentations/2026-12-23_theme_abysses/index.html). **Reste à les distinguer du Vide** (M6), qui les suit dans une run gagnée.
 3. ✅ **La répartition des créatures**, décidée par le propriétaire le 24/12 (M92 à M94), [ci-dessous](#les-créatures-décidées-le-2412-o7).
 4. ✅ **Le cadrage de chacun de ses trois boss** (M5), le 24/12 : le Reflet, la Tentatrice et le Passeur (M95 à M100), [ci-dessous](#les-trois-boss).
-5. **Tous les sprites** : les créatures nouvelles, les trois boss, qui n'ont pas de petits, les ombres, les têtes de carte.
+5. ✅ **Tous les sprites**, livrés le 25/12 : les créatures nouvelles, les trois boss, qui n'ont pas de petits, les ombres, les têtes de carte.
 6. ✅ **Le décor de combat**, retenu par le propriétaire le 24/12 : [l'autre côté](../../../art_src/decors/abyss/arene/abyss_arene_autre_cote_brief.md), en noir et blanc, avec un œil animé (M101, M102).
 
 | Art des Abysses | État |
@@ -85,6 +85,7 @@ Soit **cinq corps, cinq ombres, cinq têtes de carte et le tourbillon**. Les pal
 
 Ceux des vagues [2](vague_2_cimetiere.md), [3](vague_3_donjon.md) et [4](vague_4_enfers.md) valent ici. S'y ajoutent :
 
+- **Trois ombres voulues que `referential_integrity_test` refuse** (export à blanc du 25/12) : leur exception s'y inscrit avec le sprite, aucun n'est à refaire. Le Tentacule n'a pas d'ombre, son anneau d'eau le pose : l'ajouter aux ombres vides admises de la règle stricte. L'ombre de la Tentatrice finit 6 pixels au-dessus de la bande du sol, celle du Passeur 3 : les ajouter à `_shadowAboveFloor`.
 - **Le boss de l'acte 5 est aujourd'hui un boss comme les autres.** Il deviendra le dernier avant le portail : ses cadrages doivent savoir qu'ils précèdent le choix de la vague 6, sans le construire.
 - **Les Abysses et le Vide peuvent se ressembler**, plus encore depuis M91 : deux lieux hors du monde, qui se suivent. Leurs décors se jugent côte à côte. Le noir et blanc et l'œil géant sont pris par les Abysses (M101).
 - **La carte volée est hors des piles** : l'invariant de conservation des cartes doit la compter, comme la fosse du Fossoyeur, et elle revient à la mort de la Tentatrice.
