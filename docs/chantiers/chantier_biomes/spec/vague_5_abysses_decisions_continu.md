@@ -105,3 +105,24 @@
 
 - **Raison.** Les mots de la maquette quand elle en a ; pour les autres, le registre des boss précédents.
 - **Renverser.** Du texte.
+
+## Les valeurs des trois boss, mesurées — à trancher par le propriétaire
+
+Aucune valeur n'a changé : M99 les réserve au test du propriétaire (« jamais jouées : le test du propriétaire peut les amender »). Ce ne sont donc pas des décisions, mais des nombres pour la prendre.
+
+45 héros de script (trois classes, trois passifs, cinq runs), à PV pleins, contre les quinze boss. PV perdus, actes 5 et 10 :
+
+| Boss | Acte 5 | Acte 10 |
+|:---|:---:|:---:|
+| Forêt | 51 % | 27 % |
+| Cimetière | 26 % | 19 % |
+| Donjon | 23 % | 12 % |
+| Enfers | 16 % | 9 % |
+| **Reflet** | **9 %** | **1 %** |
+| **Tentatrice** | 17 % | 24 % |
+| **Passeur** | **5 %** | **3 %** |
+
+- **Le Reflet et le Passeur sont plus doux que les autres boss** ; la Tentatrice est à sa place, dure pour le Berserker (39 %).
+- **L'obole joue son rôle** : toujours payer coûte 8 % des PV à l'acte 5, ne jamais payer 12 %.
+- **Limite.** Le script lit parfaitement les intentions : un vrai joueur perdra sans doute plus contre ces deux-là. La comparaison entre boss est solide, les pourcentages le sont moins.
+- **Des nombres déjà essayés**, si le test les trouve trop doux : Passeur, rame de 5 à 8 et rive de 22 à 30 : 13 et 6 % ; Reflet, coup de 4 à 7 et PV de 48 à 56 : 19 et 9 %.
