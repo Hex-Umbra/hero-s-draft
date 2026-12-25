@@ -26,7 +26,7 @@
     {
       "below": 67,
       "share": 100,
-      "icon": "🛶",
+      "icon": "🌊",
       "name_fr": "le courant",
       "name_en": "the current",
       "state_fr": "Le courant porte",
@@ -50,7 +50,7 @@
     {
       "below": 34,
       "share": 125,
-      "icon": "🛶",
+      "icon": "🌊",
       "name_fr": "les rapides",
       "name_en": "the rapids",
       "state_fr": "Les rapides",

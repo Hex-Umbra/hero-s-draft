@@ -149,6 +149,15 @@ class OutlinedLabel {
       )..layout();
 }
 
+/// Compte les polices arrivées depuis le premier dessin.
+class _FontArrivals {
+  _FontArrivals() {
+    PaintingBinding.instance.systemFonts.addListener(() => arrivals++);
+  }
+
+  int arrivals = 0;
+}
+
 /// Un émoji, une icône Material ou une icône propre au jeu, dessiné centré.
 class Glyph {
   Glyph.emoji(String emoji, double size)
@@ -171,11 +180,27 @@ class Glyph {
   Glyph.drawn(GlyphPaint paint, double size, Color color)
       : _paint = ((canvas, center) => paint(canvas, center, size, color));
 
-  Glyph._text(TextPainter painter)
-      : _paint = ((canvas, center) => painter.paint(
-              canvas,
-              center - Offset(painter.width / 2, painter.height / 2),
-            ));
+  Glyph._text(TextPainter painter) : _paint = _painting(painter);
+
+  /// Sur le web, la police d'un émoji arrive parfois après sa mise en page, qui
+  /// garderait son dessin de secours : elle est refaite à chaque police arrivée.
+  static void Function(Canvas, Offset) _painting(TextPainter painter) {
+    var laidOutFor = _fonts.arrivals;
+    return (canvas, center) {
+      if (laidOutFor != _fonts.arrivals) {
+        laidOutFor = _fonts.arrivals;
+        painter
+          ..markNeedsLayout()
+          ..layout();
+      }
+      painter.paint(
+        canvas,
+        center - Offset(painter.width / 2, painter.height / 2),
+      );
+    };
+  }
+
+  static final _FontArrivals _fonts = _FontArrivals();
 
   final void Function(Canvas canvas, Offset center) _paint;
 

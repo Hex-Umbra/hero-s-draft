@@ -1988,7 +1988,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$damage dégâts',
       one: '1 dégât',
     );
-    return 'Il vole la dernière carte que vous avez jouée pendant votre tour, puis la joue contre vous à son action suivante. Par Mana de son coût, au moins 1, une carte qui blesse devient $_temp0 d\'un seul coup ; une carte qui protège ou soigne, $armor d\'Armure pour lui ; toute autre, $might de Puissance pour son coup suivant. La carte revient ensuite dans votre défausse.';
+    return 'Vole la dernière carte que vous avez jouée pendant votre tour, puis la joue contre vous à son action suivante. Par Mana de son coût, au moins 1, une carte qui blesse devient $_temp0 d\'un seul coup ; une carte qui protège ou soigne, $armor d\'Armure à son profit ; toute autre, $might de Puissance pour son coup suivant. La carte revient ensuite dans votre défausse.';
   }
 
   @override

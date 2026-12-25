@@ -7,7 +7,8 @@ import 'mana_indicator.dart';
 
 /// L'orbe du mana (spec P-05 vague 3 bis, §7.2, `maquette_interfaces.py:258-264`) :
 /// un disque de rayon 70·u, « 2/3 », les cristaux dessous, la légende de la
-/// réserve sous l'orbe (B121). Aucun appui.
+/// réserve au-dessus de l'orbe : dessous, le bas de l'écran la couperait (B121).
+/// Aucun appui.
 class ManaOrb extends StatelessWidget {
   const ManaOrb({
     super.key,
@@ -70,7 +71,7 @@ class ManaOrb extends StatelessWidget {
             ),
             if (legend != null)
               HudCentered(
-                center: c + Offset(0, r + 14 * u),
+                center: c - Offset(0, r + 14 * u),
                 child: HudText(legend, size: 11 * u, color: Colors.cyanAccent),
               ),
           ],
