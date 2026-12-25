@@ -22,6 +22,7 @@ import '../../../models/data/enemy_values.dart';
 import '../../../models/data/relic_data.dart';
 import '../../../models/map_node.dart';
 import '../../../models/signature_instance.dart';
+import '../../../models/stolen_card.dart';
 import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/cancel_rules.dart';
@@ -38,6 +39,7 @@ import '../systems/pit_rules.dart';
 import '../systems/sack_rules.dart';
 import '../systems/stat_gains.dart';
 import '../systems/support_rules.dart';
+import '../systems/theft_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
@@ -367,6 +369,7 @@ class CombatController extends Notifier<CombatState> {
   /// Festin joué ne se montre plus : il viserait le petit suivant, qu'il ne
   /// mangera pas.
   void devour(String eaterId, String preyId) {
+    returnStolenCards({preyId});
     final pit = _pitOnceGone({preyId});
     final enemies = state.enemies;
     final prey = enemies.firstWhere((e) => e.id == preyId);
@@ -512,6 +515,41 @@ class CombatController extends Notifier<CombatState> {
     final deck = ref.read(deckProvider.notifier);
     state.pit.buried.forEach(deck.addCardToDiscardPile);
     return GravePit();
+  }
+
+  /// [thiefId] vole au héros la carte que [TheftRules.targetOf] lui désigne
+  /// (biomes, vague 5, V10, V11) : elle sort des piles et vit sur lui. Sans carte
+  /// à voler, ou sur un combat fini, le héros qu'il vient de tuer compris, rien.
+  void stealCard(String thiefId) {
+    if (isCombatOver) return;
+    final thief = state.enemies.where((e) => e.id == thiefId).firstOrNull;
+    if (thief == null) return;
+    final target = TheftRules.targetOf(thief, state, ref.read(deckProvider));
+    if (target == null) return;
+    final card = ref.read(deckProvider.notifier).takeCard(target.uniqueId)!;
+    updateEnemy(thief.copyWith(stolen: StolenCard.of(card)));
+  }
+
+  /// La carte qu'a volée chacun de [thiefIds] revient à la défausse (biomes,
+  /// vague 5, V13) : la seule sortie d'une carte volée, sa Trahison passée ou le
+  /// voleur sur le point de quitter le plateau. Son intention s'efface avec
+  /// elle : elle se lirait comme une Trahison sans carte. Sur un combat fini,
+  /// rien : les piles ne servent plus, et le deck complet garde la carte.
+  void returnStolenCards(Set<String> thiefIds) {
+    final returned = [
+      for (final enemy in state.enemies)
+        if (thiefIds.contains(enemy.id)) ?enemy.stolen?.card,
+    ];
+    if (isCombatOver || returned.isEmpty) return;
+    returned.forEach(ref.read(deckProvider.notifier).addCardToDiscardPile);
+    state = state.copyWith(
+      enemies: [
+        for (final enemy in state.enemies)
+          thiefIds.contains(enemy.id) && enemy.stolen != null
+              ? enemy.copyWith(clearStolen: true, clearIntent: true)
+              : enemy,
+      ],
+    );
   }
 
   /// L'index où entre un invoqué (B182) : à droite si ses invoqués vivants à
@@ -756,6 +794,9 @@ class CombatController extends Notifier<CombatState> {
 
     // 2. Transmettre au deck que la carte est jouée
     deckController.playCard(card);
+    state = state.copyWith(
+      stealableIds: [...state.stealableIds, card.uniqueId],
+    );
     if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).cardPlayed(card.data.id, signature: false);
     }
@@ -1025,7 +1066,8 @@ class CombatController extends Notifier<CombatState> {
   /// (vague 4, F8, F9). Puis la réserve avance, la meute se recompte, la
   /// victoire attend que plateau et réserve soient vides, invoqués compris
   /// (invariant 2), et que [CombatState.divided] le soit. Le combat continuant,
-  /// le porteur mort ou tombé rend les cartes de sa fosse (C6), et ses Contrats
+  /// le porteur mort ou tombé rend les cartes de sa fosse (C6), le voleur celle
+  /// qu'il tient (vague 5, V13), et ses Contrats
   /// s'éteignent ([endContractsOf]). Un porteur de
   /// sac, invoqué ou membre compris, rend son or à sa mort, avant la récompense
   /// (vague 3, M65).
@@ -1106,6 +1148,7 @@ class CombatController extends Notifier<CombatState> {
 
     final bool isCombatEnded =
         remainingEnemies.isEmpty && nextPending.isEmpty && divided.isEmpty;
+    if (!isCombatEnded) returnStolenCards(goneIds);
 
     state = state.copyWith(
       enemies: PackRules.refresh(remainingEnemies),

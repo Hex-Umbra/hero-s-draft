@@ -1200,6 +1200,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get intentThenBuries => 'Then buries the marked card.';
 
   @override
+  String get intentStealsCard => 'steals a card';
+
+  @override
+  String get intentThenStealsCard =>
+      'Then steals the last card the hero played.';
+
+  @override
   String get intentPitFull => 'The pit is full: it only strikes.';
 
   @override
@@ -1841,6 +1848,14 @@ class AppLocalizationsEn extends AppLocalizations {
       one: 'it',
     );
     return 'It remembers the last $_temp0 played during your turn and sends $_temp1 back the turn after. A card that wounds becomes a hit of $damage damage; a card that protects or heals, $armor Armor for itself; any other, $might Might for the hits of the same reflection.';
+  }
+
+  @override
+  String get traitTheftTitle => 'Card Thief';
+
+  @override
+  String traitTheftHint(int damage, int armor, int might) {
+    return 'It steals the last card you played during your turn, then plays it against you on its next action. For each mana of its cost, at least 1, a card that wounds becomes $damage damage in a single hit; a card that protects or heals, $armor Armor for itself; any other, $might Might for its next hit. The card then returns to your discard pile.';
   }
 
   @override

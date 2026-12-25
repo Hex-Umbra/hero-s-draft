@@ -104,6 +104,8 @@
     { "type": "countdown", "value": "asWritten" },
     { "type": "devour", "target": "ally", "value": "asWritten" },
     { "type": "reflect", "value": "asWritten" },
+    { "type": "steal_card", "value": "asWritten" },
+    { "type": "betray", "value": "attack" },
     { "type": "summon", "value": "asWritten" },
     { "type": "unearth", "value": "hp" },
     { "type": "contracts", "value": "attack" },

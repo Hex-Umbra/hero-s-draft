@@ -232,7 +232,7 @@ abstract final class IntentPips {
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
   /// la charge qu'il pose, le cœur vert du vol de vie, la pièce du larcin
-  /// (A15) ; l'enterrement n'a que sa couleur, son icône est `SpadeGlyph`
+  /// (A15), la main du vol de carte (biomes, vague 5) ; l'enterrement n'a que sa couleur, son icône est `SpadeGlyph`
   /// (biomes, vague 2).
   static (IconData?, Color) followVisuals(EnemyEffect effect) {
     final key = effect.effect.type == 'apply_status'
@@ -249,6 +249,7 @@ abstract final class IntentPips {
       'steal_gold' => (Icons.paid_rounded, const Color(0xFFFFD54F)),
       'bury' => (null, const Color(0xFFE0A85A)),
       'burst_sack' => (Icons.savings_rounded, const Color(0xFFFFD54F)),
+      'steal_card' => (Icons.back_hand_rounded, const Color(0xFFFF9AD0)),
       _ => throw ArgumentError.value(
           key,
           'effect',
@@ -284,12 +285,13 @@ abstract final class IntentTexts {
   /// compte à rebours, un gain signé pour tout autre effet, l'Armure d'un coup
   /// qui couvre comprise ; le 0 d'un Festin sans proie n'en est pas un. Un sac
   /// qui crève n'en a pas : son icône suffit. Un reflet sans geste dit qu'il
-  /// observe (biomes, vague 5, V8).
+  /// observe, un vol de carte ce qu'il fait (biomes, vague 5, V8, V9).
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
     final hits = effect.effect.hits;
     if (hits > 1) return '$value×$hits';
     if (effect.isSackBurst) return '';
+    if (effect.isCardTheft) return l10n.intentStealsCard;
     if (effect.isReflect) return l10n.intentWatching;
     if (effect.line?.role == CastableRole.follow) {
       return effect.effect.type == 'lifesteal'
@@ -615,9 +617,11 @@ abstract final class IntentTexts {
           l10n.intentAttackStealExplanation(enemyName, value, amount),
         IntentFollow.cover =>
           l10n.intentAttackCoverExplanation(enemyName, value, amount),
-        // [finished] dit l'enterrement et le sac qui crève, en phrase à part.
+        // [finished] dit l'enterrement, le sac qui crève et le vol de carte, en
+        // phrase à part.
         IntentFollow.bury ||
-        IntentFollow.burst =>
+        IntentFollow.burst ||
+        IntentFollow.stealCard =>
           l10n.intentAttackExplanation(enemyName, value),
       };
     }
@@ -681,7 +685,7 @@ abstract final class IntentTexts {
   /// C42), chaque faute (vague 4, F12), ce que lui coûtera le héros innocent
   /// tant que [faults] est nul (F14), ce que les [coins] pièces du lanceur y
   /// pèsent (biomes, vague 3, M57), l'enterrement qui le suit, ou ce qui l'empêche, dit par [burial]
-  /// (C8), le sac qui crève et l'or qu'il rend, puis, sur un coup qui en a
+  /// (C8), le sac qui crève et l'or qu'il rend, la carte volée (vague 5, V9), puis, sur un coup qui en a
   /// besoin, ce qui l'annulerait (bestiaire, vague 10, A28). Lue par l'infobulle
   /// et la fiche.
   static String finished(
@@ -715,6 +719,7 @@ abstract final class IntentTexts {
           },
         if (coins > 0 && intent.effects.any((effect) => effect.isSackBurst))
           l10n.intentThenBursts(SackRules.returnedOnBurst(coins)),
+        if (intent.stealsCard) l10n.intentThenStealsCard,
         ?switch (intent.needs) {
           null => null,
           IntentNeed.armor => l10n.intentNeedsArmor,

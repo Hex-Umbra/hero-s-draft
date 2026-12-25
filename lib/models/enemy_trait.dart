@@ -8,8 +8,18 @@ import 'enemy_intent.dart';
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
 /// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1 ; les Contrats, vague
-/// 4, F1 ; le miroir, vague 5, V1).
-enum TraitKind { dodge, riposte, pack, unearth, toll, sack, contracts, mirror }
+/// 4, F1 ; le miroir et le vol, vague 5, V1, V9).
+enum TraitKind {
+  dodge,
+  riposte,
+  pack,
+  unearth,
+  toll,
+  sack,
+  contracts,
+  mirror,
+  theft,
+}
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
 /// le champion d'une élite, un ennemi d'un nœud d'élite ou un boss, ou tout
@@ -117,8 +127,8 @@ sealed class EnemyTrait {
   /// ligne dans la table des familles de `encounters.json`, qui la refuse
   /// manquante ou de trop (biomes, vague 2, C3). La meute n'en est pas : son
   /// aura ne suit aucune famille. Le glas non plus : son coup est un `damage`.
-  /// Le miroir non plus : ses gestes ont la leur, celle de tout porteur d'une
-  /// [GestureTable].
+  /// Le miroir et le vol non plus : leurs gestes ont la leur, celle de tout
+  /// porteur d'une [GestureTable].
   static const List<TraitKind> scaled = [
     TraitKind.unearth,
     TraitKind.contracts,
@@ -150,10 +160,14 @@ sealed class EnemyTrait {
   /// Les clés du miroir, `type` à part.
   static const List<String> _mirrorKeys = ['memory', 'gestures'];
 
+  /// Les clés du vol, `type` à part.
+  static const List<String> _theftKeys = ['gestures'];
+
   /// Les traits qui n'admettent que leurs propres clés, que nul autre n'admet.
   static const Map<TraitKind, List<String>> _ownKeys = {
     TraitKind.contracts: _contractKeys,
     TraitKind.mirror: _mirrorKeys,
+    TraitKind.theft: _theftKeys,
   };
 
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
@@ -167,9 +181,10 @@ sealed class EnemyTrait {
   /// riposte `effects` absente, vide ou de plus d'un effet, tout effet hors
   /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle, qui n'est
   /// pas une liste non vide d'entiers d'au moins 1 ou dont la première n'est pas
-  /// la `value` de l'effet (biomes, vague 3, E2). Les clés de `contracts` et de
-  /// `mirror` ne se lisent que sur eux, qui n'en admettent aucune autre :
-  /// [_readContracts] et [_readMirror] les jugent (vague 4, F15 ; vague 5, V6).
+  /// la `value` de l'effet (biomes, vague 3, E2). Les clés de `contracts`, de
+  /// `mirror` et de `theft` ne se lisent que sur eux, qui n'en admettent aucune
+  /// autre : [_readContracts], [_readMirror] et [GestureTable.fromJson] les
+  /// jugent (vague 4, F15 ; vague 5, V6, V9).
   factory EnemyTrait.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -243,6 +258,8 @@ sealed class EnemyTrait {
         return _readContracts(json);
       case TraitKind.mirror:
         return _readMirror(json);
+      case TraitKind.theft:
+        return TheftTrait(GestureTable.fromJson(json['gestures']));
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -585,6 +602,25 @@ final class MirrorTrait extends EnemyTrait {
   Map<String, dynamic> toJson() => {
         'type': 'mirror',
         'memory': memory,
+        'gestures': gestures.toJson(),
+      };
+}
+
+/// Le vol (biomes, vague 5, V9 à V13) : le coup du porteur qui porte
+/// `steal_card` prend au héros la dernière carte qu'il a jouée, et son `betray`
+/// la joue contre lui, puis la lui rend.
+final class TheftTrait extends EnemyTrait {
+  /// Ce que vaut le geste de la carte volée, par mana de son coût.
+  final GestureTable gestures;
+
+  const TheftTrait(this.gestures);
+
+  @override
+  TraitKind get kind => TraitKind.theft;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'theft',
         'gestures': gestures.toJson(),
       };
 }

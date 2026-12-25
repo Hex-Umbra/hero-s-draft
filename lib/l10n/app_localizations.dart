@@ -1867,6 +1867,18 @@ abstract class AppLocalizations {
   /// **'Then buries the marked card.'**
   String get intentThenBuries;
 
+  /// Text of the pip that follows a hit stealing the hero's last played card.
+  ///
+  /// In en, this message translates to:
+  /// **'steals a card'**
+  String get intentStealsCard;
+
+  /// Added after the sentence of a hit that steals a card, in the tooltip and in the enemy sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Then steals the last card the hero played.'**
+  String get intentThenStealsCard;
+
   /// Replaces intentThenBuries when the pit holds no more cards.
   ///
   /// In en, this message translates to:
@@ -2675,6 +2687,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'It remembers the last {cards, plural, =1{card} other{{cards} cards}} played during your turn and sends {cards, plural, =1{it} other{them}} back the turn after. A card that wounds becomes a hit of {damage} damage; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for the hits of the same reflection.'**
   String traitMirrorHint(int cards, int damage, int armor, int might);
+
+  /// No description provided for @traitTheftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Thief'**
+  String get traitTheftTitle;
+
+  /// No description provided for @traitTheftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It steals the last card you played during your turn, then plays it against you on its next action. For each mana of its cost, at least 1, a card that wounds becomes {damage} damage in a single hit; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for its next hit. The card then returns to your discard pile.'**
+  String traitTheftHint(int damage, int armor, int might);
 
   /// No description provided for @traitContractsTitle.
   ///

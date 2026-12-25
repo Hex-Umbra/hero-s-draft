@@ -332,6 +332,18 @@ class StatusReadout {
                   enemy.reflectedValue(CardGesture.might)!,
                 ),
               ),
+            TheftTrait(:final gestures) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '✋',
+                restValue: '',
+                tone: ReadoutTone.trait,
+                title: l10n.traitTheftTitle,
+                hint: l10n.traitTheftHint(
+                  enemy.gestureValue(CardGesture.damage, gestures),
+                  enemy.gestureValue(CardGesture.armor, gestures),
+                  enemy.gestureValue(CardGesture.might, gestures),
+                ),
+              ),
           },
       ];
 

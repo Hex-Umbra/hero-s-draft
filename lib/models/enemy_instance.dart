@@ -14,6 +14,7 @@ import 'data/encounter_rules_data.dart';
 import 'data/gesture_table.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
+import 'stolen_card.dart';
 import 'toll_bell.dart';
 
 /// La promotion d'un ennemi (biomes, M16, M26) : les tiers qu'il a gravis
@@ -61,6 +62,10 @@ class EnemyInstance {
   /// Les gestes des cartes et signatures jouées depuis son dernier tirage, dans
   /// leur ordre (biomes, vague 5, V7) ; vide sans trait `mirror`.
   final List<CardGesture> watched;
+
+  /// La carte qu'il a volée au héros, qui n'est plus dans aucune pile, jusqu'à ce
+  /// qu'il la rende (biomes, vague 5, V11) ; nulle sans vol.
+  final StolenCard? stolen;
 
   /// L'id de l'allié que vise son intention annoncée, quand elle porte un
   /// effet vers un allié (bestiaire, vague 8, A7) ; nul sinon, ou sans cible.
@@ -351,11 +356,13 @@ class EnemyInstance {
   /// Contrats que l'ennemi a signés, chacun au dégât du coup écrit, plancher
   /// compris (vague 4, F20). [share] % de ce que donnent les familles `hp` et
   /// `attack`, le plancher compris (vague 5, V3) : la part de sa phase par
-  /// défaut.
+  /// défaut. Une Trahison devient ce que fait la carte volée, [_betrayal]
+  /// (vague 5, V12).
   EnemyEffect effectiveEffect(EnemyEffect effect, {int? share}) {
     final part = share ?? _phaseShare;
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
+    if (effect.isBetrayal) return _betrayal(effect, part);
     final scaled = _byFamily(effect.atPhase(phaseIndex), part);
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
     final int perHit = scaled.effect.value +
@@ -393,7 +400,7 @@ class EnemyInstance {
     final statusId = effect.effect.statusId;
     final target = effect.target;
     final own = ownAttack;
-    final strikes = type == 'damage' || effect.isMark;
+    final strikes = type == 'damage' || effect.isMark || effect.isBetrayal;
     return effect.withScaledFields((field, value) {
       final scaled = own != null && type == 'damage' && field == 'value'
           ? own
@@ -493,6 +500,44 @@ class EnemyInstance {
     return gesture == CardGesture.damage
         ? max(_strikeMightAt(share ?? _phaseShare), value) + _mightGained
         : value;
+  }
+
+  /// Ce que [effect], une Trahison, fait à [share] % (biomes, vague 5, V12) : le
+  /// geste de la carte volée, arrondi, fois son coût ; sans carte, le coup que
+  /// son fichier écrit. Un coup, toujours un seul, a le plancher et la Puissance
+  /// gagnée de tout coup unique. La Puissance dure 2 : elle vieillit à la fin de
+  /// la phase où elle naît, et couvre l'action suivante.
+  EnemyEffect _betrayal(EnemyEffect effect, int share) {
+    final card = stolen;
+    final gestures = data.theft?.gestures;
+    final (gesture, value) = card == null || gestures == null
+        ? (CardGesture.damage, _byFamily(effect, share).effect.value)
+        : (
+            card.gesture,
+            card.cost * gestureValue(card.gesture, gestures, share: share),
+          );
+    return switch (gesture) {
+      CardGesture.damage => EnemyEffect(
+          CardEffect(
+            type: 'damage',
+            value: max(_strikeMightAt(share), value) + _mightGained,
+          ),
+          EnemyEffectTarget.hero,
+        ),
+      CardGesture.armor => EnemyEffect(
+          CardEffect(type: 'armor', value: value),
+          EnemyEffectTarget.self,
+        ),
+      CardGesture.might => EnemyEffect(
+          CardEffect(
+            type: 'apply_status',
+            statusId: 'might',
+            value: value,
+            duration: 2,
+          ),
+          EnemyEffectTarget.self,
+        ),
+    };
   }
 
   /// Le reflet de [reflected], à [share] % : un effet par geste, dans l'ordre
@@ -617,6 +662,7 @@ class EnemyInstance {
     this.intentShare,
     this.reflected = const [],
     this.watched = const [],
+    this.stolen,
     this.intentTargetId,
     this.preyPv = 0,
     this.buriedCards = 0,
@@ -660,6 +706,7 @@ class EnemyInstance {
     int? intentShare,
     List<CardGesture>? reflected,
     List<CardGesture>? watched,
+    StolenCard? stolen,
     String? intentTargetId,
     int? preyPv,
     int? buriedCards,
@@ -692,6 +739,7 @@ class EnemyInstance {
     int? goldReward,
     bool clearIntent = false,
     bool clearIntentTarget = false,
+    bool clearStolen = false,
     bool clearPackRole = false,
   }) {
     return EnemyInstance(
@@ -704,6 +752,7 @@ class EnemyInstance {
       intentShare: clearIntent ? null : (intentShare ?? this.intentShare),
       reflected: clearIntent ? const [] : (reflected ?? this.reflected),
       watched: watched ?? this.watched,
+      stolen: clearStolen ? null : (stolen ?? this.stolen),
       intentTargetId: clearIntent || clearIntentTarget
           ? null
           : (intentTargetId ?? this.intentTargetId),

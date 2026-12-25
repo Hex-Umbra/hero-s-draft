@@ -317,6 +317,9 @@ class EnemyData implements AudioSource {
   /// Son miroir ; nul sans trait `mirror`.
   MirrorTrait? get mirror => traits.whereType<MirrorTrait>().firstOrNull;
 
+  /// Son vol ; nul sans trait `theft`.
+  TheftTrait? get theft => traits.whereType<TheftTrait>().firstOrNull;
+
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
   /// aucun.
@@ -388,7 +391,8 @@ class EnemyData implements AudioSource {
   /// pluriels, ou un pluriel vide.
   /// Refuse enfin un `share` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
   /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
-  /// `_checkContracts`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// `_checkContracts`), un miroir ou un vol incomplet (`_checkMirror`,
+  /// `_checkTheft`), des `pieces` fautives (`_readPieces`), un `toll` dont
   /// `every`, une riposte dont `perPhase`, ou un coup dont `perFault`, écrit en
   /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
   /// fautif. Un `summonedOnly` peut ne pas écrire `intents` : le
@@ -515,6 +519,7 @@ class EnemyData implements AudioSource {
     _checkFaults(id, allIntents, traits);
     _checkContracts(id, allIntents, traits);
     _checkMirror(id, allIntents, traits);
+    _checkTheft(id, allIntents, traits);
     for (final (key, given) in [
       for (final toll in traits.whereType<TollTrait>())
         ('every', toll.every.length),
@@ -806,6 +811,29 @@ class EnemyData implements AudioSource {
     }
     throw FormatException(
       '`$id` : le porteur de `mirror` a pour seule intention `reflect` → `hero`',
+    );
+  }
+
+  /// Refuse l'un sans les autres du trait `theft`, du coup qui vole et de la
+  /// Trahison qui joue la carte volée puis la rend (biomes, vague 5, V9).
+  static void _checkTheft(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    final given = {
+      '`theft`': traits.any((trait) => trait is TheftTrait),
+      '`steal_card`': intents.any((intent) => intent.stealsCard),
+      '`betray`': intents.any((intent) => intent.betrays),
+    };
+    if (!given.containsValue(true) || !given.containsValue(false)) return;
+    final missing = [
+      for (final MapEntry(:key, :value) in given.entries)
+        if (!value) key,
+    ];
+    throw FormatException(
+      '`$id` : le trait `theft`, un `steal_card` et un `betray` vont ensemble '
+      '— il manque ${missing.join(' et ')}',
     );
   }
 

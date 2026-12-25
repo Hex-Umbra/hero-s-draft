@@ -913,6 +913,14 @@
   "@intentThenBuries": {
     "description": "Follows the sentence of an enemy's blow that also buries the marked card of the hero's hand, in its tooltip and in the enemy sheet."
   },
+  "intentStealsCard": "steals a card",
+  "@intentStealsCard": {
+    "description": "Text of the pip that follows a hit stealing the hero's last played card."
+  },
+  "intentThenStealsCard": "Then steals the last card the hero played.",
+  "@intentThenStealsCard": {
+    "description": "Added after the sentence of a hit that steals a card, in the tooltip and in the enemy sheet."
+  },
   "intentPitFull": "The pit is full: it only strikes.",
   "@intentPitFull": {
     "description": "Replaces intentThenBuries when the pit holds no more cards."
@@ -1607,6 +1615,15 @@
   "@traitMirrorHint": {
     "placeholders": {
       "cards": { "type": "int" },
+      "damage": { "type": "int" },
+      "armor": { "type": "int" },
+      "might": { "type": "int" }
+    }
+  },
+  "traitTheftTitle": "Card Thief",
+  "traitTheftHint": "It steals the last card you played during your turn, then plays it against you on its next action. For each mana of its cost, at least 1, a card that wounds becomes {damage} damage in a single hit; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for its next hit. The card then returns to your discard pile.",
+  "@traitTheftHint": {
+    "placeholders": {
       "damage": { "type": "int" },
       "armor": { "type": "int" },
       "might": { "type": "int" }

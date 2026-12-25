@@ -490,10 +490,11 @@ class EnemySheetView {
         IntentFollow.drain => l10n.sheetIntentAttackDrain(value, amount),
         IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
         IntentFollow.cover => l10n.sheetIntentAttackCover(value, amount),
-        // `IntentTexts.finished` dit l'enterrement et le sac qui crève, en
-        // phrase à part.
+        // `IntentTexts.finished` dit l'enterrement, le sac qui crève et le vol de
+        // carte, en phrase à part.
         IntentFollow.bury ||
-        IntentFollow.burst =>
+        IntentFollow.burst ||
+        IntentFollow.stealCard =>
           l10n.sheetIntentAttack(value),
       };
     }

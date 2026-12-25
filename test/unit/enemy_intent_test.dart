@@ -2191,7 +2191,7 @@ void main() {
                 ),
               ]),
       ];
-      expect(intents, hasLength(2 + 10));
+      expect(intents, hasLength(2 + 11));
       for (final intent in intents) {
         expect(IntentKind.of(intent.lead), IntentKind.piercingAttack);
         expect(() => readEverywhere(intent, charges), returnsNormally,

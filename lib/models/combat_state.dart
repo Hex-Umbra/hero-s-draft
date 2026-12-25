@@ -78,6 +78,12 @@ class CombatState {
   final int lastPlayedTurn;
   final int playedOnLastPlayedTurn;
 
+  /// Les ids des cartes que le héros a envoyées à une pile en les jouant pendant
+  /// le tour courant, dans leur ordre (biomes, vague 5, V10) : ce qu'un vol
+  /// remonte. Ni signature, qui n'a pas de pile, ni carte d'un tour d'avant : la
+  /// liste se vide quand un tour s'ouvre.
+  final List<String> stealableIds;
+
   /// Le compte rendu de la dernière vague du Feu jouée, `null` hors de la
   /// chaîne (spec P-53, A12).
   final FireWaveReport? fireWaveReport;
@@ -117,6 +123,7 @@ class CombatState {
     Map<String, int> signaturesReadyOn = const {},
     this.lastPlayedTurn = 0,
     this.playedOnLastPlayedTurn = 0,
+    List<String> stealableIds = const [],
     this.fireWaveReport,
     this.scale = const CombatScale(),
     List<String>? phaseActorIds,
@@ -128,6 +135,7 @@ class CombatState {
         defeatedEnemies = List.unmodifiable(defeatedEnemies),
         divided = List.unmodifiable(divided),
         signaturesReadyOn = Map.unmodifiable(signaturesReadyOn),
+        stealableIds = List.unmodifiable(stealableIds),
         phaseActorIds =
             phaseActorIds == null ? null : List.unmodifiable(phaseActorIds),
         phaseEntrantIds = Set.unmodifiable(phaseEntrantIds),
@@ -146,6 +154,7 @@ class CombatState {
     Map<String, int>? signaturesReadyOn,
     int? lastPlayedTurn,
     int? playedOnLastPlayedTurn,
+    List<String>? stealableIds,
     FireWaveReport? fireWaveReport,
     CombatScale? scale,
     List<String>? phaseActorIds,
@@ -173,6 +182,7 @@ class CombatState {
       lastPlayedTurn: lastPlayedTurn ?? this.lastPlayedTurn,
       playedOnLastPlayedTurn:
           playedOnLastPlayedTurn ?? this.playedOnLastPlayedTurn,
+      stealableIds: stealableIds ?? this.stealableIds,
       fireWaveReport: clearFireWaveReport
           ? null
           : (fireWaveReport ?? this.fireWaveReport),

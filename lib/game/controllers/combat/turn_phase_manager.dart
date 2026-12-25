@@ -339,6 +339,7 @@ class TurnPhaseManager {
             !board.any((enemy) => enemy.id == current.selectedEnemyId),
         turnPhase: TurnPhase.player,
         turnCount: current.turnCount + 1,
+        stealableIds: const [],
         clearPhaseActorIds: true,
         clearPhaseClosing: true,
       ),
@@ -355,8 +356,20 @@ class TurnPhaseManager {
   /// ([FaultRules.judged]) sur l'intention écrite : un élan montre le prix du
   /// coup qui le suit et ne le pèse pas. Rien si elle vient de tuer le héros.
   /// Puis il signe le Contrat qu'il tendait et que le héros a laissé (vague 4,
-  /// F19) ; un coup annulé ne l'en empêche pas, le gel éteint l'offre.
+  /// F19) ; un coup annulé ne l'en empêche pas, le gel éteint l'offre. Sa
+  /// Trahison jouée, gelée ou annulée, il rend la carte volée (vague 5, V13).
   void resolveEnemyIntent(String enemyId) {
+    final betrays = controller.currentState.enemies
+            .where((e) => e.id == enemyId)
+            .firstOrNull
+            ?.currentIntent
+            ?.betrays ??
+        false;
+    _playIntent(enemyId);
+    if (betrays) controller.returnStolenCards({enemyId});
+  }
+
+  void _playIntent(String enemyId) {
     final index =
         controller.currentState.enemies.indexWhere((e) => e.id == enemyId);
     if (index == -1) return;

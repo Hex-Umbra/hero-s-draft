@@ -564,6 +564,8 @@ void main() {
       'devour',
       'burst_sack',
       'reflect',
+      'steal_card',
+      'betray',
     ]);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally', 'allies']);
     expect(enumKeys['intents[].effects[].statusId'], [
@@ -656,6 +658,7 @@ void main() {
       'sack',
       'contracts',
       'mirror',
+      'theft',
     ]);
     expect(enumKeys['traits[].list[].hero.type'], ['might', 'mana', 'heal']);
     expect(enumKeys['traits[].list[].bearer.type'], ['might', 'hits', 'heal']);

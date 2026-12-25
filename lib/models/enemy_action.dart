@@ -24,13 +24,15 @@ enum EnemyActionCue {
   /// l'intention courante, non l'effective : les types ne dépendent pas de
   /// l'échelle. Un reflet fait exception (biomes, vague 5, V8) : ses types sont
   /// ceux des gestes qu'il renvoie, et sans geste il ne fait que regarder,
-  /// `watch`.
+  /// `watch`. Une Trahison aussi (V12) : ses types sont ceux de la carte volée.
   static EnemyActionCue? of(EnemyInstance enemy) {
     if (enemy.skipsAction) return frozen;
     final written = enemy.currentIntent;
     if (written == null) return null;
     if (enemy.isCancelled) return cancelled;
-    final intent = written.isReflection ? enemy.effectiveIntent! : written;
+    final intent = written.isReflection || written.betrays
+        ? enemy.effectiveIntent!
+        : written;
     if (intent.lead.isReflect) return watch;
     final types = [for (final effect in intent.effects) effect.effect.type];
     if (types.contains('damage') ||

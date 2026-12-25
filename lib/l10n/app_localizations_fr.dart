@@ -1266,6 +1266,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get intentThenBuries => 'Puis enterre la carte marquée.';
 
   @override
+  String get intentStealsCard => 'vole une carte';
+
+  @override
+  String get intentThenStealsCard =>
+      'Puis vole au héros la dernière carte qu\'il a jouée.';
+
+  @override
   String get intentPitFull => 'La fosse est pleine : il ne fait que frapper.';
 
   @override
@@ -1968,6 +1975,20 @@ class AppLocalizationsFr extends AppLocalizations {
       one: '1 dégât',
     );
     return 'Il retient $_temp0 pendant votre tour et vous $_temp1 renvoie au tour suivant. Une carte qui blesse devient un coup de $_temp2 ; une carte qui protège ou soigne, $armor d\'Armure pour lui ; toute autre, $might de Puissance pour les coups du même reflet.';
+  }
+
+  @override
+  String get traitTheftTitle => 'Voleur de cartes';
+
+  @override
+  String traitTheftHint(int damage, int armor, int might) {
+    String _temp0 = intl.Intl.pluralLogic(
+      damage,
+      locale: localeName,
+      other: '$damage dégâts',
+      one: '1 dégât',
+    );
+    return 'Il vole la dernière carte que vous avez jouée pendant votre tour, puis la joue contre vous à son action suivante. Par mana de son coût, au moins 1, une carte qui blesse devient $_temp0 d\'un seul coup ; une carte qui protège ou soigne, $armor d\'Armure pour lui ; toute autre, $might de Puissance pour son coup suivant. La carte revient ensuite dans votre défausse.';
   }
 
   @override

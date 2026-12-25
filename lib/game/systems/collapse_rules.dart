@@ -21,6 +21,7 @@ abstract final class CollapseRules {
         stats: enemy.stats.clearCombatEffects().copyWith(armure: 0),
         ledger: enemy.ledger.voided(),
         watched: const [],
+        clearStolen: true,
         clearIntent: true,
       );
 
