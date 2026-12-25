@@ -16,8 +16,7 @@ intentions et les phases d'un ennemi ordinaire : [`_rules/02-5-1`](02-5-1-mecani
 
 #### Le choix sur la carte
 
-- À la génération de la carte, les boss du lieu qui joue le biome de l'acte (la Forêt, tant qu'un biome
-  n'est pas fait) sont mélangés et posés **un par nœud** du dernier étage ;
+- À la génération de la carte, les boss du lieu de l'acte sont mélangés et posés **un par nœud** du dernier étage ;
   s'il y en a moins que de nœuds, chacun paraît une fois avant tout doublon (B306). Le nom se garde avec
   la carte, sauvegarde comprise. Sans lien avec la récompense du nœud.
 - **La tête du boss tient lieu d'icône** (B314) : 84 px, 102 au survol, à pleine opacité dès le début de
@@ -80,7 +79,8 @@ Tout ce qui suit est une donnée, ouverte à un ennemi ordinaire sauf mention.
 L'enterrement, le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md) ;
 l'abri, le sac, la phase qui coupe et la riposte par phase :
 [`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md) ; les têtes, la loi et les Contrats :
-[`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md).
+[`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md) ; la part d'un palier, le miroir, le vol, la Séduction et
+la traversée : [`_rules/02-5-6`](02-5-6-les-mecanismes-des-boss-des-abysses.md).
 
 #### Les trois boss de la forêt
 
@@ -118,6 +118,17 @@ l'abri, le sac, la phase qui coupe et la riposte par phase :
   chaque faute alourdit sa Sentence, le double sous 50 %. Sans faute, il devient vulnérable.
 - **Le Marchand d'âmes** : un tour sur deux, il tend un Contrat, un avantage contre des PV à chaque tour.
   Refusé, il le signe pour lui. Sous 50 %, il en tend un à chaque tour.
+
+#### Les trois boss des Abysses
+
+Tous trois durcissent en trois paliers, sous 67 puis 34 % de leurs PV.
+
+- **Le Reflet** : il renvoie les dernières cartes du tour, deux puis trois. L'ordre des cartes compte ;
+  finir par autre chose qu'une attaque l'adoucit.
+- **La Tentatrice** : un tour elle vole la dernière carte jouée, le suivant elle la retourne contre le
+  héros. À chaque palier, les attaques risquent davantage d'être refusées, ou de se retourner.
+- **Le Passeur** : il rame vers l'autre rive, où son coup est terrible. Garder un mana à la fin du tour
+  retient la barque.
 
 #### À l'écran
 

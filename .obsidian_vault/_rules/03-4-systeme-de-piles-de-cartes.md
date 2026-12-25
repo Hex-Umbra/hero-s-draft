@@ -27,7 +27,9 @@ Cinq piles logiques gérées par `DeckNotifier` :
 > **Une exception, le temps d'un combat : la fosse** du Fossoyeur. Une carte enterrée n'est dans aucune
 > pile ; `CombatState.pit` s'ajoute alors au compte. Elle revient en main, ou dans la défausse si la main est
 > pleine ou si le boss meurt, et le Master Deck la garde toujours
-> ([`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md)).
+> ([`_rules/02-5-3`](02-5-3-les-mecanismes-des-boss-du-cimetiere.md)). **De même une carte volée** par la
+> Tentatrice : elle est sur l'ennemi, `EnemyInstance.stolen`, puis revient dans la défausse
+> ([`_rules/02-5-6`](02-5-6-les-mecanismes-des-boss-des-abysses.md)).
 
 #### Les deux règles de la pioche
 

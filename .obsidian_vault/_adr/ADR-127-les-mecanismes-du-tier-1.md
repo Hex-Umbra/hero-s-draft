@@ -63,6 +63,8 @@ invoqués ajouté à celui de l'invocateur ; plusieurs coups sur un seul `damage
 
 **Complété le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)** (vague 4 du chantier des biomes) : le trait `contracts`, un avantage tendu au héros contre une dette.
 
+**Complété le 2026-12-26 par [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md)** (vague 5 du chantier des biomes) : quatre traits neufs, `mirror`, `theft`, `seduction` et `crossing`.
+
 ### Contexte
 
 Le tier 1 du catalogue demande des mécanismes que le langage des intentions avait prévus sans les

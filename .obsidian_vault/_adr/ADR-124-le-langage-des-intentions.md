@@ -48,6 +48,8 @@ une pastille par effet, et les seuils écrits une fois. Chacun de ces deux ADR n
 
 **Complété le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md) et [ADR-150](ADR-150-aider-tous-les-autres.md)** (vague 4 du chantier des biomes) : une intention peut porter `forbids`, `innocent` et `offers`, un `damage` `perFault` et `perContract` ; une troisième cible côté ennemi, `allies`.
 
+**Complété le 2026-12-26 par [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md)** (vague 5 du chantier des biomes) : la table `castable` gagne `reflect`, seul dans son intention, `steal_card`, complément d'un coup, et `betray`.
+
 ### Contexte
 
 Une intention ennemie était un couple `type` + `value` (`IntentType` : `attack`, `defend`, `buff`),

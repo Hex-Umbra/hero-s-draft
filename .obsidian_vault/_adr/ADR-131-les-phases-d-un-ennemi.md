@@ -36,6 +36,8 @@ l'autre ne changent que de Statut.
 
 **Complété le 2026-12-22 par [ADR-147](ADR-147-l-abri-le-sac-et-la-porte-les-boss-du-donjon-en-donnee.md)** (vague 3 du chantier des biomes) : une phase `cutsIntent` remplace l'intention annoncée par son ouverture, exception à B189.
 
+**Complété le 2026-12-26 par [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md)** (vague 5 du chantier des biomes) : une phase peut porter `share`, la part de ses valeurs, figée à l'annonce.
+
 ### Contexte
 
 Deux ennemis du tier 3 changent quand ils faiblissent (B185) : l'Ogre bourrin enrage, la Gargouille

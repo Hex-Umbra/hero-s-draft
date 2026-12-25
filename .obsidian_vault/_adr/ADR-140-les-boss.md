@@ -34,6 +34,8 @@ petits) **et [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (l'
 
 **Complété le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)** (vague 4 du chantier des biomes) : un boss peut n'être que ses parties, `parts`, chacune à sa barre sur le plateau ; seul son nom reste en haut de l'écran.
 
+**Complété le 2026-12-26 par [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md)** (vague 5 du chantier des biomes) : trois boss à trois paliers, à 75, 100 et 125 % de leurs valeurs écrites.
+
 ### Contexte
 
 Un nœud de boss ouvrait sur un ennemi ordinaire, seul, à m × 2, tiré à l'entrée du combat : le joueur

@@ -32,6 +32,8 @@
 
 2. JOUEUR JOUE UNE CARTE
    └→ CombatController.applyPlayerCardPlay(card, runCtrl, deckNotif)
+       ├→ [ADR-151] la Séduction se tire avant toute écriture, si la carte blesse. Refusée : discardRefused(), et
+       │   l'étape s'arrête là ; retournée : le coût payé, un coup sur le héros à la place de resolveCard
        ├→ EffectResolver.resolveCard() → consomme mana, applique effets (dégâts par DamagePipeline : Foudre et
        │   vulnerable du défenseur, gel du héros, jet de coup critique) ; une charge posée passe par
        │   ChargeRules.pose — le Gel et la Foudre peuvent rompre aussitôt ; chaque coup note son bonus de Foudre
@@ -46,6 +48,7 @@
        ├→ DeckNotifier.playCard() → main → défausse (ou exhaust)
        └→ _afterCardPlayed(card, enemyId:, dodgedEnemyIds:, shownTolls:) — la suite commune :
            ├→ [ADR-145] releaseLostMark() : la marque d'une carte sortie de la main tombe
+           ├→ [ADR-151] MirrorRules.watching : le Reflet retient la carte
            ├→ TraitSystem : onCardPlayed, puis l'événement du type, puis onDamagingCardPlayed si
            │   card.effective.dealsDamage (vague 8 — Marque du Mage, son seul lecteur, qui saute
            │   depuis la vague 4 un ennemi de dodgedEnemyIds)
@@ -67,6 +70,7 @@
       → onSignatureTap → GameScreen, la suite inchangée
        └→ CombatController.playSignature(signature, enemyId:)
            ├→ refus sans effet : tour ennemi, combat fini, pas prête, pas de cible, cible partie, mana
+           ├→ [ADR-151] la Séduction, comme une carte ; refusée, elle part en recharge
            ├→ EffectResolver.resolveCard(signature.asCard) → consomme mana, applique effets
            ├→ signaturesReadyOn[id] = turnCount + cooldown — aucune pile touchée
            └→ _afterCardPlayed(card, enemyId:) — la même suite que la carte
@@ -75,10 +79,11 @@
    └→ Clic sur le bouton de fin de tour (GameScreen)
        ├→ Validation de confirmation (s'il reste du mana et que `_showRemainingManaWarning` est à false, l'avertissement de mana restant est affiché et le clic est intercepté)
        └→ Validation finale (si le mana est égal à 0 ou qu'il s'agit du second clic consécutif confirmant la fin de tour) :
-           ├→ TraitSystem.onTurnEnd(ref.read(runProvider.notifier))
-           │   └→ sous Canalisation : ManaReservePassive → RunController.setManaReserve(banked)
-           ├→ ref.read(runProvider.notifier).applyRelics(RelicTrigger.endOfTurn)
-           ├→ ref.read(deckProvider.notifier).discardHand()
+           ├→ CombatController.endPlayerTurn()   [TurnPhaseManager, ADR-151 : l'écran n'enchaîne plus rien]
+           │   ├→ l'obole : CrossingRules.fareDue, prise au mana, la barque retenue
+           │   ├→ RunController.endTurn() : TraitSystem.onTurnEnd — sous Canalisation, setManaReserve(banked) —,
+           │   │   puis applyRelics(endOfTurn)
+           │   └→ DeckNotifier.discardHand()
            └→ HerosDraftGame.executeTurn()
                └→ _playEnemyPhase()   (_enemyRipostePhase avant la vague 3 du bestiaire)
 
@@ -121,7 +126,9 @@
    │       vague 9 — ADR-139 : heal → soi ; apply_status mark → héros, montant figé ; wind_up → soi, rien ;
    │       vague 10 — ADR-140 : devour → la proie rend ses PV et part ; countdown → soi, rien ;
    │       un coup annulé (isCancelled, figé à l'ouverture de la phase) ne résout rien, l'indice cancelled ;
-   │       un ennemi qui éclôt compte le tour joué (turnsPlayed), pas un tour gelé
+   │       un ennemi qui éclôt compte le tour joué (turnsPlayed), pas un tour gelé ;
+   │       ADR-151 : steal_card → la carte visée passe sur le voleur ; betray → son geste, puis la carte rendue,
+   │       même gelé ou annulé ; la barque avance d'un cran, sauf gelée ou retenue
    ├→ CombatController.closeEnemyPhase() → bool   [ADR-148 : une fois par phase, CombatState.phaseClosing]
    │   ├→ [vague 9] les marques des ennemis (MarkRules.endTurn), puis leurs morts — aucun contenu n'en pose encore
    │   ├→ fermeture de la phase ennemie : toute Foudre chargée à 0 (un gel du héros « en attente » reste) ;
@@ -161,7 +168,7 @@
 > [!NOTE]
 > **La réserve de mana traverse la phase ennemie sans bouger** (vague 6, fusionnée
 > dans `main` le 2026-11-15 — [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md)).
-> Écrite à l'étape 3 par la seule stratégie de *Canalisation*, elle est lue une fois à l'étape 1
+> Écrite à l'étape 3 par la seule stratégie de *Canalisation*, l'obole déjà prise, elle est lue une fois à l'étape 1
 > suivante, avant les reliques et les statuts, sans passer par `StatGains`. Un mana gagné pendant la
 > phase 4 (*Essence spirituelle* sur un ennemi tué par le poison) n'y entre pas ; l'écran, dès la
 > bannière « Tour ennemi », lit la réserve écrite (`ManaReserve.shown`). Un combat qui finit en

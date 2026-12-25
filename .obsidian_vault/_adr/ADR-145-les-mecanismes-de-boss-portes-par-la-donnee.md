@@ -22,6 +22,8 @@ C47, §2 ; options écartées, §6). Livrée avec [ADR-146](ADR-146-le-lieu-nomm
 
 **Complété le 2026-12-23 par [ADR-149](ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)** (vague 4 du chantier des biomes) : l'ennemi tombé en pièces et l'ennemi en parties partagent `CombatState.divided`, dont `fallen` est une vue ; une faute se compte entre les morts et le déterrement ; la récompense retenue vaut aussi pour `parts`.
 
+**Complété le 2026-12-26 par [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md)** (vague 5 du chantier des biomes) : les boss des Abysses suivent le même chemin ; une carte volée vit sur son voleur, non dans la fosse.
+
 ### Contexte
 
 Les trois boss de la Forêt se disaient avec des intentions, des phases et des petits. Ceux du Cimetière

@@ -137,7 +137,7 @@ Deux méthodes **publiques** du chargeur servent les images : `assetsMatching(pa
 | Apport | Forme | Faute au chargement |
 |:---|:---|:---|
 | `assets/data/tier_marks/tier_<n>.png` — **aucun JSON** | `TierMarkCatalog.fromAssetKeys`, `registry.tierMarks` | un autre nom, un fichier qui n'est pas un `.png`, un ennemi livré dont le tier n'a pas de marque (`tierMarkFaults`) |
-| `assets/data/locations/<id>/` — `location.json` et ses images | la source `locations/*/location.json` → `LocationData` (`name_fr`, `name_en`), puis `LocationCatalog.fromAssetKeys(keys, data:)`, qui unit noms et images en `LocationAssets` ; `registry.locations` ; `combat.png` obligatoire, autres écrans optionnels | zéro lieu, un id hors `snake_case`, un fichier inconnu, `combat.png` ou `location.json` absent, une clé de trop dans le JSON |
+| `assets/data/locations/<id>/` — `location.json` et ses images | la source `locations/*/location.json` → `LocationData` (`name_fr`, `name_en`, `animations` au besoin), puis `LocationCatalog.fromAssetKeys(keys, data:)`, qui unit noms et images en `LocationAssets` ; `registry.locations` ; `combat.png` obligatoire, autres écrans optionnels ; `combat_anim.png`, la planche d'un décor animé | zéro lieu, un id hors `snake_case`, un fichier inconnu, `combat.png` ou `location.json` absent, une clé de trop dans le JSON ; une planche sans boucle ou l'inverse, un cadre hors du décor |
 
 **Plusieurs lieux sont admis.** Le registre les porte avec un défaut vide, comme `charges` : un registre construit à la main n'a ni marque ni lieu, et un écran sans lieu garde son fond d'avant. Il ne connaît **pas** de lieu courant, qui appartient à la run (`currentLocationProvider`, [`_patterns/02-1`](02-1-runcontroller-superviseur-global.md)) ; `registry.bossIdsOf(location)` rend les boss d'un lieu.
 
@@ -145,8 +145,10 @@ Deux méthodes **publiques** du chargeur servent les images : `assetsMatching(pa
 
 | Fonction (`lib/services/game_data_service.dart`) | Refuse |
 |:---|:---|
-| `biomeLoopFaults` | un biome de l'ordre sans dossier et hors de `pending` ; un biome en attente qui a son dossier ; un lieu que l'ordre ne nomme pas ; un remplaçant sans dossier |
-| `enemyLocationFaults` | un ennemi ordinaire sans `locations`, ou qui nomme un biome en attente ou inconnu |
+| `biomeLoopFaults` | un biome de l'ordre sans dossier ; un lieu que l'ordre ne nomme pas |
+| `enemyLocationFaults` | un ennemi ordinaire sans `locations`, ou qui nomme un lieu inconnu |
+| `decorSheetFaults` | une planche qui ne se découpe pas en poses, ou sans une pose de la boucle (sa taille se lit dans l'en-tête du PNG) |
+| `heroClassLookFaults` | un `byHeroClass` à qui manque une classe du jeu, ou qui en nomme une inconnue |
 | `bossLocationFaults` | un boss d'un lieu absent, **un lieu sans boss** |
 | `tierLadderFaults` | un trou dans l'échelle des tiers, un tier sans ennemi qui tienne en une place, empreinte comprise |
 
@@ -157,7 +159,7 @@ même valeur ([ADR-140](../_adr/ADR-140-les-boss.md)). Il relie aussi les pièce
 `intents`, qui ne frappe, n'éclot ni ne tombe ; une espèce sans `intents` que nul `collapse` ne nomme est une faute.
 
 **`imagesToPreload`** rend les sprites et les ombres des ennemis, les sprites de combat des héros et leurs
-ombres, les images d'une pièce qui balance (`swingPath`, `stillPath`), et les marques. **Le décor n'y est pas** : `HerosDraftGame`, qui naît à chaque combat, charge celui du
+ombres, les images d'une pièce qui balance (`swingPath`, `stillPath`), celles de chaque classe (`byHeroClass`) et `vortexPath` ([ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md)), et les marques. **Le décor n'y est pas** : `HerosDraftGame`, qui naît à chaque combat, charge celui du
 lieu qu'on lui donne.
 
 ### 17.6. Ce qui garde la structure
