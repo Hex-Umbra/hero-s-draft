@@ -2,6 +2,7 @@ import 'dart:math' show max, min;
 
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
+import 'gesture_table.dart';
 
 /// Comment une valeur d'effet d'ennemi suit la difficulté (spec P-05 vague 7,
 /// A17) : avec les PV de l'ennemi, en douceur, ou telle qu'écrite.
@@ -53,6 +54,10 @@ class EffectFamilyLine {
   /// vers soi.
   static EnemyEffectTarget? keyed(EnemyEffectTarget? target) =>
       target != null && target.isOthers ? target : null;
+
+  /// Le type de la ligne des gestes (biomes, vague 5, V5), la même pour tout
+  /// trait qui porte une `GestureTable` : une famille par geste, sous son nom.
+  static const String gestures = 'gestures';
 
   String get label => EncounterRulesData._key(type, statusId, target);
 }
@@ -457,6 +462,9 @@ class EncounterRulesData {
     'perBuried',
     'perFault',
   ];
+  static final _gestureNames = [
+    for (final gesture in CardGesture.values) gesture.name,
+  ];
 
   /// L'écart à 1 admis sur la somme des parts d'une ligne de la table des
   /// tiers : l'erreur de flottant, pas une part oubliée.
@@ -769,7 +777,8 @@ class EncounterRulesData {
   /// chiffré sans famille, ou une famille sans l'un ni l'autre, est une faute. La
   /// cible compte dans la clé : une ligne écrit `"target": "ally"` pour un effet
   /// vers un allié (vague 8, A6), `"target": "allies"` vers tous les autres
-  /// (biomes, vague 4, F6), et rien sinon.
+  /// (biomes, vague 4, F6), et rien sinon. La ligne des gestes (vague 5, V5) est
+  /// exigée elle aussi, une famille à chacun.
   static List<EffectFamilyLine> _families(Object? raw) {
     if (raw is! List) {
       throw const FormatException('encounters : "families" doit etre une liste');
@@ -789,12 +798,15 @@ class EncounterRulesData {
           'encounters : chaque ligne de "families" doit etre un objet',
         );
       }
+      final type = entry['type'];
+      final isOfGestures = type == EffectFamilyLine.gestures;
       _checkKeys(
         entry,
-        ['type', 'statusId', 'target', ..._familyFieldKeys],
+        isOfGestures
+            ? ['type', ..._gestureNames]
+            : ['type', 'statusId', 'target', ..._familyFieldKeys],
         'encounters.families',
       );
-      final type = entry['type'];
       final statusId = entry['statusId'];
       final rawTarget = entry['target'];
       final target = EnemyEffectTarget.values
@@ -808,7 +820,7 @@ class EncounterRulesData {
       }
       final key = _key('$type', statusId as String?, target);
       final castable = lineFor[key];
-      if (castable == null && !scaledTraits.contains(key)) {
+      if (castable == null && !scaledTraits.contains(key) && !isOfGestures) {
         throw FormatException(
           'encounters : "families" nomme `$key`, un effet que '
           '`EnemyEffect.castable` ne connait pas, ni un trait chiffre',
@@ -819,7 +831,7 @@ class EncounterRulesData {
       }
 
       final fields = <String, EffectFamily>{};
-      for (final field in _familyFieldKeys) {
+      for (final field in isOfGestures ? _gestureNames : _familyFieldKeys) {
         if (!entry.containsKey(field)) continue;
         final family = EffectFamily.named(entry[field]);
         if (family == null) {
@@ -830,8 +842,9 @@ class EncounterRulesData {
         }
         fields[field] = family;
       }
-      if (!fields.containsKey('value')) {
-        throw FormatException('encounters : `$key` n a pas de "value"');
+      for (final field in isOfGestures ? _gestureNames : const ['value']) {
+        if (fields.containsKey(field)) continue;
+        throw FormatException('encounters : `$key` n a pas de "$field"');
       }
       final needsDuration = castable?.needsDuration == true;
       if (fields.containsKey('duration') != needsDuration) {
@@ -865,6 +878,12 @@ class EncounterRulesData {
           'chiffre',
         );
       }
+    }
+    if (!lines.any((line) => line.type == EffectFamilyLine.gestures)) {
+      throw const FormatException(
+        'encounters : "families" n a pas de ligne pour '
+        '`${EffectFamilyLine.gestures}`, ce que valent les gestes',
+      );
     }
     return lines;
   }

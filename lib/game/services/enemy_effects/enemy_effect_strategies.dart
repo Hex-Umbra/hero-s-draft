@@ -287,7 +287,8 @@ class BuryStrategy extends EnemyEffectStrategy {
   }
 }
 
-/// `wind_up` et `countdown` sur soi : ils annoncent, et n'écrivent rien. Le
+/// `wind_up` et `countdown` sur soi, et un `reflect` sans geste à renvoyer
+/// (biomes, vague 5, V8) : ils annoncent, et n'écrivent rien. Le
 /// coup d'un élan vient au tour d'après (bestiaire, vague 9, A9) ; l'éclosion,
 /// à la fin de la phase (vague 10, A13).
 class AnnounceStrategy extends EnemyEffectStrategy {
@@ -311,4 +312,5 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'devour': DevourStrategy(),
   'wind_up': AnnounceStrategy(),
   'countdown': AnnounceStrategy(),
+  'reflect': AnnounceStrategy(),
 };

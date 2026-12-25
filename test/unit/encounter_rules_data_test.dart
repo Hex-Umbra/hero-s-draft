@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
+import 'package:roguelike_card_game/models/data/gesture_table.dart';
 import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
@@ -220,7 +221,7 @@ void main() {
   });
 
   test('chaque ligne de castable et chaque trait chiffre a sa famille, et '
-      'chaque famille sa ligne ou son trait', () {
+      'chaque famille sa ligne, son trait ou les gestes', () {
     final r = rules();
 
     for (final line in EnemyEffect.castable) {
@@ -248,6 +249,13 @@ void main() {
       expect(r.families.familyOf(kind.name, null, 'value'), isNotNull,
           reason: kind.name);
     }
+    for (final CardGesture(:name) in CardGesture.values) {
+      expect(
+        r.families.familyOf(EffectFamilyLine.gestures, null, name),
+        isNotNull,
+        reason: name,
+      );
+    }
     for (final family in r.families.lines) {
       final admitted = EnemyEffect.castable.any(
         (line) =>
@@ -259,7 +267,8 @@ void main() {
       );
       final scaled =
           EnemyTrait.scaled.any((kind) => kind.name == family.label);
-      expect(admitted || scaled, isTrue, reason: family.label);
+      final ofGestures = family.type == EffectFamilyLine.gestures;
+      expect(admitted || scaled || ofGestures, isTrue, reason: family.label);
     }
     // La cible compte dans la clé : la Puissance qu'on se donne, celle qu'on
     // donne à un allié (A6) et celle qu'on donne à tous les autres (biomes,

@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/charge_track.dart';
 import '../../models/contract_ledger.dart';
 import '../../models/data/charge_data.dart';
+import '../../models/data/gesture_table.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_trait.dart';
 import '../../models/entity_stats.dart';
@@ -317,6 +318,19 @@ class StatusReadout {
                 tone: ReadoutTone.trait,
                 title: l10n.traitContractsTitle,
                 hint: _contractsHint(enemy, l10n, locale),
+              ),
+            MirrorTrait() => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '🪞',
+                restValue: '${trait.memoryAt(enemy.phaseIndex)}',
+                tone: ReadoutTone.trait,
+                title: l10n.traitMirrorTitle,
+                hint: l10n.traitMirrorHint(
+                  trait.memoryAt(enemy.phaseIndex),
+                  enemy.reflectedValue(CardGesture.damage)!,
+                  enemy.reflectedValue(CardGesture.armor)!,
+                  enemy.reflectedValue(CardGesture.might)!,
+                ),
               ),
           },
       ];

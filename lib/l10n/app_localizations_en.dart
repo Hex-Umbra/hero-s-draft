@@ -1164,6 +1164,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'Cancelled if it has no Armor left at the end of your turn.';
 
   @override
+  String get intentWatching => '… it watches you';
+
+  @override
+  String get intentReflectEmpty =>
+      'Watches the hero, sending nothing back this turn.';
+
+  @override
+  String intentReflectSentence(String gestures) {
+    return 'Sends the hero\'s last cards back: $gestures.';
+  }
+
+  @override
+  String intentReflectBlows(int hits, int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hits,
+      locale: localeName,
+      other: '$hits hits',
+      one: 'one hit',
+    );
+    return '$_temp0 of $value damage';
+  }
+
+  @override
+  String intentReflectArmor(int value) {
+    return '$value Armor for itself';
+  }
+
+  @override
+  String intentReflectMight(int value) {
+    return '$value Might, lost with no hit to strengthen';
+  }
+
+  @override
   String get intentThenBuries => 'Then buries the marked card.';
 
   @override
@@ -1791,6 +1824,26 @@ class AppLocalizationsEn extends AppLocalizations {
       'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.';
 
   @override
+  String get traitMirrorTitle => 'Mirror';
+
+  @override
+  String traitMirrorHint(int cards, int damage, int armor, int might) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: '$cards cards',
+      one: 'card',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'them',
+      one: 'it',
+    );
+    return 'It remembers the last $_temp0 played during your turn and sends $_temp1 back the turn after. A card that wounds becomes a hit of $damage damage; a card that protects or heals, $armor Armor for itself; any other, $might Might for the hits of the same reflection.';
+  }
+
+  @override
   String get traitContractsTitle => 'Contracts';
 
   @override
@@ -2001,6 +2054,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get intentNameCountdown => 'Hatching';
+
+  @override
+  String get intentNameReflect => 'Reflection';
 
   @override
   String get intentNameDevour => 'Feast';

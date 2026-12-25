@@ -112,6 +112,7 @@ class EnemySheetView {
           IntentTexts.targetNameOf(enemy, board, l10n),
           IntentTexts.noPreyBlowOf(enemy, l10n),
         ),
+      _ when intent.isReflection => IntentTexts.reflectSentence(l10n, intent),
       _ => IntentTexts.finished(
           l10n,
           intent,
@@ -292,7 +293,8 @@ class EnemySheetView {
 
   /// Une option, à la valeur effective de [enemy] : son nom et sa valeur
   /// compacte si elle en porte un, sinon le libellé de son genre (B180) ; un
-  /// Festin, dont le montant est celui de sa proie, se cite par son seul nom.
+  /// Festin, dont le montant est celui de sa proie, et un reflet, celui des
+  /// cartes du héros, se citent par leur seul nom.
   /// [next] est l'intention qui la suit dans sa liste, que lit un élan (vague
   /// 9, A5).
   static String _label(
@@ -302,7 +304,9 @@ class EnemySheetView {
     String locale, {
     EnemyIntent? next,
   }) {
-    if (intent.lead.isDevour) return IntentTexts.bareName(l10n, intent);
+    if (intent.lead.isDevour || intent.isReflection) {
+      return IntentTexts.bareName(l10n, intent);
+    }
     final effective = enemy.effectiveIntentOf(intent, next: next);
     final name = intent.nameOf(locale) ??
         (intent.lead.isWindUp ? IntentTexts.title(l10n, intent) : null);
@@ -531,7 +535,10 @@ class EnemySheetView {
           : l10n.sheetIntentWindUp(value),
       IntentKind.mark =>
         l10n.sheetIntentMark(value, '${intent.lead.effect.duration!}'),
-      IntentKind.countdown || IntentKind.devour => throw ArgumentError.value(
+      IntentKind.countdown ||
+      IntentKind.devour ||
+      IntentKind.reflect =>
+        throw ArgumentError.value(
           intent,
           'intent',
           'sa phrase est celle de `IntentTexts`',

@@ -387,7 +387,7 @@ class TurnPhaseManager {
       );
     }
 
-    castEffects(enemy.id, intent.effects);
+    castEffects(enemy.id, intent.cast);
     if (controller.isCombatOver) return;
     // Relu après le coup : ce qu'il a pu changer sur lui reste.
     final struck = controller.currentState.enemies

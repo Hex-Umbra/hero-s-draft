@@ -103,8 +103,10 @@
     { "type": "wind_up", "value": "asWritten" },
     { "type": "countdown", "value": "asWritten" },
     { "type": "devour", "target": "ally", "value": "asWritten" },
+    { "type": "reflect", "value": "asWritten" },
     { "type": "summon", "value": "asWritten" },
     { "type": "unearth", "value": "hp" },
-    { "type": "contracts", "value": "attack" }
+    { "type": "contracts", "value": "attack" },
+    { "type": "gestures", "damage": "attack", "armor": "hp", "might": "attack" }
   ]
 }

@@ -7,7 +7,13 @@ enum EnemyActionCue {
   guard,
   empower,
   frozen,
-  cancelled;
+  cancelled,
+
+  /// Un reflet sans geste à renvoyer (biomes, vague 5, V8).
+  watch;
+
+  /// Vrai si l'action ne montre rien, ni élan, ni son.
+  bool get isSilent => this == cancelled || this == watch;
 
   /// `frozen` pour un ennemi gelé, avec ou sans intention ; `cancelled` si son
   /// coup ne part pas (bestiaire, vague 10, A28) ; sinon `strike` si
@@ -16,12 +22,16 @@ enum EnemyActionCue {
   /// l'or et ses images (biomes, vague 3, M72), `guard` si elle porte de l'Armure, `empower`
   /// sinon ; `null` sans intention ni gel : l'ennemi n'agit pas. Elle lit
   /// l'intention courante, non l'effective : les types ne dépendent pas de
-  /// l'échelle.
+  /// l'échelle. Un reflet fait exception (biomes, vague 5, V8) : ses types sont
+  /// ceux des gestes qu'il renvoie, et sans geste il ne fait que regarder,
+  /// `watch`.
   static EnemyActionCue? of(EnemyInstance enemy) {
     if (enemy.skipsAction) return frozen;
-    final intent = enemy.currentIntent;
-    if (intent == null) return null;
+    final written = enemy.currentIntent;
+    if (written == null) return null;
     if (enemy.isCancelled) return cancelled;
+    final intent = written.isReflection ? enemy.effectiveIntent! : written;
+    if (intent.lead.isReflect) return watch;
     final types = [for (final effect in intent.effects) effect.effect.type];
     if (types.contains('damage') ||
         types.contains('break_armor') ||

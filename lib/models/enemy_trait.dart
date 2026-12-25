@@ -2,13 +2,14 @@ import 'package:meta/meta.dart';
 
 import 'data/bilingual_pair.dart';
 import 'data/contract_data.dart';
+import 'data/gesture_table.dart';
 import 'enemy_intent.dart';
 
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
 /// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1 ; les Contrats, vague
-/// 4, F1).
-enum TraitKind { dodge, riposte, pack, unearth, toll, sack, contracts }
+/// 4, F1 ; le miroir, vague 5, V1).
+enum TraitKind { dodge, riposte, pack, unearth, toll, sack, contracts, mirror }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
 /// le champion d'une élite, un ennemi d'un nœud d'élite ou un boss, ou tout
@@ -116,6 +117,8 @@ sealed class EnemyTrait {
   /// ligne dans la table des familles de `encounters.json`, qui la refuse
   /// manquante ou de trop (biomes, vague 2, C3). La meute n'en est pas : son
   /// aura ne suit aucune famille. Le glas non plus : son coup est un `damage`.
+  /// Le miroir non plus : ses gestes ont la leur, celle de tout porteur d'une
+  /// [GestureTable].
   static const List<TraitKind> scaled = [
     TraitKind.unearth,
     TraitKind.contracts,
@@ -130,6 +133,7 @@ sealed class EnemyTrait {
     'perPhase',
     ..._sackImageKeys,
     ..._contractKeys,
+    ..._mirrorKeys,
   ];
 
   /// Les deux images d'un sac qui se lance.
@@ -143,6 +147,15 @@ sealed class EnemyTrait {
     'list',
   ];
 
+  /// Les clés du miroir, `type` à part.
+  static const List<String> _mirrorKeys = ['memory', 'gestures'];
+
+  /// Les traits qui n'admettent que leurs propres clés, que nul autre n'admet.
+  static const Map<TraitKind, List<String>> _ownKeys = {
+    TraitKind.contracts: _contractKeys,
+    TraitKind.mirror: _mirrorKeys,
+  };
+
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
   /// type absent ou inconnu, toute autre clé que `type` et ses deux images sur
   /// `sack`, qui vont ensemble et n'ont de sens que là, `value` hors de `pack` et d'`unearth`, `every` hors
@@ -154,9 +167,9 @@ sealed class EnemyTrait {
   /// riposte `effects` absente, vide ou de plus d'un effet, tout effet hors
   /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle, qui n'est
   /// pas une liste non vide d'entiers d'au moins 1 ou dont la première n'est pas
-  /// la `value` de l'effet (biomes, vague 3, E2). Les clés de `contracts` ne se
-  /// lisent que sur lui, qui n'en admet aucune autre : [_readContracts] les juge
-  /// (vague 4, F15).
+  /// la `value` de l'effet (biomes, vague 3, E2). Les clés de `contracts` et de
+  /// `mirror` ne se lisent que sur eux, qui n'en admettent aucune autre :
+  /// [_readContracts] et [_readMirror] les jugent (vague 4, F15 ; vague 5, V6).
   factory EnemyTrait.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -189,14 +202,20 @@ sealed class EnemyTrait {
     }
     for (final key in json.keys) {
       if (key == 'type') continue;
-      final isOfContracts = _contractKeys.contains(key);
-      if (isOfContracts == (kind == TraitKind.contracts)) continue;
-      throw FormatException(
-        isOfContracts
-            ? '`$key` ne se lit que sur `contracts`'
-            : 'clé `$key` refusée sur `contracts` — admises : `type`, '
-                '${_contractKeys.map((k) => '`$k`').join(', ')}',
-      );
+      final own = _ownKeys[kind];
+      if (own != null) {
+        if (own.contains(key)) continue;
+        throw FormatException(
+          'clé `$key` refusée sur `${kind.name}` — admises : `type`, '
+          '${own.map((k) => '`$k`').join(', ')}',
+        );
+      }
+      final owners = [
+        for (final MapEntry(key: owner, value: keys) in _ownKeys.entries)
+          if (keys.contains(key)) '`${owner.name}`',
+      ];
+      if (owners.isEmpty) continue;
+      throw FormatException('`$key` ne se lit que sur ${owners.join(' et ')}');
     }
     if (kind != TraitKind.pack &&
         kind != TraitKind.unearth &&
@@ -222,6 +241,8 @@ sealed class EnemyTrait {
         return _readSack(json);
       case TraitKind.contracts:
         return _readContracts(json);
+      case TraitKind.mirror:
+        return _readMirror(json);
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -331,6 +352,22 @@ sealed class EnemyTrait {
       shoutFr: shoutFr,
       shoutEn: shoutEn,
       list: List.unmodifiable(list),
+    );
+  }
+
+  static MirrorTrait _readMirror(Map<String, dynamic> json) {
+    final memory = json['memory'];
+    if (memory is! List ||
+        memory.isEmpty ||
+        memory.any((cards) => cards is! int || cards < 1)) {
+      throw FormatException(
+        '`memory` est une liste non vide de nombres de cartes, au moins 1, un '
+        'par phase — reçu `$memory`',
+      );
+    }
+    return MirrorTrait(
+      memory.cast<int>(),
+      GestureTable.fromJson(json['gestures']),
     );
   }
 
@@ -522,6 +559,33 @@ final class ContractsTrait extends EnemyTrait {
         'shout_fr': shoutFr,
         'shout_en': shoutEn,
         'list': [for (final contract in list) contract.toJson()],
+      };
+}
+
+/// Le miroir (biomes, vague 5, V6 à V8) : le porteur retient le geste des
+/// dernières cartes et signatures jouées à chaque tour du héros, et son
+/// `reflect` les lui renvoie au tour suivant.
+final class MirrorTrait extends EnemyTrait {
+  /// Les gestes qu'il retient, une valeur par phase : la racine d'abord.
+  /// `EnemyData.fromJson` en vérifie le compte.
+  final List<int> memory;
+
+  /// Ce que vaut chacun quand il le renvoie.
+  final GestureTable gestures;
+
+  const MirrorTrait(this.memory, this.gestures);
+
+  /// Les gestes qu'il retient dans la phase [phase].
+  int memoryAt(int phase) => memory[phase];
+
+  @override
+  TraitKind get kind => TraitKind.mirror;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'mirror',
+        'memory': memory,
+        'gestures': gestures.toJson(),
       };
 }
 

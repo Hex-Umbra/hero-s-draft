@@ -63,6 +63,11 @@ class EnemyIntent {
   /// `contracts` (biomes, vague 4, F17).
   final bool offers;
 
+  /// Vrai pour l'intention effective d'un `reflect` : un effet par geste
+  /// renvoyé, sans la borne de [maxEffects], ou le `reflect` lui-même sans
+  /// geste (biomes, vague 5, V8). `EnemyInstance` la déploie ; jamais écrite.
+  final bool isDeployed;
+
   const EnemyIntent(
     this.effects, {
     this.weight,
@@ -77,7 +82,39 @@ class EnemyIntent {
     this.forbids,
     this.innocent,
     this.offers = false,
+    this.isDeployed = false,
   });
+
+  /// Vrai pour un reflet, écrit ou déployé.
+  bool get isReflection => isDeployed || lead.isReflect;
+
+  /// Les effets que l'ennemi lance : la Puissance d'un reflet, déjà dans ses
+  /// coups, ne s'y pose pas (biomes, vague 5, V8).
+  List<EnemyEffect> get cast => isDeployed
+      ? [
+          for (final effect in effects)
+            if (!effect.isLeadMight) effect,
+        ]
+      : effects;
+
+  /// Les effets tels que le plateau les montre. Ceux d'un reflet se réunissent
+  /// par geste (biomes, vague 5, V8) : ses coups, tous de même valeur, en un
+  /// seul de plusieurs coups, puis son Armure ; sa Puissance ne se montre que
+  /// seule, ses coups la comptant déjà et l'Armure n'en faisant rien.
+  List<EnemyEffect> get shown {
+    if (!isDeployed) return effects;
+    List<EnemyEffect> of(String type) =>
+        [for (final e in effects) if (e.effect.type == type) e];
+    EnemyEffect summed(List<EnemyEffect> same) => same.first
+        .withValue(same.fold(0, (sum, effect) => sum + effect.effect.value));
+    final blows = of('damage');
+    final armors = of('armor');
+    if (blows.isEmpty && armors.isEmpty) return [summed(effects)];
+    return [
+      if (blows.isNotEmpty) blows.first.withHits(blows.length),
+      if (armors.isNotEmpty) summed(armors),
+    ];
+  }
 
   /// Son nom dans [locale] (`fr`, sinon l'anglais) ; nul sans nom.
   String? nameOf(String locale) => locale == 'fr' ? nameFr : nameEn;
@@ -677,6 +714,9 @@ class EnemyEffect {
       EnemyEffectTarget.self,
       role: CastableRole.follow,
     ),
+    // Le reflet (biomes, vague 5, V6) : seul dans son intention, sans montant
+    // écrit.
+    CastableEffect('reflect', EnemyEffectTarget.hero, role: CastableRole.lead),
   ];
 
   /// Les effets sans montant écrit, chacun avec d'où vient ce montant.
@@ -685,6 +725,7 @@ class EnemyEffect {
     'countdown': 'celui des tours qui restent',
     'devour': 'celui des PV de sa proie',
     'burst_sack': 'celui du sac entier',
+    'reflect': 'celui des gestes retenus',
   };
 
   /// Vrai pour un élan (bestiaire, vague 9, A4) : le tour où l'ennemi ne
@@ -701,6 +742,11 @@ class EnemyEffect {
   /// ses petits. Lu d'un fichier, il vaut 0 ; `EnemyInstance.effectiveEffect`
   /// lui donne les PV de la proie visée.
   bool get isDevour => effect.type == 'devour';
+
+  /// Vrai pour un reflet (biomes, vague 5, V6) : l'ennemi renvoie au héros les
+  /// gestes de ses dernières cartes. Il vaut 0 ;
+  /// `EnemyInstance.effectiveIntent` le déploie en ces gestes.
+  bool get isReflect => effect.type == 'reflect';
 
   /// Vrai pour une marque (bestiaire, vague 9, A10) : un statut à échéance posé
   /// sur le héros, qui frappe au bout de `duration` de ses tours.
@@ -750,8 +796,9 @@ class EnemyEffect {
 
   /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
   /// admises, `target` absente ou inconnue, toute clé d'un élan, d'un compte à
-  /// rebours, d'un sac qui crève ou d'un Festin autre que `type`, `target` et, pour ce dernier,
-  /// `select` (vague 9, A4 ; vague 10, A15, A23), `ally` sans `select`, `select`
+  /// rebours, d'un sac qui crève, d'un reflet ou d'un Festin
+  /// autre que `type`, `target` et, pour ce dernier, `select` (vague 9, A4 ;
+  /// vague 10, A15, A23), `ally` sans `select`, `select`
   /// hors d'un effet vers `ally` ou fautif (`TargetSelector.fromJson`), un
   /// Festin réglé sur autre chose que `strongest` (vague 10, A23),
   /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
@@ -1144,7 +1191,11 @@ enum IntentKind {
   countdown,
 
   /// Le Festin (vague 10, A38) : le cœur rose, aux PV de la proie.
-  devour;
+  devour,
+
+  /// Le reflet (biomes, vague 5, V8) : l'œil gris tant qu'il n'a rien à
+  /// renvoyer ; déployé, ses gestes ont les pastilles des leurs.
+  reflect;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -1183,6 +1234,8 @@ enum IntentKind {
         return countdown;
       case 'devour':
         return devour;
+      case 'reflect':
+        return reflect;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
       case 'apply_status' when effect.isMark:

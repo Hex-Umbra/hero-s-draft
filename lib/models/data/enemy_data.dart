@@ -314,6 +314,9 @@ class EnemyData implements AudioSource {
   ContractsTrait? get contracts =>
       traits.whereType<ContractsTrait>().firstOrNull;
 
+  /// Son miroir ; nul sans trait `mirror`.
+  MirrorTrait? get mirror => traits.whereType<MirrorTrait>().firstOrNull;
+
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
   /// aucun.
@@ -511,11 +514,14 @@ class EnemyData implements AudioSource {
     _checkSack(id, allIntents, traits);
     _checkFaults(id, allIntents, traits);
     _checkContracts(id, allIntents, traits);
+    _checkMirror(id, allIntents, traits);
     for (final (key, given) in [
       for (final toll in traits.whereType<TollTrait>())
         ('every', toll.every.length),
       for (final riposte in traits.whereType<RiposteTrait>())
         if (riposte.perPhase case final doses?) ('perPhase', doses.length),
+      for (final mirror in traits.whereType<MirrorTrait>())
+        ('memory', mirror.memory.length),
       for (final intent in allIntents)
         for (final effect in intent.effects)
           if (effect.perFault case final price? when price.isPerPhase)
@@ -780,6 +786,26 @@ class EnemyData implements AudioSource {
       givesHits
           ? '`$id` : un Contrat à `hits` exige un coup à `perContract`'
           : '`$id` : `perContract` exige un Contrat à `hits`',
+    );
+  }
+
+  /// Refuse un miroir fautif (biomes, vague 5, V6) : un `reflect` sans le trait
+  /// `mirror`, qui n'aurait rien à renvoyer ; avec lui, toute intention qui n'en
+  /// est pas un, ou aucune.
+  static void _checkMirror(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    if (!traits.any((trait) => trait is MirrorTrait)) {
+      if (!intents.any((intent) => intent.isReflection)) return;
+      throw FormatException('`$id` : `reflect` exige le trait `mirror`');
+    }
+    if (intents.isNotEmpty && intents.every((intent) => intent.isReflection)) {
+      return;
+    }
+    throw FormatException(
+      '`$id` : le porteur de `mirror` a pour seule intention `reflect` → `hero`',
     );
   }
 

@@ -1224,6 +1224,45 @@ class AppLocalizationsFr extends AppLocalizations {
       'Annulé s\'il ne lui reste plus d\'Armure à la fin de votre tour.';
 
   @override
+  String get intentWatching => '… il t\'observe';
+
+  @override
+  String get intentReflectEmpty =>
+      'Observe le héros, sans rien lui renvoyer ce tour.';
+
+  @override
+  String intentReflectSentence(String gestures) {
+    return 'Renvoie les dernières cartes du héros : $gestures.';
+  }
+
+  @override
+  String intentReflectBlows(int hits, int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hits,
+      locale: localeName,
+      other: '$hits coups',
+      one: 'un coup',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return '$_temp0 de $_temp1';
+  }
+
+  @override
+  String intentReflectArmor(int value) {
+    return '$value d\'Armure pour lui';
+  }
+
+  @override
+  String intentReflectMight(int value) {
+    return '$value de Puissance, perdue sans coup à renforcer';
+  }
+
+  @override
   String get intentThenBuries => 'Puis enterre la carte marquée.';
 
   @override
@@ -1906,6 +1945,32 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il y garde l\'or volé, qui pèse dans certains de ses coups. À sa mort, tout cet or revient au héros.';
 
   @override
+  String get traitMirrorTitle => 'Miroir';
+
+  @override
+  String traitMirrorHint(int cards, int damage, int armor, int might) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'les $cards dernières cartes jouées',
+      one: 'la dernière carte jouée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'les',
+      one: 'la',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      damage,
+      locale: localeName,
+      other: '$damage dégâts',
+      one: '1 dégât',
+    );
+    return 'Il retient $_temp0 pendant votre tour et vous $_temp1 renvoie au tour suivant. Une carte qui blesse devient un coup de $_temp2 ; une carte qui protège ou soigne, $armor d\'Armure pour lui ; toute autre, $might de Puissance pour les coups du même reflet.';
+  }
+
+  @override
   String get traitContractsTitle => 'Contrats';
 
   @override
@@ -2121,6 +2186,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get intentNameCountdown => 'Éclosion';
+
+  @override
+  String get intentNameReflect => 'Reflet';
 
   @override
   String get intentNameDevour => 'Festin';

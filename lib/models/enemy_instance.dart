@@ -4,13 +4,14 @@ import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 import 'contract_ledger.dart';
 import 'entity_stats.dart';
-import 'data/card_data.dart' show CardType;
+import 'data/card_data.dart' show CardEffect, CardType;
 import 'data/contract_data.dart';
 import 'data/enemy_data.dart';
 import 'data/enemy_innocence.dart';
 import 'charge_track.dart';
 import 'data/charge_data.dart';
 import 'data/encounter_rules_data.dart';
+import 'data/gesture_table.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
 import 'toll_bell.dart';
@@ -52,6 +53,14 @@ class EnemyInstance {
   /// vague 5, V4) : un palier franchi depuis ne la change pas. Nulle sans
   /// tirage ; celle de sa phase vaut alors.
   final int? intentShare;
+
+  /// Les gestes que son `reflect` annoncé renvoie, dans l'ordre des cartes,
+  /// figés à son tirage (biomes, vague 5, V7).
+  final List<CardGesture> reflected;
+
+  /// Les gestes des cartes et signatures jouées depuis son dernier tirage, dans
+  /// leur ordre (biomes, vague 5, V7) ; vide sans trait `mirror`.
+  final List<CardGesture> watched;
 
   /// L'id de l'allié que vise son intention annoncée, quand elle porte un
   /// effet vers un allié (bestiaire, vague 8, A7) ; nul sinon, ou sans cible.
@@ -453,17 +462,85 @@ class EnemyInstance {
   /// qu'elle montre à côté de son compte ; nul sans trait `toll`.
   int? get cardsToToll => toll?.cardsAt(phaseIndex);
 
+  /// Les gestes qu'il renverrait s'il tirait à cet instant : les derniers de
+  /// [watched], autant que la mémoire de sa phase (biomes, vague 5, V7).
+  List<CardGesture> get heldGestures {
+    final memory = data.mirror?.memoryAt(phaseIndex) ?? 0;
+    return List.unmodifiable(watched.skip(max(0, watched.length - memory)));
+  }
+
+  /// Ce que vaut [gesture] dans [table], à l'échelle de sa famille et à
+  /// [share] %, la part de sa phase par défaut (biomes, vague 5, V5) ; un coup
+  /// se réduit à [attackShare], comme tout ce qui frappe.
+  int gestureValue(CardGesture gesture, GestureTable table, {int? share}) {
+    final scaled = _scaled(
+      families.familyOf(EffectFamilyLine.gestures, null, gesture.name),
+      table.of(gesture),
+      share: share ?? _phaseShare,
+    );
+    return gesture == CardGesture.damage
+        ? shareOfBlow(scaled, attackShare)
+        : scaled;
+  }
+
+  /// Ce que vaut [gesture] seul quand son miroir le renvoie (biomes, vague 5,
+  /// V8) : un coup y a le plancher et la Puissance gagnée de tout coup unique.
+  /// Nul sans trait `mirror`.
+  int? reflectedValue(CardGesture gesture, {int? share}) {
+    final table = data.mirror?.gestures;
+    if (table == null) return null;
+    final value = gestureValue(gesture, table, share: share);
+    return gesture == CardGesture.damage
+        ? max(_strikeMightAt(share ?? _phaseShare), value) + _mightGained
+        : value;
+  }
+
+  /// Le reflet de [reflected], à [share] % : un effet par geste, dans l'ordre
+  /// des cartes, chaque coup portant déjà la Puissance de tous les autres
+  /// (biomes, vague 5, V8). Vide sans geste.
+  List<EnemyEffect> _reflection(int? share) {
+    int valueOf(CardGesture gesture) => reflectedValue(gesture, share: share)!;
+    final might = reflected.where((g) => g == CardGesture.might).length;
+    return [
+      for (final gesture in reflected)
+        switch (gesture) {
+          CardGesture.damage => EnemyEffect(
+              CardEffect(
+                type: 'damage',
+                value: valueOf(gesture) +
+                    (might == 0 ? 0 : might * valueOf(CardGesture.might)),
+              ),
+              EnemyEffectTarget.hero,
+            ),
+          CardGesture.armor => EnemyEffect(
+              CardEffect(type: 'armor', value: valueOf(gesture)),
+              EnemyEffectTarget.self,
+            ),
+          CardGesture.might => EnemyEffect(
+              CardEffect(
+                type: 'apply_status',
+                statusId: 'might',
+                value: valueOf(gesture),
+              ),
+              EnemyEffectTarget.self,
+            ),
+        },
+    ];
+  }
+
   /// L'intention courante à ses valeurs effectives. L'annonce a déjà avancé
   /// le pas, et un passage de phase le remet à 0 sur la liste neuve : en
   /// cycle, l'intention du pas est celle qui viendra, celle que montre un élan
   /// (bestiaire, vague 9, A5, A7). Elle garde la part de son tirage,
-  /// [intentShare] (biomes, vague 5, V4).
+  /// [intentShare] (biomes, vague 5, V4). Un `reflect` s'y déploie en ses gestes,
+  /// [reflected] (V8).
   EnemyIntent? get effectiveIntent {
     final intent = currentIntent;
     if (intent == null) return null;
     return effectiveIntentOf(
       intent,
       share: intentShare,
+      deploys: intent.isReflection,
       next: [...data.openingAt(phaseIndex), ...currentIntents]
           .elementAtOrNull(intentStep),
     );
@@ -477,17 +554,23 @@ class EnemyInstance {
   /// coup derrière lui ; sans [next], il reste tel quel. [share] est la part
   /// des effets, celle de la phase par défaut ; le coup que montre un élan,
   /// encore à tirer, prend toujours celle de la phase (biomes, vague 5, V4).
+  /// [deploys] : le `reflect` de l'annonce, déployé en [reflected] (V8) ; hors
+  /// d'elle, il reste tel quel.
   EnemyIntent effectiveIntentOf(
     EnemyIntent intent, {
     EnemyIntent? next,
     int? share,
+    bool deploys = false,
   }) =>
       EnemyIntent(
         [
-          for (final effect in intent.effects)
-            effect.isWindUp && next != null
-                ? effect.announcing(effectiveEffect(next.lead))
-                : effectiveEffect(effect, share: share),
+          if (deploys && reflected.isNotEmpty)
+            ..._reflection(share)
+          else
+            for (final effect in intent.effects)
+              effect.isWindUp && next != null
+                  ? effect.announcing(effectiveEffect(next.lead))
+                  : effectiveEffect(effect, share: share),
         ],
         weight: intent.weight,
         when: intent.when,
@@ -501,12 +584,14 @@ class EnemyInstance {
         forbids: intent.forbids,
         innocent: intent.innocent,
         offers: intent.offers,
+        isDeployed: deploys,
       );
 
   /// Lui, [intent] annoncée, le pas à [step] et [targetId] pour cible : le seul
   /// point où une annonce se fige, un tirage comme le passage d'un palier qui
-  /// coupe. Elle prend la part de sa phase (biomes, vague 5, V4), et rien ne
-  /// reste de l'annonce d'avant.
+  /// coupe. Elle prend la part de sa phase (biomes, vague 5, V4) et les gestes
+  /// qu'il retient, dont le compte repart à vide (V7) ; rien ne reste de
+  /// l'annonce d'avant.
   EnemyInstance announcing(
     EnemyIntent intent, {
     required int step,
@@ -516,6 +601,8 @@ class EnemyInstance {
         currentIntent: intent,
         intentStep: step,
         intentShare: _phaseShare,
+        reflected: heldGestures,
+        watched: const [],
         intentTargetId: targetId,
         clearIntentTarget: targetId == null,
         isCancelled: false,
@@ -528,6 +615,8 @@ class EnemyInstance {
     this.currentIntent,
     this.intentStep = 0,
     this.intentShare,
+    this.reflected = const [],
+    this.watched = const [],
     this.intentTargetId,
     this.preyPv = 0,
     this.buriedCards = 0,
@@ -569,6 +658,8 @@ class EnemyInstance {
     EnemyIntent? currentIntent,
     int? intentStep,
     int? intentShare,
+    List<CardGesture>? reflected,
+    List<CardGesture>? watched,
     String? intentTargetId,
     int? preyPv,
     int? buriedCards,
@@ -609,8 +700,10 @@ class EnemyInstance {
       stats: stats ?? this.stats,
       currentIntent: clearIntent ? null : (currentIntent ?? this.currentIntent),
       intentStep: intentStep ?? this.intentStep,
-      // Une intention effacée emporte sa part et sa cible.
+      // Une intention effacée emporte sa part, ses gestes et sa cible.
       intentShare: clearIntent ? null : (intentShare ?? this.intentShare),
+      reflected: clearIntent ? const [] : (reflected ?? this.reflected),
+      watched: watched ?? this.watched,
       intentTargetId: clearIntent || clearIntentTarget
           ? null
           : (intentTargetId ?? this.intentTargetId),

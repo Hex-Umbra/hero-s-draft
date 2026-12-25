@@ -1825,6 +1825,42 @@ abstract class AppLocalizations {
   /// **'Cancelled if it has no Armor left at the end of your turn.'**
   String get intentNeedsArmor;
 
+  /// Text of the pip of an enemy that mirrors the hero, when it has no card to send back.
+  ///
+  /// In en, this message translates to:
+  /// **'… it watches you'**
+  String get intentWatching;
+
+  /// Sentence of a reflection with no card to send back, in the tooltip and in the enemy sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Watches the hero, sending nothing back this turn.'**
+  String get intentReflectEmpty;
+
+  /// Sentence of a reflection, in the tooltip and in the enemy sheet: {gestures} is what it sends back, joined by the word and.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the hero\'s last cards back: {gestures}.'**
+  String intentReflectSentence(String gestures);
+
+  /// No description provided for @intentReflectBlows.
+  ///
+  /// In en, this message translates to:
+  /// **'{hits, plural, =1{one hit} other{{hits} hits}} of {value} damage'**
+  String intentReflectBlows(int hits, int value);
+
+  /// No description provided for @intentReflectArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} Armor for itself'**
+  String intentReflectArmor(int value);
+
+  /// No description provided for @intentReflectMight.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} Might, lost with no hit to strengthen'**
+  String intentReflectMight(int value);
+
   /// Follows the sentence of an enemy's blow that also buries the marked card of the hero's hand, in its tooltip and in the enemy sheet.
   ///
   /// In en, this message translates to:
@@ -2628,6 +2664,18 @@ abstract class AppLocalizations {
   /// **'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.'**
   String get traitSackHint;
 
+  /// No description provided for @traitMirrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror'**
+  String get traitMirrorTitle;
+
+  /// No description provided for @traitMirrorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It remembers the last {cards, plural, =1{card} other{{cards} cards}} played during your turn and sends {cards, plural, =1{it} other{them}} back the turn after. A card that wounds becomes a hit of {damage} damage; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for the hits of the same reflection.'**
+  String traitMirrorHint(int cards, int damage, int armor, int might);
+
   /// No description provided for @traitContractsTitle.
   ///
   /// In en, this message translates to:
@@ -2931,6 +2979,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hatching'**
   String get intentNameCountdown;
+
+  /// No description provided for @intentNameReflect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection'**
+  String get intentNameReflect;
 
   /// No description provided for @intentNameDevour.
   ///

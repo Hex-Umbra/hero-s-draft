@@ -563,6 +563,7 @@ void main() {
       'countdown',
       'devour',
       'burst_sack',
+      'reflect',
     ]);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally', 'allies']);
     expect(enumKeys['intents[].effects[].statusId'], [
@@ -646,8 +647,16 @@ void main() {
   test('les types, cibles et statuts d un trait et de sa riposte sont des '
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
-    expect(enumKeys['traits[].type'],
-        ['dodge', 'riposte', 'pack', 'unearth', 'toll', 'sack', 'contracts']);
+    expect(enumKeys['traits[].type'], [
+      'dodge',
+      'riposte',
+      'pack',
+      'unearth',
+      'toll',
+      'sack',
+      'contracts',
+      'mirror',
+    ]);
     expect(enumKeys['traits[].list[].hero.type'], ['might', 'mana', 'heal']);
     expect(enumKeys['traits[].list[].bearer.type'], ['might', 'hits', 'heal']);
     expect(enumKeys['traits[].effects[].type'], ['apply_status', 'damage']);

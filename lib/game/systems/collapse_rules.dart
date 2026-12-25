@@ -15,10 +15,12 @@ abstract final class CollapseRules {
       enemy.data.collapse != null && !enemy.hasRisen;
 
   /// [enemy] tombé : ses statuts, ses charges, son Armure et son intention
-  /// perdus (C18), ses Contrats éteints (vague 4, F22).
+  /// perdus (C18), ses Contrats éteints (vague 4, F22), les gestes de son miroir
+  /// oubliés (vague 5, V7).
   static EnemyInstance stripped(EnemyInstance enemy) => enemy.copyWith(
         stats: enemy.stats.clearCombatEffects().copyWith(armure: 0),
         ledger: enemy.ledger.voided(),
+        watched: const [],
         clearIntent: true,
       );
 

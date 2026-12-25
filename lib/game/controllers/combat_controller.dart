@@ -30,6 +30,7 @@ import '../systems/contract_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/fault_rules.dart';
 import '../systems/journal/encounter_record.dart';
+import '../systems/mirror_rules.dart';
 import '../systems/pack_rules.dart';
 import '../systems/parts_rules.dart';
 import '../systems/phase_rules.dart';
@@ -846,7 +847,8 @@ class CombatController extends Notifier<CombatState> {
   /// [forbidding], dont la loi l'interdisait avant elle (biomes, vague 4, F11),
   /// le déterrement, et enfin le glas, aux seuils [shownTolls] (vague 2, C11,
   /// C14). La marque d'une carte
-  /// sortie de la main tombe d'abord, avant qu'un passif la fasse repiocher (C5).
+  /// sortie de la main tombe d'abord, avant qu'un passif la fasse repiocher (C5),
+  /// puis chaque miroir note son geste (vague 5, V7).
   /// Un seul chemin : tout ce qui écoute une carte jouée voit une signature jouée
   /// (spec P-43 E4, §4.4 ; Q-P1).
   void _afterCardPlayed(
@@ -862,6 +864,10 @@ class CombatController extends Notifier<CombatState> {
     // Une signature compte, résolue comme une carte (A12) ; le compte se
     // remet à zéro de lui-même au tour suivant.
     state = state.recordCardPlayed();
+    final watching = MirrorRules.watching(state.enemies, card.effective);
+    if (!identical(watching, state.enemies)) {
+      state = state.copyWith(enemies: watching);
+    }
 
     TraitSystem.dispatch(
       runController,

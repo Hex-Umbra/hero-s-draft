@@ -71,9 +71,9 @@ abstract final class IntentPips {
   /// Le nombre de pastilles d'effet montrées avant la pastille de compte.
   static const int shownEffects = 2;
 
-  /// Une pastille par effet, dans l'ordre des effets (B6), les deux premières
-  /// seulement ; au-delà, une pastille de compte « +N », N = effets − 2
-  /// (A22). Sans intention, la pastille d'attente. [burial] : ce que dit
+  /// Une pastille par effet montré ([EnemyIntent.shown]), dans leur ordre (B6),
+  /// les deux premières seulement ; au-delà, une pastille de compte « +N »,
+  /// N = effets − 2 (A22). Sans intention, la pastille d'attente. [burial] : ce que dit
   /// l'annonce d'un enterrement, dont la pastille grise si rien ne partira
   /// (biomes, vague 2, C8).
   static List<IntentPip> of(
@@ -93,9 +93,10 @@ abstract final class IntentPips {
         ),
       ];
     }
-    final extra = intent.effects.length - shownEffects;
+    final effects = intent.shown;
+    final extra = effects.length - shownEffects;
     return [
-      for (final effect in intent.effects.take(shownEffects))
+      for (final effect in effects.take(shownEffects))
         _pip(effect, skipped, burial, l10n),
       if (extra > 0)
         IntentPip(
@@ -171,7 +172,8 @@ abstract final class IntentPips {
 
   /// L'icône et la couleur de la pastille de [effect], grise si l'ennemi ne
   /// jouera pas ([skipped]), pour un Festin sans proie, qui vaut 0 (vague
-  /// 10, A38), ou un enterrement dont rien ne partira ([burial]).
+  /// 10, A38), un enterrement dont rien ne partira ([burial]), ou un reflet sans
+  /// geste (biomes, vague 5, V8).
   static ({IconData? icon, Color color}) _look(
     EnemyEffect effect,
     bool skipped, [
@@ -188,6 +190,7 @@ abstract final class IntentPips {
       _ => visuals(kind),
     };
     final grey = skipped ||
+        effect.isReflect ||
         (effect.isDevour && effect.effect.value == 0) ||
         (effect.isBury && burial != Burial.marked);
     return (icon: icon, color: grey ? Colors.white38 : color);
@@ -224,6 +227,7 @@ abstract final class IntentPips {
           (Icons.hourglass_top_rounded, const Color(0xFFFFBF40)),
         IntentKind.mark =>
           (Icons.crisis_alert_rounded, const Color(0xFFFF5252)),
+        IntentKind.reflect => (Icons.visibility_rounded, countColor),
       };
 
   /// L'icône et la couleur du complément d'un coup : celles du statut ou de
@@ -279,12 +283,14 @@ abstract final class IntentTexts {
   /// l'Armure nue d'un `break_armor`, le montant nu d'une marque, les tours d'un
   /// compte à rebours, un gain signé pour tout autre effet, l'Armure d'un coup
   /// qui couvre comprise ; le 0 d'un Festin sans proie n'en est pas un. Un sac
-  /// qui crève n'en a pas : son icône suffit.
+  /// qui crève n'en a pas : son icône suffit. Un reflet sans geste dit qu'il
+  /// observe (biomes, vague 5, V8).
   static String compactValue(EnemyEffect effect, AppLocalizations l10n) {
     final value = effect.effect.value;
     final hits = effect.effect.hits;
     if (hits > 1) return '$value×$hits';
     if (effect.isSackBurst) return '';
+    if (effect.isReflect) return l10n.intentWatching;
     if (effect.line?.role == CastableRole.follow) {
       return effect.effect.type == 'lifesteal'
           ? l10n.intentPercent(value)
@@ -426,6 +432,7 @@ abstract final class IntentTexts {
         _ when cancelled => l10n.intentCancelled,
         _ when lead.isCountdown => hatchSentence(l10n, lead, hatchling!),
         _ when lead.isDevour => devourSentence(l10n, targetName, noPreyBlow),
+        _ when intent.isReflection => reflectSentence(l10n, intent),
         _ => finished(
             l10n,
             intent,
@@ -553,6 +560,22 @@ abstract final class IntentTexts {
           );
   }
 
+  /// La phrase d'un reflet, la même dans l'infobulle et la fiche (biomes, vague
+  /// 5, V8) : ce qu'il renvoie, geste par geste, ou qu'il ne fait qu'observer.
+  static String reflectSentence(AppLocalizations l10n, EnemyIntent intent) {
+    if (intent.lead.isReflect) return l10n.intentReflectEmpty;
+    return l10n.intentReflectSentence(
+      [
+        for (final EnemyEffect(:effect) in intent.shown)
+          switch (effect.type) {
+            'damage' => l10n.intentReflectBlows(effect.hits, effect.value),
+            'armor' => l10n.intentReflectArmor(effect.value),
+            _ => l10n.intentReflectMight(effect.value),
+          },
+      ].join(' ${l10n.listJoinAnd} '),
+    );
+  }
+
   /// La phrase d'une intention connue, d'un ennemi qui agit, avant [finished].
   static String _explanation(
     AppLocalizations l10n,
@@ -641,10 +664,14 @@ abstract final class IntentTexts {
           value,
           '${intent.lead.effect.duration!}',
         ),
-      IntentKind.countdown || IntentKind.devour => throw ArgumentError.value(
+      IntentKind.countdown ||
+      IntentKind.devour ||
+      IntentKind.reflect =>
+        throw ArgumentError.value(
           intent,
           'intent',
-          'sa phrase est `hatchSentence` ou `devourSentence`',
+          'sa phrase est `hatchSentence`, `devourSentence` ou '
+              '`reflectSentence`',
         ),
     };
   }
@@ -712,9 +739,12 @@ abstract final class IntentTexts {
 
   /// Le nom de l'intention, sans valeur, titre de la fiche : celui du genre de
   /// son premier effet (B180). L'élan, et lui seul, prend le nom propre de
-  /// l'intention, s'il y en a un (B286).
+  /// l'intention, s'il y en a un (B286). Un reflet garde le sien, quoi qu'il
+  /// renvoie (biomes, vague 5, V8).
   static String title(AppLocalizations l10n, EnemyIntent intent) =>
-      _windUpName(l10n, intent) ?? IntentKind.of(intent.lead).title(l10n);
+      _windUpName(l10n, intent) ??
+      (intent.isReflection ? IntentKind.reflect : IntentKind.of(intent.lead))
+          .title(l10n);
 
   /// Le nom propre de l'intention, ou celui de son genre : ce que cite une
   /// phrase qui n'en dit pas la valeur.
@@ -725,9 +755,11 @@ abstract final class IntentTexts {
       intent.lead.isWindUp ? intent.nameOf(l10n.localeName) : null;
 
   /// Le libellé de l'infobulle : le nom de l'intention ([title]), avec la
-  /// valeur de son premier effet, et ses coups quand il en porte plusieurs.
+  /// valeur de son premier effet, et ses coups quand il en porte plusieurs ; un
+  /// reflet, par son seul nom.
   static String label(AppLocalizations l10n, EnemyIntent? intent) {
     if (intent == null) return l10n.waitingIntents;
+    if (intent.isReflection) return title(l10n, intent);
     final lead = intent.lead;
     final value = lead.effect.value;
     final hits = lead.effect.hits;
