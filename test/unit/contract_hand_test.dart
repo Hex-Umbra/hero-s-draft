@@ -57,7 +57,7 @@ void main() {
       onHideTooltip: () {},
       onPlayCard: (card, _) {
         played.add(card);
-        return true;
+        return (seduced: null);
       },
       onSignContract: (bearerId) {
         signed.add(bearerId);

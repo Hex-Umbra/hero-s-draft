@@ -6,6 +6,7 @@ import 'package:flame/events.dart';
 import 'package:flutter/widgets.dart' show IconData, Localizations;
 
 import '../../l10n/app_localizations.dart';
+import '../../models/card_instance.dart';
 import '../../models/signature_instance.dart';
 import '../game_constants.dart';
 import '../heros_draft_game.dart';
@@ -13,6 +14,7 @@ import '../systems/ornament_layout.dart';
 import '../systems/signature_state.dart';
 import 'widgets/forbidden_seal.dart';
 import 'widgets/ornament_paint.dart';
+import 'widgets/seduction_token.dart';
 
 /// Le médaillon d'une signature, autour du héros (spec P-05 vague 3 bis, §6.5,
 /// B120) : un disque de rayon [medallionRadius] en px réf, l'icône de son
@@ -30,6 +32,9 @@ class SignatureMedallion extends PositionComponent
 
   final SignatureInstance signature;
   final int index;
+
+  /// Sa vue de carte, où se lit si elle blesse.
+  late final CardInstance _asCard = signature.asCard;
 
   static const Color _grey = Color(0xFF5A5A64);
   static const Color _veil = Color(0x78000000);
@@ -146,6 +151,10 @@ class SignatureMedallion extends PositionComponent
     _cost?.paintCentered(canvas, costCenter);
     if (game.showsForbidden(signature.data.type)) {
       ForbiddenSeal.paint(canvas, center + const Offset(28, -28), _sealRadius);
+    }
+    final seduction = game.seductionOf(_asCard);
+    if (seduction > 0) {
+      SeductionToken.paintOnMedallion(canvas, center, chance: seduction);
     }
     final nameCenter = Offset(center.dx, size.y + 14 + 8);
     _name?.paintCentered(canvas, nameCenter);

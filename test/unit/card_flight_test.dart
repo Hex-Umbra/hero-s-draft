@@ -12,6 +12,7 @@ import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/seduced_play.dart';
 import 'package:roguelike_card_game/services/audio/audio_director.dart';
 import 'package:roguelike_card_game/services/audio/audio_settings.dart';
 import 'package:roguelike_card_game/services/audio/silent_audio_backend.dart';
@@ -56,6 +57,8 @@ void main() {
   final peddler = EnemyData.fromJson({...peddlerJson(), 'tier': 1});
 
   late HerosDraftGame game;
+  SeducedPlay? seduced;
+  var flightChanges = 0;
 
   EnemyInstance brute() => instance(_brute, id: 'A');
 
@@ -92,6 +95,8 @@ void main() {
   }
 
   setUp(() async {
+    seduced = null;
+    flightChanges = 0;
     game = HerosDraftGame(
       audio: AudioDirector(
         backend: const SilentAudioBackend(),
@@ -107,7 +112,7 @@ void main() {
       onPhaseChanged: (_) {},
       onShowTooltip: (_, _, _, _) {},
       onHideTooltip: () {},
-      onPlayCard: (_, _) => true,
+      onPlayCard: (_, _) => (seduced: seduced),
       onSignContract: (_) => 0,
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
@@ -120,6 +125,7 @@ void main() {
       onSelectEnemy: (_) {},
       onUpdateEnemyStats: (_, _) {},
       onInspectionChanged: (_) {},
+      onAnimationStateChanged: () => flightChanges++,
     )..onGameResize(Vector2(1280, 800));
     final image = await _opaqueImage();
     for (final path in [
@@ -171,6 +177,24 @@ void main() {
     run(2);
     expect(victim.isDead, isTrue);
   });
+
+  for (final (outcome, play) in [
+    ('refusee', SeducedPlay.refused(CardInstance(data: _strike))),
+    ('retournee', SeducedPlay.turned(CardInstance(data: _strike), 4)),
+  ]) {
+    test('une carte $outcome rend la main une fois, et quitte l ecran',
+        () async {
+      show([brute()]);
+      await game.ready();
+      seduced = play;
+      final strike = await playStrike();
+      run(3);
+      expect(game.isCardAnimating, isFalse);
+      expect(flightChanges, 2);
+      expect(strike.isRemoved, isTrue);
+      expect(game.handCards, isEmpty);
+    });
+  }
 
   test('une carte retiree avant la fin de son geste ne retient plus rien',
       () async {

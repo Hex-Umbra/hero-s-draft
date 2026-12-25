@@ -7,9 +7,11 @@ import '../card_component.dart';
 import '../../game_constants.dart';
 import '../entities/enemy_card.dart';
 import '../entities/hero_card.dart';
+import 'seduction_gesture.dart';
 import 'slash_effect.dart';
 import 'base_visual_effect.dart';
 import '../../../models/data/card_data.dart';
+import '../../../models/seduced_play.dart';
 import '../../../services/audio/game_moment.dart';
 
 class CardAnimator {
@@ -180,8 +182,13 @@ class CardAnimator {
   /// carte `magic` attendait 1,30 s la fin de l'animation, sans aucun visuel
   /// d'impact pour occuper l'intervalle. Chaque animation declare desormais
   /// elle-meme ou tombe sa frappe.
+  ///
+  /// [seduced] non nul, la carte ne vole pas vers [target] : son geste est
+  /// `SeductionGesture`. Refusee, elle n'est pas jouee : ni son, ni epuisement
+  /// (biomes, vague 5, V16).
   void playAnimation(
     EnemyCard? target, {
+    SeducedPlay? seduced,
     required VoidCallback onImpact,
     required VoidCallback onComplete,
   }) {
@@ -191,19 +198,33 @@ class CardAnimator {
 
     card.clearEffects();
 
-    final animType = card.card.data.animation ?? 'melee';
-    card.game.audio.onMoment(GameMoment.cardPlay, source: card.card.data);
+    final isRefused = seduced?.isRefused ?? false;
+    if (!isRefused) {
+      card.game.audio.onMoment(GameMoment.cardPlay, source: card.card.data);
+    }
 
     void wrappedOnComplete() {
       // Les runes comprises (spec P-43 E2, A13) ; un pouvoir, comme
       // aujourd'hui, sans particules.
-      if (card.card.exhaustsOnPlay && card.card.data.type != CardType.power) {
+      if (!isRefused &&
+          card.card.exhaustsOnPlay &&
+          card.card.data.type != CardType.power) {
         spawnExhaustParticles(card.position);
       }
       onComplete();
     }
 
-    switch (animType) {
+    if (seduced != null) {
+      SeductionGesture.ofCard(
+        card,
+        seduced,
+        onImpact: onImpact,
+        onComplete: wrappedOnComplete,
+      );
+      return;
+    }
+
+    switch (card.card.data.animation ?? 'melee') {
       case 'magic':
         _playMagicAnimation(target, onImpact, wrappedOnComplete);
         break;

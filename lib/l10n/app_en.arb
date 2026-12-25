@@ -1621,7 +1621,7 @@
     }
   },
   "traitTheftTitle": "Card Thief",
-  "traitTheftHint": "It steals the last card you played during your turn, then plays it against you on its next action. For each mana of its cost, at least 1, a card that wounds becomes {damage} damage in a single hit; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for its next hit. The card then returns to your discard pile.",
+  "traitTheftHint": "It steals the last card you played during your turn, then plays it against you on its next action. For each Mana of its cost, at least 1, a card that wounds becomes {damage} damage in a single hit; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for its next hit. The card then returns to your discard pile.",
   "@traitTheftHint": {
     "placeholders": {
       "damage": { "type": "int" },
@@ -1646,6 +1646,81 @@
       "landing": { "type": "String" },
       "blow": { "type": "String" },
       "fare": { "type": "int" }
+    }
+  },
+  "mirrorHeldTitle": "It remembers",
+  "@mirrorHeldTitle": {
+    "description": "Title of the box beside a mirror enemy: the gestures of the hero's last cards, that it will send back."
+  },
+  "seductionStatusTitle": "Seduction {chance}%",
+  "@seductionStatusTitle": {
+    "description": "Title of the Seduction among the hero's afflictions: the chance that each card or signature that wounds is seduced.",
+    "placeholders": {
+      "chance": { "type": "int" }
+    }
+  },
+  "seductionStatusHint": "Each card and each signature that wounds has a {chance}% chance of being seduced: the hero refuses to attack, or strikes themselves.",
+  "@seductionStatusHint": {
+    "description": "Line under the Seduction in the hero's sheet.",
+    "placeholders": {
+      "chance": { "type": "int" }
+    }
+  },
+  "seductionRefusedShout": "The hero refuses to attack!",
+  "@seductionRefusedShout": {
+    "description": "Shout of a seduced card or signature that the hero refuses to play."
+  },
+  "seductionTurnedShout": "The hero strikes themselves!",
+  "@seductionTurnedShout": {
+    "description": "Shout of a seduced card or signature that the hero turns against themselves."
+  },
+  "theftAimedLabel": "targeted",
+  "@theftAimedLabel": {
+    "description": "Under the card that an announced theft would take, above the discard pile."
+  },
+  "theftStolenLabel": "Stolen",
+  "@theftStolenLabel": {
+    "description": "Title of the card a thief holds, shown beside it."
+  },
+  "intentPlaysCard": "plays {card}",
+  "@intentPlaysCard": {
+    "description": "Text of the pip that follows a betrayal: the stolen card the enemy is about to play.",
+    "placeholders": {
+      "card": { "type": "String" }
+    }
+  },
+  "crossingShoreIn": "{turns, plural, =1{the far shore this turn} other{the far shore in {turns} turns}}",
+  "@crossingShoreIn": {
+    "description": "Under the boat of a crossing: the turns left before the far shore, 1 when it strikes at the end of this turn.",
+    "placeholders": {
+      "turns": { "type": "int" }
+    }
+  },
+  "crossingHeld": "the boat is held",
+  "@crossingHeld": {
+    "description": "Under the boat of a crossing, once the toll is paid: it does not move this turn."
+  },
+  "crossingFareReady": "the toll is ready",
+  "@crossingFareReady": {
+    "description": "At the mana orb, when ending the turn now would pay the toll."
+  },
+  "crossingFarePip": "{fare}: {blow}",
+  "@crossingFarePip": {
+    "description": "Value of the second pip of an announced far shore: the Mana to keep, then the blow it leaves instead.",
+    "placeholders": {
+      "fare": { "type": "int" },
+      "blow": { "type": "String" }
+    }
+  },
+  "crossingFarePaidShout": "You pay the toll",
+  "@crossingFarePaidShout": {
+    "description": "Shout when ending the turn pays the toll and holds the boat."
+  },
+  "crossingLandedShout": "{landing}!",
+  "@crossingLandedShout": {
+    "description": "Shout when the crossing ends and its blow falls: the name of that blow.",
+    "placeholders": {
+      "landing": { "type": "String" }
     }
   },
   "traitContractsTitle": "Contracts",

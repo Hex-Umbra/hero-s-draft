@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import '../../../game/systems/enemy_trait_rules.dart';
 import '../../../game/systems/intent_texts.dart';
+import '../../../game/systems/mechanism_pips.dart';
 import '../../../game/systems/phase_rules.dart';
 import '../../../game/systems/pit_rules.dart';
 import '../../../game/systems/sack_rules.dart';
@@ -138,12 +139,15 @@ class EnemySheetView {
       might: l10n.sheetMight(enemy.effectiveMight),
       pips: owner is FallenEnemy
           ? const []
-          : IntentPips.of(
-              intent,
-              skipped: enemy.losesAction,
-              l10n: l10n,
-              burial: burial,
-            ),
+          : [
+              ...IntentPips.of(
+                intent,
+                skipped: enemy.losesAction,
+                l10n: l10n,
+                burial: burial,
+              ),
+              ...MechanismPips.of(enemy, l10n),
+            ],
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: intent == null
           ? sentence
