@@ -1,5 +1,7 @@
 import '../../../game/controllers/run_controller.dart';
 import '../../../game/systems/passives/passive_counters.dart';
+import '../../../game/systems/seduction_rules.dart';
+import '../../../game/systems/seduction_status.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/combat_state.dart';
@@ -71,7 +73,13 @@ class HeroSheetView {
       maxPv: stats.maxPv,
       armor: l10n.sheetArmor(stats.armure),
       might: l10n.sheetMight(stats.effectiveMight),
-      alterations: [for (final e in readouts.right) SheetEntry.of(e, l10n)],
+      alterations: [
+        for (final e in [
+          ?SeductionStatus.of(SeductionRules.chanceOf(combat.enemies), l10n),
+          ...readouts.right,
+        ])
+          SheetEntry.of(e, l10n),
+      ],
       bonuses: [for (final e in readouts.left) SheetEntry.of(e, l10n)],
       signatures: [
         for (final signature in run.signatures)

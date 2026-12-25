@@ -37,7 +37,7 @@ HerosDraftGame _game() => HerosDraftGame(
       onPhaseChanged: (_) {},
       onShowTooltip: (_, _, _, _) {},
       onHideTooltip: () {},
-      onPlayCard: (_, _) => false,
+      onPlayCard: (_, _) => null,
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
       onStrikeNextMark: () => false,

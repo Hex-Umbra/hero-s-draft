@@ -31,7 +31,9 @@ import '../models/data/charge_data.dart';
 import '../models/data/encounter_rules_data.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
+import '../models/enemy_instance.dart';
 import '../models/entity_stats.dart';
+import '../models/seduced_play.dart';
 import '../models/signature_instance.dart';
 import 'services/displayed_effect_value.dart';
 import 'services/effect_resolver.dart';
@@ -58,6 +60,7 @@ import 'systems/hud_layout.dart';
 import 'systems/intent_texts.dart';
 import 'systems/ornament_layout.dart';
 import 'systems/player_agency.dart';
+import 'systems/seduction_rules.dart';
 import 'systems/signature_state.dart';
 import 'systems/sprite_metrics.dart';
 
@@ -102,6 +105,10 @@ class SignatureDetailRequest {
     required this.onLeft,
   });
 }
+
+/// Une carte que l'état vient de jouer, avant tout geste (biomes, vague 5, V29) :
+/// ce que la Séduction en a fait, nul si elle s'est jouée.
+typedef CardPlay = ({SeducedPlay? seduced});
 
 /// Le sprite du décor de combat. B88 : jamais lissé, quel que soit le facteur
 /// d'échelle ; le filtrage est posé ici, non laissé au défaut de Flame.
@@ -402,7 +409,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     CardTooltipAnchor anchor,
   ) onShowTooltip;
   final void Function() onHideTooltip;
-  final bool Function(CardInstance, EnemyCard?) onPlayCard;
+
+  /// Joue une carte sur un ennemi ; nul si la règle la refuse.
+  final CardPlay? Function(CardInstance, EnemyCard?) onPlayCard;
 
   /// Le héros signe le Contrat que tend l'ennemi [bearerId] (biomes, vague 4,
   /// F18) ; faux si la règle le refuse.
@@ -826,6 +835,19 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   bool showsForbidden(CardType type) => enemyCards
       .any((enemy) => !enemy.isDead && enemy.instance.forbiddenType == type);
 
+  Iterable<EnemyInstance> get _shownEnemies =>
+      enemyCards.where((enemy) => !enemy.isDead).map((enemy) => enemy.instance);
+
+  /// La Séduction du héros, en %, telle que les ennemis la montrent (biomes,
+  /// vague 5, V29) ; 0 sans porteur.
+  int get shownSeduction => SeductionRules.chanceOf(_shownEnemies);
+
+  /// La chance montrée, en %, que [card], carte ou vue d'une signature, soit
+  /// séduite : ce que porte son jeton.
+  int seductionOf(CardInstance card) => shownSeduction == 0
+      ? 0
+      : SeductionRules.chanceFor(card, _shownEnemies);
+
   bool _isAlive(EnemyCard enemy) => !enemy.isDead && !enemy.isPendingDeath;
 
   /// Ne recoit que les touchers du decor : un ennemi, le heros ou une carte
@@ -959,7 +981,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   bool tryPlayCard(dynamic cardComp, EnemyCard? target) {
     if (!playerCanAct) return false;
     if (cardComp is ContractCard) return _signContract(cardComp);
-    if (cardComp is CardComponent && onPlayCard(cardComp.card, target)) {
+    if (cardComp is CardComponent) {
+      final play = onPlayCard(cardComp.card, target);
+      if (play == null) return false;
       handCards.remove(cardComp);
       layoutHand();
 
@@ -967,6 +991,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
       cardComp.playAnimation(
         target,
+        seduced: play.seduced,
         // Les degats sont deja appliques dans l'etat : c'est leur *rendu*
         // — nombres flottants et bruitages — qui attend ici la frappe de
         // l'animation, pour ne plus se superposer au son de la carte ni le

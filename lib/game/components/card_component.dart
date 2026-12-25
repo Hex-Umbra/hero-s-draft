@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart' hide Image;
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../models/card_instance.dart';
 import '../../models/data/card_data.dart';
+import '../../models/seduced_play.dart';
 import '../heros_draft_game.dart';
 import '../game_constants.dart';
 import '../services/card_rule_texts.dart';
@@ -19,6 +20,7 @@ import 'visual_effects/card_animator.dart';
 import 'widgets/card_renderer.dart';
 import 'widgets/card_interaction_handler.dart';
 import 'widgets/forbidden_seal.dart';
+import 'widgets/seduction_token.dart';
 
 class CardComponent extends PositionComponent
     with
@@ -549,6 +551,15 @@ class CardComponent extends PositionComponent
         .markOn(card.uniqueId)
         ?.paint(canvas, size.x, opacity: opacity);
     if (bearsSeal) ForbiddenSeal.paintOnCard(canvas, size.x, opacity);
+    final seduction = isPlayed ? 0 : game.seductionOf(card);
+    if (seduction > 0) {
+      SeductionToken.paintOnCard(
+        canvas,
+        size.x,
+        chance: seduction,
+        opacity: opacity,
+      );
+    }
   }
 
   /// Vrai si elle est en main et qu'une loi l'interdit (biomes, vague 4, F25).
@@ -640,10 +651,16 @@ class CardComponent extends PositionComponent
 
   void playAnimation(
     EnemyCard? target, {
+    SeducedPlay? seduced,
     required VoidCallback onImpact,
     required VoidCallback onComplete,
   }) {
-    animator.playAnimation(target, onImpact: onImpact, onComplete: onComplete);
+    animator.playAnimation(
+      target,
+      seduced: seduced,
+      onImpact: onImpact,
+      onComplete: onComplete,
+    );
   }
 
   void applyFlashVisual() {

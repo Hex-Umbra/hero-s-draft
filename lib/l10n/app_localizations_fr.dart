@@ -1988,7 +1988,7 @@ class AppLocalizationsFr extends AppLocalizations {
       other: '$damage dégâts',
       one: '1 dégât',
     );
-    return 'Il vole la dernière carte que vous avez jouée pendant votre tour, puis la joue contre vous à son action suivante. Par mana de son coût, au moins 1, une carte qui blesse devient $_temp0 d\'un seul coup ; une carte qui protège ou soigne, $armor d\'Armure pour lui ; toute autre, $might de Puissance pour son coup suivant. La carte revient ensuite dans votre défausse.';
+    return 'Il vole la dernière carte que vous avez jouée pendant votre tour, puis la joue contre vous à son action suivante. Par Mana de son coût, au moins 1, une carte qui blesse devient $_temp0 d\'un seul coup ; une carte qui protège ou soigne, $armor d\'Armure pour lui ; toute autre, $might de Puissance pour son coup suivant. La carte revient ensuite dans votre défausse.';
   }
 
   @override
@@ -2011,6 +2011,66 @@ class AppLocalizationsFr extends AppLocalizations {
       one: 'À la fin de ce tour',
     );
     return 'À chaque action, sa barque avance d\'un cran. $_temp0, si rien ne la retient, elle touche au but : « $landing », un coup de $blow, remplace son action, puis une autre traversée commence. Finir votre tour avec au moins $fare Mana la retient : ce Mana est pris avant tout autre effet de fin de tour, et elle n\'avance pas.';
+  }
+
+  @override
+  String get mirrorHeldTitle => 'Il retient';
+
+  @override
+  String seductionStatusTitle(int chance) {
+    return 'Séduction $chance %';
+  }
+
+  @override
+  String seductionStatusHint(int chance) {
+    return 'Chaque carte et chaque signature qui blesse a $chance % de chances d\'être séduite : le héros refuse d\'attaquer, ou se frappe.';
+  }
+
+  @override
+  String get seductionRefusedShout => 'Le héros refuse d\'attaquer !';
+
+  @override
+  String get seductionTurnedShout => 'Le héros se frappe !';
+
+  @override
+  String get theftAimedLabel => 'visée';
+
+  @override
+  String get theftStolenLabel => 'Volée';
+
+  @override
+  String intentPlaysCard(String card) {
+    return 'joue $card';
+  }
+
+  @override
+  String crossingShoreIn(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'l\'autre rive dans $turns tours',
+      one: 'l\'autre rive à ce tour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get crossingHeld => 'la barque est retenue';
+
+  @override
+  String get crossingFareReady => 'l\'obole est prête';
+
+  @override
+  String crossingFarePip(int fare, String blow) {
+    return '$fare : $blow';
+  }
+
+  @override
+  String get crossingFarePaidShout => 'Tu paies l\'obole';
+
+  @override
+  String crossingLandedShout(String landing) {
+    return '$landing !';
   }
 
   @override

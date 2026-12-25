@@ -28,6 +28,8 @@ class GameConstants {
   static const int priorityContracts = 3;
   /// Le compte d'une cloche, de même : sous les cartes et les fiches.
   static const int priorityTollCounter = 3;
+  /// Ce qu'un mécanisme montre à côté de son porteur (vague 5), de même.
+  static const int priorityMechanismBoard = 3;
   /// Les statuts cachés d'un ennemi survolé (A20) : au-dessus des entités, sous la main.
   static const int priorityStatusDrawer = 5;
   /// Les médaillons des signatures (§5.4) : sous la main ; au-dessus du voile
