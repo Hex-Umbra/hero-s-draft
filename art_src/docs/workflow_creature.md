@@ -658,6 +658,13 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Fermer une gueule béante par le code, puis repeindre, ne marche pas :** la tête tourne au reptile et au masque. Trop de surface à inventer ; mieux vaut un tour neuf.
 - **Un corps sombre ne s'éclaircit pas par une courbe :** l'écart avec le décor ne monte pas et la rouille vire au violet.
 
+**Ce que la Roue d'yeux a appris** (25/12/2026), un ange sans corps, fait d'anneaux et d'ailes :
+- **« two pairs of wings » donne une seule paire, sur les six ;** « exactly four wings: two big upper wings raised…, two smaller lower wings below them pointing down, clearly separated by a gap » en donne quatre, sur les six.
+- **Un objet composé se décrit pièce par pièce,** une phrase chacune : combien, quelle forme, où, ce qu'elle porte et ce qu'elle ne touche pas. L'anneau principal est alors sorti juste sur les six.
+- **Réunir deux images par les mots marche** quand on décrit ce que l'œil y voit (« fanned like blades », « curving inward like scythes »), sans montage.
+- **« thick solid gold hoops, interlocked like a gyroscope » donne de vrais anneaux ; « like an atom » donne des arcs fins, ou deux barres en croix.**
+- **Le propriétaire ne veut pas de pièces copiées par le code** là où le modèle peut les dessiner : on demande d'abord au prompt.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**
