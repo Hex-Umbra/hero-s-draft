@@ -1,6 +1,6 @@
 # Brief — Abysses, l'autre côté, arène de combat
 
-**État :** **retenu par le propriétaire le 24/12/2026**, dessiné entièrement par le code (`art_src/tools/decor_autre_cote.py`), avec un œil animé ; à exporter par la vague 5 des biomes
+**État :** **retenu par le propriétaire le 24/12/2026**, dessiné entièrement par le code (`art_src/tools/decor_autre_cote.py`), avec un œil animé ; ce sont `combat.png` et `combat_anim.png` de `assets/data/locations/abyss/`
 
 Le décor de combat des Abysses, en 640 × 360 (B74), dessiné entièrement par le code selon le [workflow des décors](../../../docs/workflow_decor.md). C'est le premier décor en noir et blanc, et le premier qui bouge (M101, M102).
 
@@ -47,6 +47,7 @@ L'œil **rôde** (M102) : il fixe le héros, regarde à gauche puis à droite, o
 
 - **27 poses** de 238 × 112, côte à côte sur une planche : 18 regards, 4 pupilles, 5 paupières. Chacune est un morceau opaque du décor entier, reflet et stèle de devant compris : elle se pose telle quelle, son coin en (68, 6). `regard_0` est l'image fixe ; le script s'arrête si elle en diffère.
 - **Le `.json`** donne le cadre, le nom des poses dans l'ordre de la planche, et la boucle : des paires `[pose, durée en ms]`.
+- **Dans le jeu :** la planche est repliée, neuf poses par ligne sur trois lignes, une image de 6426 pixels de large dépassant ce qu'un téléphone peut charger. Les rangs des poses ne changent pas ; le cadre et la boucle du `.json` sont recopiés dans `location.json`, chaque nom de pose devenant son rang.
 - **Deux gestes ne servent pas à la boucle :** la pupille resserrée (`pupille_35`, `pupille_65`), et les regards au-delà de -24 et de 28. Ils restent sur la planche.
 
 ## Le journal des tours

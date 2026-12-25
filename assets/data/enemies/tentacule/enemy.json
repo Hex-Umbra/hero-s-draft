@@ -1,0 +1,31 @@
+{
+  "id": "tentacule",
+  "name_en": "Tentacle",
+  "name_fr": "Tentacule",
+  "maxHp": 26,
+  "baseDamage": 7,
+  "spritePath": "assets/data/enemies/tentacule/sprite.png",
+  "shadowPath": "assets/data/enemies/tentacule/sprite_shadow.png",
+  "facing": "right",
+  "tier": 2,
+  "locations": ["abyss"],
+  "critChance": 10,
+  "intents": [
+    {
+      "name_fr": "Étreinte",
+      "name_en": "Grasp",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 7,
+          "target": "hero"
+        },
+        {
+          "type": "lifesteal",
+          "value": 50,
+          "target": "self"
+        }
+      ]
+    }
+  ]
+}

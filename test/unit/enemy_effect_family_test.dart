@@ -470,10 +470,11 @@ void main() {
           if (trait is RiposteTrait) ...trait.effects,
       ];
       // Un compte à rebours vaut les tours qui lui restent, un Festin les PV
-      // de sa proie : jamais écrits.
+      // de sa proie : jamais écrits. La part d'un palier est mise à 100 : la
+      // valeur du fichier est celle d'avant elle (biomes, vague 5, V3).
       for (final effect in effects
           .where((effect) => !effect.isCountdown && !effect.isDevour)) {
-        final played = enemy.effectiveEffect(effect);
+        final played = enemy.effectiveEffect(effect, share: 100);
         final reason = '${data.id} ${effect.effect.type}';
         expect(played.effect.value, effect.effect.value, reason: reason);
         expect(played.effect.duration, effect.effect.duration, reason: reason);

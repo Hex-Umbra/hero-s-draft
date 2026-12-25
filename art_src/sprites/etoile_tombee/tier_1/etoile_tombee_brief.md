@@ -1,6 +1,6 @@
 # Brief — Étoile tombée (etoile_tombee, tier 1)
 
-**État :** ✅ **livrée le 24/12/2026**, graine 459207, à `H1` (122 × 120) ; design et taille retenus par le propriétaire
+**État :** **En jeu depuis la vague 5 des biomes (`0.7.5`).** ✅ **livrée le 24/12/2026**, graine 459207, à `H1` (122 × 120) ; design et taille retenus par le propriétaire
 
 ## 1. Identité
 

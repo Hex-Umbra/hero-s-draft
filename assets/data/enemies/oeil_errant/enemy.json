@@ -1,0 +1,44 @@
+{
+  "id": "oeil_errant",
+  "name_en": "Wandering Eye",
+  "name_fr": "Œil errant",
+  "maxHp": 22,
+  "baseDamage": 5,
+  "spritePath": "assets/data/enemies/oeil_errant/sprite.png",
+  "shadowPath": "assets/data/enemies/oeil_errant/sprite_shadow.png",
+  "tier": 2,
+  "locations": ["abyss"],
+  "critChance": 10,
+  "intents": [
+    {
+      "name_fr": "Regard",
+      "name_en": "Gaze",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "vulnerable",
+          "value": 1,
+          "duration": 2,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Rayon",
+      "name_en": "Ray",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 7,
+          "pierce": 100,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 # Brief — La Tentatrice (tentatrice, boss des Abysses)
 
-**État :** ✅ **livrée le 25/12/2026**, graine 977062, à 420 pixels (295 × 420) ; design et taille retenus par le propriétaire, tête de carte comprise
+**État :** **En jeu depuis la vague 5 des biomes (`0.7.5`).** ✅ **livrée le 25/12/2026**, graine 977062, à 420 pixels (295 × 420) ; design et taille retenus par le propriétaire, tête de carte comprise
 
 ## 1. Identité
 
@@ -64,4 +64,4 @@ D'après une image envoyée par le propriétaire le 25/12/2026, une créature no
 - **Ombre :** deux ellipses centrées sous la robe, à mi-profondeur des tentacules, par `creature_tentatrice.py ombre` ; `--ombre-corps` la posait trop bas et trop à droite.
 - **Clarté, à 420, au centre :** 28 (seuil 20).
 - **Hauteur :** à 460, au centre, la barre de PV passerait 21 pixels sous la barre du haut ; à 420, il reste 20 pixels.
-- **La tête, pour la carte du monde :** `tentatrice_tete.png`, 100 × 100, par `creature_tentatrice.py tete` : le visage éclairci de 1,3, et un liseré lilas d'un pixel, sans quoi la couronne noire se perd sur le fond de la carte.
+- **La tête, pour la carte du monde :** `tentatrice_tete.png`, 100 × 100, copiée telle quelle : c'est `head.png` dans le jeu. Faite par `creature_tentatrice.py tete` : le visage éclairci de 1,3, et un liseré lilas d'un pixel, sans quoi la couronne noire se perd sur le fond de la carte.

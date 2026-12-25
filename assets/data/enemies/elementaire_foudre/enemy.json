@@ -7,7 +7,7 @@
   "spritePath": "assets/data/enemies/elementaire_foudre/sprite.png",
   "shadowPath": "assets/data/enemies/elementaire_foudre/sprite_shadow.png",
   "tier": 4,
-  "locations": ["forest"],
+  "locations": ["forest", "abyss"],
   "critChance": 15,
   "intents": [
     {

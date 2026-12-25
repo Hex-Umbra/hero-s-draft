@@ -1,6 +1,6 @@
 # Brief — Tentacule (tentacule, tier 2)
 
-**État :** ✅ **livré le 25/12/2026**, graine 928519, à `H5` (135 × 240) ; design et taille retenus par le propriétaire
+**État :** **En jeu depuis la vague 5 des biomes (`0.7.5`).** ✅ **livré le 25/12/2026**, graine 928519, à `H5` (135 × 240) ; design et taille retenus par le propriétaire
 
 ## 1. Identité
 

@@ -1,0 +1,43 @@
+{
+  "id": "murene_etoiles",
+  "name_en": "Star Moray",
+  "name_fr": "Murène d'étoiles",
+  "feminine_fr": true,
+  "maxHp": 36,
+  "baseDamage": 18,
+  "spritePath": "assets/data/enemies/murene_etoiles/sprite.png",
+  "shadowPath": "assets/data/enemies/murene_etoiles/sprite_shadow.png",
+  "facing": "left",
+  "tier": 3,
+  "locations": ["abyss"],
+  "critChance": 15,
+  "intents": [
+    {
+      "name_fr": "Plongée",
+      "name_en": "Dive",
+      "effects": [
+        {
+          "type": "wind_up",
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Morsure",
+      "name_en": "Bite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 18,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "dodge",
+      "chance": 15
+    }
+  ]
+}

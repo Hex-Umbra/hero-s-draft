@@ -1,0 +1,39 @@
+{
+  "id": "stele_eveillee",
+  "name_en": "Awakened Stele",
+  "name_fr": "Stèle éveillée",
+  "feminine_fr": true,
+  "maxHp": 40,
+  "baseDamage": 13,
+  "spritePath": "assets/data/enemies/stele_eveillee/sprite.png",
+  "shadowPath": "assets/data/enemies/stele_eveillee/sprite_shadow.png",
+  "facing": "right",
+  "tier": 3,
+  "locations": ["abyss"],
+  "critChance": 15,
+  "intents": [
+    {
+      "name_fr": "Runes",
+      "name_en": "Runes",
+      "skipUnless": "has_others",
+      "effects": [
+        {
+          "type": "armor",
+          "value": 8,
+          "target": "allies"
+        }
+      ]
+    },
+    {
+      "name_fr": "Chute",
+      "name_en": "Topple",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 13,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}
