@@ -1,8 +1,6 @@
 {
   "loop": {
-    "order": ["forest", "graveyard", "dungeon", "hell", "abyss"],
-    "pending": [],
-    "standIn": "forest"
+    "order": ["forest", "graveyard", "dungeon", "hell", "abyss"]
   },
   "levels": {
     "places": [1, 2, 2, 3, 3],

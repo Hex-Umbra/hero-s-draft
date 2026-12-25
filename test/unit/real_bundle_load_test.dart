@@ -331,7 +331,7 @@ void main() {
     );
   });
 
-  // 🔒 A9, A10 : chaque ennemi tirable vit dans un biome au moins, un lieu fait.
+  // 🔒 A10 : chaque ennemi tirable vit dans un biome au moins, un lieu fait.
   test('chaque ennemi tirable livre a un biome, ni boss ni invoque n en a',
       () async {
     final registry = await loadGameDataRegistry(rootBundle);
@@ -364,7 +364,6 @@ void main() {
       enemyLocationFaults(
         enemies: [born],
         locations: registry.locations,
-        pending: registry.encounterRules!.loop.pending,
       ),
       isEmpty,
     );

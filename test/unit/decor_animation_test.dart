@@ -73,8 +73,6 @@ FakeBundle _bundle({
           shippedEncounterRulesJson(
             loop: {
               'order': ['forest', 'dungeon'],
-              'pending': <String>[],
-              'standIn': 'forest',
             },
           ),
         ),

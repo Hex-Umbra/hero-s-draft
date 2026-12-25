@@ -172,20 +172,10 @@ class RewardRules {
 /// La boucle des biomes (biomes, vague 1, L4) : le bloc `loop`.
 class BiomeLoop {
   /// Les biomes d'une boucle, un par acte, dans l'ordre de la première (M1) :
-  /// au moins deux, distincts.
+  /// au moins deux, distincts, chacun avec son lieu.
   final List<String> order;
 
-  /// Ceux de [order] dont le lieu n'est pas encore fait.
-  final List<String> pending;
-
-  /// Le biome dont le lieu joue chaque biome absent (A9).
-  final String standIn;
-
-  const BiomeLoop({
-    required this.order,
-    required this.pending,
-    required this.standIn,
-  });
+  const BiomeLoop({required this.order});
 }
 
 /// Le niveau d'un acte (biomes, vague 1, L16) : le bloc `levels`.
@@ -417,7 +407,7 @@ class EncounterRulesData {
     'reward',
     'families',
   ];
-  static const _loopKeys = ['order', 'pending', 'standIn'];
+  static const _loopKeys = ['order'];
   static const _levelsKeys = ['places', 'perLoop'];
   static const _eliteKeys = ['tierOffset'];
   static const _everywhereKeys = ['start', 'perLoop'];
@@ -473,13 +463,13 @@ class EncounterRulesData {
   /// Lit les règles. Refuse, en nommant la clé : une clé inconnue ou absente,
   /// un nombre négatif ou nul là où il en faut un positif, un entier attendu
   /// qui n'en est pas un, un ordre de moins de deux biomes, un biome en double,
-  /// un biome en attente hors de l'ordre, des niveaux qui baissent ou qui ne
-  /// sont pas un par biome, une table des tiers vide ou une ligne dont les
-  /// parts ne font pas 1, une part tirée partout hors de 0 à 1, une promotion
-  /// sous 1, des actes de crans non croissants, une table de récompense vide,
-  /// non croissante ou au-dessus de sa droite, une ligne de
-  /// [EnemyEffect.castable] ou un trait chiffré sans famille, une famille pour
-  /// un effet ou un trait que la table ne connaît pas.
+  /// des niveaux qui baissent ou qui ne sont pas un par biome, une table des
+  /// tiers vide ou une ligne dont les parts ne font pas 1, une part tirée
+  /// partout hors de 0 à 1, une promotion sous 1, des actes de crans non
+  /// croissants, une table de récompense vide, non croissante ou au-dessus de
+  /// sa droite, une ligne de [EnemyEffect.castable] ou un trait chiffré sans
+  /// famille, une famille pour un effet ou un trait que la table ne connaît
+  /// pas.
   factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
     _checkKeys(json, _rootKeys, 'encounters');
     final loop = _loop(_section(json, 'loop', _loopKeys));
@@ -577,19 +567,7 @@ class EncounterRulesData {
         '${order.length}',
       );
     }
-    final pending = _ids(section, 'pending', 'loop.pending');
-    for (final id in pending) {
-      if (!order.contains(id)) {
-        throw FormatException(
-          'encounters : "loop.pending" porte `$id`, absent de "loop.order"',
-        );
-      }
-    }
-    return BiomeLoop(
-      order: order,
-      pending: pending,
-      standIn: _id(section['standIn'], 'loop.standIn'),
-    );
+    return BiomeLoop(order: order);
   }
 
   /// Le niveau de chaque place : un par biome de l'ordre de [loop], et jamais
@@ -692,22 +670,17 @@ class EncounterRulesData {
   ) {
     final ids = <String>[];
     for (final value in _list(section, key, name)) {
-      final id = _id(value, name);
-      if (ids.contains(id)) {
-        throw FormatException('encounters : "$name" porte `$id` deux fois');
+      if (value is! String || value.isEmpty) {
+        throw FormatException(
+          'encounters : "$name" porte "$value" ; un id est exige',
+        );
       }
-      ids.add(id);
+      if (ids.contains(value)) {
+        throw FormatException('encounters : "$name" porte `$value` deux fois');
+      }
+      ids.add(value);
     }
     return List.unmodifiable(ids);
-  }
-
-  static String _id(Object? value, String name) {
-    if (value is! String || value.isEmpty) {
-      throw FormatException(
-        'encounters : "$name" porte "$value" ; un id est exige',
-      );
-    }
-    return value;
   }
 
   /// Les premiers actes de la table de récompense ([where]) : au moins un,

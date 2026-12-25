@@ -26,8 +26,6 @@ EncounterRulesData _rules({
       ...shippedEncounterRulesJson(
         loop: {
           'order': ['bois', 'tombes', 'geole'],
-          'pending': <String>[],
-          'standIn': 'bois',
         },
       ),
       'levels': levels,

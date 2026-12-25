@@ -36,10 +36,9 @@ class RunState {
   final int act;
 
   /// L'ordre des biomes de la boucle en cours (biomes, vague 1, K1), et le
-  /// biome de l'acte tel que cet ordre le nomme : un biome dont le lieu n'est
-  /// pas encore fait compris (L5), `BiomeRules.locationOf` en donnant le lieu
-  /// joué. Écrits avec l'acte et sa carte, à leur ouverture ; vide et nul pour
-  /// une run ouverte sans lieu.
+  /// biome de l'acte tel que cet ordre le nomme (L5), dont
+  /// `BiomeRules.locationOf` donne le lieu. Écrits avec l'acte et sa carte, à
+  /// leur ouverture ; vide et nul pour une run ouverte sans lieu.
   final List<String> biomeOrder;
   final String? biome;
 

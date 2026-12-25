@@ -6,8 +6,8 @@ import '../systems/biome_rules.dart';
 import 'run_controller.dart';
 
 /// Le lieu où se joue l'acte de la run (biomes, vague 1, L7) : celui de son
-/// biome, ou du remplaçant. Nul tant que le registre n'est pas chargé : les
-/// écrans gardent alors leur fond d'origine (spec P-05, vague 2, B76).
+/// biome (`BiomeRules.locationOf`). Nul tant que le registre n'est pas chargé :
+/// les écrans gardent alors leur fond d'origine (spec P-05, vague 2, B76).
 ///
 /// L'ouverture d'un acte ne lit ni ce provider ni le suivant : ils décrivent
 /// l'acte quitté jusqu'à ce que la run s'écrive (L8).

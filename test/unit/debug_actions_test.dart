@@ -1030,18 +1030,12 @@ void main() {
   });
 
   group('DebugActions — l acte et son biome (biomes, vague 1, L13)', () {
-    // Un petit monde : cinq biomes a l'ordre, trois lieux faits, deux en
-    // attente que le bois joue, et un boss par lieu.
+    // Un petit monde : cinq biomes a l'ordre, et un boss par lieu.
     const order = ['bois', 'tombes', 'geole', 'braises', 'fosse'];
-    const made = ['bois', 'tombes', 'geole'];
-    final rules = shippedEncounterRules(loop: {
-      'order': order,
-      'pending': ['braises', 'fosse'],
-      'standIn': 'bois',
-    });
+    final rules = shippedEncounterRules(loop: {'order': order});
     GameDataRegistry world() => GameDataRegistry(
           enemies: [
-            for (final id in made)
+            for (final id in order)
               EnemyData(
                 id: 'boss_$id',
                 maxHp: 30,
@@ -1059,7 +1053,7 @@ void main() {
           forgeUpgrades: const [],
           encounterRules: rules,
           locations: LocationCatalog.fromAssetKeys([
-            for (final id in made) 'assets/data/locations/$id/combat.png',
+            for (final id in order) 'assets/data/locations/$id/combat.png',
           ]),
         );
 
@@ -1096,18 +1090,17 @@ void main() {
             if (node.type == MapNodeType.boss) node.bossId,
         };
 
-    /// La run est a l'ouverture de [act], au biome [biome] joue par
-    /// [location], sur une carte neuve et sans position.
+    /// La run est a l'ouverture de [act], au biome [biome] et a ses boss, sur
+    /// une carte neuve et sans position.
     void expectOpened(
       RunState run, {
       required int act,
       required String biome,
-      required String location,
       required RunState from,
     }) {
       expect(run.act, act);
       expect(run.biome, biome);
-      expect(bossesOf(run), {'boss_$location'});
+      expect(bossesOf(run), {'boss_$biome'});
       expect(run.mapNodes, isNot(same(from.mapNodes)));
       expect(run.currentNodeId, isNull);
     }
@@ -1115,10 +1108,10 @@ void main() {
     test('aller a un acte de la boucle garde l ordre, et pose le biome, la '
         'carte et la position', () async {
       final container = await runOf();
-      for (final (act, biome, location) in [
-        (4, 'braises', 'bois'),
-        (2, 'tombes', 'tombes'),
-        (1, 'bois', 'bois'),
+      for (final (act, biome) in [
+        (4, 'braises'),
+        (2, 'tombes'),
+        (1, 'bois'),
       ]) {
         final before = container.read(runProvider);
 
@@ -1128,8 +1121,7 @@ void main() {
         );
 
         expect(run.biomeOrder, order, reason: 'acte $act');
-        expectOpened(run,
-            act: act, biome: biome, location: location, from: before);
+        expectOpened(run, act: act, biome: biome, from: before);
       }
     });
 
@@ -1197,9 +1189,9 @@ void main() {
       final container = await runOf();
       DebugActions.goToAct(container.read, 2);
 
-      for (final (biome, location, swapped) in [
-        ('geole', 'geole', ['bois', 'geole', 'tombes', 'braises', 'fosse']),
-        ('fosse', 'bois', ['bois', 'fosse', 'tombes', 'braises', 'geole']),
+      for (final (biome, swapped) in [
+        ('geole', ['bois', 'geole', 'tombes', 'braises', 'fosse']),
+        ('fosse', ['bois', 'fosse', 'tombes', 'braises', 'geole']),
       ]) {
         final before = container.read(runProvider);
 
@@ -1209,8 +1201,7 @@ void main() {
         );
 
         expect(run.biomeOrder, swapped);
-        expectOpened(run,
-            act: 2, biome: biome, location: location, from: before);
+        expectOpened(run, act: 2, biome: biome, from: before);
       }
 
       // La suite de la boucle joue l'ordre echange.
