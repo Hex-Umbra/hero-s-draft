@@ -3,7 +3,7 @@
 **Chantier** : faire traverser à une run cinq lieux, chacun avec ses créatures et ses boss, et lui donner une fin — P-10, P-11 et P-12 dans `docs/ROADMAP.md`
 **Versions** : de `0.7.1` à `0.7.7`
 **Ouvert le** : 18/12/2026
-**Avancement** : 4 vagues livrées sur 7 — dernière : vague 4, le 23/12/2026
+**Avancement** : 5 vagues livrées sur 7 — dernière : vague 5, le 26/12/2026
 **Ce qui fait foi techniquement** : le [chantier des biomes](../chantiers/chantier_biomes/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -56,3 +56,13 @@ Il avance en sept vagues. La première refait la difficulté, encore dans la seu
 **Pourquoi cette vague.** Le Donjon s'ouvrait sur les profondeurs, mais l'acte 4 ramenait encore le joueur dans la Forêt. Il fallait descendre. C'était aussi l'occasion de boss qui posent une vraie question à chaque tour, au lieu de seulement frapper plus fort : laquelle abattre d'abord, que s'interdire, que vendre.
 
 **Ce qu'elle apporte au jeu.** L'acte 4 se joue désormais aux Enfers, sous un soleil noir. On y croise six créatures nouvelles. Le Diablotin excite le plus fort de ses compagnons, le Damné affaiblit parfois qui le touche, le Chien des enfers mord et enflamme. Le Fondeur fait fondre l'Armure avant de frapper, le Tourmenteur fouette puis laisse le héros vulnérable, et la lance de l'Ange déchu traverse toute protection. Trois boss les commandent. Le Cerbère est une seule bête à trois têtes : l'une mord, l'autre protège, la troisième excite les deux premières. On choisit laquelle trancher, et chaque tête coupée enrage celles qui restent. Le Juge des damnés interdit à chaque tour les Attaques ou les Compétences. On peut désobéir, mais il compte les fautes sur une balance et les fait payer ; à qui n'en commet aucune, il offre une ouverture. Le Marchand d'âmes tend des Contrats. Signer donne tout de suite de la force, du mana ou de la vie, contre des PV perdus à chaque fin de tour, que l'Armure n'arrête pas. Refuser laisse le Marchand prendre l'avantage pour lui. L'acte 5 se joue encore en Forêt, en attendant les Abysses. Les trois boss ont été battus aux essais, par un joueur automatique et sans relique ; leur force pourra encore bouger, comme plusieurs choix d'écran qui attendent l'avis du propriétaire.
+
+---
+
+## Vague 5 — version `0.7.5` — Les Abysses
+
+*Livrée le 26/12/2026.*
+
+**Pourquoi cette vague.** L'acte 5, le plus dur de la boucle, se jouait encore dans la Forêt du début. Il manquait le dernier des cinq lieux. Il fallait aussi que ses boss ne ressemblent pas aux autres : après ceux qui interdisent ou qui vendent, en voici trois qui se servent de ce que joue le héros.
+
+**Ce qu'elle apporte au jeu.** L'acte 5 se joue désormais aux Abysses, sous un œil immense qui regarde autour de lui et cligne. On y croise huit créatures nouvelles : la Méduse luisante, l'Étoile tombée, l'Œil errant, la Tentacule, la Stèle éveillée, le Cultiste, la Murène d'étoiles et la Roue d'yeux. Trois boss les commandent. Le Reflet a l'allure du héros : il retient ses dernières cartes et les lui renvoie, un coup pour une attaque, de l'Armure pour une défense. La dernière carte jouée compte donc autant que la première. La Tentatrice vole une carte et la joue contre le héros. Elle le séduit aussi, de plus en plus : une attaque peut alors être refusée, ou se retourner contre lui. Le Passeur rame vers l'autre rive ; s'il l'atteint, il frappe très fort. Finir son tour avec un mana le retient, car il le prend pour son obole. Une boucle traverse maintenant cinq lieux différents, et la Forêt ne remplace plus personne. À partir de l'acte 6, les lieux reviennent dans le désordre, jamais deux fois de suite le même. Dans tous les combats, la réserve de mana s'annonce au-dessus de l'orbe, où elle n'est plus coupée par le bas de l'écran. Les trois boss ont été battus aux essais par un joueur automatique ; le Reflet et le Passeur y ont paru plus doux que les autres, et leur force attend l'avis du propriétaire. La run n'a toujours pas de fin : c'est la vague suivante.

@@ -110,43 +110,29 @@ Chacune : ses tests d'abord, `dart analyze` propre, toute la suite verte, un com
 
 **Fusions** : une piste à la fois, `dart analyze` et toute la suite entre deux. **Un fichier appartient à une seule piste.** **Des fichiers partagés** que trois écrans devraient ouvrir, T10 fait d'avance tout le travail : elle y pose, pour chaque boss, un point d'accroche vide et son appel, dans `heros_draft_game.dart`, `state_sync_system.dart`, `enemy_card.dart`, `game_screen.dart` et `CombatHud`. Une piste ne remplit que ses propres fichiers neufs ; si elle doit toucher à un fichier partagé, elle n'y change que son accroche et le dit. Une piste ne touche à aucun ARB, à aucun fichier généré ni à `pubspec.yaml` : un texte qui manque se rend à l'orchestrateur.
 
-### Partie 1
+### Faites, condensées (P5)
 
-**T1 — La part d'un palier** (V1 à V4). `enemy_data.dart`, `enemy_phase_data.dart`, `enemy_instance.dart`, `combat_controller.dart` (le tirage), `enemy_sheet_view.dart` au besoin, l'éditeur de contenu. Tests : la part avant l'arrondi, les trois valeurs d'un même coup ; le plancher la suit, sur un m où deux arrondis donneraient un point de plus ; la lecture hors annonce prend la part de la phase actuelle ; l'annonce garde la sienne quand un palier tombe, le tirage suivant prend la neuve ; deux paliers d'un coup ; les PV max et une durée n'en suivent rien ; sans la clé, tout est inchangé ; les refus.
+Le détail de chaque tâche, ses fichiers et ses tests, est à la version du fichier relue avant l'implémentation (`2c1cc6e8`).
 
-**T2 — Les gestes et le miroir** (V5 à V8). Un modèle neuf de la table des gestes et de ses règles, `enemy_trait.dart`, `enemy_intent.dart`, `enemy_instance.dart`, `combat_controller.dart`, `enemy_effect_strategies.dart`, `encounters.json`, `encounter_rules_data.dart`, `enemy_action.dart`, `intent_texts.dart`, `intent_tooltip.dart`, `enemy_sheet_view.dart`, l'éditeur, ARB. Tests : le signal de l'action, reflet qui frappe, qui couvre, qui renforce, vide ; aucun lecteur ne lève à 0, 1, 2 et 3 gestes ; le geste de chaque sorte de carte, une Compétence qui blesse et une rune qui ajoute un effet comprises ; les deux puis trois derniers, dans l'ordre ; une signature et un Pouvoir comptent, un écho ne compte qu'une fois ; premier tour et tour sans carte, rien ; la Puissance dans tous les coups du reflet, perdue sans coup, absente au suivant ; ni critique ni Puissance du héros ; gelé, perdu ; la mémoire du palier au tirage ; les refus.
-
-**T3 — Le vol et la Trahison** (V9 à V13 ; *à risque*). Les mêmes fichiers, `deck_controller.dart` au besoin, `turn_phase_manager.dart`. Tests : le risque 1 en entier ; l'invariant de combat ; le signal de la Trahison selon la carte ; la cible, un Pouvoir, une carte épuisée, une signature, un tour sans carte ; la carte remélangée par une pioche ennemie ; une carte à 0, en PV, en Armure, vaut 1 ; les trois gestes multipliés par le coût ; la Puissance vaut pour le Baiser suivant et plus après ; sans carte, le coup écrit ; un Baiser absorbé vole quand même ; un héros mort au Baiser ne perd pas de carte ; les refus.
-
-**T4 — La Séduction** (V14 à V17 ; *à risque*). `enemy_trait.dart`, un fichier de règles neuf, `effect_resolver.dart`, `combat_controller.dart`, `run_controller.dart`, `run_journal_controller.dart`, l'éditeur. Tests, dé en main : le risque 2 en entier ; une carte sans dégâts n'est jamais tirée ; refusée, tous les coûts restent, la carte est à la défausse, rien ne l'a entendue, elle se vole ; une signature refusée recharge ; retournée, 75 % des dégâts affichés, plusieurs coups et groupe compris, l'Armure absorbe et *Ferveur* répond, ni écho ni remboursement, le héros peut mourir et le combat finit une seule fois ; une charge puis trois, deux paliers d'un coup, plus rien à la mort ; le Reflet voit la carte retournée, pas la carte refusée ; les refus du chargement.
-
-**T5 — La traversée et l'obole** (V18 à V20 ; *à risque*). `enemy_trait.dart`, `enemy_instance.dart`, `combat_controller.dart`, `turn_phase_manager.dart`, `mana_reserve.dart`, `game_screen.dart` (son appel de fin de tour), l'éditeur, ARB. Tests : quatre tours puis la rive, puis trois ; la traversée en cours garde sa longueur ; l'obole retient la barque, à la rive comme en chemin, autant de fois qu'on la paie ; 1 mana et jamais plus ; avant *Canalisation* (3 mana gardés, 2 en réserve), et l'aperçu dit 2 ; sans mana, gelé, mort ou absent, rien n'est pris ; la rame qui remplace la rive garde la part de l'annonce ; un héros tué par la rive ne rejoue pas ; les refus.
-
-**T5 bis — L'allure par classe** (V22). `enemy_data.dart`, `game_data_registry.dart`, `game_data_service.dart`, `enemy_card.dart`, `state_sync_system.dart`, les lecteurs de la tête de boss sur la carte. Tests : le bloc, une classe manquante ou inconnue ; les images de chaque classe et le tourbillon sont préchargés.
-
-**T6 — Le banc jetable** (P11), hors du dépôt : aucun écart sur le jeu livré.
-
-**T7 — L'œil** (V21) — *piste `oeil`*. `location_data.dart`, `game_data_service.dart` (la seule lecture des lieux), un composant neuf du décor, `heros_draft_game.dart`, et **la lecture unique du réglage qui réduit les animations**, que le combat n'a pas encore et que T10 à T13 reprennent. Fixtures seulement : rien n'entre dans `assets/`. Tests : les fautes du chargement, la planche et sa boucle lues. La boucle elle-même se voit aux tests manuels. L'animation ne bloque ni n'allonge la boucle du jeu.
-
-**T8 — Les huit créatures** (V25) — *piste `creatures`*, en copie jetable (P8). Leurs `enemy.json`, l'export de leurs images par `export_jeu.py`, la répartition, les exceptions de `referential_integrity_test`, un banc des rencontres des actes 5 et 10. Rend le dossier prêt, la liste des tests à relever et les mesures.
-
-**T9 — Les Abysses en jeu** (V23 à V26 ; risques 5 et 6). README §6.4, points 1 à 6, d'un seul commit : le lieu et son œil, les huit créatures, les trois boss et leurs images, les cinq existantes, `encounters.json`, `pubspec.yaml` par `sync_assets`, les briefs et l'index de l'art, les tests qui comptent. **Puis, d'un second commit, le retrait du repli** : `encounter_rules_data.dart`, `biome_rules.dart`, `game_data_service.dart`, `encounters.json`, et leurs lecteurs. Tests : le chargement et la répartition, relevés ; un biome sans dossier est refusé ; une run sans biome, ou au biome inconnu, joue le premier.
-
-### Partie 2
-
-**T10 — La base commune des écrans** (V31, V32). Tous les textes des trois écrans en ARB et leurs fichiers générés, et les points d'accroche des cinq fichiers partagés, avec ce que chaque écran devra lire. Tests : aucun, sauf un calcul neuf.
-
-**T11 — Le Reflet à l'écran** (V28) — *piste `reflet`*. Des composants neufs : le tourbillon, les particules, la boîte des gestes.
-
-**T12 — La Tentatrice à l'écran** (V29) — *piste `tentatrice`*. Le jeton des cartes et des signatures, la carte visée, la carte volée, les cris, l'infobulle de la Séduction. Une carte refusée ou retournée a son geste : elle ne vole pas vers le boss.
-
-**T13 — Le Passeur à l'écran** (V30) — *piste `passeur`*. La piste et sa barque, les deux pastilles, l'obole à l'orbe, les cris. L'orbe n'annonce l'obole que si finir le tour la paierait : la règle de T5 le dit, l'écran ne la récrit pas.
-
-Pour les trois : lisible en écran large et à 1000 × 460, sans couvrir une barre, une pastille ni la main ; cela se juge à l'œil, sans test (ADR-137). **Une séquence qui retient l'écran a son test « chaque sortie, une fois »** (P2).
-
-**T14 — Les mesures** : les rencontres des actes 5 et 10, et la boucle entière, actes 1 à 5, au journal de run.
-
-**T15 — Le jeu lancé** (P13, P14) : le livret des tests manuels s'écrit d'abord ; un seul essai le joue, le corrige et rend compte. `flutter build web`, le menu de debug, un vrai combat par boss jusqu'à la victoire, la Tentatrice avec le Berserker, le Passeur avec la Mage, le Reflet avec chaque classe, le passage de l'acte 5 à l'acte 6, les deux tailles d'écran, sans exception.
+| Tâche | Décisions | Commit |
+|:---|:---|:---|
+| T1 — la part d'un palier | V1 à V4 | `52169f04` |
+| T2 — les gestes et le miroir | V5 à V8 | `fa9faf31` |
+| T3 — le vol et la Trahison | V9 à V13 | `b40709d1`, `6a0fb51f` |
+| T4 — la Séduction | V14 à V17 | `b20cbe52`, `6a0fb51f` |
+| T5 — la traversée et l'obole | V18 à V20 | `99439b7c` |
+| T5 bis — l'allure par classe | V22 | `55365e8c` |
+| T6 — le banc jetable, `0.7.4` contre la vague | P11 | aucun écart ; rejoué sur `7f3aca15` |
+| T7 — l'œil, piste `oeil` | V21 | `896096f4` |
+| T8 — les huit créatures, piste `creatures` | V25 | entrées avec T9 |
+| T9 — les Abysses en jeu, puis le retrait du repli | V23 à V26 | `ea6ed70d`, `e22cdae2` |
+| T10 — la base commune des écrans, faite en piste, en même temps que T9 | V31, V32 | `2bd0dc7e` |
+| T11 — l'écran du Reflet, piste `reflet` | V28 | `1f2d0b16` |
+| T12 — l'écran de la Tentatrice, piste `tentatrice` | V29 | `edc9b276` |
+| T13 — l'écran du Passeur, piste `passeur` | V30 | `a3495172` |
+| T14 — les mesures | V27 | aux décisions, `0c459caa` |
+| T15 — le jeu lancé | P13, P14 | le livret, `67f2f9b9` |
+| Corrections, après la revue d'ensemble puis l'essai | — | `7f3aca15`, `8a285473` |
 
 ## 6. Les options écartées
 
