@@ -627,6 +627,14 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **La pupille en fente se perd quand le prompt s'allonge :** elle devient un trou de serrure. Elle se redessine de même.
 - **Des tentacules « growing from the sides, coiling outward » décorent ; « crawling forward on them like an octopus walking on the sea floor, body held up high above the ground » les fait porter le corps,** sur les six.
 
+**Ce que le Tentacule a appris** (25/12/2026), un corps sans tête ni membre, sorti d'un anneau d'eau :
+- **« one curved pale horn hook in its center » ne met pas de crochet dans une ventouse :** sur les six graines, au mieux une rangée de dents sous le bout. **Les pièces répétées se dessinent par le code sur la figure retenue,** une par ventouse, dans le sens de la courbe, puis se repeignent en img2img : elles ont tenu sur les six, à 0.45 comme à 0.6.
+- **À 0.6, la repeinte invente sur les grands aplats :** taches noires, ligne de petits ronds, ventouse abîmée. À 0.45, la peau d'origine reste ; c'est là que le propriétaire a choisi.
+- **Une griffe sur chaque ventouse, du bout à la base, fait une rangée de doigts :** celles du bas restent nues.
+- **Un bout effilé et recourbé devient vite une tête** (un œil, un bec, des dents) : à chercher sur chaque graine, et à effacer dans l'esquisse.
+- **Un anneau d'eau peint avec la figure la pose sans ombre** (`--sans-ombre`). Le masque garde le gris du fond entre les vagues : il se repeint en gris-bleu sombre, et le bord se ramène à une ellipse.
+- **Une créature mince se prend plus haute que son brief :** `H5` au lieu de `H4`, pour une largeur qui reste sous celle de l'Œil errant.
+
 **Ce que l'Archer a appris** (21/12/2026), né Arbalétrier, devenu archer après neuf tours :
 - **Z-Image ne sait pas dessiner une arbalète,** ni par les mots ni par une esquisse. « crossbow », avec « stock » et « trigger », donne un fusil ; décrite en T, un arc tenu à l'horizontale comme une barre ; plantée au sol, un arc de bois cinq fois sur six. Une esquisse de la prise, d'après une image du propriétaire, a tenu la forme à 0,5 et 0,6, mais en aplats lisses ; à 0,7 et 0,75, la matière est venue et l'arme s'est défaite (un fusil à deux canons, un arc). **Après trois tours sans l'objet voulu, on propose au propriétaire de changer d'objet :** l'arc et sa flèche encochée sont sortis au premier tour, cinq images sur six, les mains justes, sans une retouche.
 - **Une arme dessinée par le code sur une figure posée pour autre chose donne une prise fausse :** les bras tenaient une barre ; l'arbalète et la main greffées se lisaient, mais la manche s'étirait et la tenue n'était pas naturelle. La repeinture entière à 0,5 a fondu la matière sans corriger la pose. **L'objet tenu et les mains doivent venir de la génération, ensemble.**
