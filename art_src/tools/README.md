@@ -100,6 +100,7 @@ Toutes se lancent depuis ce dossier.
 | `python creature_juge_sprite.py <figures> 464 <sprite.aseprite>` | Le sprite du Juge des damnés, sur la palette validée, fixée dans le script. `tete <entrée.png> <sortie.png>` détache sa tête du trône et pose le liseré clair des cornes. |
 | `python creature_reflet.py ../sprites/reflet/boss` | Le Reflet : ses trois corps, tirés des portraits des héros, ses trois têtes de carte et la planche de son tourbillon. Un portrait retouché, et ses contours sont à revoir dans le script. |
 | `python creature_tentatrice.py <masque\|ombre\|tete> …` | Les trois retouches de la Tentatrice : son masque sans gouttes ni mèches fines, son ombre centrée, sa tête de carte à liseré lilas. |
+| `python creature_passeur.py <ombre\|tete> <source.aseprite> <sortie>` | Les deux retouches du Passeur : son ombre inclinée comme la coque, sa tête de carte à liseré brun. |
 | `python creature_cerbere.py <sortie.png> [--sans hurleuse veilleuse mordeuse] [--facteur 0.5] [--esquisse]` | Le Cerbère dessiné en volume par le code, de face. `--sans` retire des têtes : le cou coupé, lumineux, est modelé dessous. `--esquisse` le pose en grand sur fond uni : l'image de départ de sa repeinte. Environ 80 secondes à la taille du jeu ; `--facteur 0.45` pour un essai. |
 | `python creature_cerbere_figure.py <greffe\|fondre> …` | Les retouches de la figure du Cerbère, avant la grille : le poitrail d'une autre image du tour et l'œil de la Mordeuse, puis la repeinte légère qui fond les raccords. |
 | `python creature_cerbere_tetes.py <montage\|corps\|sprite> …` | Les trois têtes du Cerbère découpées de sa figure, le corps aux cous tranchés dessous, puis le `.aseprite` : un calque par tête, un par ombre. Avec des noms de têtes à la fin, `sprite` les laisse de côté : l'aperçu d'un cou tranché. |
@@ -171,6 +172,7 @@ Toutes se lancent depuis ce dossier.
 | `creature_juge_figure.py`, `creature_juge_sprite.py` | Le Juge des damnés : les retouches de sa figure, puis son sprite et sa tête de carte. |
 | `creature_reflet.py` | Le Reflet, des Abysses : rien n'est généré, le corps vient du portrait du héros. |
 | `creature_tentatrice.py` | La Tentatrice, des Abysses : son masque, son ombre, sa tête de carte. |
+| `creature_passeur.py` | Le Passeur, des Abysses : son ombre, sa tête de carte. |
 | `creature_cerbere.py`, `creature_cerbere_figure.py`, `creature_cerbere_tetes.py` | Le Cerbère : la bête dessinée par le code, les retouches de sa figure repeinte, ses têtes et son sprite en calques. |
 | `contrats_jeu.py` | Les images des Contrats du Marchand d'âmes que le jeu charge : la carte et ses deux feuilles suspendues, sans texte. |
 | `creature_sonneur_cloche.py` | La cloche du Sonneur de glas découpée de son sprite, et la robe refaite dessous. |

@@ -658,6 +658,11 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Fermer une gueule béante par le code, puis repeindre, ne marche pas :** la tête tourne au reptile et au masque. Trop de surface à inventer ; mieux vaut un tour neuf.
 - **Un corps sombre ne s'éclaircit pas par une courbe :** l'écart avec le décor ne monte pas et la rouille vire au violet.
 
+**Ce que le Passeur a appris** (25/12/2026), un torse soudé à une barque :
+- **Pour ôter des jambes, dire ce qui occupe leur place, pas qu'il n'y en a pas.** « no legs » les laisse sur les six images, un tronc de bois aussi ; « a dense mass of thick roots rises from inside the boat and becomes his belly », avec un corps « sunk waist-deep into the hull », les enlève des six.
+- **Un objet long passe devant un autre si l'on dit ce qu'il cache :** « it crosses in front of the planks of the hull and hides a strip of them ». C'est encore rare, une image sur six ; « outside the boat » seul ne donne rien.
+- **Un corps posé dans un objet paraît petit :** à hauteur égale, la barque en prend la moitié. Viser le haut de la fourchette.
+
 **Ce que la Tentatrice a appris** (25/12/2026), une grande dame en robe, aux tentacules :
 - **« a few small tentacles » en donne deux à quatre ; « about ten », avec leur place (à gauche, à droite, devant), leur forme et leurs longueurs inégales, en donne huit à douze,** et la robe s'ouvre sur elles.
 - **« crown of black coral » donne des bois de cerf,** « fins instead of ears » des oreilles d'elfe, « fin veils » un châle : le modèle ramène l'inconnu au connu. Ici, les tentacules ont suffi à faire la créature des profondeurs.
