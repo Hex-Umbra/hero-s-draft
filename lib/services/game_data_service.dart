@@ -222,6 +222,8 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     data: locationData,
   );
   locations.faults.forEach(loader.fault);
+  (await decorSheetFaults(bundle: bundle, locations: locations))
+      .forEach(loader.fault);
   bossLocationFaults(enemies: enemies, locations: locations)
       .forEach(loader.fault);
   enemyLocationFaults(
@@ -270,6 +272,38 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     locations: locations,
     audio: audio,
   );
+}
+
+/// Les fautes des planches qui animent un décor de lieu (biomes, vague 5,
+/// V21) : une planche qui ne se découpe pas en poses, ou à qui manque une pose
+/// de sa boucle. Seule la taille se lit, dans l'en-tête du PNG : l'image
+/// n'est pas décodée.
+Future<List<String>> decorSheetFaults({
+  required AssetBundle bundle,
+  required LocationCatalog locations,
+}) async {
+  final faults = <String>[];
+  for (final location in locations.locations) {
+    for (final (:sheetPath, :animation) in location.animations) {
+      final size = _pngSize(await bundle.load(sheetPath));
+      final fault = size == null
+          ? "ce n'est pas un PNG"
+          : animation.sheetFault(size.$1, size.$2);
+      if (fault != null) faults.add('$sheetPath : $fault');
+    }
+  }
+  return faults;
+}
+
+/// La largeur et la hauteur que dit l'en-tête d'un PNG ; nul si [bytes] n'en
+/// est pas un.
+(int, int)? _pngSize(ByteData bytes) {
+  if (bytes.lengthInBytes < 24 ||
+      bytes.getUint32(0) != 0x89504E47 ||
+      bytes.getUint32(4) != 0x0D0A1A0A) {
+    return null;
+  }
+  return (bytes.getUint32(16), bytes.getUint32(20));
 }
 
 /// Les fautes de l'échelle des tiers (biomes, vague 1, K4), lue sur les ennemis

@@ -5,9 +5,10 @@ import 'package:flame/cache.dart';
 import 'package:flame/game.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/widgets.dart' show IconData, View;
+import 'package:flutter/widgets.dart' show IconData, MediaQuery, View;
 import 'components/card_component.dart';
 import 'components/contract_card.dart';
+import 'components/decor_animation_sprite.dart';
 import 'components/signature_medallion.dart';
 import 'components/entities/combat_entity.dart';
 import 'components/entities/hero_card.dart';
@@ -367,6 +368,18 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// quand il n'est pas attaché (tests sur cartes non montées).
   double get devicePixelRatio =>
       buildContext == null ? 1 : View.maybeOf(buildContext!)?.devicePixelRatio ?? 1;
+
+  /// Vrai si le joueur a demandé à son système de réduire les animations, lu à
+  /// l'instant sur la vue qui porte le jeu ; faux quand il n'est pas attaché. La
+  /// seule lecture du réglage en combat : ce qui bouge pour le décor s'arrête,
+  /// l'information reste (biomes, vague 5, V31). iOS a son propre réglage, que
+  /// Flutter dit à part.
+  bool get reducesAnimations {
+    final context = buildContext;
+    if (context == null) return false;
+    return (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeReduceMotionOf(context) ?? false);
+  }
 
   SpriteComponent? _decor;
 
@@ -856,6 +869,13 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     if (decorPath != null) {
       final decor = decorSpriteFor(await images.load(decorPath));
       _decor = decor;
+      if (location?.animationFor(DecorScreen.combat)
+          case (:final sheetPath, :final animation)) {
+        decor.add(DecorAnimationSprite(
+          animation: animation,
+          sheet: await images.load(sheetPath),
+        ));
+      }
       await add(decor);
       _placeDecor();
     }
