@@ -1859,6 +1859,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get traitSeductionTitle => 'Seduction';
+
+  @override
+  String traitSeductionHint(int chance, int refusal, int share) {
+    return 'Each card and each signature that wounds has a $chance% chance of being seduced. In $refusal% of cases, the hero then refuses to attack: nothing is paid, the card goes to the discard pile, the signature on cooldown. Otherwise they strike themselves for $share% of its damage, and it does nothing else. The chance grows at each of its HP thresholds and vanishes when it dies.';
+  }
+
+  @override
   String get traitContractsTitle => 'Contracts';
 
   @override

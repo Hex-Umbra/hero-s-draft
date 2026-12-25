@@ -443,6 +443,8 @@
   "traitMirrorHint": "Il retient {cards, plural, =1{la dernière carte jouée} other{les {cards} dernières cartes jouées}} pendant votre tour et vous {cards, plural, =1{la} other{les}} renvoie au tour suivant. Une carte qui blesse devient un coup de {damage, plural, =1{1 dégât} other{{damage} dégâts}} ; une carte qui protège ou soigne, {armor} d'Armure pour lui ; toute autre, {might} de Puissance pour les coups du même reflet.",
   "traitTheftTitle": "Voleur de cartes",
   "traitTheftHint": "Il vole la dernière carte que vous avez jouée pendant votre tour, puis la joue contre vous à son action suivante. Par mana de son coût, au moins 1, une carte qui blesse devient {damage, plural, =1{1 dégât} other{{damage} dégâts}} d'un seul coup ; une carte qui protège ou soigne, {armor} d'Armure pour lui ; toute autre, {might} de Puissance pour son coup suivant. La carte revient ensuite dans votre défausse.",
+  "traitSeductionTitle": "Séduction",
+  "traitSeductionHint": "Chaque carte et chaque signature qui blesse a {chance} % de chances d'être séduite. Dans {refusal} % des cas, le héros refuse alors d'attaquer : rien n'est payé, la carte part à la défausse, la signature en recharge. Sinon, il se frappe de {share} % de ses dégâts, et elle ne fait rien d'autre. La chance grandit à chaque palier de ses PV et disparaît à sa mort.",
   "traitContractsTitle": "Contrats",
   "traitContractsHint": "Il tend des Contrats. Chacun de ceux que vous signez vous coûte {debt} PV à la fin de chaque tour ennemi, à travers l'Armure, tant qu'il vit. Celui que vous refusez, il le signe à votre place après son action.",
   "traitContractsOffer": "Tendu : {contract}. Signé par vous : {heroGain}. Signé par lui : {bearerGain}.",

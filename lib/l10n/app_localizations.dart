@@ -2700,6 +2700,18 @@ abstract class AppLocalizations {
   /// **'It steals the last card you played during your turn, then plays it against you on its next action. For each mana of its cost, at least 1, a card that wounds becomes {damage} damage in a single hit; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for its next hit. The card then returns to your discard pile.'**
   String traitTheftHint(int damage, int armor, int might);
 
+  /// No description provided for @traitSeductionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seduction'**
+  String get traitSeductionTitle;
+
+  /// No description provided for @traitSeductionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each card and each signature that wounds has a {chance}% chance of being seduced. In {refusal}% of cases, the hero then refuses to attack: nothing is paid, the card goes to the discard pile, the signature on cooldown. Otherwise they strike themselves for {share}% of its damage, and it does nothing else. The chance grows at each of its HP thresholds and vanishes when it dies.'**
+  String traitSeductionHint(int chance, int refusal, int share);
+
   /// No description provided for @traitContractsTitle.
   ///
   /// In en, this message translates to:

@@ -8,7 +8,7 @@ import 'enemy_intent.dart';
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
 /// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1 ; les Contrats, vague
-/// 4, F1 ; le miroir et le vol, vague 5, V1, V9).
+/// 4, F1 ; le miroir, le vol et la Séduction, vague 5, V1, V9, V14).
 enum TraitKind {
   dodge,
   riposte,
@@ -19,6 +19,7 @@ enum TraitKind {
   contracts,
   mirror,
   theft,
+  seduction,
 }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
@@ -144,6 +145,8 @@ sealed class EnemyTrait {
     ..._sackImageKeys,
     ..._contractKeys,
     ..._mirrorKeys,
+    'refusal',
+    'selfShare',
   ];
 
   /// Les deux images d'un sac qui se lance.
@@ -163,11 +166,25 @@ sealed class EnemyTrait {
   /// Les clés du vol, `type` à part.
   static const List<String> _theftKeys = ['gestures'];
 
-  /// Les traits qui n'admettent que leurs propres clés, que nul autre n'admet.
+  /// Les clés de la Séduction, `type` à part.
+  static const List<String> _seductionKeys = [
+    'perPhase',
+    'chance',
+    'refusal',
+    'selfShare',
+  ];
+
+  /// Celles d'entre elles que d'autres traits lisent aussi, chacune jugée à sa
+  /// place.
+  static const List<String> _sharedKeys = ['perPhase', 'chance'];
+
+  /// Les traits qui n'admettent que leurs propres clés, que nul autre n'admet,
+  /// [_sharedKeys] à part.
   static const Map<TraitKind, List<String>> _ownKeys = {
     TraitKind.contracts: _contractKeys,
     TraitKind.mirror: _mirrorKeys,
     TraitKind.theft: _theftKeys,
+    TraitKind.seduction: _seductionKeys,
   };
 
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
@@ -179,12 +196,13 @@ sealed class EnemyTrait {
   /// coup vers le héros ; ailleurs une chance absente ou hors de 1 à
   /// 100 ([TraitChance.fromJson]), `effects` sur une esquive, puis sur une
   /// riposte `effects` absente, vide ou de plus d'un effet, tout effet hors
-  /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle, qui n'est
+  /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle et de la Séduction, qui n'est
   /// pas une liste non vide d'entiers d'au moins 1 ou dont la première n'est pas
   /// la `value` de l'effet (biomes, vague 3, E2). Les clés de `contracts`, de
-  /// `mirror` et de `theft` ne se lisent que sur eux, qui n'en admettent aucune
-  /// autre : [_readContracts], [_readMirror] et [GestureTable.fromJson] les
-  /// jugent (vague 4, F15 ; vague 5, V6, V9).
+  /// `mirror`, de `theft` et de `seduction` ne se lisent que sur eux,
+  /// [_sharedKeys] à part, et ils n'en admettent aucune autre :
+  /// [_readContracts], [_readMirror], [GestureTable.fromJson] et
+  /// [_readSeduction] les jugent (vague 4, F15 ; vague 5, V6, V9, V14).
   factory EnemyTrait.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -229,7 +247,7 @@ sealed class EnemyTrait {
         for (final MapEntry(key: owner, value: keys) in _ownKeys.entries)
           if (keys.contains(key)) '`${owner.name}`',
       ];
-      if (owners.isEmpty) continue;
+      if (owners.isEmpty || _sharedKeys.contains(key)) continue;
       throw FormatException('`$key` ne se lit que sur ${owners.join(' et ')}');
     }
     if (kind != TraitKind.pack &&
@@ -242,8 +260,12 @@ sealed class EnemyTrait {
     if (kind != TraitKind.toll && json.containsKey('every')) {
       throw const FormatException('`every` ne se lit que sur `toll`');
     }
-    if (kind != TraitKind.riposte && json.containsKey('perPhase')) {
-      throw const FormatException('`perPhase` ne se lit que sur `riposte`');
+    if (kind != TraitKind.riposte &&
+        kind != TraitKind.seduction &&
+        json.containsKey('perPhase')) {
+      throw const FormatException(
+        '`perPhase` ne se lit que sur `riposte` et `seduction`',
+      );
     }
     switch (kind) {
       case TraitKind.pack:
@@ -260,6 +282,8 @@ sealed class EnemyTrait {
         return _readMirror(json);
       case TraitKind.theft:
         return TheftTrait(GestureTable.fromJson(json['gestures']));
+      case TraitKind.seduction:
+        return _readSeduction(json);
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -385,6 +409,32 @@ sealed class EnemyTrait {
     return MirrorTrait(
       memory.cast<int>(),
       GestureTable.fromJson(json['gestures']),
+    );
+  }
+
+  static SeductionTrait _readSeduction(Map<String, dynamic> json) {
+    final charges = json['perPhase'];
+    if (charges is! List ||
+        charges.isEmpty ||
+        charges.any((count) => count is! int || count < 1)) {
+      throw FormatException(
+        '`perPhase` est une liste non vide de charges, au moins 1, une valeur '
+        'par phase — reçu `$charges`',
+      );
+    }
+    int percent(String key) {
+      final value = json[key];
+      if (value is int && value >= 1 && value <= 100) return value;
+      throw FormatException(
+        '`$key` est un pourcentage sur `seduction`, de 1 à 100 — reçu `$value`',
+      );
+    }
+
+    return SeductionTrait(
+      charges.cast<int>(),
+      chance: percent('chance'),
+      refusal: percent('refusal'),
+      selfShare: percent('selfShare'),
     );
   }
 
@@ -622,6 +672,49 @@ final class TheftTrait extends EnemyTrait {
   Map<String, dynamic> toJson() => {
         'type': 'theft',
         'gestures': gestures.toJson(),
+      };
+}
+
+/// La Séduction (biomes, vague 5, V14 à V17) : tant que le porteur vit, chaque
+/// carte et chaque signature du héros qui blesse peut être refusée, ou se
+/// retourner contre lui.
+final class SeductionTrait extends EnemyTrait {
+  /// Les charges que pose chaque phase en s'ouvrant, la racine d'abord ; celles
+  /// d'avant restent. `EnemyData.fromJson` en vérifie le compte.
+  final List<int> perPhase;
+
+  /// Ce que chaque charge ajoute à la chance d'être séduite, en %.
+  final int chance;
+
+  /// La part des cartes séduites que le héros refuse, en % ; il retourne les
+  /// autres contre lui.
+  final int refusal;
+
+  /// La part de ses dégâts qu'une carte retournée inflige au héros, en %.
+  final int selfShare;
+
+  const SeductionTrait(
+    this.perPhase, {
+    required this.chance,
+    required this.refusal,
+    required this.selfShare,
+  });
+
+  /// La chance d'être séduite dans la phase [phase], en % : toutes les charges
+  /// posées jusqu'à elle, deux paliers franchis d'un coup compris.
+  int chanceAt(int phase) =>
+      chance * perPhase.take(phase + 1).fold(0, (sum, count) => sum + count);
+
+  @override
+  TraitKind get kind => TraitKind.seduction;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'seduction',
+        'perPhase': perPhase,
+        'chance': chance,
+        'refusal': refusal,
+        'selfShare': selfShare,
       };
 }
 

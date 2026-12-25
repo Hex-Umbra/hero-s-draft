@@ -21,6 +21,7 @@ import '../../../models/data/enemy_data.dart';
 import '../../../models/data/enemy_values.dart';
 import '../../../models/data/relic_data.dart';
 import '../../../models/map_node.dart';
+import '../../../models/seduced_play.dart';
 import '../../../models/signature_instance.dart';
 import '../../../models/stolen_card.dart';
 import '../../services/game_data_service.dart';
@@ -37,6 +38,7 @@ import '../systems/parts_rules.dart';
 import '../systems/phase_rules.dart';
 import '../systems/pit_rules.dart';
 import '../systems/sack_rules.dart';
+import '../systems/seduction_rules.dart';
 import '../systems/stat_gains.dart';
 import '../systems/support_rules.dart';
 import '../systems/theft_rules.dart';
@@ -769,19 +771,62 @@ class CombatController extends Notifier<CombatState> {
       (card.data.target != CardTarget.singleEnemy ||
           state.enemies.any((enemy) => enemy.id == enemyId));
 
+  /// Tire, avant toute autre écriture, ce que la Séduction fait de [card], carte
+  /// ou vue d'une signature, et l'écrit pour l'écran (biomes, vague 5, V15) ; nul
+  /// si elle se joue.
+  SeducedPlay? _drawSeduction(CardInstance card) {
+    final seduced = SeductionRules.draw(
+      card,
+      hero: ref.read(runProvider).heroStats,
+      combat: state,
+      die: ref.read(intentRandomProvider),
+    );
+    if (seduced != null || state.seducedPlay != null) {
+      state = state.copyWith(
+        seducedPlay: seduced,
+        clearSeducedPlay: seduced == null,
+      );
+    }
+    return seduced;
+  }
+
+  /// Le héros retourne contre lui la carte de [seduced] (biomes, vague 5, V17) :
+  /// il la paie, puis un seul coup remplace tous ses effets, par le chemin
+  /// ordinaire de ses dégâts. Ni écho, ni remboursement. Rend les ennemis
+  /// qu'elle a manqués : tous.
+  Set<String> _turnOnHero(SeducedPlay seduced) {
+    final runController = ref.read(runProvider.notifier);
+    EffectResolver.pay(seduced.card, runController);
+    runController.takeDamage(seduced.damage!);
+    return {for (final enemy in state.enemies) enemy.id};
+  }
+
   /// Applique le jeu d'une carte par le joueur ; sans effet sur un combat fini,
   /// le héros qu'un glas vient de tuer compris (biomes, vague 2, C15), ni quand
-  /// [canPlay] la refuse.
+  /// [canPlay] la refuse. Séduite et refusée, elle part à la défausse sans être
+  /// jouée : rien n'est payé, rien ne l'entend, et elle reste volable ;
+  /// retournée, elle est jouée, mais ne touche que le héros, et rien ne la suit
+  /// s'il en meurt (vague 5, V16, V17).
   void applyPlayerCardPlay(CardInstance card) {
     if (isCombatOver || !canPlay(card, state.selectedEnemyId)) return;
     final runController = ref.read(runProvider.notifier);
     final deckController = ref.read(deckProvider.notifier);
+    final seduced = _drawSeduction(card);
+    final stealableIds = [...state.stealableIds, card.uniqueId];
+    if (seduced != null && seduced.isRefused) {
+      deckController.discardRefused(card);
+      state = state.copyWith(stealableIds: stealableIds);
+      releaseLostMark();
+      return;
+    }
     final shownTolls = _shownTolls();
     final forbidding = FaultRules.forbidding(state.enemies, card.data.type);
 
     // 1. Résolution des effets
     final dodged = <String>{};
-    final success = EffectResolver.resolveCard(
+    if (seduced != null) {
+      dodged.addAll(_turnOnHero(seduced));
+    } else if (!EffectResolver.resolveCard(
       card,
       runController,
       deckController,
@@ -789,17 +834,17 @@ class CombatController extends Notifier<CombatState> {
       state.selectedEnemyId,
       ref.read(effectRegistryProvider),
       dodgedEnemyIds: dodged,
-    );
-    if (!success) return;
+    )) {
+      return;
+    }
 
     // 2. Transmettre au deck que la carte est jouée
     deckController.playCard(card);
-    state = state.copyWith(
-      stealableIds: [...state.stealableIds, card.uniqueId],
-    );
+    state = state.copyWith(stealableIds: stealableIds);
     if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).cardPlayed(card.data.id, signature: false);
     }
+    if (seduced != null && isCombatOver) return;
 
     // 3. La suite commune. `enemyId` n'est renseigné que pour une carte qui
     // vise un seul ennemi (contrat de `PassiveEvent.enemyId`) : une carte à
@@ -822,7 +867,9 @@ class CombatController extends Notifier<CombatState> {
   /// Rend `false` sans rien toucher si le tour n'est pas au joueur, si le
   /// combat est fini, si la signature n'est pas de la run, si elle recharge,
   /// si elle vise un seul ennemi sans [enemyId] — jamais la sélection
-  /// restante d'une carte précédente —, ou si [canPlay] la refuse.
+  /// restante d'une carte précédente —, ou si [canPlay] la refuse. Séduite, elle
+  /// suit la règle d'une carte ([applyPlayerCardPlay]) ; refusée, elle part quand
+  /// même en recharge, et rend `true` (biomes, vague 5, V16).
   bool playSignature(SignatureInstance signature, {String? enemyId}) {
     final runController = ref.read(runProvider.notifier);
     final runState = runController.currentState;
@@ -842,6 +889,19 @@ class CombatController extends Notifier<CombatState> {
     // 2. Mana et cible, avant toute écriture.
     if (!canPlay(card, enemyId)) return false;
 
+    // Le tour à partir duquel elle se rejoue.
+    void recharge() => state = state.copyWith(
+          signaturesReadyOn: {
+            ...state.signaturesReadyOn,
+            id: state.turnCount + signature.cooldown,
+          },
+        );
+    final seduced = _drawSeduction(card);
+    if (seduced != null && seduced.isRefused) {
+      recharge();
+      return true;
+    }
+
     // 3. La cible, comme l'écran la pose avant de jouer une carte, puis la
     // résolution, qui paie le mana. Le contrôle de l'étape 2 porte sur le
     // même état : elle réussit.
@@ -849,26 +909,26 @@ class CombatController extends Notifier<CombatState> {
     final shownTolls = _shownTolls();
     final forbidding = FaultRules.forbidding(state.enemies, card.data.type);
     final dodged = <String>{};
-    EffectResolver.resolveCard(
-      card,
-      runController,
-      ref.read(deckProvider.notifier),
-      this,
-      enemyId,
-      ref.read(effectRegistryProvider),
-      dodgedEnemyIds: dodged,
-    );
+    if (seduced != null) {
+      dodged.addAll(_turnOnHero(seduced));
+    } else {
+      EffectResolver.resolveCard(
+        card,
+        runController,
+        ref.read(deckProvider.notifier),
+        this,
+        enemyId,
+        ref.read(effectRegistryProvider),
+        dodgedEnemyIds: dodged,
+      );
+    }
 
-    // 4. La recharge : le tour à partir duquel elle se rejoue.
-    state = state.copyWith(
-      signaturesReadyOn: {
-        ...state.signaturesReadyOn,
-        id: state.turnCount + signature.cooldown,
-      },
-    );
+    // 4. La recharge.
+    recharge();
     if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).cardPlayed(id, signature: true);
     }
+    if (seduced != null && isCombatOver) return true;
 
     // 5. Aucune pile. 6. La suite commune.
     _afterCardPlayed(

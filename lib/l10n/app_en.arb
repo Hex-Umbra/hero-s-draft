@@ -1629,6 +1629,15 @@
       "might": { "type": "int" }
     }
   },
+  "traitSeductionTitle": "Seduction",
+  "traitSeductionHint": "Each card and each signature that wounds has a {chance}% chance of being seduced. In {refusal}% of cases, the hero then refuses to attack: nothing is paid, the card goes to the discard pile, the signature on cooldown. Otherwise they strike themselves for {share}% of its damage, and it does nothing else. The chance grows at each of its HP thresholds and vanishes when it dies.",
+  "@traitSeductionHint": {
+    "placeholders": {
+      "chance": { "type": "int" },
+      "refusal": { "type": "int" },
+      "share": { "type": "int" }
+    }
+  },
   "traitContractsTitle": "Contracts",
   "traitContractsHint": "It offers Contracts. Each one you sign costs you {debt} HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.",
   "@traitContractsHint": {

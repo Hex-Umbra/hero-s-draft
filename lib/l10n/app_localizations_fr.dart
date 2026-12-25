@@ -1992,6 +1992,14 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get traitSeductionTitle => 'Séduction';
+
+  @override
+  String traitSeductionHint(int chance, int refusal, int share) {
+    return 'Chaque carte et chaque signature qui blesse a $chance % de chances d\'être séduite. Dans $refusal % des cas, le héros refuse alors d\'attaquer : rien n\'est payé, la carte part à la défausse, la signature en recharge. Sinon, il se frappe de $share % de ses dégâts, et elle ne fait rien d\'autre. La chance grandit à chaque palier de ses PV et disparaît à sa mort.';
+  }
+
+  @override
   String get traitContractsTitle => 'Contrats';
 
   @override

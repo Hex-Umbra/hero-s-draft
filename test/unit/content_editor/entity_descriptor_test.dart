@@ -659,6 +659,7 @@ void main() {
       'contracts',
       'mirror',
       'theft',
+      'seduction',
     ]);
     expect(enumKeys['traits[].list[].hero.type'], ['might', 'mana', 'heal']);
     expect(enumKeys['traits[].list[].bearer.type'], ['might', 'hits', 'heal']);

@@ -332,6 +332,19 @@ class StatusReadout {
                   enemy.reflectedValue(CardGesture.might)!,
                 ),
               ),
+            SeductionTrait(:final refusal, :final selfShare) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '💕',
+                restValue:
+                    l10n.intentPercent(trait.chanceAt(enemy.phaseIndex)),
+                tone: ReadoutTone.trait,
+                title: l10n.traitSeductionTitle,
+                hint: l10n.traitSeductionHint(
+                  trait.chanceAt(enemy.phaseIndex),
+                  refusal,
+                  selfShare,
+                ),
+              ),
             TheftTrait(:final gestures) => StatusReadout(
                 key: 'trait:${trait.kind.name}',
                 emoji: '✋',

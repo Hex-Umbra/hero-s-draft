@@ -320,6 +320,10 @@ class EnemyData implements AudioSource {
   /// Son vol ; nul sans trait `theft`.
   TheftTrait? get theft => traits.whereType<TheftTrait>().firstOrNull;
 
+  /// Sa Séduction ; nulle sans trait `seduction`.
+  SeductionTrait? get seduction =>
+      traits.whereType<SeductionTrait>().firstOrNull;
+
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
   /// aucun.
@@ -393,7 +397,7 @@ class EnemyData implements AudioSource {
   /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
   /// `_checkContracts`), un miroir ou un vol incomplet (`_checkMirror`,
   /// `_checkTheft`), des `pieces` fautives (`_readPieces`), un `toll` dont
-  /// `every`, une riposte dont `perPhase`, ou un coup dont `perFault`, écrit en
+  /// `every`, une riposte ou une Séduction dont `perPhase`, ou un coup dont `perFault`, écrit en
   /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
   /// fautif. Un `summonedOnly` peut ne pas écrire `intents` : le
   /// registre juge s'il est la pièce d'un `collapse` (biomes, vague 2, C2). Un
@@ -527,6 +531,8 @@ class EnemyData implements AudioSource {
         if (riposte.perPhase case final doses?) ('perPhase', doses.length),
       for (final mirror in traits.whereType<MirrorTrait>())
         ('memory', mirror.memory.length),
+      for (final seduction in traits.whereType<SeductionTrait>())
+        ('perPhase', seduction.perPhase.length),
       for (final intent in allIntents)
         for (final effect in intent.effects)
           if (effect.perFault case final price? when price.isPerPhase)

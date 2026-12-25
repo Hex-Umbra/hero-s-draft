@@ -6,6 +6,7 @@ import 'enemy_instance.dart';
 import 'fallen_enemy.dart';
 import 'fire_wave_report.dart';
 import 'grave_pit.dart';
+import 'seduced_play.dart';
 
 enum TurnPhase { player, enemy }
 
@@ -80,9 +81,14 @@ class CombatState {
 
   /// Les ids des cartes que le héros a envoyées à une pile en les jouant pendant
   /// le tour courant, dans leur ordre (biomes, vague 5, V10) : ce qu'un vol
-  /// remonte. Ni signature, qui n'a pas de pile, ni carte d'un tour d'avant : la
+  /// remonte. Une carte refusée en est (V16). Ni signature, qui n'a pas de pile, ni carte d'un tour d'avant : la
   /// liste se vide quand un tour s'ouvre.
   final List<String> stealableIds;
+
+  /// Ce que la Séduction a fait de la dernière carte ou signature que le héros a
+  /// voulu jouer ; nul si elle s'est jouée (biomes, vague 5, V15). Écrit avant le
+  /// coup qu'elle lui donne.
+  final SeducedPlay? seducedPlay;
 
   /// Le compte rendu de la dernière vague du Feu jouée, `null` hors de la
   /// chaîne (spec P-53, A12).
@@ -124,6 +130,7 @@ class CombatState {
     this.lastPlayedTurn = 0,
     this.playedOnLastPlayedTurn = 0,
     List<String> stealableIds = const [],
+    this.seducedPlay,
     this.fireWaveReport,
     this.scale = const CombatScale(),
     List<String>? phaseActorIds,
@@ -155,6 +162,7 @@ class CombatState {
     int? lastPlayedTurn,
     int? playedOnLastPlayedTurn,
     List<String>? stealableIds,
+    SeducedPlay? seducedPlay,
     FireWaveReport? fireWaveReport,
     CombatScale? scale,
     List<String>? phaseActorIds,
@@ -162,6 +170,7 @@ class CombatState {
     PhaseClosing? phaseClosing,
     GravePit? pit,
     bool clearSelectedEnemy = false,
+    bool clearSeducedPlay = false,
     bool clearFireWaveReport = false,
     bool clearPhaseActorIds = false,
     bool clearPhaseClosing = false,
@@ -183,6 +192,8 @@ class CombatState {
       playedOnLastPlayedTurn:
           playedOnLastPlayedTurn ?? this.playedOnLastPlayedTurn,
       stealableIds: stealableIds ?? this.stealableIds,
+      seducedPlay:
+          clearSeducedPlay ? null : (seducedPlay ?? this.seducedPlay),
       fireWaveReport: clearFireWaveReport
           ? null
           : (fireWaveReport ?? this.fireWaveReport),
