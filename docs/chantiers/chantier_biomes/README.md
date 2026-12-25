@@ -231,7 +231,7 @@ Les décisions B du bestiaire et les ADR qui en sont nés restent en vigueur par
 python -c "import json,glob,collections as c; e=[json.load(open(f,encoding='utf-8')) for f in glob.glob('assets/data/enemies/*/enemy.json')]; print(sorted(c.Counter((l,x['tier']) for x in e for l in x.get('locations',[])).items()))"
 ```
 
-- **La Forêt garde au moins trois créatures par tier** jusqu'à la vague 5 (M39). Après la vague 2 : 8, 5, 5, 4 et 3, du tier 1 au tier 5. Au tier 5 elle est au minimum : le Donjon et les Enfers peuvent y partager une créature, pas la lui prendre. Après la répartition du Donjon (M52) : 7, 5, 3, 3 et 3 ; les Enfers ne peuvent plus que partager, aux tiers 3 à 5, et partagent tout (M73) : la Forêt ne change pas.
+- **La Forêt garde au moins trois créatures par tier** jusqu'à la vague 5 (M39) ; la règle est tombée avec le repli (M94, M108), et la Forêt en a 7, 5, 3, 2 et 2 depuis les Abysses. Après la vague 2 : 8, 5, 5, 4 et 3, du tier 1 au tier 5. Au tier 5 elle est au minimum : le Donjon et les Enfers peuvent y partager une créature, pas la lui prendre. Après la répartition du Donjon (M52) : 7, 5, 3, 3 et 3 ; les Enfers ne peuvent plus que partager, aux tiers 3 à 5, et partagent tout (M73) : la Forêt ne change pas.
 - **Le jeu ne signale pas un lieu sans créature ordinaire** : M19 fait venir toutes les autres d'ailleurs. Trois espèces ne suffisent pas non plus. Le Cimetière en a 5, 3, 3, 2 et 2 ; le Donjon en a 4, 3, 3, 2 et 2 (M54) ; les Enfers en ont 3, 2, 3, 2 et 2 (M73, M74).
 - Un invocateur reste dans un lieu où vit son invoqué.
 
@@ -252,7 +252,7 @@ python -c "import json,glob,collections as c; e=[json.load(open(f,encoding='utf-
 
 **4. Les créatures ordinaires.** Les nouvelles ont leur dossier : `sprite.png`, `sprite_shadow.png`, et un `enemy.json` avec `tier` et `locations`. Celles qui déménagent ou se partagent changent de `locations`. Deux oublis passent sans bruit : `critChance` absent vaut 0, et un sprite de tier 2 à 5 n'a sa règle stricte que s'il est ajouté à `canvasByTier` (étape 6).
 
-**5. Ouvrir le lieu.** Retirer son id de `loop.pending`, dans `assets/data/encounters.json` : l'y laisser quand le dossier existe est une faute. Puis, à la racine :
+**5. Ouvrir le lieu.** Son id est dans `loop.order`, dans `assets/data/encounters.json`, et son dossier entre dans le même commit : un biome de l'ordre sans dossier fait échouer le chargement (M108). Puis, à la racine :
 
 ```
 dart run tool/sync_assets.dart

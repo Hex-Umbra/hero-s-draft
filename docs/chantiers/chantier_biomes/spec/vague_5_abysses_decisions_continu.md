@@ -22,7 +22,16 @@
 
 - **Raison.** Alignées sur leurs voisines de tier déjà en jeu : 20 à 28 PV au tier 1, 18 à 30 au tier 2, 26 à 60 au tier 3, 40 à 70 au tier 4, et le même dégât moyen par tour. La Roue tire 4 et non 5 : après un Élémentaire de foudre, chacun de ses trois rayons fait 8 de plus.
 - **Le Vulnérable de l'Étoile dure 2** : posé pendant le tour du héros, il perd un tour à la fin de ce tour. À 1, il ne servirait à rien.
-- **Mesure.** Le banc de la vague compare les rencontres des actes 5 et 10 à celles des vagues passées ; ses résultats s'écrivent ici.
+- **Mesure.** Un banc de 300 combats par case, sur le vrai code, contre un héros de script sans relique ni soin et aux PV illimités : il compare, il ne prédit pas. PV perdus, en % de ceux du héros :
+
+| | Abysses | Forêt | Cimetière | Donjon | Enfers |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| Acte 5, ordinaire | 93 | 95 | 85 | 98 | 106 |
+| Acte 5, élite | 898 | 990 | 942 | 2 652 | 1 035 |
+| Acte 10, ordinaire | 354 | 340 | 311 | 181 | 292 |
+| Acte 10, élite | 1 808 | 1 936 | 1 727 | 1 137 | 1 658 |
+
+  Aucune valeur n'a changé. La Roue avec l'Élémentaire de foudre, à l'élite de l'acte 5, coûte 1 149 %, moins que deux Roues (1 505 %). La plus lourde est la Stèle : 157 % en moyenne quand elle est là. **L'Étoile ne sort jamais à l'élite**, qui tire toujours un tier au-dessus du plancher : ses chances de 25 et 35 % ne servent pas.
 - **La Stèle ne se couvre pas** : l'effet qui existe, celui de la Veilleuse du Cerbère, exclut son lanceur, et M93 veut des effets existants. Seule, elle frappe à chaque tour.
 - **Autres options.** Une Stèle qui se couvre aussi, à la lettre de M93 : une règle neuve, et une créature qui dure trop.
 - **Renverser.** Des nombres dans huit fichiers.
