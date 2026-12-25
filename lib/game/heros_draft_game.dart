@@ -184,6 +184,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   }
 
   RunState? get currentRunState => stateSyncSystem?.currentState;
+
+  /// La classe du héros, qui choisit l'allure d'un ennemi (`EnemyData.lookFor`) ;
+  /// nulle avant le premier état de la run.
+  String? get heroClass => currentRunState?.heroClassId;
+
   CombatState? get currentCombatState => stateSyncSystem?.currentCombatState;
 
   TurnPhase _currentPhase = TurnPhase.player;

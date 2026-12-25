@@ -236,6 +236,8 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
         .forEach(loader.fault);
   }
 
+  heroClassLookFaults(enemies: enemies, heroes: heroes).forEach(loader.fault);
+
   // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
   // sans marque est une faute.
   final tierMarks = TierMarkCatalog.fromAssetKeys([
@@ -360,6 +362,28 @@ List<String> bossLocationFaults({
     for (final id in known)
       if (!enemies.any((enemy) => enemy.boss == id))
         'assets/data/locations/$id : aucun boss, il en faut un au moins',
+  ];
+}
+
+/// Les fautes des allures par classe (biomes, vague 5, V22) : à un ennemi qui
+/// en porte, une classe du jeu qui manque, ou une classe inconnue.
+List<String> heroClassLookFaults({
+  required List<EnemyData> enemies,
+  required List<HeroData> heroes,
+}) {
+  final known = {for (final hero in heroes) hero.id};
+  return [
+    for (final enemy in enemies)
+      if (enemy.byHeroClass.isNotEmpty) ...[
+        for (final id in known)
+          if (!enemy.byHeroClass.containsKey(id))
+            'assets/data/enemies/${enemy.id}/enemy.json : la classe `$id` manque '
+                'dans `byHeroClass`',
+        for (final id in enemy.byHeroClass.keys)
+          if (!known.contains(id))
+            'assets/data/enemies/${enemy.id}/enemy.json : `$id`, dans '
+                '`byHeroClass`, est une classe inconnue',
+      ],
   ];
 }
 

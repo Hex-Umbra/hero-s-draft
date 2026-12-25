@@ -118,9 +118,12 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   bool get isPlayer => false;
   @override
-  String get spritePath => data.spriteAt(_shownPhase).spritePath;
+  String get spritePath => _worn.spritePath;
   @override
-  String get shadowPath => data.spriteAt(_shownPhase).shadowPath;
+  String get shadowPath => _worn.shadowPath;
+
+  ({String spritePath, String shadowPath}) get _worn =>
+      data.spriteAt(_shownPhase, heroClass: game.heroClass);
 
   /// Où regarde le sprite montré, tel qu'il est dessiné.
   SpriteFacing get drawnFacing => data.facingAt(_shownPhase);

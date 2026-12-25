@@ -116,6 +116,8 @@ class GameDataRegistry {
             sprite.spritePath,
             sprite.shadowPath,
           ],
+          for (final look in enemy.byHeroClass.values) ?look.headPath,
+          ?enemy.vortexPath,
           if (enemy.swing case final swing?) ...[
             swing.swingPath,
             swing.stillPath,
@@ -132,9 +134,9 @@ class GameDataRegistry {
       }.where((path) => path.isNotEmpty).toList();
 
   /// Les sprites dont `HerosDraftGame` lit les métriques au chargement (A2) :
-  /// les créatures, celles des phases comprises (A12), et leurs pièces qui
-  /// balancent, dont le haut est le point d'attache, et de leurs pièces de
-  /// décor, celles qui se touchent et celles du sac, d'où part son vol ; jamais
+  /// les créatures, celles des phases (A12) et de chaque classe comprises, leurs
+  /// pièces qui balancent, dont le haut est le point d'attache, et de leurs
+  /// pièces de décor, celles qui se touchent et celles du sac, d'où part son vol ; jamais
   /// leurs ombres.
   List<String> get creatureSprites => <String>{
         for (final hero in heroes) hero.combatSprite,

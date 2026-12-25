@@ -518,7 +518,8 @@ class EntityValidator {
       // Une image obligatoire doit toujours exister ; une optionnelle
       // (`iconPath`), des que le corps la declare.
       for (final key in descriptor.imageKeys.where((key) =>
-          descriptor.isComputedImage(key) || mechanics.containsKey(key))) {
+          descriptor.isComputedImage(key, mechanics) ||
+          mechanics.containsKey(key))) {
         final relative = descriptor.imagePathOf(draft.id, key)!;
         final importing = imports.any((pending) => pending.key == key);
         if (!importing && !fs.fileExists('$rootPath/$relative')) {

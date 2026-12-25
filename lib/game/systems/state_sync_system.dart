@@ -9,6 +9,7 @@ import 'intent_texts.dart';
 import 'fault_rules.dart';
 import 'parts_rules.dart';
 import 'pit_rules.dart';
+import 'sprite_metrics.dart';
 import '../controllers/run_controller.dart';
 import '../controllers/deck_controller.dart';
 import '../../models/combat_state.dart';
@@ -594,9 +595,17 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     return fallen == null ? null : _boneOf(enemy, fallen);
   }
 
+  /// Les métriques de la créature que [enemy] montre en naissant : celle de sa
+  /// phase (A12), à l'allure que voit la classe du héros.
+  SpriteMetrics _metricsOf(EnemyInstance enemy) => game.metricsOf(
+        enemy.data
+            .spriteAt(enemy.phaseIndex, heroClass: game.heroClass)
+            .spritePath,
+      );
+
   BoneCard _boneOf(EnemyInstance bone, FallenEnemy fallen) => BoneCard(
         instance: bone,
-        metrics: game.metricsOf(bone.data.spritePath),
+        metrics: _metricsOf(bone),
         onTapEnemy: game.handlePlayerTargeting,
         piece: fallen.pieces[bone.id]!,
         rank: fallen.pieces.keys.toList().indexOf(bone.id),
@@ -611,7 +620,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     final body = game.partedBodies.putIfAbsent(bearer.enemy.id, () {
       final body = PartedBody(
         instance: bearer.enemy,
-        metrics: game.metricsOf(bearer.enemy.data.spritePath),
+        metrics: _metricsOf(bearer.enemy),
       );
       game.add(body);
       return body;
@@ -619,9 +628,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     return body.adopt(
       PartCard(
         instance: enemy,
-        metrics: game.metricsOf(
-          enemy.data.spriteAt(enemy.phaseIndex).spritePath,
-        ),
+        metrics: _metricsOf(enemy),
         onTapEnemy: game.handlePlayerTargeting,
         body: body,
       ),
@@ -632,12 +639,10 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
   /// de son tier, monté de ceux qu'il a gravis (biomes, M33, M35), et une marque
   /// absente est un bug de données.
   EnemyCard _cardFor(EnemyInstance enemy) {
-    // La créature de sa phase (A12), que l'ennemi montre en naissant.
-    final spritePath = enemy.data.spriteAt(enemy.phaseIndex).spritePath;
     if (enemy.data.boss != null) {
       return BossCard(
         instance: enemy,
-        metrics: game.metricsOf(spritePath),
+        metrics: _metricsOf(enemy),
         onTapEnemy: game.handlePlayerTargeting,
       );
     }
@@ -653,7 +658,7 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
     final mark = game.images.fromCache(markPath);
     return EnemyCard(
       instance: enemy,
-      metrics: game.metricsOf(spritePath),
+      metrics: _metricsOf(enemy),
       markPath: markPath,
       markPixels: Size(mark.width.toDouble(), mark.height.toDouble()),
       onTapEnemy: game.handlePlayerTargeting,

@@ -6,6 +6,7 @@ import '../enemy_trait.dart';
 import 'contract_data.dart';
 import 'enemy_collapse.dart';
 import 'enemy_hatching.dart';
+import 'enemy_look.dart';
 import 'enemy_parts.dart';
 import 'enemy_phase_data.dart';
 import 'enemy_piece.dart';
@@ -31,6 +32,9 @@ class EnemyData implements AudioSource {
   final String? namePluralFr;
   final int maxHp;
   final int baseDamage;
+
+  /// Son sprite à la racine, vide avec [byHeroClass] : ce qui se montre se lit
+  /// par [spriteAt].
   final String spritePath;
 
   /// L'ombre du sprite, un PNG de même taille que lui (spec P-05 vague 3 bis,
@@ -47,6 +51,15 @@ class EnemyData implements AudioSource {
   /// (biomes, vague 2, C46) : deux images au cadre du sprite, les clés
   /// `swingPath` et `stillPath` ; nulle, rien ne balance.
   final ({String swingPath, String stillPath})? swing;
+
+  /// Son allure face à chaque classe de héros, par id de classe (biomes, vague
+  /// 5, V22), le bloc `byHeroClass` ; vide, il n'en a qu'une. Elle se lit par
+  /// [lookFor].
+  final Map<String, EnemyLook> byHeroClass;
+
+  /// L'image du tourbillon que chaque allure place : ses poses, carrées, sur une
+  /// seule ligne. Nulle sans tourbillon.
+  final String? vortexPath;
 
   /// Ses pièces de décor, le bloc `pieces`, dans l'ordre de leur dessin
   /// (biomes, vague 3, E23) ; vide sans elles.
@@ -144,6 +157,8 @@ class EnemyData implements AudioSource {
     this.shadowPath = '',
     this.facing = SpriteFacing.front,
     this.swing,
+    this.byHeroClass = const {},
+    this.vortexPath,
     this.pieces = const [],
     this.tier = 1,
     this.critChance = 0,
@@ -184,6 +199,8 @@ class EnemyData implements AudioSource {
         shadowPath = source.shadowPath,
         facing = source.facing,
         swing = source.swing,
+        byHeroClass = source.byHeroClass,
+        vortexPath = source.vortexPath,
         pieces = source.pieces,
         tier = source.tier,
         critChance = source.critChance,
@@ -264,16 +281,33 @@ class EnemyData implements AudioSource {
   /// vague 5, V3).
   int shareAt(int phase) => phase == 0 ? share : phases[phase - 1].share;
 
+  /// Son allure face à un héros de la classe [heroClass] : le seul choix de
+  /// [byHeroClass], que lisent le combat et la carte du monde. Lève sur une
+  /// classe sans allure : le chargement les exige toutes.
+  EnemyLook lookFor(String? heroClass) => byHeroClass.isEmpty
+      ? EnemyLook(
+          spritePath: spritePath,
+          shadowPath: shadowPath,
+          headPath: headPath,
+        )
+      : byHeroClass[heroClass] ??
+          (throw StateError('`$id` : aucune allure pour la classe `$heroClass`'));
+
   /// Le sprite et l'ombre de la phase [phase] : ceux de la plus proche phase,
-  /// elle comprise, qui en écrit, la racine au bout (A12).
-  ({String spritePath, String shadowPath}) spriteAt(int phase) {
+  /// elle comprise, qui en écrit, la racine au bout (A12), à l'allure que voit
+  /// un héros de la classe [heroClass].
+  ({String spritePath, String shadowPath}) spriteAt(
+    int phase, {
+    required String? heroClass,
+  }) {
     for (var i = phase; i > 0; i--) {
       final written = phases[i - 1];
       if (written.spritePath != null) {
         return (spritePath: written.spritePath!, shadowPath: written.shadowPath!);
       }
     }
-    return (spritePath: spritePath, shadowPath: shadowPath);
+    final look = lookFor(heroClass);
+    return (spritePath: look.spritePath, shadowPath: look.shadowPath);
   }
 
   /// Où regarde le sprite de la phase [phase] (biomes, vague 3, M63) : le sens
@@ -288,13 +322,20 @@ class EnemyData implements AudioSource {
   /// La pièce qui balance à la phase [phase] : celle du sprite de la racine,
   /// nulle sous celui qu'une phase écrit.
   ({String swingPath, String stillPath})? swingAt(int phase) =>
-      spriteAt(phase).spritePath == spritePath ? swing : null;
+      (phases.take(phase).map((phase) => phase.spritePath).nonNulls.lastOrNull ??
+                  spritePath) ==
+              spritePath
+          ? swing
+          : null;
 
-  /// Ses sprites et leurs ombres, la racine puis chaque phase qui en écrit
-  /// (A12) : ce que le registre précharge et mesure, et ce que le contrôle des
-  /// sprites parcourt.
+  /// Ses sprites et leurs ombres, la racine, ou l'allure de chaque classe, puis
+  /// chaque phase qui en écrit (A12) : ce que le registre précharge et mesure, et
+  /// ce que le contrôle des sprites parcourt.
   Iterable<({String spritePath, String shadowPath})> get allSprites => [
-        (spritePath: spritePath, shadowPath: shadowPath),
+        if (byHeroClass.isEmpty)
+          (spritePath: spritePath, shadowPath: shadowPath),
+        for (final look in byHeroClass.values)
+          (spritePath: look.spritePath, shadowPath: look.shadowPath),
         for (final phase in phases)
           if (phase.spritePath != null)
             (spritePath: phase.spritePath!, shadowPath: phase.shadowPath!),
@@ -397,6 +438,8 @@ class EnemyData implements AudioSource {
   /// nomment pas le même invoqué et le même `max`, toutes listes comprises
   /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
   /// pluriels, ou un pluriel vide.
+  /// Refuse encore des allures par classe fautives (`_readLooks`,
+  /// `_checkLooks`).
   /// Refuse enfin un `share` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
   /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
   /// `_checkContracts`), un miroir, un vol ou une traversée incomplets
@@ -445,8 +488,9 @@ class EnemyData implements AudioSource {
         'son lieu nomme',
       );
     }
+    final byHeroClass = _readLooks(id, json, isBoss: boss != null);
     final head = json['headPath'];
-    if (boss != null
+    if (boss != null && byHeroClass.isEmpty
         ? head is! String || head.isEmpty
         : json.containsKey('headPath')) {
       throw FormatException(
@@ -570,8 +614,8 @@ class EnemyData implements AudioSource {
         throw FormatException('`$id`, `collapse` : ${e.message}');
       }
     }
-    final shadowPath = json['shadowPath'];
-    if (shadowPath is! String || shadowPath.isEmpty) {
+    final shadowPath = byHeroClass.isEmpty ? json['shadowPath'] : '';
+    if (byHeroClass.isEmpty && (shadowPath is! String || shadowPath.isEmpty)) {
       throw FormatException(
         '`$id` : `shadowPath` est exigé sur un ennemi : l\'ombre de son sprite',
       );
@@ -597,6 +641,7 @@ class EnemyData implements AudioSource {
         '`$id` : `swingPath` et `stillPath` vont ensemble, non vides',
       );
     }
+    if (byHeroClass.isNotEmpty) _checkLooks(id, swing: swing, phases: phases);
     final pieces = _readPieces(id, json, phases, allIntents, traits);
     final rawPlace = json['place'] ?? 1;
     if (rawPlace is! num || !places.contains(rawPlace.toDouble())) {
@@ -630,10 +675,12 @@ class EnemyData implements AudioSource {
       namePluralFr: pluralFr as String?,
       maxHp: parts == null ? _readStat(id, json, 'maxHp') : 0,
       baseDamage: parts == null ? _readStat(id, json, 'baseDamage') : 0,
-      spritePath: json['spritePath'] as String,
-      shadowPath: shadowPath,
+      spritePath: byHeroClass.isEmpty ? json['spritePath'] as String : '',
+      shadowPath: shadowPath as String,
       facing: facing,
       swing: swing,
+      byHeroClass: byHeroClass,
+      vortexPath: json['vortexPath'] as String?,
       pieces: pieces,
       tier: json['tier'] as int? ?? 1,
       critChance: json['critChance'] as int? ?? 0,
@@ -652,6 +699,70 @@ class EnemyData implements AudioSource {
       traits: traits,
       sfx: json['sfx'] as String?,
     );
+  }
+
+  /// Les allures par classe de [json] (biomes, vague 5, V22) : aucune sans la clé
+  /// `byHeroClass`. Refuse un bloc fautif, une image de la racine à côté de lui,
+  /// que rien ne montrerait, et `vortexPath` sans une place dans chaque allure,
+  /// ou l'inverse.
+  static Map<String, EnemyLook> _readLooks(
+    String id,
+    Map<String, dynamic> json, {
+    required bool isBoss,
+  }) {
+    var looks = const <String, EnemyLook>{};
+    if (json.containsKey('byHeroClass')) {
+      for (final key in const ['spritePath', 'shadowPath', 'headPath']) {
+        if (json.containsKey(key)) {
+          throw FormatException(
+            '`$id` : `$key` ne s\'écrit pas à côté de `byHeroClass` : chaque '
+            'classe a le sien',
+          );
+        }
+      }
+      try {
+        looks = EnemyLook.readAll(json['byHeroClass'], isBoss: isBoss);
+      } on FormatException catch (e) {
+        throw FormatException('`$id` : ${e.message}');
+      }
+    }
+    final vortex = json['vortexPath'];
+    if (json.containsKey('vortexPath') &&
+        (vortex is! String || vortex.isEmpty || looks.isEmpty)) {
+      throw FormatException(
+        '`$id` : `vortexPath` est l\'image du tourbillon, un texte non vide, à '
+        'côté de `byHeroClass`',
+      );
+    }
+    if (looks.values.any((look) => (look.vortex == null) != (vortex == null))) {
+      throw FormatException(
+        '`$id` : `vortexPath` et un `vortex` dans chaque classe de '
+        '`byHeroClass` vont ensemble',
+      );
+    }
+    return looks;
+  }
+
+  /// Refuse, à côté de `byHeroClass`, ce qui ne va qu'avec un seul corps : une
+  /// pièce qui balance, découpée dans lui, et le sprite d'une phase, qui
+  /// prendrait la place de celui de la classe.
+  static void _checkLooks(
+    String id, {
+    required ({String swingPath, String stillPath})? swing,
+    required List<EnemyPhaseData> phases,
+  }) {
+    if (swing != null) {
+      throw FormatException(
+        '`$id` : `swingPath` ne va pas à côté de `byHeroClass`',
+      );
+    }
+    final worn = phases.indexWhere((phase) => phase.spritePath != null);
+    if (worn >= 0) {
+      throw FormatException(
+        '`$id`, `phases[$worn]` : `spritePath` ne va pas à côté de '
+        '`byHeroClass`',
+      );
+    }
   }
 
   /// Ce qu'un porteur de `parts` n'écrit pas : ses membres l'ont à sa place.

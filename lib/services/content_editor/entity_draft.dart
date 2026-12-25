@@ -75,7 +75,7 @@ class EntityDraft {
       // (`iconPath`), il ne l'est que si le corps le porte. Place apres la
       // mecanique pour que l'outil ait le dernier mot.
       for (final key in descriptor.imageKeys)
-        if (descriptor.isComputedImage(key) || decoded.containsKey(key))
+        if (descriptor.isComputedImage(key, decoded) || decoded.containsKey(key))
           key: descriptor.imagePathOf(id, key),
     };
   }

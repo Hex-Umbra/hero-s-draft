@@ -15,6 +15,8 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/card_delta.dart';
 import 'package:roguelike_card_game/models/data/effect_kind.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_look.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/signature_evolution_data.dart';
 import 'package:roguelike_card_game/models/signature_instance.dart';
@@ -521,6 +523,34 @@ void main() {
     expect(signatureIds.intersection(cardIds), isEmpty);
   });
 
+  test('_enemyImages : l allure par classe a ses images, sans celles de la '
+      'racine', () {
+    EnemyLook look(String heroClass) => EnemyLook(
+          spritePath: '$heroClass.png',
+          shadowPath: '${heroClass}_ombre.png',
+          headPath: '${heroClass}_tete.png',
+        );
+    expect(
+      _enemyImages(EnemyData(
+        id: 't',
+        maxHp: 1,
+        baseDamage: 1,
+        spritePath: '',
+        byHeroClass: {'a': look('a'), 'b': look('b')},
+        vortexPath: 'v.png',
+      )),
+      [
+        for (final c in const ['a', 'b']) ...[
+          ('byHeroClass.$c.spritePath', '$c.png', 'sprite_$c.png'),
+          ('byHeroClass.$c.shadowPath', '${c}_ombre.png',
+              'sprite_${c}_shadow.png'),
+          ('byHeroClass.$c.headPath', '${c}_tete.png', 'head_$c.png'),
+        ],
+        ('vortexPath', 'v.png', 'vortex.png'),
+      ],
+    );
+  });
+
   test('chaque dossier de classe et d ennemi porte son image', () {
     final offenders = <String>[];
 
@@ -559,23 +589,27 @@ void main() {
     }
 
     for (final enemy in registry.enemies) {
-      final expected = 'assets/data/enemies/${enemy.id}/sprite.png';
-      if (enemy.spritePath != expected) {
-        offenders.add('${enemy.id} → spritePath vaut "${enemy.spritePath}"');
-      }
-      if (!File(expected).existsSync()) {
-        offenders.add('${enemy.id} → $expected manquant');
-      }
-      final shadow = 'assets/data/enemies/${enemy.id}/sprite_shadow.png';
-      if (enemy.shadowPath != shadow) {
-        offenders.add('${enemy.id} → shadowPath vaut "${enemy.shadowPath}"');
-      }
-      if (!File(shadow).existsSync()) {
-        offenders.add('${enemy.id} → $shadow manquant');
+      for (final (key, actual, file) in _enemyImages(enemy)) {
+        final expected = 'assets/data/enemies/${enemy.id}/$file';
+        if (actual != expected) {
+          offenders.add('${enemy.id} → $key vaut "$actual"');
+        }
+        if (!File(expected).existsSync()) {
+          offenders.add('${enemy.id} → $expected manquant');
+        }
       }
     }
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
+  test('chaque tourbillon est une seule ligne de poses carrees', () async {
+    for (final enemy in registry.enemies) {
+      final path = enemy.vortexPath;
+      if (path == null) continue;
+      final (width, height, _) = await _decode(path);
+      expect(width % height, 0, reason: '${enemy.id} → $width x $height');
+    }
   });
 
   // D12 : l'ombre est une image a part, et la creature ne descend jamais sous
@@ -820,6 +854,28 @@ Future<List<String>> _spriteFaults(
     maxShadowAboveFloor: maxShadowAboveFloor,
   );
 }
+
+/// Les images que [enemy] doit porter : la cle de chacune, le chemin qu'il ecrit,
+/// le nom de fichier attendu dans son dossier. Un ennemi a allure par classe
+/// (biomes, vague 5, V22) a celles de chaque classe, et aucune a la racine.
+List<(String, String?, String)> _enemyImages(EnemyData enemy) => [
+      if (enemy.byHeroClass.isEmpty) ...[
+        ('spritePath', enemy.spritePath, 'sprite.png'),
+        ('shadowPath', enemy.shadowPath, 'sprite_shadow.png'),
+      ],
+      for (final MapEntry(key: heroClass, value: look)
+          in enemy.byHeroClass.entries) ...[
+        ('byHeroClass.$heroClass.spritePath', look.spritePath,
+            'sprite_$heroClass.png'),
+        ('byHeroClass.$heroClass.shadowPath', look.shadowPath,
+            'sprite_${heroClass}_shadow.png'),
+        if (look.headPath != null)
+          ('byHeroClass.$heroClass.headPath', look.headPath,
+              'head_$heroClass.png'),
+      ],
+      if (enemy.vortexPath != null)
+        ('vortexPath', enemy.vortexPath, 'vortex.png'),
+    ];
 
 /// Le Demon a genoux : ses anneaux, plantes devant lui, font le bas de
 /// l'image ; l'ombre est sous ses genoux, plus haut que son sol. La Main

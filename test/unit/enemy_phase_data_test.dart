@@ -103,11 +103,11 @@ void main() {
       rage(below: 10, intents: [named('Massue', 'Club', 30)]),
     ]));
     expect(data.phases, hasLength(3));
-    expect(data.spriteAt(0), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
-    expect(data.spriteAt(1), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
-    expect(data.spriteAt(2),
+    expect(data.spriteAt(0, heroClass: null), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
+    expect(data.spriteAt(1, heroClass: null), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
+    expect(data.spriteAt(2, heroClass: null),
         (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
-    expect(data.spriteAt(3),
+    expect(data.spriteAt(3, heroClass: null),
         (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
     expect(jsonOf(data.intentsAt(0)), jsonOf(data.intents));
     expect(jsonOf(data.intentsAt(1)), rage()['intents']);
@@ -725,7 +725,7 @@ void main() {
     expect(data.phases, isEmpty);
     expect(jsonOf(data.allIntents), jsonOf(data.intents));
     expect(jsonOf(data.intentsAt(0)), jsonOf(data.intents));
-    expect(data.spriteAt(0),
+    expect(data.spriteAt(0, heroClass: null),
         (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
 
     final enemy = instance(data);
@@ -788,7 +788,7 @@ void main() {
       data.withSummon(SummonLink(ratTest, 1)),
     ]) {
       expect([for (final phase in copy.phases) phase.toJson()], expected);
-      expect(copy.spriteAt(2),
+      expect(copy.spriteAt(2, heroClass: null),
           (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
     }
   });

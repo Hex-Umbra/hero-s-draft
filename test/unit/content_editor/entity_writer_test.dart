@@ -457,6 +457,41 @@ void main() {
       );
     });
 
+    test('une allure par classe se reecrit a l identique, sans image a la '
+        'racine', () async {
+      const shipped = '{"id": "miroir", "name_fr": "Miroir", '
+          '"name_en": "Mirror", "tier": 3, "maxHp": 60, "baseDamage": 10, '
+          '"vortexPath": "assets/data/enemies/miroir/vortex.png", '
+          '"byHeroClass": {"mage": {'
+          '"spritePath": "assets/data/enemies/miroir/sprite_mage.png", '
+          '"shadowPath": "assets/data/enemies/miroir/sprite_mage_shadow.png", '
+          '"vortex": [55.7, 33.9]}}, '
+          '"intents": [{"effects": [{"type": "damage", "value": 10, '
+          '"target": "hero"}]}]}';
+      final file = File('$root/assets/data/enemies/miroir/enemy.json');
+      file.createSync(recursive: true);
+      file.writeAsStringSync(shipped);
+      final document = jsonDecode(shipped) as Map<String, dynamic>;
+      await writerHere().write(
+        EntityDraft(
+          descriptor: kEntityDescriptors[EntityCategory.enemy]!,
+          id: 'miroir',
+          isModification: true,
+          bilingual: const {'name_fr': 'Miroir', 'name_en': 'Mirror'},
+          mechanics: jsonEncode({
+            for (final entry in document.entries)
+              if (!{'id', 'name_fr', 'name_en'}.contains(entry.key))
+                entry.key: entry.value,
+          }),
+        ),
+      );
+      expect(jsonDecode(file.readAsStringSync()), document);
+      expect(
+        File('$root/assets/data/enemies/miroir/sprite.png').existsSync(),
+        isFalse,
+      );
+    });
+
     test('un soutien se reecrit a l identique', () async {
       // Un effet vers un allie et sa cle `select`, sous la racine et sous une
       // phase, cles dans un ordre que le gabarit ne dicte pas.

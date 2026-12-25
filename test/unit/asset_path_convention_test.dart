@@ -60,6 +60,19 @@ void main() {
     // Optionnels : la piece du sprite qui balance, et le corps sans elle.
     check('enemies', 'swingPath');
     check('enemies', 'stillPath');
+    // L'allure par classe de heros, et son tourbillon (biomes, vague 5, V22).
+    check('enemies', 'vortexPath');
+    for (final key in const ['spritePath', 'shadowPath', 'headPath']) {
+      check(
+        'enemies',
+        key,
+        within: (entry) => [
+          ...?(entry['byHeroClass'] as Map<String, dynamic>?)
+              ?.values
+              .cast<Map<String, dynamic>>(),
+        ],
+      );
+    }
     // Les pieces de decor, et le sac qui se lance (biomes, vague 3).
     List<Map<String, dynamic>> Function(Map<String, dynamic>) listed(
       String key,

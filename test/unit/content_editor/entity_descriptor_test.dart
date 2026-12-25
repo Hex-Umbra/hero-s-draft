@@ -274,6 +274,18 @@ void main() {
     expect(enemy.assetKeys['headPath']?.isRequired, isFalse);
   });
 
+  test('l allure par classe remplace les images de la racine', () {
+    final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+    for (final key in const ['spritePath', 'shadowPath']) {
+      expect(enemy.isComputedImage(key, const {'byHeroClass': {}}), isFalse,
+          reason: key);
+    }
+    expect(enemy.assetKeys['headPath']?.replacedBy, 'byHeroClass');
+    expect(enemy.imagePathOf('miroir', 'vortexPath'),
+        'assets/data/enemies/miroir/vortex.png');
+    expect(enemy.isComputedImage('vortexPath'), isFalse);
+  });
+
   // `mastery` est lu par `startNewRun` : c'est la Maitrise de depart de la
   // classe. Absent du gabarit, il etait invisible dans l editeur et
   // valait 0 pour les trois classes sans que personne l ait decide.
