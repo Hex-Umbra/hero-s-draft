@@ -95,13 +95,13 @@
 | Sous 50 % (🎭) | la révélation, état « Démasqué » ; « Le masque tombe ! » | the unmasking, "Unmasked" ; "The mask falls!" |
 | Murène, Roue | Plongée, Morsure ; Rayons, Éclat | Dive, Bite ; Rays, Burst |
 | Reflet | Reflet ; « … il t'observe » ; « Il retient » | Reflection ; "… it watches you" ; "It remembers" |
-| Ses paliers (🪞) | le miroir clair, état « Miroir clair » ; « Le miroir s'éclaircit ! » ; puis le miroir parfait, état « Miroir parfait » ; « Le miroir est parfait ! » | the clear mirror, "Clear mirror" ; "The mirror clears!" ; the perfect mirror, "Perfect mirror" ; "The mirror is perfect!" |
+| Ses paliers (✨) | le miroir clair, état « Miroir clair » ; « Le miroir s'éclaircit ! » ; puis le miroir parfait, état « Miroir parfait » ; « Le miroir est parfait ! » | the clear mirror, "Clear mirror" ; "The mirror clears!" ; the perfect mirror, "Perfect mirror" ; "The mirror is perfect!" |
 | Tentatrice | Baiser, Trahison ; « vole une carte », « joue Éclat » ; « Séduction » | Temptress : Kiss, Betrayal ; "steals a card", "plays Shard" ; "Seduction" |
 | Ses cris | « Le héros refuse d'attaquer ! » ; « Le héros se frappe ! » | "The hero refuses to attack!" ; "The hero strikes themselves!" |
 | Ses paliers (💋) | l'envoûtement, état « Envoûtante » ; « Elle t'envoûte ! » ; puis la passion, état « Irrésistible » ; « Tu ne peux plus lui résister ! » | the enchantment, "Enchanting" ; "She enchants you!" ; the passion, "Irresistible" ; "You can no longer resist her!" |
 | Passeur | Rame, L'autre rive ; « l'autre rive dans 4 tours », « l'autre rive à ce tour », « la barque est retenue » | Ferryman : Oar, The Far Shore ; "the far shore in 4 turns", "the far shore this turn", "the boat is held" |
 | L'obole | « l'obole est prête » ; « Tu paies l'obole » | "the toll is ready" ; "You pay the toll" |
-| Ses paliers (🛶) | le courant, état « Le courant porte » ; « Le courant l'emporte ! » ; puis les rapides, état « Les rapides » ; « La rive t'appelle ! » | the current, "The current carries it" ; "The current takes hold!" ; the rapids, "The rapids" ; "The shore calls you!" |
+| Ses paliers (🌊) | le courant, état « Le courant porte » ; « Le courant l'emporte ! » ; puis les rapides, état « Les rapides » ; « La rive t'appelle ! » | the current, "The current carries it" ; "The current takes hold!" ; the rapids, "The rapids" ; "The shore calls you!" |
 
 - **Raison.** Les mots de la maquette quand elle en a ; pour les autres, le registre des boss précédents.
 - **Renverser.** Du texte.
