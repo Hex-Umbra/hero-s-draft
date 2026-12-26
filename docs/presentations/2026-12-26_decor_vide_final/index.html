@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décor final du Vide</title>
+<meta name="claude:search" content="La page du décor validé de combat du Vide, lieu final d’un jeu de cartes roguelike en pixel art : des statues blanches, leurs ombres en couleur, une fissure noire. On bascule entre le décor et la maquette, avec ou sans créatures et interface, puis on compare les détails côte à côte. En français.">
+<meta name="description" content="Le décor de combat du Vide, dessiné par le code, comparé à la maquette validée.">
+<style>
+:root{color-scheme:dark;--bg:#2d3244;--deep:#1f2230;--ink:#fbfaf6;--mut:#bfc5ce;--line:#626b84}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:22px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+header.b,.fonce{background:var(--deep)}header.b{padding-top:26px}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}.scene img:first-child,.pix{image-rendering:pixelated}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:5.2em}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#14161f;border-color:var(--ink)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.zoom{padding-block:24px;border-top:1px solid var(--line)}.zoom>*+*{margin-top:10px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}figure img{width:100%;display:block}
+figcaption{color:var(--mut);font-size:15px;padding-top:4px}
+.boucle{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tab{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;min-width:760px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}th:first-child{text-align:left;font-weight:600}thead th{color:var(--mut);font-size:15px;vertical-align:bottom}
+.note{color:var(--mut);font-size:15px}
+dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+@media(max-width:760px){.barre span{width:100%}.boucle{grid-template-columns:repeat(3,minmax(0,1fr))}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}}
+</style></head><body>
+<header class="b"><h1>Le Vide : le décor final</h1>
+<p>Le décor de combat, redessiné entièrement par le code à partir de la maquette validée. Passe de l’un à l’autre au même endroit.</p>
+<div class="barre" id="quoi"><span>Image</span></div><div class="barre" id="qui"><span>Combat</span></div>
+<div class="scene" id="grand"></div><p class="note" id="sous"></p></header>
+<section class="b" id="zooms"><h2>Ce qui a changé, de près</h2><p class="note">À gauche la maquette, à droite le décor.</p></section>
+<section class="b fonce"><h2>Au bout de la boucle</h2><div class="boucle" id="boucle"></div></section>
+<section class="b"><h2>Les créatures se voient-elles ?</h2>
+<p>L’écart de clarté entre chaque créature et le décor juste à côté, de 0 à 255. Toutes restent très au-dessus de 20, le repère d’alerte.</p>
+<div class="tab"><table><thead><tr><th></th><th>Élémentaire de foudre</th><th>Golem moine</th><th>Liche mineure</th><th>Élémentaire de givre</th><th>Chevalier spectral</th><th>Âme errante</th><th>Squelette</th><th>Ange déchu</th></tr></thead>
+<tbody><tr><th>La maquette</th><td>121</td><td>146</td><td>165</td><td>109</td><td>178</td><td>107</td><td>129</td><td>140</td></tr><tr><th>Le décor</th><td>117</td><td>121</td><td>171</td><td>108</td><td>163</td><td>104</td><td>108</td><td>132</td></tr></tbody></table></div></section>
+<section class="b fonce"><h2>Ce que la validation accepte</h2><dl>
+<dt>Le crâne</dt><dd>Il est maintenant debout et de face. Dans la maquette, il était couché, repris des Enfers.</dd>
+<dt>Le sol du héros</dt><dd>Il est nettement plus gris que dans la maquette. C’est le prix de la cape blanche.</dd>
+<dt>Les places cachées</dt><dd>L’ennemi du centre couvre toujours la rosace bleue, et le quatrième, le bas de la fissure.</dd>
+<dt>L’animation</dt><dd>Rien ne bouge. Chaque ombre a son propre calque, avec ses brins, pour qu’on puisse les animer plus tard.</dd></dl></section>
+<section class="b"><h2>Historique</h2><dl><dt>26/12, maquette</dt><dd>La combinaison des statues et des ombres aspirées est retenue, parmi quatre variations.</dd><dt>26/12, tour 1</dt><dd>Le décor dessiné par le code, 18 calques. Le propriétaire le valide.</dd></dl></section>
+<script>{
+const Q=[["decor","Le décor","Cinq lieux devenus statues, leurs ombres en couleur, et la fissure qui les avale."],["maquette","La maquette","La combinaison validée, le point de départ."],["sans","Sans les ombres","Le même décor, les sept calques d’ombre masqués."]];
+const C=[["c_groupe","Paladin"],["c_pales","Mage, créatures pâles"],["i","Avec l’interface"],["","Décor seul"]];
+const Z=[["ombre_crane","L’ombre du crâne","Elle est vue de face, entière, avec ses orbites, son nez, ses dents et ses deux cornes."],
+["cape","La cape du Paladin","Le sol est passé de 235 à 179 de clarté autour d’elle, pour une cape à 202 : c’est elle la plus claire, maintenant."],
+["ombre_pilier","Les bords des ombres","Plus rien n’est coupé. L’ombre du pilier garde même le chapiteau que la statue a perdu."],
+["crane","Le crâne","Modelé en volume dans du plâtre, ses cornes annelées. Le haut part en éclats, vers la fissure."],
+["pins","Les pins","Des étages de palmes taillées, au lieu d’un semis de points."],
+["pilier","Le tentacule et le pilier","De vraies ventouses, une frise, des marches et une lanterne pendue à sa potence."],
+["fissure","La fissure","Le ciel cassé comme une porcelaine. Les cinq couleurs y entrent et montent dans le noir."]];
+const B=[["foret","Forêt"],["cimetiere","Cimetière"],["donjon","Donjon"],["enfers","Enfers"],["abysses","Abysses"],["decor","Le Vide"]];
+const $=i=>document.getElementById(i);let q="decor",c="c_groupe";
+const im=n=>`<img src="img/${n}.webp" alt="">`;
+$('quoi').insertAdjacentHTML('beforeend',Q.map(x=>`<button data-q="${x[0]}">${x[1]}</button>`).join(''));
+$('qui').insertAdjacentHTML('beforeend',C.map(x=>`<button data-c="${x[0]}">${x[1]}</button>`).join(''));
+$('zooms').insertAdjacentHTML('beforeend',Z.map(([i,n,t])=>`<article class="zoom"><h3>${n}</h3><p>${t}</p><div class="duo">${[['m','La maquette'],['d','Le décor']].map(([k,l])=>`<figure><img class="${i==='cape'?'':'pix'}" src="img/z_${i}_${k}.webp" alt="${n}, ${l.toLowerCase()}"><figcaption>${l}</figcaption></figure>`).join('')}</div></article>`).join(''));
+$('boucle').innerHTML=B.map(([i,n])=>`<figure>${im(i)}<figcaption>${n}</figcaption></figure>`).join('');
+const voir=()=>{$('grand').innerHTML=im(q)+(c==='i'?im('c_groupe')+im('i_groupe'):c?im(c):'');$('sous').textContent=Q.find(x=>x[0]===q)[2];
+document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===q));
+document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('q' in b.dataset)q=b.dataset.q;if('c' in b.dataset)c=b.dataset.c;voir()});
+voir();
+}</script></body></html>
