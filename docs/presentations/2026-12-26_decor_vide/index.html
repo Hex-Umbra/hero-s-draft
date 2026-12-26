@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Décor du Vide</title>
+<meta name="claude:search" content="La page de choix du décor du Vide, le lieu final d’un jeu de cartes roguelike en pixel art. La version combinée, des statues blanches dont l’ombre colorée est avalée par une fissure, puis les quatre variations dont elle vient, sous le même combat, avec ou sans l’interface : des ruines devenues statues, du blanc qui coule sur les dernières couleurs, des ombres debout, des ombres colorées aspirées par une déchirure. On les compare à la première maquette et aux Abysses. En français.">
+<style>
+:root{color-scheme:dark;--bg:#2d3244;--deep:#1f2230;--ink:#fbfaf6;--mut:#bfc5ce;--or:#fbfaf6;--line:#626b84}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:25px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+header.b,.fonce{background:var(--deep)}header.b{padding-top:26px}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}.scene img:first-child{image-rendering:pixelated}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:6.2em}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#14161f;border-color:var(--or)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.boucle{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.boucle figure{margin:0}.boucle img{width:100%;display:block}
+figcaption{color:var(--mut);font-size:15px;padding-top:4px}.boucle figure:last-child figcaption{color:var(--or);font-weight:600}
+.idee{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:28px;border-top:1px solid var(--line)}.idee .t>*+*{margin-top:12px}
+dl{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.tab{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;min-width:660px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}th:first-child{text-align:left;font-weight:600}thead th{color:var(--mut);font-size:15px;vertical-align:bottom}
+.note{color:var(--mut);font-size:15px}
+@media(max-width:760px){.idee{grid-template-columns:minmax(0,1fr)}.barre span{width:100%}.boucle{grid-template-columns:repeat(3,minmax(0,1fr))}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}}
+</style></head><body>
+<header class="b"><h1>Le Vide : des statues, leurs ombres, une fissure</h1>
+<p>Chaque lieu de la run est devenu une statue blanche. Sa couleur ne tient plus que dans son ombre, et la fissure l’avale. La combinaison demandée est en premier ; les quatre variations d’avant restent à côté.</p>
+<div class="barre" id="choix"><span>Lieu</span></div><div class="barre" id="qui"><span>Combat</span></div>
+<div class="scene" id="grand"></div><p class="note" id="sous"></p></header>
+<section class="b"><h2>Au bout de la boucle</h2><p>Les cinq lieux dans l’ordre de la première boucle, puis la version affichée en haut.</p><div class="boucle" id="boucle"></div></section>
+<section class="b fonce" id="idees"><h2>La combinaison, puis les quatre variations</h2><p class="note">Les créatures et les boss cités sont des exemples, pour sentir ce que chaque lieu entraîne.</p></section>
+<section class="b"><h2>Les créatures se voient-elles ?</h2>
+<p>L’écart de clarté entre chaque créature et le décor juste à côté, de 0 à 255 : plus il est grand, mieux on la voit. Le repère d’alerte est 20 : sur le blanc, toutes sont très au-dessus, car ces cinq ennemis sont plus sombres que lui. C’est l’inverse qui pose problème : la cape du Paladin se fond dans le sol, et une créature blanche ferait pareil.</p>
+<div class="tab"><table id="mesures"></table></div></section>
+<section class="b fonce"><h2>Historique</h2><dl><dt>26/12</dt><dd>Le propriétaire retient le thème des ombres restées, sur la page des quatre visages du Vide, avec le blanc sur tout le lieu.</dd><dt>26/12, tour 1</dt><dd>Quatre variations en maquette, dessinées par le code. Le propriétaire combine les statues et les ombres aspirées, avec la fissure de celles-ci.</dd><dt>26/12, tour 2</dt><dd>La combinaison, en maquette. Les ombres sont tournées vers le héros, pour rester entières à l’écran, et le sol est plus gris sous lui.</dd></dl></section>
+<script>{
+const N=["Élémentaire de foudre","Golem moine","Liche mineure","Élémentaire de givre","Chevalier spectral"];
+const C=[["cg","Créatures"],["cgi","Avec l’interface"],["","Décor seul"]];
+const D=[
+{id:"melange",n:"La combinaison",m:[121,146,165,109,178],p:"Cinq statues, une par lieu, chacune avec son ombre en couleur : les Enfers en rouge, la Forêt en vert, le Cimetière en bleu, les Abysses en violet, le Donjon en orange. La fissure boit les cinq.",d:[
+["Le blanc","Il a pris la couleur des choses et n’a laissé que leur forme."],
+["On ressent","Que tout ce que l’on a traversé est en train de disparaître, et où cela part."],
+["Pour","Un vrai décor et de la couleur. On reconnaît chaque lieu, et la fissure annonce le boss."],
+["Contre","L’ennemi du centre cache la rosace, et le quatrième, le bas de la fissure."],
+["À régler","L’ombre du crâne est la moins lisible des cinq. Tout sera redessiné, matière par matière, pour le décor final."]]},
+{id:"statues",n:"Les statues",m:[136,173,202,127,202],p:"Tout est encore là, blanc sur blanc. Le haut des choses s’efface déjà ; seules leurs ombres restent bien noires.",d:[
+["Le blanc","Il change en plâtre, puis il efface."],
+["On ressent","Un musée abandonné, très calme."],
+["Pour","Le lieu garde un vrai décor, avec des volumes, sans quitter le blanc. Le plus fidèle à la demande."],
+["Contre","Sans couleur, juste après les Abysses. De loin, on peut croire à de la neige."],
+["Créatures","Des statues inachevées, dont l’ombre bouge avant elles."],
+["Boss","Le Sculpteur, ou une statue du héros dont l’ombre se bat."]]},
+{id:"coulee",n:"La coulée",m:[100,163,213,123,180],p:"Le blanc descend du ciel et coule sur ce qui reste. Au pied des choses, les cinq lieux ont encore leur couleur.",d:[
+["Le blanc","Une matière vivante, épaisse, qui n’a pas fini son travail."],
+["On ressent","L’urgence : on arrive pendant que le monde disparaît."],
+["Pour","On reconnaît chaque lieu au premier regard. Le blanc devient une menace, et ses gouttes peuvent s’animer."],
+["Contre","Les ombres, le thème de départ, passent au second plan. Le plus long à dessiner."],
+["Créatures","Des bêtes à moitié recouvertes, qui gouttent en marchant."],
+["Boss","La source du blanc, qui recouvre les cartes du héros."]]},
+{id:"debout",n:"Les ombres debout",m:[138,173,189,135,204],p:"Les choses ont disparu, et leurs ombres se sont relevées. Elles tiennent debout toutes seules ; certaines ont des yeux.",d:[
+["Le blanc","Il a tout pris, sauf les ombres, qui ont pris la place des corps."],
+["On ressent","La peur d’être regardé."],
+["Pour","La plus menaçante, et celle qui se reconnaît le plus vite. Elle donne tout de suite leur style aux créatures."],
+["Contre","La plus proche des Abysses : du noir, du blanc et des yeux. Une créature noire se confondrait avec le décor des bords."],
+["Créatures","Des ombres découpées, plates, qui se décollent du décor pour attaquer."],
+["Boss","L’ombre du héros, la seule qui manquait. Attention au Reflet des Abysses, déjà un double du héros, tout blanc."]]},
+{id:"aspirees",n:"Les ombres aspirées",m:[113,108,195,98,168],p:"Chaque ombre a gardé la couleur de son lieu, et la déchirure les avale brin par brin.",d:[
+["Le blanc","Ce qui reste quand la couleur est partie."],
+["On ressent","Que tout file vers un seul point, et nous aussi."],
+["Pour","La couleur revient après les Abysses. L’œil va droit à la déchirure, d’où le boss peut sortir, et les ombres peuvent s’animer."],
+["Contre","Des couleurs vives sous les pieds des ennemis, jusqu’au milieu du sol. Le reste du lieu est aussi nu que la première maquette."],
+["Créatures","Noires et blanches, avec une seule tache de la couleur qu’elles ont volée."],
+["Boss","Ce qui vit derrière la déchirure et a mangé les couleurs."]]},
+{id:"ombres",n:"La première maquette",v:1,m:[111,127,168,104,160],p:"Les ombres restées, la piste retenue : le point de départ des quatre variations."},
+{id:"abysses",n:"Les Abysses",v:1,m:[71,43,27,53,25],p:"Le décor de l’acte 5, que le joueur vient de quitter."}];
+const B=[["foret","Forêt"],["cimetiere","Cimetière"],["donjon","Donjon"],["enfers","Enfers"],["abysses","Abysses"]];
+const $=i=>document.getElementById(i);let dec="melange",qui="cg",vide="melange";
+const sc=x=>`<img src="img/${x.id}.webp" alt="${x.n}">`+(qui?'<img src="img/c_groupe.webp" alt="">':'')+(qui==="cgi"?'<img src="img/i_groupe.webp" alt="">':'');
+$('choix').insertAdjacentHTML('beforeend',D.map(x=>`<button data-d="${x.id}">${x.n}</button>`).join(''));
+$('qui').insertAdjacentHTML('beforeend',C.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join(''));
+$('idees').insertAdjacentHTML('beforeend',D.filter(x=>!x.v).map(x=>`<article class="idee"><div class="scene" data-s="${x.id}"></div><div class="t"><h3>${x.n}</h3><p>${x.p}</p><dl>${x.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></article>`).join(''));
+const voir=()=>{const x=D.find(d=>d.id===dec);if(dec!=="abysses")vide=dec;$('grand').innerHTML=sc(x);$('sous').textContent=x.p;
+$('boucle').innerHTML=[...B,[vide,D.find(d=>d.id===vide).n]].map(([i,n])=>`<figure><img src="img/${i}.webp" alt=""><figcaption>${n}</figcaption></figure>`).join('');
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=sc(D.find(d=>d.id===e.dataset.s)));
+document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dec));
+document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===qui))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('d' in b.dataset)dec=b.dataset.d;if('c' in b.dataset)qui=b.dataset.c;voir()});
+$('mesures').innerHTML='<thead><tr><th></th>'+N.map(n=>`<th>${n}</th>`).join('')+'</tr></thead><tbody>'+D.map(x=>`<tr><th>${x.n}</th>`+x.m.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+voir();
+}</script></body></html>

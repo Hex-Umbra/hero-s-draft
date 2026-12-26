@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visages du Vide</title>
+<meta name="claude:search" content="La page de choix du visage du Vide, le lieu final d’un jeu de cartes roguelike en pixel art. Quatre décors en maquette sous le même combat, avec ou sans l’interface : un désert blanc où restent des ombres, les débris des cinq lieux au crépuscule, une toile sur un métier à tisser, un ciel sous les pieds. On les compare aux Abysses et on les voit au bout de la boucle. En français.">
+<style>
+:root{color-scheme:dark;--bg:#33203f;--deep:#241530;--ink:#fbf1e6;--mut:#cdb3c6;--or:#fac784;--line:#6a435a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:25px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+header.b,.fonce{background:var(--deep)}header.b{padding-top:26px}
+.scene{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000}
+.scene img{position:absolute;inset:0;width:100%;height:100%;display:block}.scene img:first-child{image-rendering:pixelated}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:6.2em}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--or);color:#2f1a1c;border-color:var(--or)}button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.boucle{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.boucle figure{margin:0}.boucle img{width:100%;display:block}
+figcaption{color:var(--mut);font-size:15px;padding-top:4px}.boucle figure:last-child figcaption{color:var(--or);font-weight:600}
+.idee{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start;padding-block:28px;border-top:1px solid var(--line)}.idee .t>*+*{margin-top:12px}
+dl{display:grid;grid-template-columns:6.6em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.tab{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums;width:100%;min-width:660px}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font-weight:400}th:first-child{text-align:left;font-weight:600}thead th{color:var(--mut);font-size:15px;vertical-align:bottom}
+.note{color:var(--mut);font-size:15px}
+@media(max-width:760px){.idee{grid-template-columns:minmax(0,1fr)}.barre span{width:100%}.boucle{grid-template-columns:repeat(3,minmax(0,1fr))}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}}
+</style></head><body>
+<header class="b"><h1>Quatre visages pour le Vide</h1>
+<p>Le lieu de la finale, derrière le portail. Quatre pistes sous le même combat, à comparer aux Abysses que le joueur vient de quitter. Retenue : les ombres restées.</p>
+<div class="barre" id="choix"><span>Lieu</span></div><div class="barre" id="qui"><span>Combat</span></div>
+<div class="scene" id="grand"></div><p class="note" id="sous"></p></header>
+<section class="b"><h2>Au bout de la boucle</h2><p>Les cinq lieux dans l’ordre de la première boucle, puis la piste affichée en haut.</p><div class="boucle" id="boucle"></div></section>
+<section class="b fonce" id="idees"><h2>Les quatre pistes</h2><p class="note">Les créatures et les boss cités sont des exemples, pour sentir ce que chaque lieu entraîne.</p></section>
+<section class="b"><h2>Les créatures se voient-elles ?</h2>
+<p>L’écart de clarté entre chaque créature et le décor juste à côté, de 0 à 255 : plus il est grand, mieux on la voit. Le repère d’alerte est 20, et aucune ne passe dessous. Ces cinq ennemis viennent d’autres lieux : ceux du Vide n’existent pas encore.</p>
+<div class="tab"><table id="mesures"></table></div></section>
+<section class="b fonce"><h2>Historique</h2><dl><dt>26/12, tour 1</dt><dd>Quatre pistes en maquette, dessinées par le code. Celle du blanc reprend l’idée laissée ouverte le 23/12. Retenu par le propriétaire : les ombres restées, avec le blanc sur tout le lieu. Le ciel sous les pieds est gardé pour un futur lieu. La suite est sur la page des variations du Vide blanc.</dd></dl></section>
+<script>{
+const N=["Élémentaire de foudre","Golem moine","Liche mineure","Élémentaire de givre","Chevalier spectral"];
+const C=[["cg","Créatures"],["cgi","Avec l’interface"],["","Décor seul"]];
+const D=[
+{id:"ombres",n:"Les ombres restées",t:"Les ombres restées (retenue)",m:[111,127,168,104,160],p:"Un désert blanc. Les cinq lieux ont disparu, il n’en reste que les ombres au sol. Une déchirure noire est la seule chose debout.",d:[
+["On ressent","Le silence, puis le malaise : ces ombres n’ont plus d’objet."],
+["Pour","L’exact opposé des Abysses : le noir devient blanc. En moyenne, le plus lisible des quatre."],
+["Contre","Le plus nu des quatre, sur dix étages de combats. Les Abysses sont déjà en noir et blanc : deux lieux sans couleur se suivraient. Un écran très clair fatigue, et une créature blanche s’y perdrait."],
+["Créatures","Des ombres décollées du sol, noires et plates, qui ont gardé la forme de ce qu’elles étaient."],
+["Boss","Ce qui sort de la déchirure, ou l’ombre du héros."]]},
+{id:"debris",n:"Les débris de la boucle",m:[47,24,112,31,71],p:"Un crépuscule sans fin. Les sols des cinq lieux sont arrachés et recollés, l’abbaye et les pins flottent au loin.",d:[
+["On ressent","La fin d’un voyage : tout ce que l’on a traversé est là, en morceaux."],
+["Pour","Il raconte la run et répond aux Abysses par la couleur. Il explique aussi la boucle : un monde défait, qui se refait si l’on continue."],
+["Contre","Le plus chargé, et le moins lisible des quatre : cinq sols de couleurs différentes sous les ennemis. Les îles flottantes sont une image connue."],
+["Créatures","Des assemblages : un corps fait de deux ou trois lieux."],
+["Boss","Celui qui défait le monde, ou celui qui le recolle."]]},
+{id:"metier",n:"Le métier à tisser",m:[49,30,52,39,47],p:"Le monde est une toile. On se bat dessus, là où elle n’est pas finie ; derrière les fils, une main immense tient le fil rouge.",d:[
+["On ressent","Que l’on est minuscule, et que quelqu’un a fait tout cela."],
+["Pour","Le plus surprenant, sans rien de commun avec les cinq lieux. Il désigne le boss dès le premier étage, et la boucle devient un motif que l’on retisse."],
+["Contre","Il s’éloigne le plus du mot « Vide », et change le ton du jeu : on passe au conte. La main promet un boss colossal, donc un sprite difficile."],
+["Créatures","Des poupées de chiffon, des aiguilles, des bêtes cousues, des mites."],
+["Boss","La Tisseuse, qui coud, coupe ou défait tes cartes."]]},
+{id:"ciel",n:"Le ciel sous les pieds",t:"Le ciel sous les pieds (gardé pour un autre lieu)",m:[122,143,152,67,112],p:"Le monde pend à l’envers au-dessus de la tête. On marche sur le ciel, et le soleil est en dessous.",d:[
+["On ressent","Le vertige, dans un endroit trop beau pour être vrai."],
+["Pour","Le plus grand contraste avec les Enfers et les Abysses : après deux actes sombres, la lumière. Très lisible, et les nuages peuvent s’animer."],
+["Contre","Le moins menaçant : la peur devrait venir des créatures. La barre du haut cache une part du monde renversé."],
+["Créatures","Des choses belles et fausses : statues sans visage, oiseaux de verre, anges à l’envers."],
+["Boss","Une figure calme et lumineuse, qui renverse les règles du combat."]]},
+{id:"abysses",n:"Les Abysses, pour comparer",v:1,m:[71,43,27,53,25],p:"Le décor de l’acte 5, que le joueur vient de quitter."}];
+const B=[["foret","Forêt"],["cimetiere","Cimetière"],["donjon","Donjon"],["enfers","Enfers"],["abysses","Abysses"]];
+const $=i=>document.getElementById(i);let dec="ombres",qui="cg",vide="ombres";
+const sc=x=>`<img src="img/${x.id}.webp" alt="${x.n}">`+(qui?'<img src="img/c_groupe.webp" alt="">':'')+(qui==="cgi"?'<img src="img/i_groupe.webp" alt="">':'');
+$('choix').insertAdjacentHTML('beforeend',D.map(x=>`<button data-d="${x.id}">${x.n}</button>`).join(''));
+$('qui').insertAdjacentHTML('beforeend',C.map(c=>`<button data-c="${c[0]}">${c[1]}</button>`).join(''));
+$('idees').insertAdjacentHTML('beforeend',D.filter(x=>!x.v).map(x=>`<article class="idee"><div class="scene" data-s="${x.id}"></div><div class="t"><h3>${x.t||x.n}</h3><p>${x.p}</p><dl>${x.d.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl></div></article>`).join(''));
+const voir=()=>{const x=D.find(d=>d.id===dec);if(!x.v)vide=dec;$('grand').innerHTML=sc(x);$('sous').textContent=x.p;
+$('boucle').innerHTML=[...B,[vide,D.find(d=>d.id===vide).n]].map(([i,n])=>`<figure><img src="img/${i}.webp" alt=""><figcaption>${n}</figcaption></figure>`).join('');
+document.querySelectorAll('[data-s]').forEach(e=>e.innerHTML=sc(D.find(d=>d.id===e.dataset.s)));
+document.querySelectorAll('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===dec));
+document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===qui))};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('d' in b.dataset)dec=b.dataset.d;if('c' in b.dataset)qui=b.dataset.c;voir()});
+$('mesures').innerHTML='<thead><tr><th></th>'+N.map(n=>`<th>${n}</th>`).join('')+'</tr></thead><tbody>'+D.map(x=>`<tr><th>${x.n}</th>`+x.m.map(v=>`<td>${v}</td>`).join('')+'</tr>').join('')+'</tbody>';
+voir();
+}</script></body></html>

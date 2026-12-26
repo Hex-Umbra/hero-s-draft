@@ -2,7 +2,7 @@
 
 > Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026. Les constats de code datent de ce jour : à revérifier.
 
-**Poids** : moyen, à confirmer au triage. **Elle peut se fondre dans la [vague 6](vague_6_finale.md)** si elle reste petite (cadrage §7) : cela se décide à l'ouverture de celle-ci. Le chantier finit alors à la `0.7.6`, et cette fiche devient une partie du fichier de lot de la finale.
+**Poids** : moyen, à confirmer au triage. **Elle reste à part de la [vague 6](vague_6_finale.md)** (M124, 26/12).
 
 ## Ce qu'elle livre
 
@@ -12,7 +12,7 @@
 ## Prérequis — avant l'ouverture
 
 1. **La vague 6 livrée** : les champs de l'archive suivent ceux de l'écran des scores (O2, A13).
-2. **L'écran validé sur maquette** par le propriétaire : la liste, le détail, une archive vide, une archive de cent runs.
+2. **L'écran validé sur maquette** par le propriétaire : la liste, le détail, une archive vide, une archive de cent runs. L'écran des scores est une double page du livre (M123) : la maquette dira si le détail d'une run la reprend.
 3. **Aucun art.**
 
 ## Les questions que la vague tranche

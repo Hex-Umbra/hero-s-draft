@@ -190,7 +190,7 @@ Ouvert le 2026-12-18, **petit chantier à part, avant le remaniement des cartes*
 **Le jeu n'a aujourd'hui aucune condition de victoire** : les actes continuent indéfiniment et seule la mort termine une run. La finale lui donne une sortie, sans supprimer le jeu sans fin. Livrée par la vague 6 du [chantier des biomes](chantiers/chantier_biomes/README.md), après les biomes ; décisions au [cadrage](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3.2.
 
 ### P-11 — L'historique des runs
-Livré par la vague 7 du [chantier des biomes](chantiers/chantier_biomes/README.md), qui peut se fondre dans la vague 6 ; décisions au même cadrage (M24, A13). Il dépend de P-10, dont il garde l'écran des scores, et prépare P-13.
+Livré par la vague 7 du [chantier des biomes](chantiers/chantier_biomes/README.md) ; décisions au même cadrage (M24, M124, A13). Il dépend de P-10, dont il garde l'écran des scores, et prépare P-13.
 
 ### P-12 — Les biomes
 Cadrés le 2026-12-18, **livrés par les vagues 1 à 5 du [chantier des biomes](chantiers/chantier_biomes/README.md)** : le moteur (✅ `0.7.1`), le Cimetière (✅ `0.7.2`), le Donjon (✅ `0.7.3`), les Enfers (✅ `0.7.4`), les Abysses (✅ `0.7.5` ; [ADR-151](../.obsidian_vault/_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md) à [ADR-153](../.obsidian_vault/_adr/ADR-153-chaque-biome-a-son-lieu.md)). Ce répertoire fait foi pour l'ordre, les versions et l'état de chaque vague ; le [cadrage](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3 et §4 pour les décisions, qui remplacent le brainstorm du 27/07. **Le goulot est artistique** : une vague de biome ne s'ouvre qu'avec son décor, ses sprites et le cadrage de ses trois boss.

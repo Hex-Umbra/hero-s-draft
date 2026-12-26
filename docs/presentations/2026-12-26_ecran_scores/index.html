@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>L’écran des scores</title>
+<meta name="claude:search" content="Maquette animée de l’écran des scores de Hero’s Draft, un jeu de cartes roguelike en pixel art. La fin d’une run gagnée en trois temps : un livre ouvert montre le héros, ses statistiques et le score ligne par ligne, puis des fils noirs prennent le héros, puis une page déchirée annonce la suite. Boutons pour choisir le moment, la run et le héros.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=Grenze+Gotisch:wght@800&family=Grenze:wght@600&family=IM+Fell+English+SC&family=IM+Fell+English&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2d3244;--deep:#1f2230;--ink:#fbfaf6;--mut:#bfc5ce;--line:#626b84}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+header.b,.fonce{background:var(--deep)}header.b{padding-top:26px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:5.2em}
+.barre button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.barre button[aria-pressed=true]{background:var(--ink);color:#14161f;border-color:var(--ink)}button:focus-visible{outline:3px solid #448aff;outline-offset:2px}
+.note{color:var(--mut);font-size:15px}
+dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+table.pts{border-collapse:collapse;width:100%;max-width:620px;font-variant-numeric:tabular-nums}.pts td,.pts th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-weight:400}.pts :is(td,th):first-child{text-align:left}.pts thead th{color:var(--mut);font-size:15px}
+@media(max-width:760px){.barre span{width:100%}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}}
+/* l'ecran du jeu, mesure en px de 1920 x 1080 */
+.cadre{container-type:inline-size}
+.jeu{--u:calc(100cqw/1920);position:relative;aspect-ratio:16/9;overflow:hidden;background:#fbfaf6;font-family:Roboto,"Segoe UI",system-ui,sans-serif;line-height:1.25;user-select:none;color:#fff}
+#monde,#monde>*{position:absolute}#monde,.plein{inset:0;width:100%;height:100%}#jeu img{display:block;image-rendering:pixelated}
+#corps{left:0;top:0;transform-origin:0 0}#corps img{position:absolute;inset:0;width:100%;height:100%}
+#ombre{border-radius:50%;background:#14162a66}
+#fils{image-rendering:pixelated;pointer-events:none}
+/* le livre des maquettes du 18/12 (I13, I15) : cuir, papier, encre ; la couverture tourne sur la tranche */
+#panneau{position:absolute;left:4cqw;top:2cqw;width:92cqw;height:51.2cqw;perspective:240cqw;color:#2d1f14;font:400 1.75cqw/1.2 "IM Fell English",Georgia,serif}
+#panneau h3{margin:0;font:400 2.1cqw/1 "IM Fell English SC",Georgia,serif;color:#6e1a10}
+.main{font:700 1.8cqw/1.1 Caveat,"Segoe Print",cursive;color:#4a3424}
+.pd,.couv,.face{position:absolute;top:0;height:100%}
+.pd,.couv{left:50%;width:50%}.pd,.dessous{padding:2.4cqw 2.8cqw 2cqw;display:flex;flex-direction:column}
+.pd{padding-left:3.4cqw;background:linear-gradient(90deg,rgba(60,40,20,.28),rgba(60,40,20,0) 7%),linear-gradient(175deg,#f2e8cf,#e2d1ab);border-radius:0 .5cqw .5cqw 0;box-shadow:.25cqw .25cqw 0 #d6c39b,.5cqw .5cqw 0 #c7b288,.75cqw .75cqw 0 #3a2216,1.2cqw 1.4cqw 2.4cqw rgba(20,22,42,.45)}
+.couv{transform-origin:0 50%;transform-style:preserve-3d;z-index:3}.face{left:0;width:100%;backface-visibility:hidden}
+.dessus{display:grid;place-content:center;text-align:center;gap:1cqw;border-radius:0 .6cqw .6cqw 0;color:#e9c983;background:radial-gradient(ellipse at 40% 35%,#6b2a1c,#3e1610 70%,#2a0e0a);box-shadow:inset 0 0 0 1.1cqw #2a0e0a,inset 0 0 0 1.3cqw #b98d45,inset 0 0 0 1.7cqw #2a0e0a,inset 0 0 0 1.85cqw #b98d45,inset 2.4cqw 0 2cqw rgba(0,0,0,.45)}
+.goth{font:800 5.2cqw/1 "Grenze Gotisch","Old English Text MT",serif}.dessus .goth{text-shadow:0 .3cqw 0 #1a0805}.dessus i{width:16cqw;height:.3cqw;margin:0 auto;background:linear-gradient(90deg,transparent,#b98d45,transparent)}.dessus span{font:400 2.1cqw/1 "IM Fell English SC",Georgia,serif}
+.dessous{transform:rotateY(180deg);border-radius:.5cqw 0 0 .5cqw;padding-right:3.4cqw;background:linear-gradient(270deg,rgba(60,40,20,.28),rgba(60,40,20,0) 7%),linear-gradient(185deg,#f2e8cf,#e2d1ab);box-shadow:-.25cqw .25cqw 0 #d6c39b,-.5cqw .5cqw 0 #c7b288,-.75cqw .75cqw 0 #3a2216}
+.hd{display:flex;align-items:baseline;justify-content:space-between;border-bottom:.12cqw solid rgba(80,50,20,.35);padding-bottom:.7cqw}
+.duo{display:grid;grid-template-columns:20.5cqw minmax(0,1fr);gap:1.6cqw;align-items:center;margin:1.6cqw 0 1.8cqw}.duo img{width:100%}
+.r{display:flex;align-items:baseline;gap:.5cqw}.r u{flex:1;text-decoration:none;border-bottom:.16cqw dotted #7a6448;transform:translateY(-.3cqw)}.r b{font-family:Grenze,Georgia,serif;font-weight:600;color:#6e1a10}
+.st{display:grid;gap:.95cqw}.st .r{font-size:1.62cqw;white-space:nowrap}
+.lx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1cqw;margin-top:1.1cqw;text-align:center}.lx img{width:100%;margin-bottom:.7cqw;box-shadow:0 0 0 .1cqw #3a2a1c,0 0 0 .3cqw #e9dcbc,0 0 0 .4cqw #3a2a1c}.lx .main{font-size:1.3cqw}
+.pd .titre{font:400 3.1cqw/1 "IM Fell English SC",Georgia,serif;color:#6e1a10;margin-bottom:.8cqw}
+.lignes{margin-top:2.4cqw;display:grid;gap:1.35cqw}.l{font-size:1.95cqw}.l b{min-width:5cqw;text-align:right;font-size:2.2cqw}
+.tot{display:flex;align-items:baseline;justify-content:space-between;margin-top:2.2cqw;padding-top:1.4cqw;border-top:.12cqw solid rgba(80,50,20,.45);box-shadow:0 -.35cqw 0 -.23cqw rgba(80,50,20,.45);color:#6e1a10}.tot span{font:400 2.8cqw/1 "IM Fell English SC",Georgia,serif}.tot b{font:800 8.2cqw/.9 "Grenze Gotisch","Old English Text MT",serif}
+#jeu button{font:700 2.3cqw/1 Caveat,"Segoe Print",cursive;color:#8a2a1e;background:none;border:0;padding:1.1cqw 1cqw;cursor:pointer}#jeu button:hover{text-decoration:underline;text-underline-offset:.35cqw}#jeu button:focus-visible{outline:.2cqw solid #8a2a1e}
+.pd button{margin:auto -1cqw 0 auto}
+#dit{position:absolute;left:calc(var(--u)*830);bottom:calc(var(--u)*110);width:calc(var(--u)*1060);color:#14162a;font:400 3.6cqw/1.1 "IM Fell English SC",Georgia,serif;pointer-events:none}
+#suite{position:absolute;left:6cqw;top:31cqw;width:42cqw;padding:2.6cqw 3cqw 1.4cqw;color:#2d1f14;background:linear-gradient(170deg,#f2e8cf,#dcc9a0);transform:rotate(-1.5deg);clip-path:polygon(0 3%,7% 0,18% 2%,31% 0,46% 3%,60% 0,74% 2%,88% 0,100% 3%,100% 100%,0 100%)}
+#suite p{max-width:none;font:400 2.9cqw/1.12 "IM Fell English SC",Georgia,serif;color:#6e1a10}#suite .main{margin-top:1cqw}#suite div:last-child{display:flex;justify-content:flex-end;gap:1cqw}
+</style></head><body>
+<header class="b"><h1>L’écran des scores, en trois temps</h1>
+<p>Le boss final vient de tomber. Son livre s’ouvre sur sa dernière page. Appuie sur « Fermer le livre » pour voir ce que coûte la victoire.</p>
+<div class="barre" id="temps"><span>Moment</span></div><div class="barre" id="run"><span>Run</span></div><div class="barre" id="qui"><span>Héros</span></div>
+<div class="cadre"><div class="jeu" id="jeu"><div id="monde"><img class="plein" src="img/vide.webp" alt=""><div id="ombre"></div><div id="corps"><img id="libre" alt=""><img id="pris" alt=""></div><canvas id="fils" class="plein" width="640" height="360"></canvas></div><div id="dit">Rien n’échappe au Recommencement.</div><div id="panneau"></div><div id="suite"></div></div></div>
+<p class="note">Les chiffres des deux runs sont inventés, à une taille vraisemblable. Derrière, le Vide garde l’ordre de la première boucle.</p></header>
+<section class="b"><h2>Le calcul du score</h2><table class="pts"><thead><tr><th>Ligne</th><th>Points</th></tr></thead><tbody><tr><td>Boss final vaincu</td><td>1 000</td></tr><tr><td>Chaque boucle osée après la première</td><td>+ 1 000</td></tr><tr><td>Chaque boss vaincu, hors boss final</td><td>+ 100</td></tr><tr><td>Chaque élite vaincue</td><td>+ 25</td></tr><tr><td>Chaque ennemi vaincu</td><td>+ 5</td></tr></tbody></table>
+<p>Oser une boucle rapporte plus que toute autre ligne, et elle amène en plus ses boss, ses élites et ses ennemis.</p></section>
+<section class="b fonce"><h2>Ce qu’il faut regarder</h2><dl>
+<dt>La victoire</dt><dd>C’est le livre de la carte du monde. À droite, les lignes s’écrivent une à une et le total monte avec elles. À gauche, le héros, ses chiffres et les lieux de sa dernière boucle.</dd>
+<dt>Qui est libéré</dt><dd>À la première victoire, le Premier Héros. Ensuite, le héros de ta victoire précédente : choisis « Run très longue » pour le voir.</dd>
+<dt>Le prix</dt><dd>Le livre se ferme et tombe. Les fils jaillissent de la fissure, le héros perd ses couleurs, puis il est arraché du sol.</dd>
+<dt>La suite</dt><dd>Il pend sous la fissure, dans l’état où tu le retrouveras. Une page déchirée garde le score.</dd>
+<dt>Son corps</dt><dd>Tiré par le code du portrait de face du jeu : terni, les yeux blancs. C’est une esquisse du futur boss.</dd></dl></section>
+<section class="b"><h2>Historique</h2><dl><dt>26/12</dt><dd>Première maquette : la victoire, le prix, la suite, avec le score ligne par ligne, dans un panneau sombre.</dd><dt>26/12, tour 2</dt><dd>Le score passe dans le livre des maquettes du 18/12.</dd></dl></section>
+<script>{
+const $=i=>document.getElementById(i),fr=n=>Math.round(n).toLocaleString('fr-FR');
+const H={paladin:{n:"Paladin",w:238,p:[[.46,.02],[.36,.19],[.63,.19],[.27,.56],[.82,.4],[.36,.8],[.66,.78]]},mage:{n:"Mage",w:229,p:[[.47,.02],[.34,.18],[.64,.18],[.2,.41],[.69,.55],[.38,.75],[.62,.75]]},berserker:{n:"Berserker",w:233,p:[[.5,.06],[.22,.24],[.68,.22],[.16,.6],[.8,.2],[.28,.78],[.68,.78]]}};
+const R={courte:{b:"Première victoire",lib:"Le Premier Héros est libre.",bou:0,bo:5,el:14,en:118,s:[["Durée","1 h 24"],["Niveau","12"],["Tours joués","214"],["Cartes jouées","731"],["Dégâts infligés","9 846"],["Dégâts subis","1 037"],["Plus gros coup","212"],["Or gagné","1 285"],["Reliques","9"],["Cartes du deck","24"]],o:"forest graveyard dungeon hell abyss vide"},
+longue:{b:"Run très longue",lib:"Ton Mage de la dernière victoire est libre.",bou:3,bo:20,el:61,en:602,s:[["Durée","7 h 52"],["Niveau","41"],["Tours joués","1 326"],["Cartes jouées","5 480"],["Dégâts infligés","214 730"],["Dégâts subis","9 615"],["Plus gros coup","4 318"],["Or gagné","11 940"],["Reliques","31"],["Cartes du deck","37"]],o:"hell forest abyss graveyard dungeon vide"}};
+const N={forest:"Forêt",graveyard:"Cimetière",dungeon:"Donjon",hell:"Enfers",abyss:"Abysses",vide:"Vide"};
+const T=[["1","La victoire"],["2","Le prix"],["3","La suite"]];
+let e="1",r="courte",h="paladin",t0=0,gel=null;
+const calme=matchMedia('(prefers-reduced-motion:reduce)');
+const lignes=()=>{const x=R[r];return[["Boss final vaincu","",1000],["Boucles osées en plus",x.bou?`${x.bou} × 1 000`:"aucune",x.bou*1000],["Boss vaincus",`${x.bo} × 100`,x.bo*100],["Élites vaincues",`${x.el} × 25`,x.el*25],["Ennemis vaincus",`${x.en} × 5`,x.en*5]]};
+const total=()=>lignes().reduce((s,l)=>s+l[2],0);
+const c01=x=>Math.max(0,Math.min(1,x)),lis=x=>{x=c01(x);return x*x*(3-2*x)};
+const alea=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};
+const FER=1.35,FIN2=5.2+FER; // le livre se ferme, puis les fils frappent
+function monte(){
+ $('libre').src=`img/${h}.png`;$('pris').src=`img/${h}_pris.png`;
+ const li=(a,b,c="")=>`<div class="r ${c}"><span>${a}</span><u></u><b>${b}</b></div>`,niv=R[r].s.find(x=>x[0]==="Niveau")[1];
+ $('panneau').innerHTML=`<div class="pd"><div class="titre">Tu sors de la boucle</div><div class="main">${R[r].lib}</div><div class="lignes">${lignes().map(l=>`<div class="r l"><span>${l[0]}</span>${l[1]?`<span class="main">${l[1]}</span>`:''}<u></u><b></b></div>`).join('')}</div><div class="tot"><span>Score</span><b></b></div><button>Fermer le livre</button></div><div class="couv"><div class="face dessus"><div class="goth">Hero's Draft</div><i></i><span>Le ${H[h].n}</span></div><div class="face dessous"><div class="hd"><h3>Le ${H[h].n}</h3><span class="main">niveau ${niv}</span></div><div class="duo"><img src="img/${h}.png" alt=""><div class="st">${R[r].s.filter(x=>x[0]!=="Niveau").map(([a,b])=>li(a,b)).join('')}</div></div><h3>Les lieux de la dernière boucle</h3><div class="lx">${R[r].o.split(' ').map(l=>`<div class="main"><img src="img/${l}.webp" alt="">${N[l]}</div>`).join('')}</div></div></div>`;
+ $('panneau').querySelector('button').onclick=()=>va("2");
+ $('suite').innerHTML=`<p>Il t’attendra au bout de la prochaine boucle.</p><div class="main">Score : ${fr(total())}</div><div><button>Nouvelle run</button><button>Accueil</button></div>`;
+ $('suite').querySelectorAll('button').forEach(b=>b.onclick=()=>va("1"));
+ for(const[k,s]of[["temps",e],["run",r],["qui",h]])$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s))}
+function va(x){e=x;t0=performance.now();gel=null;monte();peint()}
+function peint(){
+ let t=gel??(performance.now()-t0)/1000;if(calme.matches&&gel===null)t=e==="2"?FIN2:9;
+ if(e==="2"&&t>=FIN2){e="3";t0=performance.now();gel=null;monte();t=0}
+ const p2=e==="2"?Math.max(0,t-FER):e==="3"?99:0,H0=H[h];
+ // la victoire : les lignes, puis le total
+ const L=lignes(),ls=$('panneau').querySelectorAll('.l');let s=0;
+ L.forEach((l,i)=>{const q=e==="1"?c01((t-1.75-i*.55)/.45):1;ls[i].style.opacity=.15+.85*c01(q*4);ls[i].lastChild.textContent=fr(l[2]*q);s+=l[2]*q});
+ $('panneau').querySelector('.tot b').textContent=fr(s);
+ // le livre : il s'ouvre sur la victoire ; pour le prix, il se ferme et tombe
+ const ou=e==="1"?lis((t-.45)/1.1):e==="2"?1-lis(t/.75):0,ch=e==="2"?Math.pow(c01((t-.8)/.5),2):0,pa=$('panneau').style;
+ pa.visibility=e==="1"||e==="2"&&t<FER?'visible':'hidden';pa.transform=`translate(${-23*(1-ou)}cqw,${ch*62}cqw) rotate(${ch*7}deg)`;
+ $('panneau').querySelector('.couv').style.transform=`rotateY(${-180*ou}deg)`;
+ $('dit').style.opacity=e==="2"?c01((p2-2)/.4)*(1-c01((p2-4.8)/.3)):0;
+ $('suite').style.opacity=e==="3"?c01((t-.2)/.5):0;$('suite').style.visibility=e==="3"?'visible':'hidden';
+ // le corps : debout, tendu par les fils, puis arrache
+ const jet=1,arr=lis((p2-3.55)/.18)*.0+Math.pow(c01((p2-3.5)/.42),2.4),ten=lis((p2-1.5)/1.2)*(1-arr),pend=arr>=1;
+ const ech=2-arr,w=H0.w*ech,ht=346*ech,bal=pend&&!calme.matches?Math.sin((e==="3"?t:p2)*1.5)*7:0;
+ const cx=490+(1314-490)*arr+bal,pied=970+(668-970)*arr-ten*26+(p2>3.2&&p2<3.5?lis((p2-3.2)/.3)*16:0);
+ const co=$('corps').style,U=k=>`calc(var(--u)*${k})`;co.left=U(cx-w/2);co.top=U(pied-ht);co.width=U(w);co.height=U(ht);co.rotate=`${bal*.25}deg`;
+ $('pris').style.clipPath=`inset(0 0 ${100-100*lis((p2-1.5)/1.3)}% 0)`;
+ const om=$('ombre').style,ow=w*(.92-.3*arr);om.left=U(cx-ow/2);om.top=U((944+(690-944)*arr)-17*ech/2);om.width=U(ow);om.height=U(17*ech);om.opacity=pend?.45:1;
+ // les secousses : l'impact des fils, l'arrachement, l'arrivee
+ let sx=0,sy=0;for(const[q,a]of[[jet+.12,13],[3.52,10],[3.93,15]]){const d=p2-q;if(d>0&&d<.32){const f=a*(1-d/.32);sx+=Math.sin(d*95)*f;sy+=Math.cos(d*80)*f*.7}}
+ if(calme.matches)sx=sy=0;$('monde').style.transform=`translate(${U(sx)},${U(sy)})`;
+ // les fils, sur la grille du decor
+ const g=$('fils').getContext('2d');g.clearRect(0,0,640,360);
+ const px=(x,y,c,n=1)=>{g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),n,n)};
+ if(p2>jet-.5)H0.p.forEach(([fx,fy],i)=>{const a=(p2-jet-i*.035)/.13;if(a<=0)return;const k=Math.min(1,a);
+  const X=(cx+(fx-.5)*w)/3,Y=(pied-ht+fy*ht)/3,ox=438+(i-3)*2.2,oy=34+i*6,mou=(1-Math.max(ten,arr,c01((p2-1.4)/.3)*.6))*26+(pend?2:0);
+  const n=Math.ceil(Math.hypot(X-ox,Y-oy)*1.3);for(let j=0;j<=n*k;j++){const q=j/n,x=ox+(X-ox)*q+Math.sin(q*Math.PI)*(i-3)*2.4,y=oy+(Y-oy)*q+Math.sin(q*Math.PI)*mou*(i%2?1:-.6);px(x,y,q<.06?"#232738":"#07080e",i%3===0?2:1)}
+  if(k===1){px(X-2,Y-1,"#07080e",4);px(X-1,Y,"#3a3f58",1)}});
+ // les eclats de chaque choc
+ for(const[q,x0,y0,n,g0]of[[jet+.14,cx/3,(pied-ht*.55)/3,34,1],[3.52,490/3,968/3,30,2],[3.93,438,150,26,3]]){const d=p2-q;if(d>0&&d<.8&&!calme.matches)for(let i=0;i<n;i++){const an=alea(i+g0*50)*6.283,v=40+alea(i+g0*90)*110;px(x0+Math.cos(an)*v*d,y0+Math.sin(an)*v*d*.7+150*d*d,g0===2?"#8f97a6":"#0e0f18",d<.4&&i%3===0?3:i%2+1)}}
+ // la fissure bat avant de frapper
+ if(p2>.45&&p2<jet){const f=lis((p2-.45)/.4)*(1-lis((p2-.93)/.07));for(let y=0;y<76;y++){const l=Math.round(f*(5+3*Math.sin(y/7+p2*18)));for(let i=0;i<l;i++){px(420-i+Math.sin(y/9)*3+y*.12,y,"#0e0f18");px(458+i-y*.12,y,"#0e0f18")}}}
+}
+function tourne(){if(gel===null&&!(calme.matches&&e!=="2"))peint();requestAnimationFrame(tourne)}
+const met=(i,o,f)=>{$(i).insertAdjacentHTML('beforeend',o.map(([k,n])=>`<button data-k="${k}">${n}</button>`).join(''));$(i).onclick=x=>{const k=x.target.dataset.k;if(k)f(k)}};
+met('temps',T,va);met('run',Object.entries(R).map(([k,x])=>[k,x.b]),k=>{r=k;va(e)});met('qui',Object.entries(H).map(([k,x])=>[k,x.n]),k=>{h=k;va(e)});
+const d=location.hash.slice(1).split('_');if(R[d[2]])r=d[2];if(H[d[3]])h=d[3];if(["1","2","3"].includes(d[0]))e=d[0];t0=performance.now();monte();if(d[1])gel=+d[1];peint();tourne();
+}</script></body></html>

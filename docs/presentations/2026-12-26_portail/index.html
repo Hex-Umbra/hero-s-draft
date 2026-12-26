@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le portail du Vide</title>
+<meta name="description" content="Trois façons de proposer le choix de fin de boucle : dans l’arène, sur la carte, sur un écran à part.">
+<style>
+:root{color-scheme:dark;--bg:#2d3244;--deep:#1f2230;--ink:#fbfaf6;--mut:#bfc5ce;--line:#626b84}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:22px}
+p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+header.b,.fonce{background:var(--deep)}header.b{padding-top:26px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:5.2em}
+.barre button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.barre button[aria-pressed=true]{background:var(--ink);color:#14161f;border-color:var(--ink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{color:var(--mut);font-size:15px}
+dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.trois article>*+*{margin-top:12px}.trois dl{grid-template-columns:1fr;gap:0}.trois dd{margin-bottom:10px}
+@media(max-width:860px){.trois{grid-template-columns:minmax(0,1fr)}.barre span{width:100%}}
+@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}}
+/* l'ecran du jeu : tout s'y mesure en px de 1920 x 1080 */
+.cadre{container-type:inline-size;width:100%}
+.jeu{--u:calc(100cqw/1920);position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;font-family:Roboto,"Segoe UI",system-ui,sans-serif;line-height:1.25;user-select:none}
+.jeu img{display:block}.plein{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+.jeu button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;position:absolute}
+.trou{transition:filter .2s}.jeu:has(.c-suite:is(:hover,:focus-visible)) .t-suite,.jeu:has(.c-vide:is(:hover,:focus-visible)) .t-vide{filter:brightness(1.12) drop-shadow(0 0 calc(var(--u)*16) #fffc)}
+.jeu:has(.c-suite:is(:hover,:focus-visible)) .t-vide,.jeu:has(.c-vide:is(:hover,:focus-visible)) .t-suite{filter:brightness(.62)}
+.heros{position:absolute;left:calc(var(--u)*870);top:calc(var(--u)*594);width:calc(var(--u)*180);height:calc(var(--u)*346)}
+.sol{position:absolute;left:calc(var(--u)*852);top:calc(var(--u)*918);width:calc(var(--u)*216);height:calc(var(--u)*34);border-radius:50%;background:#0008}
+.plaque{position:absolute;width:calc(var(--u)*460);padding:calc(var(--u)*14) calc(var(--u)*18);background:#1a1a2eee;border:calc(var(--u)*2) solid var(--c);border-radius:calc(var(--u)*12);text-align:center;color:#fff;transition:background .2s}
+.plaque b{display:block;font-size:calc(var(--u)*32)}.plaque i{display:block;font-style:normal;font-size:calc(var(--u)*20);color:#ffffffc4;margin-top:calc(var(--u)*4)}
+.arene button{top:calc(var(--u)*78);width:calc(var(--u)*460);height:calc(var(--u)*782)}
+.arene button .plaque{top:calc(var(--u)*682);left:0}
+.detail{display:grid;grid-template-rows:0fr;transition:grid-template-rows .22s ease-out}.detail>span{overflow:hidden;display:block;text-align:left}
+.detail>span>span{display:grid;grid-template-columns:calc(var(--u)*92) 1fr;gap:0 calc(var(--u)*12);font-size:calc(var(--u)*21);line-height:1.3;margin-top:calc(var(--u)*10)}
+.detail>span>span:first-child{border-top:1px solid #ffffff40;padding-top:calc(var(--u)*12);margin-top:calc(var(--u)*12)}
+.detail em{font-style:normal;font-weight:700}.detail .g{color:#8fe3a4}.detail .r{color:#ff9a8c}
+.arene button:is(:hover,:focus-visible,.ouvert) .plaque{background:#232340}.arene button:is(:hover,:focus-visible,.ouvert) .detail{grid-template-rows:1fr}
+.titre{position:absolute;left:0;right:0;top:calc(var(--u)*24);text-align:center;color:#fff;font-weight:700;font-size:calc(var(--u)*34);text-shadow:0 0 calc(var(--u)*8) #000,0 0 calc(var(--u)*8) #000}
+/* la carte */
+.carte{background:radial-gradient(circle,#f5deb3,#e8d5b5 55%,#d2b48c);color:#4a3728}
+.carte svg.voies{position:absolute;inset:0;width:100%;height:100%}
+.voies line{stroke:#4a3728;stroke-opacity:.32;stroke-width:2.4;stroke-dasharray:9.6 6.4}.voies .ouverte{stroke-opacity:1;stroke:#8b4513;stroke-width:4}
+.carte .haut{position:absolute;inset:0 0 auto;height:calc(var(--u)*56);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--u)*22)}
+.noeud{position:absolute;translate:-50% -50%;border-radius:50%;background:#1a1a2e;border:calc(var(--u)*2) solid var(--c);width:calc(var(--u)*56);height:calc(var(--u)*56);display:grid;place-items:center;overflow:hidden}
+.noeud svg{width:50%;fill:var(--c)}.noeud.passe{opacity:.4}.noeud.tete{width:calc(var(--u)*67);height:calc(var(--u)*67)}.noeud img{width:100%;height:100%;object-fit:cover}
+.jeu button.noeud.choix{width:calc(var(--u)*132);height:calc(var(--u)*132);border:calc(var(--u)*4) solid var(--c);transition:scale .2s,box-shadow .2s;background-size:calc(var(--u)*1100);image-rendering:pixelated}
+.jeu button.noeud.choix:is(:hover,:focus-visible){scale:1.14;box-shadow:0 0 calc(var(--u)*24) calc(var(--u)*5) var(--c)}
+.dire{position:absolute;translate:-50% 0;width:calc(var(--u)*380);text-align:center}.dire b{display:block;font-size:calc(var(--u)*26)}.dire i{display:block;font-style:normal;font-size:calc(var(--u)*18)}
+.pion{position:absolute;translate:-50% -100%;width:calc(var(--u)*36);height:calc(var(--u)*36);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u)*10) #fff;display:grid;place-items:center}.pion svg{width:74%;fill:#448aff}
+.boite{position:absolute;bottom:calc(var(--u)*20);background:#4a3728e6;border:1px solid #d2b48c;border-radius:calc(var(--u)*12);padding:calc(var(--u)*12) calc(var(--u)*14);color:#e8d5b5;font-size:calc(var(--u)*12);line-height:2}.boite b{display:block;border-bottom:1px solid #d2b48c55}
+/* l'ecran a part */
+.ecart button{top:0;bottom:0;width:53%;height:100%;overflow:hidden;color:#fff;transition:filter .2s}
+.ecart .c-suite{left:0;clip-path:polygon(0 0,95% 0,90% 14%,97% 27%,88% 41%,94% 55%,86% 70%,92% 84%,86% 100%,0 100%)}
+.ecart .c-vide{right:0;width:57%;clip-path:polygon(14% 0,100% 0,100% 100%,5.6% 100%,11.2% 84%,5.6% 70%,13% 55%,7.5% 41%,15.8% 27%,9.3% 14%)}
+.ecart button img{position:absolute;top:0;height:100%;width:188.7%;image-rendering:pixelated}.ecart .c-suite img{left:0}.ecart .c-vide img{right:0;width:175.4%}
+.ecart button:is(:hover,:focus-visible){filter:brightness(1.12)}.jeu.ecart:has(.c-suite:is(:hover,:focus-visible)) .c-vide,.jeu.ecart:has(.c-vide:is(:hover,:focus-visible)) .c-suite{filter:brightness(.6)}
+.fiche{position:absolute;bottom:calc(var(--u)*64);width:calc(var(--u)*700);padding:calc(var(--u)*26) calc(var(--u)*30);background:#1a1a2ef2;border-radius:calc(var(--u)*14);border:calc(var(--u)*2) solid var(--c);text-align:left;font-size:calc(var(--u)*23)}
+.fiche b{font-size:calc(var(--u)*46);line-height:1.1;display:block;margin-bottom:calc(var(--u)*12)}.fiche span{display:grid;grid-template-columns:calc(var(--u)*140) 1fr;gap:calc(var(--u)*10);margin-top:calc(var(--u)*8)}.fiche em{font-style:normal;color:var(--c)}
+/* le passage */
+#vers{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;clip-path:circle(0 at var(--x) var(--y));pointer-events:none;visibility:hidden}
+.part #vers{visibility:visible;clip-path:circle(120% at var(--x) var(--y));transition:clip-path 1.1s cubic-bezier(.6,0,.8,.4)}.part button,.part .heros,.part .sol{pointer-events:none}
+@media(prefers-reduced-motion:reduce){.part #vers,.trou,.detail,.jeu button{transition:none!important}}
+</style></head><body>
+<header class="b"><h1>Le portail, dans l’arène</h1>
+<p>Le boss du cinquième lieu vient de tomber. Le joueur continue, ou entre dans le Vide. Survole chaque choix pour voir ce qu’il apporte et ce qu’il risque, puis clique pour voir le passage.</p>
+<div class="barre" id="vue"><span>Version</span></div><div class="barre" id="lieu"><span>Moment</span></div>
+<div class="cadre"><div id="jeu"></div></div>
+<div class="barre"><button id="encore">Revenir au choix</button><p class="note" id="sous"></p></div></header>
+<section class="b"><h2>Ce que vaut chaque version</h2><div class="trois">
+<article><h3>Dans l’arène</h3><dl><dt>On ressent</dt><dd>Le boss tombe et le monde se déchire. Le choix a lieu là où l’on s’est battu.</dd><dt>Pour</dt><dd>On voit déjà où l’on va. Le passage est sans coupure : l’ouverture grandit et devient le décor suivant.</dd><dt>Contre</dt><dd>Peu de place pour expliquer : les gains et les risques s’affichent donc au survol.</dd></dl></article>
+<article><h3>Sur la carte</h3><dl><dt>On ressent</dt><dd>Une étape de plus sur la route. C’est le geste que le joueur connaît déjà.</dd><dt>Pour</dt><dd>Rien de nouveau à apprendre. On peut consulter son deck et ses reliques avant de choisir.</dd><dt>Contre</dt><dd>Le moment passe presque inaperçu : le Vide ressemble à un nœud comme un autre.</dd></dl></article>
+<article><h3>Sur un écran à part</h3><dl><dt>On ressent</dt><dd>Deux destins face à face, et le temps de les peser.</dd><dt>Pour</dt><dd>La plus claire : ce que l’on gagne et ce que l’on risque se lisent d’un coup.</dd><dt>Contre</dt><dd>On quitte le combat pour un menu, et tout est dit avant d’être vu.</dd></dl></article>
+</div></section>
+<section class="b fonce"><h2>Retenue : dans l’arène</h2>
+<p>Elle fait du choix un événement, et le joueur découvre la fissure avant de la retrouver dans le Vide.</p>
+<dl><dt>Le portail est blanc</dt><dd>Dans les Abysses, déjà noires, une fissure noire ne se verrait pas. L’ouverture montre donc le vrai décor du Vide, avec sa fissure au fond.</dd>
+<dt>Le lieu suivant</dt><dd>L’ouverture de gauche montre le lieu qui ouvre la boucle suivante. Il faut donc le tirer avant le choix.</dd>
+<dt>L’œil</dt><dd>L’œil des Abysses se ferme quand le boss meurt.</dd>
+<dt>Les textes</dt><dd>Provisoires, comme les chiffres de la carte.</dd>
+<dt>Les statues</dt><dd>Le Vide est montré dans l’ordre de la première boucle, même à la fin de la deuxième.</dd></dl></section>
+<section class="b"><h2>Historique</h2><dl><dt>26/12</dt><dd>Première maquette des trois versions, avec les décors du jeu. Le propriétaire retient l’arène.</dd><dt>26/12, tour 1</dt><dd>L’arène montre les gains et les risques au survol. Les deux autres versions restent pour comparer.</dd></dl></section>
+<script>{
+const $=i=>document.getElementById(i);
+const V=[["arene","Dans l’arène"],["carte","Sur la carte"],["ecart","Sur un écran à part"]];
+const L={abyss:{b:"Fin de la première boucle",ici:"Les Abysses",acte:5,suite:"forest",nom:"la Forêt",maj:"La Forêt",c:"#d6e284",bou:1,pv:"90 % de",co:"24 %"},hell:{b:"Fin de la deuxième boucle",ici:"Les Enfers",acte:10,suite:"graveyard",nom:"le Cimetière",maj:"Le Cimetière",c:"#96cebe",bou:2,pv:"57 % de",co:"16 %"}};
+let v="arene",l="abyss";
+const u=n=>`calc(var(--u)*${n})`,im=(n,c="plein")=>`<img class="${c}" src="img/${n}" alt="">`;
+const I={combat:"M7 2v11h3v9l7-12h-4l4-8z",elite:"M12 5.99 19.53 19H4.47L12 5.99M12 2 1 21h22L12 2zm1 14h-2v2h2v-2zm0-6h-2v4h2v-4z",repos:"M14 2c1.82 0 3.53.5 5 1.35-2.99 1.73-5 4.95-5 8.65s2.01 6.92 5 8.65A10 10 0 1 1 14 2z",pion:"M12 2C8.1 2 5 5.1 5 9c0 5.2 7 13 7 13s7-7.800 7-13c0-3.900-3.100-7-7-7zm0 9.500a2.500 2.500 0 1 1 0-5 2.500 2.500 0 0 1 0 5z"};
+const ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[k]}"/></svg>`;
+const F={arene(p){const pl=(k,x,c,t,s,g,q)=>`<button class="c-${k}" style="left:${u(x)}"><span class="plaque" style="--c:${c}"><b>${t}</b><i>${s}</i><span class="detail"><span><span><em class="g">Gains</em><span>${g}</span></span><span><em class="r">Risques</em><span>${q}</span></span></span></span></span></button>`;
+return im(l+".webp")+im(`vers_${p.suite}.png`,"plein trou t-suite")+im("vers_vide.png","plein trou t-vide")+`<div class="sol"></div>`+im("heros.png","heros")
++pl("suite",385,p.c,"Continuer",`Une boucle de plus, par ${p.nom}`,"Cinq lieux pour te renforcer.<br>Un meilleur score si tu gagnes.",`Le boss final aura ${p.pv} PV en plus et frappera ${p.co} plus fort.`)+pl("vide",1075,"#fff","Entrer dans le Vide","Affronter ce qui tient la boucle",`Gagne, et tu sors de la boucle.<br>Ton score compte ${p.bou} boucle${p.bou>1?"s":""}.`,"Dix étages, un boss, aucun retour.<br>Si tu meurs, pas de score.")},
+carte(p){const X=[690,960,1230],Y=700,n=(x,y,k,c)=>`<div class="noeud passe" style="left:${u(x)};top:${u(y)};--c:${c}">${ic(k)}</div>`,d=(a,b,c,e,o="")=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${e}" class="${o}"/>`;
+const T=l==="abyss"?[["passeur","#ffab40"],["reflet","#18ffff"],["tentatrice","#7c4dff"]]:[["juge_damnes","#ffab40"],["cerbere","#18ffff"],["marchand_ames","#7c4dff"]];
+const ch=(k,x,c,bg,pos,t,s)=>`<button class="noeud choix c-${k}" aria-label="${t}" style="left:${u(x)};top:${u(330)};--c:${c};background-image:url(img/${bg}.webp);background-position:${pos}"></button><div class="dire" style="left:${u(x)};top:${u(170)}"><b>${t}</b><i>${s}</i></div>`;
+return `<svg class="voies" viewBox="0 0 1920 1080">${X.map(x=>d(x,Y,x,860)+d(x,860,x+(x<960?70:x>960?-70:0),1040)).join('')}${d(960,860,690,Y)}${d(960,860,1230,Y)}${d(960,Y,660,330,"ouverte")}${d(960,Y,1260,330,"ouverte")}</svg>`
++`<div class="haut">${p.ici} — Acte ${p.acte}</div>`
++X.map(x=>n(x,860,"repos","#69f0ae")).join('')+n(760,1040,"combat","#ffffffb3")+n(960,1040,"elite","#ff5252")+n(1160,1040,"combat","#ffffffb3")
++T.map(([t,c],i)=>`<div class="noeud tete ${i===1?'':'passe'}" style="left:${u(X[i])};top:${u(Y)};--c:${i===1?'#ffeb3b':c}">${im(`tete_${t}.png`,"")}</div>`).join('')
++`<div class="pion" style="left:${u(960)};top:${u(664)}">${ic("pion")}</div>`
++ch("suite",660,p.c,p.suite,"30% 25%","Continuer",`${p.maj}, acte ${p.acte+1}`)+ch("vide",1260,"#8b95aa","vide","71% 0","Le Vide","Un seul boss au bout, et la fin de la run")
++`<div class="boite" style="left:${u(20)}"><b>LÉGENDE</b>Combat Normal<br>Combat Élite<br>Camp de Repos<br>La tête : le boss à affronter</div><div class="boite" style="right:${u(20)}"><b>STATS DU HÉROS</b>62/108 PV<br>3/3 Mana<br>2 Puissance<br>+3 Maîtrise</div>`},
+ecart(p){const f=(k,n,x,c,t,r)=>`<button class="c-${k}">${im(n+".webp","")}<span class="fiche" style="${x};--c:${c}"><b>${t}</b>${r.map(([a,b])=>`<span><em>${a}</em>${b}</span>`).join('')}</span></button>`;
+return f("suite",p.suite,`left:${u(70)}`,p.c,"Continuer",[["Tu vas",`vers ${p.nom}, acte ${p.acte+1}`],["Tu gagnes","cinq lieux de plus pour te renforcer"],["Tu risques","un boss final plus fort à chaque boucle"]])
++f("vide","vide",`right:${u(70)}`,"#fff","Entrer dans le Vide",[["Tu vas","vers le Vide, la dernière carte"],["Tu gagnes",`la fin de la run, et ton score`],["Tu risques","tout : il n’y a pas de retour"]])}};
+const S={arene:"Survole une ouverture : ses gains et ses risques s’affichent. Au doigt, un premier appui les montre, un second fait entrer.",carte:"La carte du jeu d’aujourd’hui, deux nœuds au-dessus du boss vaincu.",ecart:"L’écran se déchire en deux moitiés."};
+function dessine(){const p=L[l],j=$('jeu');j.className="jeu "+v;j.innerHTML=F[v](p)+'<img id="vers" alt="">';$('sous').textContent=S[v];$('encore').disabled=true;
+for(const[k,s]of[["vue",v],["lieu",l]])$(k).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s));
+const A={arene:["32%","30%","68%","30%"],carte:["34.4%","30.5%","65.6%","30.5%"],ecart:["25%","50%","75%","50%"]}[v];
+j.querySelectorAll('button').forEach(b=>b.onclick=()=>{if(v==='arene'&&matchMedia('(hover:none)').matches&&!b.classList.contains('ouvert')){j.querySelectorAll('.ouvert').forEach(o=>o.classList.remove('ouvert'));b.classList.add('ouvert');$('sous').textContent='Touche encore pour entrer.';return}const w=b.classList.contains('c-vide'),i=$('vers');i.src=`img/${w?'vide':p.suite}.webp`;i.style.setProperty('--x',A[w?2:0]);i.style.setProperty('--y',A[w?3:1]);i.getBoundingClientRect();j.classList.add('part');$('encore').disabled=false;$('sous').textContent=w?"Le joueur est dans le Vide.":`Le joueur repart : ${p.maj}, acte ${p.acte+1}.`})}
+$('vue').insertAdjacentHTML('beforeend',V.map(x=>`<button data-k="${x[0]}">${x[1]}</button>`).join(''));
+$('lieu').insertAdjacentHTML('beforeend',Object.entries(L).map(([k,x])=>`<button data-k="${k}">${x.b}</button>`).join(''));
+$('vue').onclick=e=>{const k=e.target.dataset.k;if(k){v=k;dessine()}};$('lieu').onclick=e=>{const k=e.target.dataset.k;if(k){l=k;dessine()}};$('encore').onclick=dessine;
+const h=location.hash.slice(1).split('-');if(F[h[0]])v=h[0];if(L[h[1]])l=h[1];dessine();
+}</script></body></html>
