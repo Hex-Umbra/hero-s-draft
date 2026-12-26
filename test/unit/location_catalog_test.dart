@@ -56,11 +56,10 @@ final String _homeless = jsonEncode({
   ..remove('boss')
   ..remove('headPath'));
 
-/// Les regles de rencontre livrees, la boucle sur [order], aucun biome en
-/// attente.
+/// Les regles de rencontre livrees, la boucle sur [order].
 String _rulesWithLoop(List<String> order) => jsonEncode(
       shippedEncounterRulesJson(
-        loop: {'order': order, 'pending': <String>[], 'standIn': 'forest'},
+        loop: {'order': order},
       ),
     );
 

@@ -67,7 +67,7 @@ L'onglet **Journal** (`DebugJournalTab`, journal de run de la PR #76, fusionnée
 
 Contenu des onglets : **Héros** — PV/mana max, Puissance **et ses cibles**, chance, critique,
 niveau, XP, « Gagner un niveau », plus l'**identité de la run en lecture seule** (voir 18.3 bis) ;
-**Run** — or, acte (sans régénérer la carte, ni changer l'ordre et le biome), « Aller a l'acte » (`DebugActions.goToAct`, qui ouvre l'acte, son biome et sa carte, et clôt le précédent au journal), **le biome** (`DebugActions.chooseBiome` l'échange avec celui de l'acte dans l'ordre et régénère la carte ; la ligne « Boucle n, place n — biome X, joue a Y » dit le lieu qui le remplace — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)), niveau, drafts en attente, cartes par
+**Run** — or, acte (sans régénérer la carte, ni changer l'ordre et le biome), « Aller a l'acte » (`DebugActions.goToAct`, qui ouvre l'acte, son biome et sa carte, et clôt le précédent au journal), **le biome** (`DebugActions.chooseBiome` l'échange avec celui de l'acte dans l'ordre et régénère la carte ; la ligne « Boucle n, place n — biome X, joue a Y » dit le lieu joué, le même — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)), niveau, drafts en attente, cartes par
 tour, « Main max » (`RunState.maxHandSize`, vague 3), « Acte suivant » — la ligne des
 forges bonus est partie avec `bonusForgeSlots`
 ([ADR-106](../_adr/ADR-106-fusion-egale-forge.md)) ; **Deck** — piocher 1, défausser la main, ajouter/retirer

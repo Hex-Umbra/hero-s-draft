@@ -19,27 +19,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'intent_fixtures.dart';
 import 'shipped_data.dart';
 
-/// Un petit monde : cinq biomes à l'ordre, trois lieux faits, deux en attente,
-/// et deux boss par lieu fait.
+/// Un petit monde : cinq biomes à l'ordre, et deux boss par lieu.
 const _order = ['bois', 'tombes', 'geole', 'braises', 'fosse'];
-const _made = ['bois', 'tombes', 'geole'];
 
-/// Le lieu qui joue chaque biome : le sien, ou le bois.
-const _playedBy = {
-  'bois': 'bois',
-  'tombes': 'tombes',
-  'geole': 'geole',
-  'braises': 'bois',
-  'fosse': 'bois',
-};
-
-final EncounterRulesData _rules = shippedEncounterRules(
-  loop: {
-    'order': _order,
-    'pending': ['braises', 'fosse'],
-    'standIn': 'bois',
-  },
-);
+final EncounterRulesData _rules = shippedEncounterRules(loop: {'order': _order});
 
 const _paladin = HeroData(
   id: 'paladin',
@@ -65,7 +48,7 @@ GameDataRegistry _world({bool withRules = true, bool withLocations = true}) =>
     GameDataRegistry(
       enemies: [
         _enemy('rat'),
-        for (final id in _made)
+        for (final id in _order)
           for (final boss in _bossesOf(id)) _enemy(boss, boss: id),
       ],
       heroes: const [],
@@ -77,7 +60,7 @@ GameDataRegistry _world({bool withRules = true, bool withLocations = true}) =>
       encounterRules: withRules ? _rules : null,
       locations: withLocations
           ? LocationCatalog.fromAssetKeys([
-              for (final id in _made) 'assets/data/locations/$id/combat.png',
+              for (final id in _order) 'assets/data/locations/$id/combat.png',
             ])
           : const LocationCatalog.empty(),
     );
@@ -119,7 +102,7 @@ List<String?> _mapBosses(RunState run) => [
 /// Le biome de l'acte, la carte et les deux providers disent le même lieu.
 void _expectOnePlace(ProviderContainer container, {required String reason}) {
   final run = container.read(runProvider);
-  final location = _playedBy[run.biome];
+  final location = run.biome;
   expect(location, isNotNull, reason: reason);
   expect(_mapBosses(run).toSet(), _bossesOf(location), reason: reason);
   expect(container.read(currentLocationProvider)?.id, location, reason: reason);
@@ -143,22 +126,14 @@ void main() {
       _expectOnePlace(container, reason: 'acte 1');
     });
 
-    // 🔒 M1, M5, A9 : l'ordre fixe, les boss du lieu de l'acte ou ceux du
-    // remplaçant, jamais ceux de l'acte quitté.
-    test('chaque acte porte les boss du lieu de sa place, ou du remplacant',
-        () async {
-      const places = {
-        1: ('bois', 'bois'),
-        2: ('tombes', 'tombes'),
-        3: ('geole', 'geole'),
-        4: ('braises', 'bois'),
-        5: ('fosse', 'bois'),
-      };
+    // 🔒 M1, M5 : l'ordre fixe, les boss du lieu de l'acte, jamais ceux de
+    // l'acte quitté.
+    test('chaque acte porte les boss du lieu de sa place', () async {
       final container = await _containerOf(_world());
       container.read(runProvider.notifier).startNewRun(_paladin);
 
-      for (final MapEntry(key: act, value: (biome, location))
-          in places.entries) {
+      for (final (index, biome) in _order.indexed) {
+        final act = index + 1;
         _advanceTo(container, act);
 
         final run = container.read(runProvider);
@@ -166,8 +141,7 @@ void main() {
         expect(run.biome, biome, reason: 'acte $act');
         expect(run.biomeOrder, _order, reason: 'acte $act');
         expect(_mapBosses(run), hasLength(3), reason: 'acte $act');
-        expect(_mapBosses(run).toSet(), _bossesOf(location),
-            reason: 'acte $act');
+        expect(_mapBosses(run).toSet(), _bossesOf(biome), reason: 'acte $act');
         _expectOnePlace(container, reason: 'acte $act');
       }
     });
@@ -341,7 +315,7 @@ void main() {
         await container.pump();
       }
 
-      expect(seen, ['tombes', 'geole', 'bois']);
+      expect(seen, ['tombes', 'geole', 'braises']);
     });
 
     test('suit la run quand une partie se charge', () async {
@@ -369,7 +343,8 @@ void main() {
   });
 
   group('une run ou un registre incomplets', () {
-    test('un biome nul ou inconnu se joue au remplacant', () async {
+    // M108
+    test('un biome nul ou inconnu joue le premier de l ordre', () async {
       final container = await _containerOf(_world());
       final run = container.read(runProvider.notifier);
       expect(container.read(runProvider).biome, isNull);

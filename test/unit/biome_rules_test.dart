@@ -7,12 +7,9 @@ import 'package:roguelike_card_game/models/data/location_data.dart';
 
 import 'shipped_data.dart';
 
-/// Un petit monde : cinq biomes à l'ordre, trois lieux faits, deux en attente.
-const _loop = BiomeLoop(
-  order: ['bois', 'tombes', 'geole', 'braises', 'fosse'],
-  pending: ['braises', 'fosse'],
-  standIn: 'bois',
-);
+/// Un petit monde de cinq biomes.
+const _loop =
+    BiomeLoop(order: ['bois', 'tombes', 'geole', 'braises', 'fosse']);
 
 LocationCatalog _catalog(List<String> ids) => LocationCatalog.fromAssetKeys([
       for (final id in ids) ...[
@@ -39,11 +36,7 @@ void main() {
     });
 
     test('la longueur d une boucle est celle de l ordre', () {
-      const three = BiomeLoop(
-        order: ['bois', 'tombes', 'geole'],
-        pending: [],
-        standIn: 'bois',
-      );
+      const three = BiomeLoop(order: ['bois', 'tombes', 'geole']);
 
       expect(BiomeRules.positionAt(3, three), (loop: 1, place: 3));
       expect(BiomeRules.positionAt(4, three), (loop: 2, place: 1));
@@ -113,14 +106,6 @@ void main() {
       );
     });
 
-    // 🔒 A9 : les biomes absents gardent leur place dans le tirage.
-    test('l ordre tire garde les absents', () {
-      final order =
-          BiomeRules.orderOf(2, _loop, previousLast: 'fosse', random: Random(1));
-
-      expect(order, containsAll(_loop.pending));
-    });
-
     test('un dernier biome nul ou inconnu n interdit rien', () {
       for (final last in [null, 'grenier']) {
         final random = Random(3);
@@ -142,22 +127,21 @@ void main() {
   });
 
   group('le lieu qui joue un biome', () {
-    final catalog = _catalog(['bois', 'geole', 'tombes']);
+    final catalog = _catalog(_loop.order);
 
-    String? played(String? biome) =>
-        BiomeRules.locationOf(biome, loop: _loop, locations: catalog)?.id;
+    String? played(String? biome, {BiomeLoop loop = _loop}) =>
+        BiomeRules.locationOf(biome, loop: loop, locations: catalog)?.id;
 
-    // 🔒 A9 : un biome absent se joue au remplaçant, un présent à son lieu.
-    test('un absent se joue au remplacant, un present a son lieu', () {
-      expect(
-        [for (final biome in _loop.order) played(biome)],
-        ['bois', 'tombes', 'geole', 'bois', 'bois'],
-      );
+    test('chaque biome se joue a son lieu', () {
+      expect([for (final biome in _loop.order) played(biome)], _loop.order);
     });
 
-    test('un biome nul ou inconnu se joue au remplacant', () {
-      expect(played(null), 'bois');
-      expect(played('grenier'), 'bois');
+    // M108 : une run sans biome, ou au biome inconnu, joue le premier de
+    // l'ordre.
+    test('un biome nul ou inconnu joue le premier de l ordre', () {
+      const loop = BiomeLoop(order: ['tombes', 'bois', 'fosse']);
+      expect(played(null, loop: loop), 'tombes');
+      expect(played('grenier', loop: loop), 'tombes');
     });
 
     test('sans lieu, ou sans regles de rencontre, aucun lieu', () {

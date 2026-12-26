@@ -6,6 +6,7 @@ import '../../../models/entity_stats.dart';
 import '../effect_icon.dart';
 import '../../../models/data/charge_data.dart';
 import '../../../models/data/hero_data.dart';
+import '../../../models/seduced_play.dart';
 import '../../game_constants.dart';
 import '../../systems/board_unit.dart';
 import '../../systems/charge_rules.dart';
@@ -13,9 +14,11 @@ import '../../systems/inspection_fit.dart';
 import '../../systems/mark_rules.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/passives/passive_counters.dart';
+import '../../systems/seduction_status.dart';
 import '../../systems/status_readout.dart';
 import '../visual_effects/debt_strike.dart';
 import '../visual_effects/fire_wave_effects.dart';
+import '../visual_effects/seduction_gesture.dart';
 import '../visual_effects/silhouette_fx.dart';
 import 'combat_entity.dart';
 import 'hero_crest.dart';
@@ -136,8 +139,14 @@ class HeroCard extends CombatEntity with TapCallbacks {
     _refreshBorderVisuals();
   }
 
+  /// Relit ses languettes : la Séduction que montrent les ennemis a changé
+  /// (biomes, vague 5, V29).
+  void refreshSeduction() {
+    if (isLoaded) _refreshOrnaments();
+  }
+
   /// La barre, la paire, le compte à rebours et les languettes, relus sur
-  /// [stats].
+  /// [stats] ; la Séduction en tête, jamais sous « +N », sur les ennemis.
   void _refreshOrnaments() {
     _crest?.bar.setValues(
       currentPv: stats.currentPv,
@@ -160,7 +169,10 @@ class HeroCard extends CombatEntity with TapCallbacks {
       isHero: true,
     );
     bonusTabs.setEntries(readout.left);
-    alterationTabs.setEntries(readout.right);
+    alterationTabs.setEntries([
+      ?SeductionStatus.of(game.shownSeduction, l10n),
+      ...readout.right,
+    ]);
   }
 
   /// Etat en attente pendant qu'une carte s'anime, sur le modele de
@@ -317,6 +329,11 @@ class HeroCard extends CombatEntity with TapCallbacks {
     stats = newStats;
     _refreshOrnaments();
   }
+
+  /// Son geste pour une carte ou une signature séduite, à la place de l'élan et
+  /// du renfort (biomes, vague 5, V29).
+  void seducedAnimation(SeducedPlay seduced) =>
+      SeductionGesture.ofHero(this, seduced);
 
   void buffAnimation(String iconType) {
     final effectIcon = EffectIcon(iconType: iconType, position: pileTop);

@@ -202,12 +202,13 @@ void main() {
           encounterRules: shippedEncounterRules(
             loop: {
               'order': ['foret', 'crypte'],
-              'pending': ['crypte'],
-              'standIn': 'foret',
             },
           ),
           locations: LocationCatalog.fromAssetKeys(
-            const ['assets/data/locations/foret/combat.png'],
+            const [
+              'assets/data/locations/foret/combat.png',
+              'assets/data/locations/crypte/combat.png',
+            ],
           ),
         );
 
@@ -266,7 +267,7 @@ void main() {
       expect(identical(state.mapNodes, firstMap), isFalse);
       final ids = [for (final n in bossNodesOf(state.mapNodes)) n.bossId];
       expect(ids, hasLength(3));
-      expect(ids.toSet(), {'mere', 'roi'});
+      expect(ids.toSet(), {'liche'});
     });
 
     test('sans registre charge, bossId reste nul', () {

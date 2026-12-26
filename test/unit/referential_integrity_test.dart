@@ -15,6 +15,8 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/card_delta.dart';
 import 'package:roguelike_card_game/models/data/effect_kind.dart';
+import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_look.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/signature_evolution_data.dart';
 import 'package:roguelike_card_game/models/signature_instance.dart';
@@ -521,6 +523,34 @@ void main() {
     expect(signatureIds.intersection(cardIds), isEmpty);
   });
 
+  test('_enemyImages : l allure par classe a ses images, sans celles de la '
+      'racine', () {
+    EnemyLook look(String heroClass) => EnemyLook(
+          spritePath: '$heroClass.png',
+          shadowPath: '${heroClass}_ombre.png',
+          headPath: '${heroClass}_tete.png',
+        );
+    expect(
+      _enemyImages(EnemyData(
+        id: 't',
+        maxHp: 1,
+        baseDamage: 1,
+        spritePath: '',
+        byHeroClass: {'a': look('a'), 'b': look('b')},
+        vortexPath: 'v.png',
+      )),
+      [
+        for (final c in const ['a', 'b']) ...[
+          ('byHeroClass.$c.spritePath', '$c.png', 'sprite_$c.png'),
+          ('byHeroClass.$c.shadowPath', '${c}_ombre.png',
+              'sprite_${c}_shadow.png'),
+          ('byHeroClass.$c.headPath', '${c}_tete.png', 'head_$c.png'),
+        ],
+        ('vortexPath', 'v.png', 'vortex.png'),
+      ],
+    );
+  });
+
   test('chaque dossier de classe et d ennemi porte son image', () {
     final offenders = <String>[];
 
@@ -559,23 +589,27 @@ void main() {
     }
 
     for (final enemy in registry.enemies) {
-      final expected = 'assets/data/enemies/${enemy.id}/sprite.png';
-      if (enemy.spritePath != expected) {
-        offenders.add('${enemy.id} → spritePath vaut "${enemy.spritePath}"');
-      }
-      if (!File(expected).existsSync()) {
-        offenders.add('${enemy.id} → $expected manquant');
-      }
-      final shadow = 'assets/data/enemies/${enemy.id}/sprite_shadow.png';
-      if (enemy.shadowPath != shadow) {
-        offenders.add('${enemy.id} → shadowPath vaut "${enemy.shadowPath}"');
-      }
-      if (!File(shadow).existsSync()) {
-        offenders.add('${enemy.id} → $shadow manquant');
+      for (final (key, actual, file) in _enemyImages(enemy)) {
+        final expected = 'assets/data/enemies/${enemy.id}/$file';
+        if (actual != expected) {
+          offenders.add('${enemy.id} → $key vaut "$actual"');
+        }
+        if (!File(expected).existsSync()) {
+          offenders.add('${enemy.id} → $expected manquant');
+        }
       }
     }
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
+
+  test('chaque tourbillon est une seule ligne de poses carrees', () async {
+    for (final enemy in registry.enemies) {
+      final path = enemy.vortexPath;
+      if (path == null) continue;
+      final (width, height, _) = await _decode(path);
+      expect(width % height, 0, reason: '${enemy.id} → $width x $height');
+    }
   });
 
   // D12 : l'ombre est une image a part, et la creature ne descend jamais sous
@@ -662,8 +696,10 @@ void main() {
         'golem_argile/sprite': (200, 286),
         'harpie/sprite': (184, 226),
         'loup_ombres/sprite': (103, 256),
+        'oeil_errant/sprite': (200, 166),
         'rat_alpha/sprite': (162, 196),
         'squelette/sprite': (183, 316),
+        'tentacule/sprite': (143, 256),
         'voleur_cryptes/sprite': (217, 286),
         'zombie_enrage/sprite': (188, 286),
       },
@@ -677,6 +713,10 @@ void main() {
         'gargouille_animee/sprite_eveil': (222, 316),
         'orc/sprite': (318, 346),
         'tourmenteur/sprite': (232, 346),
+        'stele_eveillee/sprite': (151, 286),
+        'cultiste/sprite': (132, 316),
+        'cultiste/sprite_revele': (252, 316),
+        'murene_etoiles/sprite': (283, 226),
       },
       4: {
         'ange_dechu/sprite': (343, 376),
@@ -687,6 +727,7 @@ void main() {
         'chaman_orc/sprite': (222, 346),
         'geolier/sprite': (213, 346),
         'docteur_peste/sprite': (152, 316),
+        'roue_yeux/sprite': (367, 338),
       },
       5: {
         'liche_mineure/sprite': (263, 376),
@@ -706,13 +747,14 @@ void main() {
         final sprite = 'assets/data/enemies/$name.png';
         final shadow = 'assets/data/enemies/${name}_shadow.png';
         // L'Elementaire de foudre flotte : pas d'ombre, comme le Corbeau ; le
-        // Golem moine est sans ombre lui aussi, et la robe de la Liche mineure
-        // traine au sol.
+        // Golem moine est sans ombre lui aussi, la robe de la Liche mineure
+        // traine au sol, et l'anneau d'eau du Tentacule le pose.
         offenders.addAll(await _spriteFaults(id, sprite, shadow,
             allowEmptyShadow: const {
               'elementaire_foudre',
               'golem_moine',
               'liche_mineure',
+              'tentacule',
             }.contains(id),
             maxShadowAboveFloor: _shadowAboveFloor(sprite)));
         for (final file in [sprite, shadow]) {
@@ -821,18 +863,43 @@ Future<List<String>> _spriteFaults(
   );
 }
 
+/// Les images que [enemy] doit porter : la cle de chacune, le chemin qu'il ecrit,
+/// le nom de fichier attendu dans son dossier. Un ennemi a allure par classe
+/// (biomes, vague 5, V22) a celles de chaque classe, et aucune a la racine.
+List<(String, String?, String)> _enemyImages(EnemyData enemy) => [
+      if (enemy.byHeroClass.isEmpty) ...[
+        ('spritePath', enemy.spritePath, 'sprite.png'),
+        ('shadowPath', enemy.shadowPath, 'sprite_shadow.png'),
+      ],
+      for (final MapEntry(key: heroClass, value: look)
+          in enemy.byHeroClass.entries) ...[
+        ('byHeroClass.$heroClass.spritePath', look.spritePath,
+            'sprite_$heroClass.png'),
+        ('byHeroClass.$heroClass.shadowPath', look.shadowPath,
+            'sprite_${heroClass}_shadow.png'),
+        if (look.headPath != null)
+          ('byHeroClass.$heroClass.headPath', look.headPath,
+              'head_$heroClass.png'),
+      ],
+      if (enemy.vortexPath != null)
+        ('vortexPath', enemy.vortexPath, 'vortex.png'),
+    ];
+
 /// Le Demon a genoux : ses anneaux, plantes devant lui, font le bas de
 /// l'image ; l'ombre est sous ses genoux, plus haut que son sol. La Main
 /// rampante, posee a plat : son ombre, sous toute son empreinte, s'arrete a la
 /// rangee juste au-dessus de son sol. Les trois tetes du Cerbere, au cadre de
 /// son corps : chacune n'a que la part de l'ombre qui part avec elle, et le corps
-/// porte celle qui touche le sol.
+/// porte celle qui touche le sol. La Tentatrice et le Passeur, sur l'eau : la leur
+/// s'arrete un peu plus haut que la bande du sol.
 int _shadowAboveFloor(String spritePath) => switch (spritePath) {
       'assets/data/enemies/demon_enchaine/sprite.png' => 12,
       'assets/data/enemies/main_rampante/sprite.png' => 1,
       'assets/data/enemies/cerbere_mordeuse/sprite.png' => 6,
       'assets/data/enemies/cerbere_veilleuse/sprite.png' => 48,
       'assets/data/enemies/cerbere_hurleuse/sprite.png' => 14,
+      'assets/data/enemies/tentatrice/sprite.png' => 6,
+      'assets/data/enemies/passeur/sprite.png' => 3,
       _ => 0,
     };
 

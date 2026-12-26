@@ -875,9 +875,51 @@
   "@intentNeedsArmor": {
     "description": "Follows the sentence of an enemy's blow that only lands while the enemy has Armor, in its tooltip and in the enemy sheet."
   },
+  "intentWatching": "… it watches you",
+  "@intentWatching": {
+    "description": "Text of the pip of an enemy that mirrors the hero, when it has no card to send back."
+  },
+  "intentReflectEmpty": "Watches the hero, sending nothing back this turn.",
+  "@intentReflectEmpty": {
+    "description": "Sentence of a reflection with no card to send back, in the tooltip and in the enemy sheet."
+  },
+  "intentReflectSentence": "Sends the hero's last cards back: {gestures}.",
+  "@intentReflectSentence": {
+    "description": "Sentence of a reflection, in the tooltip and in the enemy sheet: {gestures} is what it sends back, joined by the word and.",
+    "placeholders": {
+      "gestures": { "type": "String" }
+    }
+  },
+  "intentReflectBlows": "{hits, plural, =1{one hit} other{{hits} hits}} of {value} damage",
+  "@intentReflectBlows": {
+    "placeholders": {
+      "hits": { "type": "int" },
+      "value": { "type": "int" }
+    }
+  },
+  "intentReflectArmor": "{value} Armor for itself",
+  "@intentReflectArmor": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
+  "intentReflectMight": "{value} Might, lost with no hit to strengthen",
+  "@intentReflectMight": {
+    "placeholders": {
+      "value": { "type": "int" }
+    }
+  },
   "intentThenBuries": "Then buries the marked card.",
   "@intentThenBuries": {
     "description": "Follows the sentence of an enemy's blow that also buries the marked card of the hero's hand, in its tooltip and in the enemy sheet."
+  },
+  "intentStealsCard": "steals a card",
+  "@intentStealsCard": {
+    "description": "Text of the pip that follows a hit stealing the hero's last played card."
+  },
+  "intentThenStealsCard": "Then steals the last card the hero played.",
+  "@intentThenStealsCard": {
+    "description": "Added after the sentence of a hit that steals a card, in the tooltip and in the enemy sheet."
   },
   "intentPitFull": "The pit is full: it only strikes.",
   "@intentPitFull": {
@@ -1568,6 +1610,119 @@
   },
   "traitSackTitle": "Sack",
   "traitSackHint": "It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.",
+  "traitMirrorTitle": "Mirror",
+  "traitMirrorHint": "It remembers the last {cards, plural, =1{card} other{{cards} cards}} played during your turn and sends {cards, plural, =1{it} other{them}} back the turn after. A card that wounds becomes a hit of {damage} damage; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for the hits of the same reflection.",
+  "@traitMirrorHint": {
+    "placeholders": {
+      "cards": { "type": "int" },
+      "damage": { "type": "int" },
+      "armor": { "type": "int" },
+      "might": { "type": "int" }
+    }
+  },
+  "traitTheftTitle": "Card Thief",
+  "traitTheftHint": "It steals the last card you played during your turn, then plays it against you on its next action. For each Mana of its cost, at least 1, a card that wounds becomes {damage} damage in a single hit; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for its next hit. The card then returns to your discard pile.",
+  "@traitTheftHint": {
+    "placeholders": {
+      "damage": { "type": "int" },
+      "armor": { "type": "int" },
+      "might": { "type": "int" }
+    }
+  },
+  "traitSeductionTitle": "Seduction",
+  "traitSeductionHint": "Each card and each signature that wounds has a {chance}% chance of being seduced. In {refusal}% of cases, the hero then refuses to attack: nothing is paid, the card goes to the discard pile, the signature on cooldown. Otherwise they strike themselves for {share}% of its damage, and it does nothing else. The chance grows at each of its HP thresholds and vanishes when it dies.",
+  "@traitSeductionHint": {
+    "placeholders": {
+      "chance": { "type": "int" },
+      "refusal": { "type": "int" },
+      "share": { "type": "int" }
+    }
+  },
+  "traitCrossingTitle": "Crossing",
+  "traitCrossingHint": "Each of its actions moves its boat one notch forward. {turns, plural, =1{At the end of this turn} other{In {turns} turns}}, if nothing holds it, the crossing ends: \"{landing}\", a hit of {blow}, replaces its action, then another crossing begins. Ending your turn with at least {fare} Mana holds the boat: that Mana is taken before any other end-of-turn effect, and it does not move.",
+  "@traitCrossingHint": {
+    "placeholders": {
+      "turns": { "type": "int" },
+      "landing": { "type": "String" },
+      "blow": { "type": "String" },
+      "fare": { "type": "int" }
+    }
+  },
+  "mirrorHeldTitle": "It remembers",
+  "@mirrorHeldTitle": {
+    "description": "Title of the box beside a mirror enemy: the gestures of the hero's last cards, that it will send back."
+  },
+  "seductionStatusTitle": "Seduction {chance}%",
+  "@seductionStatusTitle": {
+    "description": "Title of the Seduction among the hero's afflictions: the chance that each card or signature that wounds is seduced.",
+    "placeholders": {
+      "chance": { "type": "int" }
+    }
+  },
+  "seductionStatusHint": "Each card and each signature that wounds has a {chance}% chance of being seduced: the hero refuses to attack, or strikes themselves.",
+  "@seductionStatusHint": {
+    "description": "Line under the Seduction in the hero's sheet.",
+    "placeholders": {
+      "chance": { "type": "int" }
+    }
+  },
+  "seductionRefusedShout": "The hero refuses to attack!",
+  "@seductionRefusedShout": {
+    "description": "Shout of a seduced card or signature that the hero refuses to play."
+  },
+  "seductionTurnedShout": "The hero strikes themselves!",
+  "@seductionTurnedShout": {
+    "description": "Shout of a seduced card or signature that the hero turns against themselves."
+  },
+  "theftAimedLabel": "targeted",
+  "@theftAimedLabel": {
+    "description": "Under the card that an announced theft would take, above the discard pile."
+  },
+  "theftStolenLabel": "Stolen",
+  "@theftStolenLabel": {
+    "description": "Title of the card a thief holds, shown beside it."
+  },
+  "intentPlaysCard": "plays {card}",
+  "@intentPlaysCard": {
+    "description": "Text of the pip that follows a betrayal: the stolen card the enemy is about to play.",
+    "placeholders": {
+      "card": { "type": "String" }
+    }
+  },
+  "crossingShoreIn": "{turns, plural, =1{the far shore this turn} other{the far shore in {turns} turns}}",
+  "@crossingShoreIn": {
+    "description": "Under the boat of a crossing: the turns left before the far shore, 1 when it strikes at the end of this turn.",
+    "placeholders": {
+      "turns": { "type": "int" }
+    }
+  },
+  "crossingHeld": "the boat is held",
+  "@crossingHeld": {
+    "description": "Under the boat of a crossing, once the toll is paid: it does not move this turn."
+  },
+  "crossingFareReady": "the toll is ready",
+  "@crossingFareReady": {
+    "description": "At the mana orb, when ending the turn now would pay the toll."
+  },
+  "crossingFarePip": "{fare}: {blow}",
+  "@crossingFarePip": {
+    "description": "Value of the second pip of an announced far shore: the Mana to keep, then the blow it leaves instead.",
+    "placeholders": {
+      "fare": { "type": "int" },
+      "blow": { "type": "String" }
+    }
+  },
+  "crossingFarePaidShout": "You pay the toll",
+  "@crossingFarePaidShout": {
+    "description": "Shout when ending the turn pays the toll and holds the boat."
+  },
+  "crossingLandedShout": "{landing}!",
+  "@crossingLandedShout": {
+    "description": "Shout when the crossing ends and its blow falls: the name of that blow.",
+    "placeholders": {
+      "landing": { "type": "String" }
+    }
+  },
   "traitContractsTitle": "Contracts",
   "traitContractsHint": "It offers Contracts. Each one you sign costs you {debt} HP at the end of every enemy turn, through Armor, as long as it lives. It signs the ones you refuse itself, after its action.",
   "@traitContractsHint": {
@@ -1763,6 +1918,7 @@
   "intentNameWindUp": "Wind-up",
   "intentNameMark": "Mark",
   "intentNameCountdown": "Hatching",
+  "intentNameReflect": "Reflection",
   "intentNameDevour": "Feast",
   "intentNamePiercingAttack": "Piercing Attack",
   "intentIgnoringArmor": "{sentence}, ignoring their armor.",

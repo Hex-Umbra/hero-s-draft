@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import '../../../game/systems/enemy_trait_rules.dart';
 import '../../../game/systems/intent_texts.dart';
+import '../../../game/systems/mechanism_pips.dart';
 import '../../../game/systems/phase_rules.dart';
 import '../../../game/systems/pit_rules.dart';
 import '../../../game/systems/sack_rules.dart';
@@ -112,6 +113,7 @@ class EnemySheetView {
           IntentTexts.targetNameOf(enemy, board, l10n),
           IntentTexts.noPreyBlowOf(enemy, l10n),
         ),
+      _ when intent.isReflection => IntentTexts.reflectSentence(l10n, intent),
       _ => IntentTexts.finished(
           l10n,
           intent,
@@ -137,12 +139,15 @@ class EnemySheetView {
       might: l10n.sheetMight(enemy.effectiveMight),
       pips: owner is FallenEnemy
           ? const []
-          : IntentPips.of(
-              intent,
-              skipped: enemy.losesAction,
-              l10n: l10n,
-              burial: burial,
-            ),
+          : [
+              ...IntentPips.of(
+                intent,
+                skipped: enemy.losesAction,
+                l10n: l10n,
+                burial: burial,
+              ),
+              ...MechanismPips.of(enemy, l10n),
+            ],
       intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
       intentSentence: intent == null
           ? sentence
@@ -292,7 +297,8 @@ class EnemySheetView {
 
   /// Une option, à la valeur effective de [enemy] : son nom et sa valeur
   /// compacte si elle en porte un, sinon le libellé de son genre (B180) ; un
-  /// Festin, dont le montant est celui de sa proie, se cite par son seul nom.
+  /// Festin, dont le montant est celui de sa proie, et un reflet, celui des
+  /// cartes du héros, se citent par leur seul nom.
   /// [next] est l'intention qui la suit dans sa liste, que lit un élan (vague
   /// 9, A5).
   static String _label(
@@ -302,7 +308,9 @@ class EnemySheetView {
     String locale, {
     EnemyIntent? next,
   }) {
-    if (intent.lead.isDevour) return IntentTexts.bareName(l10n, intent);
+    if (intent.lead.isDevour || intent.isReflection) {
+      return IntentTexts.bareName(l10n, intent);
+    }
     final effective = enemy.effectiveIntentOf(intent, next: next);
     final name = intent.nameOf(locale) ??
         (intent.lead.isWindUp ? IntentTexts.title(l10n, intent) : null);
@@ -369,8 +377,13 @@ class EnemySheetView {
   ) {
     final riposte = EnemyTraitRules.riposteOf(enemy);
     if (riposte == null) return null;
-    int doseAt(int phase) =>
-        enemy.effectiveEffect(riposte.effectsAt(phase).single).effect.value;
+    int doseAt(int phase) => enemy
+        .effectiveEffect(
+          riposte.effectsAt(phase).single,
+          share: enemy.data.shareAt(phase),
+        )
+        .effect
+        .value;
     final dose = doseAt(next);
     if (dose == doseAt(enemy.phaseIndex)) return null;
     return l10n.sheetPhaseRiposte(
@@ -481,10 +494,11 @@ class EnemySheetView {
         IntentFollow.drain => l10n.sheetIntentAttackDrain(value, amount),
         IntentFollow.steal => l10n.sheetIntentAttackSteal(value, amount),
         IntentFollow.cover => l10n.sheetIntentAttackCover(value, amount),
-        // `IntentTexts.finished` dit l'enterrement et le sac qui crève, en
-        // phrase à part.
+        // `IntentTexts.finished` dit l'enterrement, le sac qui crève et le vol de
+        // carte, en phrase à part.
         IntentFollow.bury ||
-        IntentFollow.burst =>
+        IntentFollow.burst ||
+        IntentFollow.stealCard =>
           l10n.sheetIntentAttack(value),
       };
     }
@@ -526,7 +540,10 @@ class EnemySheetView {
           : l10n.sheetIntentWindUp(value),
       IntentKind.mark =>
         l10n.sheetIntentMark(value, '${intent.lead.effect.duration!}'),
-      IntentKind.countdown || IntentKind.devour => throw ArgumentError.value(
+      IntentKind.countdown ||
+      IntentKind.devour ||
+      IntentKind.reflect =>
+        throw ArgumentError.value(
           intent,
           'intent',
           'sa phrase est celle de `IntentTexts`',

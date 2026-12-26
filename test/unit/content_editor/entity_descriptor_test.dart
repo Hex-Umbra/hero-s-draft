@@ -274,6 +274,18 @@ void main() {
     expect(enemy.assetKeys['headPath']?.isRequired, isFalse);
   });
 
+  test('l allure par classe remplace les images de la racine', () {
+    final enemy = kEntityDescriptors[EntityCategory.enemy]!;
+    for (final key in const ['spritePath', 'shadowPath']) {
+      expect(enemy.isComputedImage(key, const {'byHeroClass': {}}), isFalse,
+          reason: key);
+    }
+    expect(enemy.assetKeys['headPath']?.replacedBy, 'byHeroClass');
+    expect(enemy.imagePathOf('miroir', 'vortexPath'),
+        'assets/data/enemies/miroir/vortex.png');
+    expect(enemy.isComputedImage('vortexPath'), isFalse);
+  });
+
   // `mastery` est lu par `startNewRun` : c'est la Maitrise de depart de la
   // classe. Absent du gabarit, il etait invisible dans l editeur et
   // valait 0 pour les trois classes sans que personne l ait decide.
@@ -563,6 +575,9 @@ void main() {
       'countdown',
       'devour',
       'burst_sack',
+      'reflect',
+      'steal_card',
+      'betray',
     ]);
     expect(enumKeys['intents[].effects[].target'], ['hero', 'self', 'ally', 'allies']);
     expect(enumKeys['intents[].effects[].statusId'], [
@@ -646,8 +661,28 @@ void main() {
   test('les types, cibles et statuts d un trait et de sa riposte sont des '
       'enumerations imbriquees', () {
     final enumKeys = kEntityDescriptors[EntityCategory.enemy]!.enumKeys;
-    expect(enumKeys['traits[].type'],
-        ['dodge', 'riposte', 'pack', 'unearth', 'toll', 'sack', 'contracts']);
+    expect(enumKeys['traits[].type'], [
+      'dodge',
+      'riposte',
+      'pack',
+      'unearth',
+      'toll',
+      'sack',
+      'contracts',
+      'mirror',
+      'theft',
+      'seduction',
+      'crossing',
+    ]);
+    // La rive d une traversee : un coup vers le heros, et ce qui le suit.
+    for (final key in const ['type', 'target', 'statusId']) {
+      final admitted = enumKeys['traits[].landing.effects[].$key']!;
+      expect(admitted, isNotEmpty, reason: key);
+      expect(enumKeys['intents[].effects[].$key'], containsAll(admitted),
+          reason: key);
+    }
+    expect(enumKeys['traits[].landing.effects[].type'],
+        isNot(anyElement(isIn(const ['summon', 'heal', 'wind_up']))));
     expect(enumKeys['traits[].list[].hero.type'], ['might', 'mana', 'heal']);
     expect(enumKeys['traits[].list[].bearer.type'], ['might', 'hits', 'heal']);
     expect(enumKeys['traits[].effects[].type'], ['apply_status', 'damage']);

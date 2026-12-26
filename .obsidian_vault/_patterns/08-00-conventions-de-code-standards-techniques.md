@@ -18,14 +18,14 @@ Le codebase utilise exhaustivement des enums pour éliminer les typos et optimis
 | `CardRarity` | `card_data.dart` | `common`, `uncommon`, `rare`, `epic`, `legendary` |
 | `CardTarget` | `card_data.dart` | `singleEnemy`, `allEnemies`, `self`, `none` |
 | `MapNodeType` | `map_node.dart` | `combat`, `elite`, `shop`, `rest`, `event`, `boss`, `relicExchange`, `forgeFusion` |
-| `IntentKind` | `enemy_intent.dart` | `quickAttack`, `attack`, `heavyAttack`, `devastatingAttack`, `piercingAttack`, `defend`, `buff`, `breakArmor`, `summon`, `heal` (vague 8), `windUp`, `mark` (vague 9 du bestiaire — [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) — le genre d'un effet d'intention, porteur des seuils 6/12/20 ; remplace `IntentType` (`attack`, `defend`, `buff`) depuis la vague 3 du bestiaire ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) — re-lu le 2026-12-16 |
+| `IntentKind` | `enemy_intent.dart` | `quickAttack`, `attack`, `heavyAttack`, `devastatingAttack`, `piercingAttack`, `defend`, `buff`, `breakArmor`, `summon`, `heal` (vague 8), `windUp`, `mark` (vague 9 du bestiaire — [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md)) — le genre d'un effet d'intention, porteur des seuils 6/12/20 ; remplace `IntentType` (`attack`, `defend`, `buff`) depuis la vague 3 du bestiaire ([ADR-124](../_adr/ADR-124-le-langage-des-intentions.md)) — puis `countdown`, `devour`, `reflect` — re-lu le 2026-12-26 |
 | `EnemyEffectTarget` | `enemy_intent.dart` | `hero`, `self`, `ally` (vague 8, exige `select`, `TargetSelector` — [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md)) — la cible d'un effet d'ennemi, vue de son lanceur |
 | `TargetRule` | `target_selector.dart` | `most_wounded`, `strongest` — la règle d'un sélecteur de cible (vague 8) |
 | `CastableRole` | `enemy_intent.dart` | `lead`, `follow` — le rôle d'une ligne de `castable`, en tête d'une intention ou en complément d'un coup (vague 4 du bestiaire, sur sa branche — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)) |
-| `IntentFollow` | `enemy_intent.dart` | `afflict`, `drain`, `steal` — le genre d'un complément, à côté d'`IntentKind`, qui lève sur un complément (même vague) |
-| `TraitKind` | `enemy_trait.dart` | `dodge`, `riposte` — le genre d'un trait d'ennemi, et d'une entrée de `EntityStats.traitLog` (même vague) |
+| `IntentFollow` | `enemy_intent.dart` | `afflict`, `drain`, `steal`, `cover`, `bury`, `burst`, `stealCard` (re-lu le 2026-12-26) — le genre d'un complément, à côté d'`IntentKind`, qui lève sur un complément (même vague) |
+| `TraitKind` | `enemy_trait.dart` | `dodge`, `riposte`, `pack`, `unearth`, `toll`, `sack`, `contracts`, `mirror`, `theft`, `seduction`, `crossing` (re-lu le 2026-12-26) — le genre d'un trait d'ennemi, et d'une entrée de `EntityStats.traitLog` (même vague) |
 | `ReadoutTone` | `status_readout.dart` | `buff`, `debuff`, `charged`, `trait`, `loot` — le ton d'une entrée de statut ; `trait` et `loot` depuis la même vague |
-| `EnemyActionCue` | `enemy_action.dart` | `strike`, `guard`, `empower`, `frozen` — ce que le rendu montre d'une action ennemie (même vague) |
+| `EnemyActionCue` | `enemy_action.dart` | `strike`, `hurlSack`, `guard`, `empower`, `frozen`, `cancelled`, `watch` — ce que le rendu montre d'une action ennemie (même vague) |
 | `StatusType` | `status_effect.dart` | `buff`, `debuff` |
 | `StatusFamily` | `status_effect.dart` | `periodic`, `lasting`, `deadline` (vague 9) — quand un statut vieillit ; `tickStatuses` ne touche jamais `deadline` |
 | `TurnPhase` | `combat_state.dart` | `player`, `enemy` |

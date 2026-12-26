@@ -219,7 +219,9 @@ class EntityWriter {
   /// pourrait emporter une image legitime.
   void _placeImage(EntityDraft draft) {
     final descriptor = draft.descriptor;
-    for (final key in descriptor.imageKeys.where(descriptor.isComputedImage)) {
+    final body = jsonDecode(draft.mechanics) as Map<String, dynamic>;
+    for (final key in descriptor.imageKeys) {
+      if (!descriptor.isComputedImage(key, body)) continue;
       final absolute = '$rootPath/${descriptor.imagePathOf(draft.id, key)}';
       if (fs.fileExists(absolute)) continue;
 

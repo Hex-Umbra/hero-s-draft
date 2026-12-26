@@ -109,7 +109,7 @@ HerosDraftGame _game({
       onPhaseChanged: (_) {},
       onShowTooltip: (_, _, _, _) {},
       onHideTooltip: () {},
-      onPlayCard: (_, _) => false,
+      onPlayCard: (_, _) => null,
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],
       onStrikeNextMark: () => false,
@@ -162,7 +162,7 @@ void main() {
       onHideTooltip: () {},
       onPlayCard: (card, _) {
         playedCards.add(card);
-        return false;
+        return null;
       },
       onResolveEnemyIntent: (_) {},
       onEnemyActions: () => const [],

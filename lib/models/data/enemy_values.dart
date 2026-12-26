@@ -70,11 +70,19 @@ class EnemyValues {
 
   /// Refuse [species] quand ces valeurs ne sont pas les siennes, ou quand ses
   /// coups, toutes phases comprises, n'ont pas tous la même valeur : un seul
-  /// `attack` ne saurait les remplacer.
+  /// `attack` ne saurait les remplacer. Refuse aussi une espèce à `share`
+  /// (biomes, vague 5, V3) : ces valeurs sont déjà arrondies.
   void checkSpecies(EnemyData species) {
     if (species.id != enemyId) {
       throw FormatException(
         'valeurs propres : celles de `$enemyId` ne vont pas a `${species.id}`',
+      );
+    }
+    if ([species.share, ...species.phases.map((phase) => phase.share)]
+        .any((share) => share != 100)) {
+      throw FormatException(
+        '`${species.id}` : `share` ne va pas avec des valeurs propres, deja '
+        'arrondies',
       );
     }
     final hits = {

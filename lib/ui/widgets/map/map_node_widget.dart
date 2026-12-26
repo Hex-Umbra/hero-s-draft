@@ -9,6 +9,9 @@ class MapNodeWidget extends StatefulWidget {
   /// Le boss que nomme un nœud de boss : sa tête remplace l'icône (bestiaire,
   /// vague 10, A40). Nul, le nœud garde son icône.
   final EnemyData? boss;
+
+  /// La classe du héros, qui choisit la tête du boss.
+  final String heroClass;
   final bool isAvailable;
   final bool isCurrent;
   final VoidCallback onTap;
@@ -21,6 +24,7 @@ class MapNodeWidget extends StatefulWidget {
     super.key,
     required this.node,
     this.boss,
+    required this.heroClass,
     required this.isAvailable,
     required this.isCurrent,
     required this.onTap,
@@ -133,7 +137,7 @@ class _MapNodeWidgetState extends State<MapNodeWidget> {
             ),
             child: ClipOval(
               child: Image.asset(
-                boss.headPath!,
+                boss.lookFor(widget.heroClass).headPath!,
                 fit: BoxFit.cover,
                 filterQuality: FilterQuality.medium,
               ),

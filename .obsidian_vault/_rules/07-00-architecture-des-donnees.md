@@ -50,13 +50,18 @@ du dessin, et `pieces`, des images à part que la donnée nomme
 ([ADR-149](../_adr/ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md)) : `parts`,
 dont le porteur n'écrit rien de son combat et dont les membres sont des `summonedOnly` complets, leurs images
 au cadre de la sienne ; `forbids`, `innocent` et `offers` d'une intention ; le trait `contracts`, qui nomme
-trois images par Contrat.
+trois images par Contrat. **Depuis les Abysses**
+([ADR-151](../_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md), [ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md)) :
+`share`, à la racine et par phase ; les traits `mirror`, `theft`, `seduction` et `crossing`
+([`_rules/02-5-6`](02-5-6-les-mecanismes-des-boss-des-abysses.md)) ; `byHeroClass`, les images de chaque classe
+du jeu, qui exclut celles de la racine et des phases, et `vortexPath`, posée sur le corps.
 
 > [!NOTE]
 > **Les lieux** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : `location.json` porte `name_fr` et
-> `name_en`, rien d'autre que l'`id` ; plusieurs lieux sont admis. **Ajouter un biome** : son dossier, au moins
-> un boss qui le nomme, son id dans les `locations` de ses ennemis, et son id retiré de `loop.pending` dans
-> `encounters.json` — tout ensemble, le chargement refuse un état intermédiaire. La marche, pas à pas : le
+> `name_en`, l'`id`, et au besoin `animations`, la boucle d'une planche `combat_anim.png`
+> ([ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md)) ; plusieurs lieux sont admis. **Ajouter un biome** : son dossier, au moins
+> un boss qui le nomme, son id dans les `locations` de ses ennemis et dans `loop.order` d'`encounters.json`
+> ([ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md)) — tout ensemble, le chargement refuse un état intermédiaire. La marche, pas à pas : le
 > [README du chantier](../../docs/chantiers/chantier_biomes/README.md), §6.4. Mécanisme :
 > [`_patterns/17-00`](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8.
 
@@ -76,8 +81,8 @@ avec les fautes des entités.
 **`encounters.json`** (vague 7 du bestiaire, dans `main` depuis le 2026-12-09 —
 [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), schéma refait par
 [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) puis
-[ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)) porte **les règles des rencontres** : la boucle des
-biomes, ceux en attente et leur remplaçant (`loop`), le niveau de chaque place (`levels`), les parts de
+[ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)) porte **les règles des rencontres** : l'ordre des
+biomes de la boucle (`loop`), le niveau de chaque place (`levels`), les parts de
 tiers (`tierTable`), le décalage de l'élite (`elite`), la part tirée de partout (`everywhere`), les poids de
 la force (`strength`), la hausse par tier gravi (`promotion`), les actes des crans (`softSteps`), les multiplicateurs de nœud du m (`nodeMultipliers`), les ratios d'attaque
 (`attackRatios`), l'amortissement (`damping`), le bonus de PV (`hpBonus`), le nombre de places
@@ -89,7 +94,7 @@ récompense, ses multiplicateurs de nœud et ses taux (`reward`), et la table de
 **avant** `xp_curve.json`, dont la table se prolonge sur sa récompense ; hors de l'éditeur ; **son
 absence ou sa faute fait échouer le démarrage**, la clé nommée — une clé inconnue ou absente, une table
 de récompense qui recule ou dépasse la droite, un niveau qui baisse ou n'est pas un par biome, des parts de
-tiers dont la somme n'est pas 1, des actes de crans qui ne croissent pas, un biome sans dossier ni attente, un
+tiers dont la somme n'est pas 1, des actes de crans qui ne croissent pas, un biome sans dossier, un
 trou dans l'échelle des tiers, un effet de famille que `EnemyEffect.castable` ne connaît pas, et, pour un effet des familles PV et douce, une valeur sous 1.
 
 **Le schéma d'un ennemi perd `xp` et `gold`** (même vague, A24) : un `enemy.json` qui les porte est

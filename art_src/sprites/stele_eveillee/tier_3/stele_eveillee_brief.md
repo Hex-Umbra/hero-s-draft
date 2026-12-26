@@ -1,6 +1,6 @@
 # Brief — Stèle éveillée (stele_eveillee, tier 3)
 
-**État :** ✅ **livrée le 25/12/2026**, graine 332053, à `H6` (143 × 270) ; design et taille retenus par le propriétaire
+**État :** **En jeu depuis la vague 5 des biomes (`0.7.5`).** ✅ **livrée le 25/12/2026**, graine 332053, à `H6` (143 × 270) ; design et taille retenus par le propriétaire
 
 ## 1. Identité
 

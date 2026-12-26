@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/models/data/tier_mark_data.dart';
@@ -369,13 +368,6 @@ void main() {
   });
 
   group('les biomes d un ennemi au registre (biomes, vague 1, L10)', () {
-    // Un petit monde : cinq biomes a l'ordre, trois lieux faits, deux en
-    // attente.
-    const loop = BiomeLoop(
-      order: ['bois', 'tombes', 'geole', 'braises', 'fosse'],
-      pending: ['braises', 'fosse'],
-      standIn: 'bois',
-    );
     final locations = LocationCatalog.fromAssetKeys([
       for (final id in ['bois', 'tombes', 'geole']) ...[
         'assets/data/locations/$id/combat.png',
@@ -385,7 +377,6 @@ void main() {
     List<String> faultsOf(Map<String, dynamic> extra) => enemyLocationFaults(
           enemies: [load(extra)],
           locations: locations,
-          pending: loop.pending,
         );
 
     test('des biomes faits passent, un seul ou plusieurs', () {
@@ -427,22 +418,6 @@ void main() {
           contains('mere_araignee'),
           contains('`grenier`'),
           contains('absent de'),
-        ),
-      );
-    });
-
-    test('un biome en attente est une faute, l ennemi et l id nommes', () {
-      final faults = faultsOf({
-        'locations': ['bois', 'braises'],
-      });
-
-      expect(faults, hasLength(1));
-      expect(
-        faults.single,
-        allOf(
-          contains('mere_araignee'),
-          contains('`braises`'),
-          contains('en attente'),
         ),
       );
     });

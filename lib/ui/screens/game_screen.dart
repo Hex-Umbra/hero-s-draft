@@ -12,13 +12,16 @@ import '../../game/controllers/run_location_providers.dart';
 import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/reward_controller.dart';
+import '../../game/systems/crossing_rules.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
 import '../../game/systems/pit_rules.dart';
 import '../../game/systems/player_agency.dart';
+import '../../game/systems/theft_rules.dart';
 import '../../game/systems/victory_hold.dart';
 import '../../models/combat_state.dart';
 import '../../models/map_node.dart';
+import '../../models/seduced_play.dart';
 import '../../models/signature_instance.dart';
 import '../../game/services/effect_resolver.dart';
 import 'boss_card_draft_screen.dart';
@@ -384,26 +387,20 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         final combatController = ref.read(combatProvider.notifier);
         final previousMana = runController.currentState.heroStats.currentMana;
 
-        if (!combatController.canPlay(card, target?.id)) return false;
-
-        if (card.data.type == CardType.attack) {
-          _game.heroCard?.dashAnimation();
-        } else {
-          bool hasArmor = card.data.effects.any((e) => e.type == 'armor');
-          _game.heroCard?.buffAnimation(hasArmor ? 'defend' : 'buff');
-        }
+        if (!combatController.canPlay(card, target?.id)) return null;
 
         if (target != null) {
           combatController.selectEnemy(target.id);
         }
 
-        combatController.applyPlayerCardPlay(
-          card,
+        final seduced = _seducedBy(
+          () => combatController.applyPlayerCardPlay(card),
         );
+        _playHeroGesture(card.data.type, card.data.effects, seduced);
 
         _refreshManaWarnings(previousMana);
 
-        return true;
+        return (seduced: seduced);
       },
       onSignContract: (bearerId) {
         final previousMana = ref.read(runProvider).heroStats.currentMana;
@@ -570,28 +567,56 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     _game.awaitingEnemyTarget = false;
   }
 
+  /// Joue par [play] une carte ou une signature, et rend ce que la Séduction en a
+  /// fait (biomes, vague 5, V15), reconnu à son identité : l'état garde celui du
+  /// tirage d'avant ; nul si elle s'est jouée, ou si le moteur l'a refusée.
+  SeducedPlay? _seducedBy(void Function() play) {
+    final before = ref.read(combatProvider).seducedPlay;
+    play();
+    final after = ref.read(combatProvider).seducedPlay;
+    return identical(after, before) ? null : after;
+  }
+
+  /// Le geste du héros pour une carte ou une signature qui vient de se jouer ;
+  /// séduite, le sien propre.
+  void _playHeroGesture(
+    CardType type,
+    List<CardEffect> effects,
+    SeducedPlay? seduced,
+  ) {
+    final hero = _game.heroCard;
+    if (hero == null) return;
+    if (seduced != null) {
+      hero.seducedAnimation(seduced);
+    } else if (type == CardType.attack) {
+      hero.dashAnimation();
+    } else {
+      final hasArmor = effects.any((e) => e.type == 'armor');
+      hero.buffAnimation(hasArmor ? 'defend' : 'buff');
+    }
+  }
+
   /// Joue une signature (spec P-43 E4, §5.4). Un refus du moteur ne laisse
   /// aucune trace : la règle vit dans `playSignature`, l'écran ne la double
   /// pas.
   void _playSignature(SignatureInstance signature, {String? enemyId}) {
     final previousMana = ref.read(runProvider).heroStats.currentMana;
-    if (!ref
-        .read(combatProvider.notifier)
-        .playSignature(signature, enemyId: enemyId)) {
-      return;
-    }
+    var played = false;
+    final seduced = _seducedBy(
+      () => played = ref
+          .read(combatProvider.notifier)
+          .playSignature(signature, enemyId: enemyId),
+    );
+    if (!played) return;
 
-    if (signature.data.type == CardType.attack) {
-      _game.heroCard?.dashAnimation();
-    } else {
-      final hasArmor = signature.data.effects.any((e) => e.type == 'armor');
-      _game.heroCard?.buffAnimation(hasArmor ? 'defend' : 'buff');
-    }
+    _playHeroGesture(signature.data.type, signature.data.effects, seduced);
     // Une carte reçoit ce son de son animation Flame, qu'une signature n'a
-    // pas.
-    ref
-        .read(audioDirectorProvider)
-        .onMoment(GameMoment.cardPlay, source: signature.data);
+    // pas ; refusée, elle n'est pas jouée.
+    if (!(seduced?.isRefused ?? false)) {
+      ref
+          .read(audioDirectorProvider)
+          .onMoment(GameMoment.cardPlay, source: signature.data);
+    }
 
     _refreshManaWarnings(previousMana);
   }
@@ -615,8 +640,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       _showRemainingManaWarning = false;
     });
     _disarmSignature();
-    ref.read(runProvider.notifier).endTurn();
-    ref.read(deckProvider.notifier).discardHand();
+    ref.read(combatProvider.notifier).endPlayerTurn();
     _game.executeTurn();
   }
 
@@ -705,18 +729,26 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         _game.playerCanAct &&
         !_game.isCardAnimating;
 
-    // La réserve de Mana de Canalisation. Le tour ennemi commence, pour
-    // l'écran, avec la bannière : l'état Flame le dit avant l'état de combat.
-    // Un combat fini ne reporte rien : le suivant repart au Mana maximal.
     _game.armedSignatureId = _armedSignature?.data.id;
     _game.signaturesInteractive = isPlayerActionable;
 
+    // Le tour ennemi commence, pour l'écran, avec la bannière : l'état Flame le
+    // dit avant l'état de combat. L'obole ne s'annonce plus dès le tour fini
+    // (biomes, vague 5, V30).
+    final isEnemyTurn = combatState.turnPhase == TurnPhase.enemy ||
+        _game.currentPhase == TurnPhase.enemy;
+    final fareDue = isEnemyTurn
+        ? 0
+        : CrossingRules.fareDue(combatState, runState.heroStats);
+
+    // La réserve de Mana de Canalisation. Un combat fini ne reporte rien : le
+    // suivant repart au Mana maximal.
     final reservePreview = combatState.isCombatEnded
         ? null
         : ManaReserve.shown(
             runState,
-            enemyTurn: combatState.turnPhase == TurnPhase.enemy ||
-                _game.currentPhase == TurnPhase.enemy,
+            enemyTurn: isEnemyTurn,
+            fare: fareDue,
           );
 
     // Le glas peut tuer pendant que la carte vole encore : la mort ne se
@@ -770,6 +802,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                   turnCount: combatState.turnCount,
                   drawCount: deckState.drawPile.length,
                   discardCount: deckState.discardPile.length,
+                  aimedCard: TheftRules.aimed(combatState, deckState),
+                  fareDue: fareDue,
                 ),
 
               // Les overlays dans une SafeArea

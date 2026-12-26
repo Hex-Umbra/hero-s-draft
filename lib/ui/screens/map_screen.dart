@@ -281,6 +281,7 @@ class _MapScreenState extends ConsumerState<MapScreen>
                       (node) => MapNodeWidget(
                         node: node,
                         boss: bossOf(node),
+                        heroClass: runState.heroClassId,
                         isAvailable: _isNodeAvailable(
                           node,
                           nodes,

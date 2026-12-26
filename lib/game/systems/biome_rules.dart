@@ -17,9 +17,9 @@ abstract final class BiomeRules {
   }
 
   /// L'ordre des biomes de la boucle [number] : la première suit l'ordre écrit
-  /// (M1) ; chaque suivante en est une permutation, les biomes en attente
-  /// compris, équiprobable parmi celles qui ne s'ouvrent pas sur
-  /// [previousLast], le dernier biome de la boucle d'avant (M21).
+  /// (M1) ; chaque suivante en est une permutation, équiprobable parmi celles
+  /// qui ne s'ouvrent pas sur [previousLast], le dernier biome de la boucle
+  /// d'avant (M21).
   static List<String> orderOf(
     int number,
     BiomeLoop loop, {
@@ -59,9 +59,9 @@ abstract final class BiomeRules {
     return (order: opened, biome: opened[place - 1]);
   }
 
-  /// Le lieu de [locations] qui joue [biome] : le sien, ou celui du remplaçant
-  /// quand [biome] est nul, inconnu ou sans lieu (A9). Seul endroit de ce
-  /// remplacement. Nul sans lieu, ou sans règles de rencontre : [loop] est
+  /// Le lieu de [locations] qui joue [biome] : le sien, ou celui du premier
+  /// biome de l'ordre pour une run sans biome, ou au biome inconnu (biomes,
+  /// vague 5, M108). Nul sans lieu, ou sans règles de rencontre : [loop] est
   /// alors nul.
   static LocationAssets? locationOf(
     String? biome, {
@@ -71,6 +71,6 @@ abstract final class BiomeRules {
     if (loop == null) return null;
     LocationAssets? named(String? id) =>
         locations.locations.where((location) => location.id == id).firstOrNull;
-    return named(biome) ?? named(loop.standIn);
+    return named(biome) ?? named(loop.order.first);
   }
 }

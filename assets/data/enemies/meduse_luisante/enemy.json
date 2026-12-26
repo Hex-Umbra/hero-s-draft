@@ -1,0 +1,39 @@
+{
+  "id": "meduse_luisante",
+  "name_en": "Glowing Jellyfish",
+  "name_fr": "Méduse luisante",
+  "feminine_fr": true,
+  "maxHp": 22,
+  "baseDamage": 4,
+  "spritePath": "assets/data/enemies/meduse_luisante/sprite.png",
+  "shadowPath": "assets/data/enemies/meduse_luisante/sprite_shadow.png",
+  "tier": 1,
+  "locations": ["abyss"],
+  "critChance": 5,
+  "intents": [
+    {
+      "name_fr": "Lueur",
+      "name_en": "Glow",
+      "when": "has_target",
+      "effects": [
+        {
+          "type": "heal",
+          "value": 5,
+          "target": "ally",
+          "select": { "rule": "most_wounded", "minLost": 1 }
+        }
+      ]
+    },
+    {
+      "name_fr": "Piqûre",
+      "name_en": "Sting",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 4,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

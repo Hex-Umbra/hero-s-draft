@@ -1,0 +1,93 @@
+{
+  "id": "passeur",
+  "name_en": "Ferryman",
+  "name_fr": "Passeur",
+  "boss": "abyss",
+  "maxHp": 50,
+  "baseDamage": 5,
+  "share": 75,
+  "spritePath": "assets/data/enemies/passeur/sprite.png",
+  "shadowPath": "assets/data/enemies/passeur/sprite_shadow.png",
+  "headPath": "assets/data/enemies/passeur/head.png",
+  "intents": [
+    {
+      "name_fr": "Rame",
+      "name_en": "Oar",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 67,
+      "share": 100,
+      "icon": "🌊",
+      "name_fr": "le courant",
+      "name_en": "the current",
+      "state_fr": "Le courant porte",
+      "state_en": "The current carries it",
+      "shout_fr": "Le courant l'emporte !",
+      "shout_en": "The current takes hold!",
+      "intents": [
+        {
+          "name_fr": "Rame",
+          "name_en": "Oar",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 34,
+      "share": 125,
+      "icon": "🌊",
+      "name_fr": "les rapides",
+      "name_en": "the rapids",
+      "state_fr": "Les rapides",
+      "state_en": "The rapids",
+      "shout_fr": "La rive t'appelle !",
+      "shout_en": "The shore calls you!",
+      "intents": [
+        {
+          "name_fr": "Rame",
+          "name_en": "Oar",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "crossing",
+      "turns": [4, 3, 3],
+      "fare": 1,
+      "landing": {
+        "name_fr": "L'autre rive",
+        "name_en": "The Far Shore",
+        "effects": [
+          {
+            "type": "damage",
+            "value": 22,
+            "target": "hero"
+          }
+        ]
+      }
+    }
+  ]
+}

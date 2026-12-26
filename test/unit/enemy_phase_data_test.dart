@@ -103,11 +103,11 @@ void main() {
       rage(below: 10, intents: [named('Massue', 'Club', 30)]),
     ]));
     expect(data.phases, hasLength(3));
-    expect(data.spriteAt(0), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
-    expect(data.spriteAt(1), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
-    expect(data.spriteAt(2),
+    expect(data.spriteAt(0, heroClass: null), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
+    expect(data.spriteAt(1, heroClass: null), (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
+    expect(data.spriteAt(2, heroClass: null),
         (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
-    expect(data.spriteAt(3),
+    expect(data.spriteAt(3, heroClass: null),
         (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
     expect(jsonOf(data.intentsAt(0)), jsonOf(data.intents));
     expect(jsonOf(data.intentsAt(1)), rage()['intents']);
@@ -725,7 +725,7 @@ void main() {
     expect(data.phases, isEmpty);
     expect(jsonOf(data.allIntents), jsonOf(data.intents));
     expect(jsonOf(data.intentsAt(0)), jsonOf(data.intents));
-    expect(data.spriteAt(0),
+    expect(data.spriteAt(0, heroClass: null),
         (spritePath: 'ogre.png', shadowPath: 'ogre_shadow.png'));
 
     final enemy = instance(data);
@@ -735,8 +735,9 @@ void main() {
     // Aucun des fichiers livrés ne porte de phase (A1), hors l'Ogre et la
     // Gargouille de la vague 6 (B10), le Démon de la vague 9 (B280), les
     // boss et la Couvée de la vague 10 (C3 à C6), deux des boss du
-    // Cimetière (biomes, vague 2, M47), les trois du Donjon (vague 3), et
-    // deux de ceux des Enfers (vague 4).
+    // Cimetière (biomes, vague 2, M47), les trois du Donjon (vague 3), deux
+    // de ceux des Enfers (vague 4), le Cultiste et les trois boss des Abysses
+    // (vague 5).
     final registry = await loadGameDataRegistry(rootBundle);
     expect(registry.enemies, isNotEmpty);
     expect(
@@ -759,6 +760,10 @@ void main() {
         'gardien_gouffre',
         'juge_damnes',
         'marchand_ames',
+        'cultiste',
+        'passeur',
+        'reflet',
+        'tentatrice',
       },
     );
     for (final shipped in registry.enemies) {
@@ -768,6 +773,7 @@ void main() {
             ...shipped.intents,
             for (final phase in shipped.phases)
               ...[...phase.opening, ...phase.intents],
+            ?shipped.crossing?.landing,
           ]),
           reason: shipped.id);
     }
@@ -788,7 +794,7 @@ void main() {
       data.withSummon(SummonLink(ratTest, 1)),
     ]) {
       expect([for (final phase in copy.phases) phase.toJson()], expected);
-      expect(copy.spriteAt(2),
+      expect(copy.spriteAt(2, heroClass: null),
           (spritePath: 'ogre_awake.png', shadowPath: 'ogre_awake_shadow.png'));
     }
   });

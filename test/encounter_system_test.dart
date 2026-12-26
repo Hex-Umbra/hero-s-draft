@@ -250,8 +250,6 @@ void main() {
     final json = shippedEncounterRulesJson(
       loop: {
         'order': ['bois', 'tombes', 'geole'],
-        'pending': <String>[],
-        'standIn': 'bois',
       },
     );
     return EncounterRulesData.fromJson({

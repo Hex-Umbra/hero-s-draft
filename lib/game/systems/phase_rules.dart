@@ -69,7 +69,7 @@ abstract final class PhaseRules {
         enemy.data.openingAt(sister).firstOrNull ??
             enemy.data.intentsAt(sister).first;
     return first.lead.effect.type == 'damage'
-        ? enemy.effectiveIntentOf(first)
+        ? enemy.effectiveIntentOf(first, share: enemy.data.shareAt(sister))
         : null;
   }
 
@@ -103,13 +103,9 @@ abstract final class PhaseRules {
   /// première intention de son ouverture est annoncée comme par un tirage, le
   /// pas derrière elle, et rien ne reste de l'annonce perdue. Si elle vise un
   /// allié, `SupportRules.settle` lui en désigne un dans la même écriture.
-  static EnemyInstance _cut(EnemyInstance enemy, int phase) => enemy.copyWith(
-        phaseIndex: phase,
-        currentIntent: enemy.data.openingAt(phase).first,
-        intentStep: 1,
-        clearIntentTarget: true,
-        isCancelled: false,
-      );
+  static EnemyInstance _cut(EnemyInstance enemy, int phase) => enemy
+      .copyWith(phaseIndex: phase)
+      .announcing(enemy.data.openingAt(phase).first, step: 1);
 
   /// Le pas de [enemy] dans la liste de [phase], qu'il atteint : 0, sauf si
   /// chaque phase franchie garde le pas du cycle (`keepStep` ; biomes, vague 2,

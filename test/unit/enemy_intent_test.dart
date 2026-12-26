@@ -2191,7 +2191,7 @@ void main() {
                 ),
               ]),
       ];
-      expect(intents, hasLength(2 + 10));
+      expect(intents, hasLength(2 + 11));
       for (final intent in intents) {
         expect(IntentKind.of(intent.lead), IntentKind.piercingAttack);
         expect(() => readEverywhere(intent, charges), returnsNormally,
@@ -2263,16 +2263,21 @@ void main() {
         {
           'cavalier_mort',
           'damne',
+          'etoile_tombee',
           'fossoyeur',
           'gardien_gouffre',
           'hobgobelin_pillard',
           'kobold_eclaireur',
           'marchand_ames',
+          'murene_etoiles',
+          'passeur',
           'rat_alpha',
+          'reflet',
           'slime_braise',
           'slime_givre',
           'slime_orage',
           'sonneur_glas',
+          'tentatrice',
         },
       );
       expect(
@@ -2295,7 +2300,9 @@ void main() {
           'hobgobelin_pillard',
           'main_rampante',
           'mere_araignees',
+          'oeil_errant',
           'roi_slimes',
+          'roue_yeux',
           'seigneur_cornu',
           'slime_braise',
           'slime_givre',
@@ -2303,6 +2310,8 @@ void main() {
           'sorciere_marais',
           'squelette',
           'squelette_faucheuse',
+          'tentacule',
+          'tentatrice',
           'tourmenteur',
           'zombie_enrage',
         },

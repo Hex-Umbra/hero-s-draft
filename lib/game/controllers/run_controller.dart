@@ -36,10 +36,9 @@ class RunState {
   final int act;
 
   /// L'ordre des biomes de la boucle en cours (biomes, vague 1, K1), et le
-  /// biome de l'acte tel que cet ordre le nomme : un biome dont le lieu n'est
-  /// pas encore fait compris (L5), `BiomeRules.locationOf` en donnant le lieu
-  /// joué. Écrits avec l'acte et sa carte, à leur ouverture ; vide et nul pour
-  /// une run ouverte sans lieu.
+  /// biome de l'acte tel que cet ordre le nomme (L5), dont
+  /// `BiomeRules.locationOf` donne le lieu. Écrits avec l'acte et sa carte, à
+  /// leur ouverture ; vide et nul pour une run ouverte sans lieu.
   final List<String> biomeOrder;
   final String? biome;
 
@@ -778,8 +777,9 @@ class RunController extends Notifier<RunState> {
   }
 
   /// Fin du tour du joueur : le passif, puis les reliques de fin de tour, dans
-  /// l'ordre que suivait `game_screen.dart` (spec P-49, §5.4). La défausse et
-  /// le tour ennemi restent à l'écran : ils ne relèvent pas de ce controller.
+  /// l'ordre que suivait `game_screen.dart` (spec P-49, §5.4). Un pas de
+  /// `TurnPhaseManager.endPlayerTurn`, entre l'obole et la défausse, qui ne
+  /// relèvent pas de ce controller.
   void endTurn() {
     TraitSystem.dispatch(this, const PassiveEvent(RelicTrigger.endOfTurn));
     applyRelics(RelicTrigger.endOfTurn);

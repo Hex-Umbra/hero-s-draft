@@ -4,6 +4,7 @@ import '../../l10n/app_localizations.dart';
 import '../../models/charge_track.dart';
 import '../../models/contract_ledger.dart';
 import '../../models/data/charge_data.dart';
+import '../../models/data/gesture_table.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_trait.dart';
 import '../../models/entity_stats.dart';
@@ -317,6 +318,57 @@ class StatusReadout {
                 tone: ReadoutTone.trait,
                 title: l10n.traitContractsTitle,
                 hint: _contractsHint(enemy, l10n, locale),
+              ),
+            MirrorTrait() => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '🪞',
+                restValue: '${trait.memoryAt(enemy.phaseIndex)}',
+                tone: ReadoutTone.trait,
+                title: l10n.traitMirrorTitle,
+                hint: l10n.traitMirrorHint(
+                  trait.memoryAt(enemy.phaseIndex),
+                  enemy.reflectedValue(CardGesture.damage)!,
+                  enemy.reflectedValue(CardGesture.armor)!,
+                  enemy.reflectedValue(CardGesture.might)!,
+                ),
+              ),
+            SeductionTrait(:final refusal, :final selfShare) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '💕',
+                restValue:
+                    l10n.intentPercent(trait.chanceAt(enemy.phaseIndex)),
+                tone: ReadoutTone.trait,
+                title: l10n.traitSeductionTitle,
+                hint: l10n.traitSeductionHint(
+                  trait.chanceAt(enemy.phaseIndex),
+                  refusal,
+                  selfShare,
+                ),
+              ),
+            CrossingTrait(:final fare) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '🛶',
+                restValue: '${enemy.turnsToShore!}',
+                tone: ReadoutTone.trait,
+                title: l10n.traitCrossingTitle,
+                hint: l10n.traitCrossingHint(
+                  enemy.turnsToShore!,
+                  IntentTexts.bareName(l10n, enemy.effectiveLanding!),
+                  IntentTexts.compactValue(enemy.effectiveLanding!.lead, l10n),
+                  fare,
+                ),
+              ),
+            TheftTrait(:final gestures) => StatusReadout(
+                key: 'trait:${trait.kind.name}',
+                emoji: '✋',
+                restValue: '',
+                tone: ReadoutTone.trait,
+                title: l10n.traitTheftTitle,
+                hint: l10n.traitTheftHint(
+                  enemy.gestureValue(CardGesture.damage, gestures),
+                  enemy.gestureValue(CardGesture.armor, gestures),
+                  enemy.gestureValue(CardGesture.might, gestures),
+                ),
               ),
           },
       ];

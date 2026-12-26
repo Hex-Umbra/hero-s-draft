@@ -287,7 +287,20 @@ class BuryStrategy extends EnemyEffectStrategy {
   }
 }
 
-/// `wind_up` et `countdown` sur soi : ils annoncent, et n'écrivent rien. Le
+/// `steal_card` vers le héros, après son coup, absorbé ou non (biomes, vague 5,
+/// V9 à V11).
+class StealCardStrategy extends EnemyEffectStrategy {
+  const StealCardStrategy();
+
+  @override
+  void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {
+    assert(effect.isCardTheft);
+    cast.combat.stealCard(cast.casterId);
+  }
+}
+
+/// `wind_up` et `countdown` sur soi, et un `reflect` sans geste à renvoyer
+/// (biomes, vague 5, V8) : ils annoncent, et n'écrivent rien. Le
 /// coup d'un élan vient au tour d'après (bestiaire, vague 9, A9) ; l'éclosion,
 /// à la fin de la phase (vague 10, A13).
 class AnnounceStrategy extends EnemyEffectStrategy {
@@ -297,6 +310,9 @@ class AnnounceStrategy extends EnemyEffectStrategy {
   void resolve(EnemyCast cast, EnemyEffect effect, EnemyStrike strike) {}
 }
 
+/// La stratégie de chaque effet qu'un ennemi lance. Une Trahison y est le coup
+/// que son fichier écrit ; l'ennemi lance des effets effectifs, où elle est déjà
+/// ce que fait la carte volée (biomes, vague 5, V12).
 const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'damage': StrikeHeroStrategy(),
   'armor': GainArmorStrategy(),
@@ -305,10 +321,13 @@ const Map<String, EnemyEffectStrategy> enemyEffectStrategies = {
   'steal_gold': StealGoldStrategy(),
   'burst_sack': BurstSackStrategy(),
   'bury': BuryStrategy(),
+  'steal_card': StealCardStrategy(),
   'break_armor': BreakArmorStrategy(),
   'summon': SummonStrategy(),
   'heal': HealStrategy(),
   'devour': DevourStrategy(),
   'wind_up': AnnounceStrategy(),
   'countdown': AnnounceStrategy(),
+  'reflect': AnnounceStrategy(),
+  'betray': StrikeHeroStrategy(),
 };

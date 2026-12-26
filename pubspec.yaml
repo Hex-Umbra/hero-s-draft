@@ -1,7 +1,7 @@
 name: roguelike_card_game
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.7.4+1
+version: 0.7.5+1
 
 environment:
   sdk: ^3.11.4
@@ -72,6 +72,7 @@ flutter:
     - assets/data/enemies/corbeau_charognard/
     - assets/data/enemies/couvee/
     - assets/data/enemies/crane_mordeur/
+    - assets/data/enemies/cultiste/
     - assets/data/enemies/damne/
     - assets/data/enemies/demon_enchaine/
     - assets/data/enemies/diablotin/
@@ -79,6 +80,7 @@ flutter:
     - assets/data/enemies/elementaire_feu/
     - assets/data/enemies/elementaire_foudre/
     - assets/data/enemies/elementaire_givre/
+    - assets/data/enemies/etoile_tombee/
     - assets/data/enemies/fondeur/
     - assets/data/enemies/forcat/
     - assets/data/enemies/fossoyeur/
@@ -96,17 +98,23 @@ flutter:
     - assets/data/enemies/loup_ombres/
     - assets/data/enemies/main_rampante/
     - assets/data/enemies/marchand_ames/
+    - assets/data/enemies/meduse_luisante/
     - assets/data/enemies/mere_araignees/
+    - assets/data/enemies/murene_etoiles/
     - assets/data/enemies/necromancien_novice/
+    - assets/data/enemies/oeil_errant/
     - assets/data/enemies/ogre_bourrin/
     - assets/data/enemies/orc/
+    - assets/data/enemies/passeur/
     - assets/data/enemies/rat/
     - assets/data/enemies/rat_alpha/
+    - assets/data/enemies/reflet/
     - assets/data/enemies/roi_cotes/
     - assets/data/enemies/roi_crane/
     - assets/data/enemies/roi_epee/
     - assets/data/enemies/roi_exhume/
     - assets/data/enemies/roi_slimes/
+    - assets/data/enemies/roue_yeux/
     - assets/data/enemies/seigneur_cornu/
     - assets/data/enemies/slime/
     - assets/data/enemies/slime_braise/
@@ -116,12 +124,16 @@ flutter:
     - assets/data/enemies/sorciere_marais/
     - assets/data/enemies/squelette/
     - assets/data/enemies/squelette_faucheuse/
+    - assets/data/enemies/stele_eveillee/
+    - assets/data/enemies/tentacule/
+    - assets/data/enemies/tentatrice/
     - assets/data/enemies/tourmenteur/
     - assets/data/enemies/voleur_cryptes/
     - assets/data/enemies/zombie_enrage/
     - assets/data/events/
     - assets/data/forge_upgrades/
     - assets/data/level_up_rewards/
+    - assets/data/locations/abyss/
     - assets/data/locations/dungeon/
     - assets/data/locations/forest/
     - assets/data/locations/graveyard/

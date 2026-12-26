@@ -1,6 +1,6 @@
 # Brief — Roue d'yeux (roue_yeux, tier 4)
 
-**État :** ✅ **livrée le 25/12/2026**, graine 48841, à `H7` (357 × 300) ; design et taille retenus par le propriétaire
+**État :** **En jeu depuis la vague 5 des biomes (`0.7.5`).** ✅ **livrée le 25/12/2026**, graine 48841, à `H7` (357 × 300) ; design et taille retenus par le propriétaire
 
 ## 1. Identité
 

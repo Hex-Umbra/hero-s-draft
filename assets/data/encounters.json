@@ -1,8 +1,6 @@
 {
   "loop": {
-    "order": ["forest", "graveyard", "dungeon", "hell", "abyss"],
-    "pending": ["abyss"],
-    "standIn": "forest"
+    "order": ["forest", "graveyard", "dungeon", "hell", "abyss"]
   },
   "levels": {
     "places": [1, 2, 2, 3, 3],
@@ -103,8 +101,12 @@
     { "type": "wind_up", "value": "asWritten" },
     { "type": "countdown", "value": "asWritten" },
     { "type": "devour", "target": "ally", "value": "asWritten" },
+    { "type": "reflect", "value": "asWritten" },
+    { "type": "steal_card", "value": "asWritten" },
+    { "type": "betray", "value": "attack" },
     { "type": "summon", "value": "asWritten" },
     { "type": "unearth", "value": "hp" },
-    { "type": "contracts", "value": "attack" }
+    { "type": "contracts", "value": "attack" },
+    { "type": "gestures", "damage": "attack", "armor": "hp", "might": "attack" }
   ]
 }

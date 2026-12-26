@@ -4,15 +4,18 @@ import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 import 'contract_ledger.dart';
 import 'entity_stats.dart';
-import 'data/card_data.dart' show CardType;
+import 'data/card_data.dart' show CardEffect, CardType;
 import 'data/contract_data.dart';
 import 'data/enemy_data.dart';
 import 'data/enemy_innocence.dart';
 import 'charge_track.dart';
 import 'data/charge_data.dart';
 import 'data/encounter_rules_data.dart';
+import 'data/gesture_table.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
+import 'ferry_boat.dart';
+import 'stolen_card.dart';
 import 'toll_bell.dart';
 
 /// La promotion d'un ennemi (biomes, M16, M26) : les tiers qu'il a gravis
@@ -47,6 +50,31 @@ class EnemyInstance {
   final EntityStats stats;
   final EnemyIntent? currentIntent;
   final int intentStep;
+
+  /// La part que son intention annoncée a prise à son tirage, en % (biomes,
+  /// vague 5, V4) : un palier franchi depuis ne la change pas. Nulle sans
+  /// tirage ; celle de sa phase vaut alors.
+  final int? intentShare;
+
+  /// Les gestes que son `reflect` annoncé renvoie, dans l'ordre des cartes,
+  /// figés à son tirage (biomes, vague 5, V7).
+  final List<CardGesture> reflected;
+
+  /// Les gestes des cartes et signatures jouées depuis son dernier tirage, dans
+  /// leur ordre (biomes, vague 5, V7) ; vide sans trait `mirror`.
+  final List<CardGesture> watched;
+
+  /// La carte qu'il a volée au héros, qui n'est plus dans aucune pile, jusqu'à ce
+  /// qu'il la rende (biomes, vague 5, V11) ; nulle sans vol.
+  final StolenCard? stolen;
+
+  /// Sa barque (biomes, vague 5, V18) : où elle en est de la traversée ; au
+  /// départ à jamais sans trait `crossing`.
+  final FerryBoat boat;
+
+  /// La rame dont la rive annoncée tient la place, tirée avec elle : ce qu'il
+  /// jouera si l'obole est payée (biomes, vague 5, V20) ; nulle hors d'elle.
+  final EnemyIntent? oar;
 
   /// L'id de l'allié que vise son intention annoncée, quand elle porte un
   /// effet vers un allié (bestiaire, vague 8, A7) ; nul sinon, ou sans cible.
@@ -235,8 +263,27 @@ class EnemyInstance {
   /// donc chaque valeur telle qu'écrite.
   final EffectFamilyTable families;
 
+  /// La part de ses valeurs dans sa phase, en % (biomes, vague 5, V3).
+  int get _phaseShare => data.shareAt(phaseIndex);
+
+  /// Sa Puissance de frappe dans sa phase : ce que [stats] porte, à la part de
+  /// cette phase.
+  int get strikeMight => _strikeMightAt(_phaseShare);
+
+  /// Sa Puissance de frappe à [share] %, d'un seul arrondi depuis `baseDamage`
+  /// (V3), jamais depuis celle de [stats], déjà arrondie.
+  int _strikeMightAt(int share) => share == 100
+      ? stats.might
+      : shareOfBlow(
+          mightOf(data.baseDamage, attackCoefficient * (share / 100)),
+          attackShare,
+        );
+
+  /// La Puissance gagnée en combat, meute comprise.
+  int get _mightGained => stats.effectiveMight - stats.might + auraMight;
+
   /// Sa Puissance effective, meute comprise : ce que la fiche écrit.
-  int get effectiveMight => stats.effectiveMight + auraMight;
+  int get effectiveMight => strikeMight + _mightGained;
 
   /// L'id de la charge qui lui ôte sa prochaine action : sa piste `skipAction`
   /// rompue et en attente ; `null` sans elle. Sans catalogue, la piste porte
@@ -316,21 +363,27 @@ class EnemyInstance {
   /// [faults], celles d'avant le passage comprises (vague 4, F12). Un coup qui
   /// porte `perContract` frappe une fois de plus par coup qu'ont donné les
   /// Contrats que l'ennemi a signés, chacun au dégât du coup écrit, plancher
-  /// compris (vague 4, F20).
-  EnemyEffect effectiveEffect(EnemyEffect effect) {
+  /// compris (vague 4, F20). [share] % de ce que donnent les familles `hp` et
+  /// `attack`, le plancher compris (vague 5, V3) : la part de sa phase par
+  /// défaut. Une Trahison devient ce que fait la carte volée, [_betrayal]
+  /// (vague 5, V12).
+  EnemyEffect effectiveEffect(EnemyEffect effect, {int? share}) {
+    final part = share ?? _phaseShare;
     if (effect.isCountdown) return effect.withValue(turnsToHatch ?? 0);
     if (effect.isDevour) return effect.withValue(preyPv);
-    final scaled = _byFamily(effect.atPhase(phaseIndex));
+    if (effect.isBetrayal) return _betrayal(effect, part);
+    final scaled = _byFamily(effect.atPhase(phaseIndex), part);
     if (effect.effect.type != 'damage' && !effect.isMark) return scaled;
-    final int inBattleBonus = effectiveMight - stats.might;
     final int perHit = scaled.effect.value +
-        inBattleBonus +
+        _mightGained +
         buriedCards * (scaled.perBuried ?? 0) +
         faults * (scaled.perFault?.at(phaseIndex) ?? 0) +
         scaled.coinBonus(loot);
     final hits = scaled.effect.hits;
     final blow = scaled.withValue(
-      effect.isMark || hits > 1 ? perHit : max(effectiveMight, perHit),
+      effect.isMark || hits > 1
+          ? perHit
+          : max(_strikeMightAt(part) + _mightGained, perHit),
     );
     if (!effect.perContract) return blow;
     return blow.withHits(
@@ -347,19 +400,24 @@ class EnemyInstance {
   /// qu'écrite, ou sans famille, ou sans table, la valeur du fichier. Un coup
   /// propre ([ownAttack]) tient lieu de la valeur d'un `damage`. Ce qui frappe,
   /// coup ou marque, se réduit ensuite à [attackShare] (biomes, vague 2, C22).
-  /// Un effet [EnemyEffect.fixed] n'en suit aucune (vague 3, M59, M67).
-  EnemyEffect _byFamily(EnemyEffect effect) {
+  /// Un effet [EnemyEffect.fixed] n'en suit aucune (vague 3, M59, M67). Les
+  /// familles PV et attaque prennent [share] % avant leur arrondi (vague 5, V3).
+  EnemyEffect _byFamily(EnemyEffect effect, int share) {
     if (effect.fixed) return effect;
     final table = families;
     final type = effect.effect.type;
     final statusId = effect.effect.statusId;
     final target = effect.target;
     final own = ownAttack;
-    final strikes = type == 'damage' || effect.isMark;
+    final strikes = type == 'damage' || effect.isMark || effect.isBetrayal;
     return effect.withScaledFields((field, value) {
       final scaled = own != null && type == 'damage' && field == 'value'
           ? own
-          : _scaled(table.familyOf(type, statusId, field, target: target), value);
+          : _scaled(
+              table.familyOf(type, statusId, field, target: target),
+              value,
+              share: share,
+            );
       return strikes && const ['value', 'perBuried', 'perFault'].contains(field)
           ? shareOfBlow(scaled, attackShare)
           : scaled;
@@ -372,13 +430,17 @@ class EnemyInstance {
   static int shareOfBlow(int value, int share) =>
       value <= 0 ? value : max(1, (value * share / 100).round());
 
-  /// [value] à l'échelle de la famille [family] ; telle qu'écrite sans famille.
-  int _scaled(EffectFamily? family, int value) => switch (family) {
+  /// [value] à l'échelle de la famille [family], à [share] % pour les PV et
+  /// l'attaque ; telle qu'écrite sans famille.
+  int _scaled(EffectFamily? family, int value, {int share = 100}) =>
+      switch (family) {
         EffectFamily.hp => max(
             1,
-            (value * pow(coefficient, hpExponent) * promotion.hp).round(),
+            (value * pow(coefficient, hpExponent) * promotion.hp * (share / 100))
+                .round(),
           ),
-        EffectFamily.attack => max(1, (value * attackCoefficient).round()),
+        EffectFamily.attack =>
+          max(1, (value * (attackCoefficient * (share / 100))).round()),
         EffectFamily.damped =>
           max(1, (value * pow(coefficient, families.dampingExponent)).round()),
         EffectFamily.soft => value + softSteps,
@@ -416,15 +478,163 @@ class EnemyInstance {
   /// qu'elle montre à côté de son compte ; nul sans trait `toll`.
   int? get cardsToToll => toll?.cardsAt(phaseIndex);
 
+  /// Les tours que dure sa traversée en cours, la rive comprise (biomes, vague
+  /// 5, V18) ; nuls sans trait `crossing`.
+  int? get crossingLength => boat.length ?? data.crossing?.turnsAt(0);
+
+  /// Les tours avant que l'autre rive frappe, si rien ne retient sa barque : 1
+  /// quand elle frappe à la fin de celui-ci ; nuls sans trait `crossing`.
+  int? get turnsToShore => switch (crossingLength) {
+        null => null,
+        final length => length - boat.covered,
+      };
+
+  /// Vrai si l'intention qu'il annonce est celle de l'autre rive.
+  bool get isLanding => oar != null;
+
+  /// Le coup de l'accostage à venir, à ses valeurs effectives : annoncé, il
+  /// garde la part de son tirage ; en chemin, celle de sa phase. Nul sans trait
+  /// `crossing`.
+  EnemyIntent? get effectiveLanding => switch (data.crossing) {
+        null => null,
+        final crossing => effectiveIntentOf(
+            crossing.landing,
+            share: isLanding ? intentShare : null,
+          ),
+      };
+
+  /// Ce que la rive annoncée deviendra si l'obole est payée, à la part de son
+  /// tirage ; nul hors d'elle.
+  EnemyIntent? get effectiveOar => switch (oar) {
+        null => null,
+        final oar => effectiveIntentOf(oar, share: intentShare),
+      };
+
+  /// Lui, l'obole payée (biomes, vague 5, V20) : sa barque est retenue, et la
+  /// rive annoncée laisse sa place à la rame, à la part de l'annonce.
+  EnemyInstance heldBack() => copyWith(
+        currentIntent: oar,
+        clearOar: true,
+        boat: boat.held(),
+      );
+
+  /// Les gestes qu'il renverrait s'il tirait à cet instant : les derniers de
+  /// [watched], autant que la mémoire de sa phase (biomes, vague 5, V7).
+  List<CardGesture> get heldGestures {
+    final memory = data.mirror?.memoryAt(phaseIndex) ?? 0;
+    return List.unmodifiable(watched.skip(max(0, watched.length - memory)));
+  }
+
+  /// Ce que vaut [gesture] dans [table], à l'échelle de sa famille et à
+  /// [share] %, la part de sa phase par défaut (biomes, vague 5, V5) ; un coup
+  /// se réduit à [attackShare], comme tout ce qui frappe.
+  int gestureValue(CardGesture gesture, GestureTable table, {int? share}) {
+    final scaled = _scaled(
+      families.familyOf(EffectFamilyLine.gestures, null, gesture.name),
+      table.of(gesture),
+      share: share ?? _phaseShare,
+    );
+    return gesture == CardGesture.damage
+        ? shareOfBlow(scaled, attackShare)
+        : scaled;
+  }
+
+  /// Ce que vaut [gesture] seul quand son miroir le renvoie (biomes, vague 5,
+  /// V8) : un coup y a le plancher et la Puissance gagnée de tout coup unique.
+  /// Nul sans trait `mirror`.
+  int? reflectedValue(CardGesture gesture, {int? share}) {
+    final table = data.mirror?.gestures;
+    if (table == null) return null;
+    final value = gestureValue(gesture, table, share: share);
+    return gesture == CardGesture.damage
+        ? max(_strikeMightAt(share ?? _phaseShare), value) + _mightGained
+        : value;
+  }
+
+  /// Ce que [effect], une Trahison, fait à [share] % (biomes, vague 5, V12) : le
+  /// geste de la carte volée, arrondi, fois son coût ; sans carte, le coup que
+  /// son fichier écrit. Un coup, toujours un seul, a le plancher et la Puissance
+  /// gagnée de tout coup unique. La Puissance dure 2 : elle vieillit à la fin de
+  /// la phase où elle naît, et couvre l'action suivante.
+  EnemyEffect _betrayal(EnemyEffect effect, int share) {
+    final card = stolen;
+    final gestures = data.theft?.gestures;
+    final (gesture, value) = card == null || gestures == null
+        ? (CardGesture.damage, _byFamily(effect, share).effect.value)
+        : (
+            card.gesture,
+            card.cost * gestureValue(card.gesture, gestures, share: share),
+          );
+    return switch (gesture) {
+      CardGesture.damage => EnemyEffect(
+          CardEffect(
+            type: 'damage',
+            value: max(_strikeMightAt(share), value) + _mightGained,
+          ),
+          EnemyEffectTarget.hero,
+        ),
+      CardGesture.armor => EnemyEffect(
+          CardEffect(type: 'armor', value: value),
+          EnemyEffectTarget.self,
+        ),
+      CardGesture.might => EnemyEffect(
+          CardEffect(
+            type: 'apply_status',
+            statusId: 'might',
+            value: value,
+            duration: 2,
+          ),
+          EnemyEffectTarget.self,
+        ),
+    };
+  }
+
+  /// Le reflet de [reflected], à [share] % : un effet par geste, dans l'ordre
+  /// des cartes, chaque coup portant déjà la Puissance de tous les autres
+  /// (biomes, vague 5, V8). Vide sans geste.
+  List<EnemyEffect> _reflection(int? share) {
+    int valueOf(CardGesture gesture) => reflectedValue(gesture, share: share)!;
+    final might = reflected.where((g) => g == CardGesture.might).length;
+    return [
+      for (final gesture in reflected)
+        switch (gesture) {
+          CardGesture.damage => EnemyEffect(
+              CardEffect(
+                type: 'damage',
+                value: valueOf(gesture) +
+                    (might == 0 ? 0 : might * valueOf(CardGesture.might)),
+              ),
+              EnemyEffectTarget.hero,
+            ),
+          CardGesture.armor => EnemyEffect(
+              CardEffect(type: 'armor', value: valueOf(gesture)),
+              EnemyEffectTarget.self,
+            ),
+          CardGesture.might => EnemyEffect(
+              CardEffect(
+                type: 'apply_status',
+                statusId: 'might',
+                value: valueOf(gesture),
+              ),
+              EnemyEffectTarget.self,
+            ),
+        },
+    ];
+  }
+
   /// L'intention courante à ses valeurs effectives. L'annonce a déjà avancé
   /// le pas, et un passage de phase le remet à 0 sur la liste neuve : en
   /// cycle, l'intention du pas est celle qui viendra, celle que montre un élan
-  /// (bestiaire, vague 9, A5, A7).
+  /// (bestiaire, vague 9, A5, A7). Elle garde la part de son tirage,
+  /// [intentShare] (biomes, vague 5, V4). Un `reflect` s'y déploie en ses gestes,
+  /// [reflected] (V8).
   EnemyIntent? get effectiveIntent {
     final intent = currentIntent;
     if (intent == null) return null;
     return effectiveIntentOf(
       intent,
+      share: intentShare,
+      deploys: intent.isReflection,
       next: [...data.openingAt(phaseIndex), ...currentIntents]
           .elementAtOrNull(intentStep),
     );
@@ -435,14 +645,26 @@ class EnemyInstance {
   /// gardés. Un élan prend la valeur effective et les coups du premier effet de
   /// [next], l'intention qui le suit dans sa liste (vague 9, A5) : recalculé à
   /// chaque lecture, jamais figé. Le chargement garantit à tout élan un
-  /// coup derrière lui ; sans [next], il reste tel quel.
-  EnemyIntent effectiveIntentOf(EnemyIntent intent, {EnemyIntent? next}) =>
+  /// coup derrière lui ; sans [next], il reste tel quel. [share] est la part
+  /// des effets, celle de la phase par défaut ; le coup que montre un élan,
+  /// encore à tirer, prend toujours celle de la phase (biomes, vague 5, V4).
+  /// [deploys] : le `reflect` de l'annonce, déployé en [reflected] (V8) ; hors
+  /// d'elle, il reste tel quel.
+  EnemyIntent effectiveIntentOf(
+    EnemyIntent intent, {
+    EnemyIntent? next,
+    int? share,
+    bool deploys = false,
+  }) =>
       EnemyIntent(
         [
-          for (final effect in intent.effects)
-            effect.isWindUp && next != null
-                ? effect.announcing(effectiveEffect(next.lead))
-                : effectiveEffect(effect),
+          if (deploys && reflected.isNotEmpty)
+            ..._reflection(share)
+          else
+            for (final effect in intent.effects)
+              effect.isWindUp && next != null
+                  ? effect.announcing(effectiveEffect(next.lead))
+                  : effectiveEffect(effect, share: share),
         ],
         weight: intent.weight,
         when: intent.when,
@@ -456,7 +678,35 @@ class EnemyInstance {
         forbids: intent.forbids,
         innocent: intent.innocent,
         offers: intent.offers,
+        isDeployed: deploys,
       );
+
+  /// Lui, [intent] annoncée, le pas à [step] et [targetId] pour cible : le seul
+  /// point où une annonce se fige, un tirage comme le passage d'un palier qui
+  /// coupe. Elle prend la part de sa phase (biomes, vague 5, V4) et les gestes
+  /// qu'il retient, dont le compte repart à vide (V7) ; sa barque, à un cran de
+  /// l'autre rive, l'annonce à la place d'[intent], sa rame, et n'est plus
+  /// retenue (V18, V20). Rien ne reste de l'annonce d'avant.
+  EnemyInstance announcing(
+    EnemyIntent intent, {
+    required int step,
+    String? targetId,
+  }) {
+    final landing = turnsToShore == 1 ? data.crossing?.landing : null;
+    return copyWith(
+      currentIntent: landing ?? intent,
+      oar: landing == null ? null : intent,
+      clearOar: landing == null,
+      boat: boat.released(),
+      intentStep: step,
+      intentShare: _phaseShare,
+      reflected: heldGestures,
+      watched: const [],
+      intentTargetId: targetId,
+      clearIntentTarget: targetId == null,
+      isCancelled: false,
+    );
+  }
 
   EnemyInstance({
     String? id,
@@ -464,6 +714,12 @@ class EnemyInstance {
     required this.stats,
     this.currentIntent,
     this.intentStep = 0,
+    this.intentShare,
+    this.reflected = const [],
+    this.watched = const [],
+    this.stolen,
+    this.boat = const FerryBoat(),
+    this.oar,
     this.intentTargetId,
     this.preyPv = 0,
     this.buriedCards = 0,
@@ -504,6 +760,12 @@ class EnemyInstance {
     EntityStats? stats,
     EnemyIntent? currentIntent,
     int? intentStep,
+    int? intentShare,
+    List<CardGesture>? reflected,
+    List<CardGesture>? watched,
+    StolenCard? stolen,
+    FerryBoat? boat,
+    EnemyIntent? oar,
     String? intentTargetId,
     int? preyPv,
     int? buriedCards,
@@ -536,6 +798,8 @@ class EnemyInstance {
     int? goldReward,
     bool clearIntent = false,
     bool clearIntentTarget = false,
+    bool clearStolen = false,
+    bool clearOar = false,
     bool clearPackRole = false,
   }) {
     return EnemyInstance(
@@ -544,7 +808,13 @@ class EnemyInstance {
       stats: stats ?? this.stats,
       currentIntent: clearIntent ? null : (currentIntent ?? this.currentIntent),
       intentStep: intentStep ?? this.intentStep,
-      // Une intention effacée emporte sa cible.
+      // Une intention effacée emporte sa part, ses gestes, sa rame et sa cible.
+      intentShare: clearIntent ? null : (intentShare ?? this.intentShare),
+      reflected: clearIntent ? const [] : (reflected ?? this.reflected),
+      watched: watched ?? this.watched,
+      stolen: clearStolen ? null : (stolen ?? this.stolen),
+      boat: boat ?? this.boat,
+      oar: clearIntent || clearOar ? null : (oar ?? this.oar),
       intentTargetId: clearIntent || clearIntentTarget
           ? null
           : (intentTargetId ?? this.intentTargetId),

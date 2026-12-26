@@ -1,0 +1,97 @@
+{
+  "id": "reflet",
+  "name_en": "Reflection",
+  "name_fr": "Reflet",
+  "boss": "abyss",
+  "maxHp": 48,
+  "baseDamage": 4,
+  "share": 75,
+  "vortexPath": "assets/data/enemies/reflet/vortex.png",
+  "byHeroClass": {
+    "paladin": {
+      "spritePath": "assets/data/enemies/reflet/sprite_paladin.png",
+      "shadowPath": "assets/data/enemies/reflet/sprite_paladin_shadow.png",
+      "headPath": "assets/data/enemies/reflet/head_paladin.png",
+      "vortex": [53.5, 32]
+    },
+    "mage": {
+      "spritePath": "assets/data/enemies/reflet/sprite_mage.png",
+      "shadowPath": "assets/data/enemies/reflet/sprite_mage_shadow.png",
+      "headPath": "assets/data/enemies/reflet/head_mage.png",
+      "vortex": [55.7, 33.9]
+    },
+    "berserker": {
+      "spritePath": "assets/data/enemies/reflet/sprite_berserker.png",
+      "shadowPath": "assets/data/enemies/reflet/sprite_berserker_shadow.png",
+      "headPath": "assets/data/enemies/reflet/head_berserker.png",
+      "vortex": [50.4, 33.9]
+    }
+  },
+  "intents": [
+    {
+      "name_fr": "Reflet",
+      "name_en": "Reflection",
+      "effects": [
+        {
+          "type": "reflect",
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 67,
+      "share": 100,
+      "icon": "✨",
+      "name_fr": "le miroir clair",
+      "name_en": "the clear mirror",
+      "state_fr": "Miroir clair",
+      "state_en": "Clear mirror",
+      "shout_fr": "Le miroir s'éclaircit !",
+      "shout_en": "The mirror clears!",
+      "intents": [
+        {
+          "name_fr": "Reflet",
+          "name_en": "Reflection",
+          "effects": [
+            {
+              "type": "reflect",
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 34,
+      "share": 125,
+      "icon": "✨",
+      "name_fr": "le miroir parfait",
+      "name_en": "the perfect mirror",
+      "state_fr": "Miroir parfait",
+      "state_en": "Perfect mirror",
+      "shout_fr": "Le miroir est parfait !",
+      "shout_en": "The mirror is perfect!",
+      "intents": [
+        {
+          "name_fr": "Reflet",
+          "name_en": "Reflection",
+          "effects": [
+            {
+              "type": "reflect",
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "mirror",
+      "memory": [2, 3, 3],
+      "gestures": { "damage": 4, "armor": 2, "might": 1 }
+    }
+  ]
+}

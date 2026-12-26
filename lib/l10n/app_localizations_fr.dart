@@ -1224,7 +1224,53 @@ class AppLocalizationsFr extends AppLocalizations {
       'Annulé s\'il ne lui reste plus d\'Armure à la fin de votre tour.';
 
   @override
+  String get intentWatching => '… il t\'observe';
+
+  @override
+  String get intentReflectEmpty =>
+      'Observe le héros, sans rien lui renvoyer ce tour.';
+
+  @override
+  String intentReflectSentence(String gestures) {
+    return 'Renvoie les dernières cartes du héros : $gestures.';
+  }
+
+  @override
+  String intentReflectBlows(int hits, int value) {
+    String _temp0 = intl.Intl.pluralLogic(
+      hits,
+      locale: localeName,
+      other: '$hits coups',
+      one: 'un coup',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      value,
+      locale: localeName,
+      other: '$value dégâts',
+      one: '1 dégât',
+    );
+    return '$_temp0 de $_temp1';
+  }
+
+  @override
+  String intentReflectArmor(int value) {
+    return '$value d\'Armure pour lui';
+  }
+
+  @override
+  String intentReflectMight(int value) {
+    return '$value de Puissance, perdue sans coup à renforcer';
+  }
+
+  @override
   String get intentThenBuries => 'Puis enterre la carte marquée.';
+
+  @override
+  String get intentStealsCard => 'vole une carte';
+
+  @override
+  String get intentThenStealsCard =>
+      'Puis vole au héros la dernière carte qu\'il a jouée.';
 
   @override
   String get intentPitFull => 'La fosse est pleine : il ne fait que frapper.';
@@ -1906,6 +1952,128 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il y garde l\'or volé, qui pèse dans certains de ses coups. À sa mort, tout cet or revient au héros.';
 
   @override
+  String get traitMirrorTitle => 'Miroir';
+
+  @override
+  String traitMirrorHint(int cards, int damage, int armor, int might) {
+    String _temp0 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'les $cards dernières cartes jouées',
+      one: 'la dernière carte jouée',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      cards,
+      locale: localeName,
+      other: 'les',
+      one: 'la',
+    );
+    String _temp2 = intl.Intl.pluralLogic(
+      damage,
+      locale: localeName,
+      other: '$damage dégâts',
+      one: '1 dégât',
+    );
+    return 'Il retient $_temp0 pendant votre tour et vous $_temp1 renvoie au tour suivant. Une carte qui blesse devient un coup de $_temp2 ; une carte qui protège ou soigne, $armor d\'Armure pour lui ; toute autre, $might de Puissance pour les coups du même reflet.';
+  }
+
+  @override
+  String get traitTheftTitle => 'Voleur de cartes';
+
+  @override
+  String traitTheftHint(int damage, int armor, int might) {
+    String _temp0 = intl.Intl.pluralLogic(
+      damage,
+      locale: localeName,
+      other: '$damage dégâts',
+      one: '1 dégât',
+    );
+    return 'Vole la dernière carte que vous avez jouée pendant votre tour, puis la joue contre vous à son action suivante. Par Mana de son coût, au moins 1, une carte qui blesse devient $_temp0 d\'un seul coup ; une carte qui protège ou soigne, $armor d\'Armure à son profit ; toute autre, $might de Puissance pour son coup suivant. La carte revient ensuite dans votre défausse.';
+  }
+
+  @override
+  String get traitSeductionTitle => 'Séduction';
+
+  @override
+  String traitSeductionHint(int chance, int refusal, int share) {
+    return 'Chaque carte et chaque signature qui blesse a $chance % de chances d\'être séduite. Dans $refusal % des cas, le héros refuse alors d\'attaquer : rien n\'est payé, la carte part à la défausse, la signature en recharge. Sinon, il se frappe de $share % de ses dégâts, et elle ne fait rien d\'autre. La chance grandit à chaque palier de ses PV et disparaît à sa mort.';
+  }
+
+  @override
+  String get traitCrossingTitle => 'Traversée';
+
+  @override
+  String traitCrossingHint(int turns, String landing, String blow, int fare) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'Dans $turns tours',
+      one: 'À la fin de ce tour',
+    );
+    return 'À chaque action, sa barque avance d\'un cran. $_temp0, si rien ne la retient, elle touche au but : « $landing », un coup de $blow, remplace son action, puis une autre traversée commence. Finir votre tour avec au moins $fare Mana la retient : ce Mana est pris avant tout autre effet de fin de tour, et elle n\'avance pas.';
+  }
+
+  @override
+  String get mirrorHeldTitle => 'Il retient';
+
+  @override
+  String seductionStatusTitle(int chance) {
+    return 'Séduction $chance %';
+  }
+
+  @override
+  String seductionStatusHint(int chance) {
+    return 'Chaque carte et chaque signature qui blesse a $chance % de chances d\'être séduite : le héros refuse d\'attaquer, ou se frappe.';
+  }
+
+  @override
+  String get seductionRefusedShout => 'Le héros refuse d\'attaquer !';
+
+  @override
+  String get seductionTurnedShout => 'Le héros se frappe !';
+
+  @override
+  String get theftAimedLabel => 'visée';
+
+  @override
+  String get theftStolenLabel => 'Volée';
+
+  @override
+  String intentPlaysCard(String card) {
+    return 'joue $card';
+  }
+
+  @override
+  String crossingShoreIn(int turns) {
+    String _temp0 = intl.Intl.pluralLogic(
+      turns,
+      locale: localeName,
+      other: 'l\'autre rive dans $turns tours',
+      one: 'l\'autre rive à ce tour',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get crossingHeld => 'la barque est retenue';
+
+  @override
+  String get crossingFareReady => 'l\'obole est prête';
+
+  @override
+  String crossingFarePip(int fare, String blow) {
+    return '$fare : $blow';
+  }
+
+  @override
+  String get crossingFarePaidShout => 'Tu paies l\'obole';
+
+  @override
+  String crossingLandedShout(String landing) {
+    return '$landing !';
+  }
+
+  @override
   String get traitContractsTitle => 'Contrats';
 
   @override
@@ -2121,6 +2289,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get intentNameCountdown => 'Éclosion';
+
+  @override
+  String get intentNameReflect => 'Reflet';
 
   @override
   String get intentNameDevour => 'Festin';

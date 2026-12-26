@@ -1825,11 +1825,59 @@ abstract class AppLocalizations {
   /// **'Cancelled if it has no Armor left at the end of your turn.'**
   String get intentNeedsArmor;
 
+  /// Text of the pip of an enemy that mirrors the hero, when it has no card to send back.
+  ///
+  /// In en, this message translates to:
+  /// **'… it watches you'**
+  String get intentWatching;
+
+  /// Sentence of a reflection with no card to send back, in the tooltip and in the enemy sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Watches the hero, sending nothing back this turn.'**
+  String get intentReflectEmpty;
+
+  /// Sentence of a reflection, in the tooltip and in the enemy sheet: {gestures} is what it sends back, joined by the word and.
+  ///
+  /// In en, this message translates to:
+  /// **'Sends the hero\'s last cards back: {gestures}.'**
+  String intentReflectSentence(String gestures);
+
+  /// No description provided for @intentReflectBlows.
+  ///
+  /// In en, this message translates to:
+  /// **'{hits, plural, =1{one hit} other{{hits} hits}} of {value} damage'**
+  String intentReflectBlows(int hits, int value);
+
+  /// No description provided for @intentReflectArmor.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} Armor for itself'**
+  String intentReflectArmor(int value);
+
+  /// No description provided for @intentReflectMight.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} Might, lost with no hit to strengthen'**
+  String intentReflectMight(int value);
+
   /// Follows the sentence of an enemy's blow that also buries the marked card of the hero's hand, in its tooltip and in the enemy sheet.
   ///
   /// In en, this message translates to:
   /// **'Then buries the marked card.'**
   String get intentThenBuries;
+
+  /// Text of the pip that follows a hit stealing the hero's last played card.
+  ///
+  /// In en, this message translates to:
+  /// **'steals a card'**
+  String get intentStealsCard;
+
+  /// Added after the sentence of a hit that steals a card, in the tooltip and in the enemy sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Then steals the last card the hero played.'**
+  String get intentThenStealsCard;
 
   /// Replaces intentThenBuries when the pit holds no more cards.
   ///
@@ -2628,6 +2676,138 @@ abstract class AppLocalizations {
   /// **'It keeps the stolen gold there, which weighs in some of its blows. When it dies, all that gold returns to the hero.'**
   String get traitSackHint;
 
+  /// No description provided for @traitMirrorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mirror'**
+  String get traitMirrorTitle;
+
+  /// No description provided for @traitMirrorHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It remembers the last {cards, plural, =1{card} other{{cards} cards}} played during your turn and sends {cards, plural, =1{it} other{them}} back the turn after. A card that wounds becomes a hit of {damage} damage; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for the hits of the same reflection.'**
+  String traitMirrorHint(int cards, int damage, int armor, int might);
+
+  /// No description provided for @traitTheftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Card Thief'**
+  String get traitTheftTitle;
+
+  /// No description provided for @traitTheftHint.
+  ///
+  /// In en, this message translates to:
+  /// **'It steals the last card you played during your turn, then plays it against you on its next action. For each Mana of its cost, at least 1, a card that wounds becomes {damage} damage in a single hit; a card that protects or heals, {armor} Armor for itself; any other, {might} Might for its next hit. The card then returns to your discard pile.'**
+  String traitTheftHint(int damage, int armor, int might);
+
+  /// No description provided for @traitSeductionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Seduction'**
+  String get traitSeductionTitle;
+
+  /// No description provided for @traitSeductionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each card and each signature that wounds has a {chance}% chance of being seduced. In {refusal}% of cases, the hero then refuses to attack: nothing is paid, the card goes to the discard pile, the signature on cooldown. Otherwise they strike themselves for {share}% of its damage, and it does nothing else. The chance grows at each of its HP thresholds and vanishes when it dies.'**
+  String traitSeductionHint(int chance, int refusal, int share);
+
+  /// No description provided for @traitCrossingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Crossing'**
+  String get traitCrossingTitle;
+
+  /// No description provided for @traitCrossingHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Each of its actions moves its boat one notch forward. {turns, plural, =1{At the end of this turn} other{In {turns} turns}}, if nothing holds it, the crossing ends: \"{landing}\", a hit of {blow}, replaces its action, then another crossing begins. Ending your turn with at least {fare} Mana holds the boat: that Mana is taken before any other end-of-turn effect, and it does not move.'**
+  String traitCrossingHint(int turns, String landing, String blow, int fare);
+
+  /// Title of the box beside a mirror enemy: the gestures of the hero's last cards, that it will send back.
+  ///
+  /// In en, this message translates to:
+  /// **'It remembers'**
+  String get mirrorHeldTitle;
+
+  /// Title of the Seduction among the hero's afflictions: the chance that each card or signature that wounds is seduced.
+  ///
+  /// In en, this message translates to:
+  /// **'Seduction {chance}%'**
+  String seductionStatusTitle(int chance);
+
+  /// Line under the Seduction in the hero's sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Each card and each signature that wounds has a {chance}% chance of being seduced: the hero refuses to attack, or strikes themselves.'**
+  String seductionStatusHint(int chance);
+
+  /// Shout of a seduced card or signature that the hero refuses to play.
+  ///
+  /// In en, this message translates to:
+  /// **'The hero refuses to attack!'**
+  String get seductionRefusedShout;
+
+  /// Shout of a seduced card or signature that the hero turns against themselves.
+  ///
+  /// In en, this message translates to:
+  /// **'The hero strikes themselves!'**
+  String get seductionTurnedShout;
+
+  /// Under the card that an announced theft would take, above the discard pile.
+  ///
+  /// In en, this message translates to:
+  /// **'targeted'**
+  String get theftAimedLabel;
+
+  /// Title of the card a thief holds, shown beside it.
+  ///
+  /// In en, this message translates to:
+  /// **'Stolen'**
+  String get theftStolenLabel;
+
+  /// Text of the pip that follows a betrayal: the stolen card the enemy is about to play.
+  ///
+  /// In en, this message translates to:
+  /// **'plays {card}'**
+  String intentPlaysCard(String card);
+
+  /// Under the boat of a crossing: the turns left before the far shore, 1 when it strikes at the end of this turn.
+  ///
+  /// In en, this message translates to:
+  /// **'{turns, plural, =1{the far shore this turn} other{the far shore in {turns} turns}}'**
+  String crossingShoreIn(int turns);
+
+  /// Under the boat of a crossing, once the toll is paid: it does not move this turn.
+  ///
+  /// In en, this message translates to:
+  /// **'the boat is held'**
+  String get crossingHeld;
+
+  /// At the mana orb, when ending the turn now would pay the toll.
+  ///
+  /// In en, this message translates to:
+  /// **'the toll is ready'**
+  String get crossingFareReady;
+
+  /// Value of the second pip of an announced far shore: the Mana to keep, then the blow it leaves instead.
+  ///
+  /// In en, this message translates to:
+  /// **'{fare}: {blow}'**
+  String crossingFarePip(int fare, String blow);
+
+  /// Shout when ending the turn pays the toll and holds the boat.
+  ///
+  /// In en, this message translates to:
+  /// **'You pay the toll'**
+  String get crossingFarePaidShout;
+
+  /// Shout when the crossing ends and its blow falls: the name of that blow.
+  ///
+  /// In en, this message translates to:
+  /// **'{landing}!'**
+  String crossingLandedShout(String landing);
+
   /// No description provided for @traitContractsTitle.
   ///
   /// In en, this message translates to:
@@ -2931,6 +3111,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hatching'**
   String get intentNameCountdown;
+
+  /// No description provided for @intentNameReflect.
+  ///
+  /// In en, this message translates to:
+  /// **'Reflection'**
+  String get intentNameReflect;
 
   /// No description provided for @intentNameDevour.
   ///

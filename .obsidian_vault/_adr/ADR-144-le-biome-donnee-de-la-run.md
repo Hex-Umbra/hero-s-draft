@@ -22,6 +22,8 @@ de Statut.
 
 **Complété le 2026-12-20 par [ADR-146](ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md)** (vague 2 du chantier des biomes) : le nom du lieu s'affiche et s'annonce sur la carte (point 8) ; le niveau, non.
 
+**Amendé le 2026-12-26 par [ADR-153](ADR-153-chaque-biome-a-son-lieu.md)** (vague 5 du chantier des biomes) : plus de biome en attente ni de remplaçant (points 2, 3, 5 et 7). **Complété par [ADR-152](ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md)** : `location.json` peut porter une animation.
+
 ### Contexte
 
 Le décor et les boss se lisaient depuis « le seul lieu du jeu », que le chargeur imposait. Les biomes

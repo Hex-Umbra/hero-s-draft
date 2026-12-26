@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
+import 'package:roguelike_card_game/models/data/gesture_table.dart';
 import 'package:roguelike_card_game/models/data/location_data.dart';
 import 'package:roguelike_card_game/models/enemy_intent.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
@@ -220,7 +221,7 @@ void main() {
   });
 
   test('chaque ligne de castable et chaque trait chiffre a sa famille, et '
-      'chaque famille sa ligne ou son trait', () {
+      'chaque famille sa ligne, son trait ou les gestes', () {
     final r = rules();
 
     for (final line in EnemyEffect.castable) {
@@ -248,6 +249,13 @@ void main() {
       expect(r.families.familyOf(kind.name, null, 'value'), isNotNull,
           reason: kind.name);
     }
+    for (final CardGesture(:name) in CardGesture.values) {
+      expect(
+        r.families.familyOf(EffectFamilyLine.gestures, null, name),
+        isNotNull,
+        reason: name,
+      );
+    }
     for (final family in r.families.lines) {
       final admitted = EnemyEffect.castable.any(
         (line) =>
@@ -259,7 +267,8 @@ void main() {
       );
       final scaled =
           EnemyTrait.scaled.any((kind) => kind.name == family.label);
-      expect(admitted || scaled, isTrue, reason: family.label);
+      final ofGestures = family.type == EffectFamilyLine.gestures;
+      expect(admitted || scaled || ofGestures, isTrue, reason: family.label);
     }
     // La cible compte dans la clé : la Puissance qu'on se donne, celle qu'on
     // donne à un allié (A6) et celle qu'on donne à tous les autres (biomes,
@@ -561,8 +570,6 @@ void main() {
       final r = read((j) {
         j['loop'] = {
           'order': ['bois', 'tombes', 'geole', 'braises', 'fosse', 'grenier'],
-          'pending': <String>[],
-          'standIn': 'bois',
         };
         block(j, 'levels')['places'] = [1, 1, 2, 4, 4, 7];
         (j['tierTable'] as List).add({'-2': 0.1, '0': 0.4, '3': 0.5});
@@ -697,21 +704,9 @@ void main() {
   });
 
   group('la boucle des biomes (biomes, vague 1, L4)', () {
-    Map<String, dynamic> loopJson({
-      Object? order = const ['bois', 'tombes', 'geole', 'braises', 'fosse'],
-      Object? pending = const ['braises', 'fosse'],
-      Object? standIn = 'bois',
-    }) =>
-        {'order': order, 'pending': pending, 'standIn': standIn};
-
-    BiomeLoop loop({
-      List<String> order = const ['bois', 'tombes', 'geole', 'braises', 'fosse'],
-      List<String> pending = const ['braises', 'fosse'],
-      String standIn = 'bois',
-    }) =>
-        EncounterRulesData.fromJson(
-          mutated((j) => j['loop'] =
-              loopJson(order: order, pending: pending, standIn: standIn)),
+    const order = ['bois', 'tombes', 'geole', 'braises', 'fosse'];
+    BiomeLoop loop() => EncounterRulesData.fromJson(
+          mutated((j) => j['loop'] = {'order': order}),
         ).loop;
 
     LocationCatalog catalog(List<String> ids) => LocationCatalog.fromAssetKeys([
@@ -721,91 +716,50 @@ void main() {
           ],
         ]);
 
-    test('l ordre, les biomes en attente et le remplacant se lisent', () {
-      final read = loop();
-
-      expect(read.order, ['bois', 'tombes', 'geole', 'braises', 'fosse']);
-      expect(read.pending, ['braises', 'fosse']);
-      expect(read.standIn, 'bois');
-      expect(loop(pending: const []).pending, isEmpty);
+    test('l ordre se lit', () {
+      expect(loop().order, order);
     });
 
-    test('le bloc et ses trois cles sont exiges, toute autre refusee', () {
+    // M108 : ni biome en attente, ni remplaçant.
+    test('le bloc et sa cle sont exiges, toute autre refusee', () {
       expectRefused((j) => j.remove('loop'), '"loop"');
-      for (final key in ['order', 'pending', 'standIn']) {
-        expectRefused((j) => j['loop'] = loopJson()..remove(key), key);
+      expectRefused((j) => j['loop'] = <String, dynamic>{}, 'loop.order');
+      for (final (key, value) in [
+        ('finale', 'x'),
+        ('pending', <String>[]),
+        ('standIn', 'bois'),
+      ]) {
+        expectRefused((j) => j['loop'] = {'order': order, key: value}, key);
       }
-      expectRefused((j) => j['loop'] = {...loopJson(), 'finale': 'x'}, 'finale');
-      expectRefused((j) => j['loop'] = loopJson(order: ['bois', 3]), 'loop.order');
-      expectRefused((j) => j['loop'] = loopJson(pending: ['']), 'loop.pending');
-      expectRefused((j) => j['loop'] = loopJson(standIn: 2), 'loop.standIn');
+      expectRefused((j) => j['loop'] = {'order': ['bois', 3]}, 'loop.order');
+      expectRefused((j) => j['loop'] = {'order': ['bois', '']}, 'loop.order');
     });
 
     // 🔒 M21 : une boucle d un seul biome le rejouerait deux actes de suite.
     test('un ordre de moins de deux biomes est refuse', () {
       for (final order in [<String>[], ['bois']]) {
-        expectRefused(
-          (j) => j['loop'] = loopJson(order: order, pending: <String>[]),
-          'loop.order',
-        );
+        expectRefused((j) => j['loop'] = {'order': order}, 'loop.order');
       }
     });
 
     test('un doublon est refuse, l id nomme', () {
       expectRefused(
-        (j) => j['loop'] = loopJson(
-          order: ['bois', 'tombes', 'geole', 'braises', 'fosse', 'tombes'],
-        ),
+        (j) => j['loop'] = {'order': [...order, 'tombes']},
         '`tombes`',
       );
-      expectRefused(
-        (j) => j['loop'] = loopJson(pending: ['braises', 'fosse', 'braises']),
-        '`braises`',
-      );
     });
 
-    test('un biome en attente hors de l ordre est refuse, l id nomme', () {
-      expectRefused(
-        (j) => j['loop'] = loopJson(pending: ['braises', 'fosse', 'grenier']),
-        '`grenier`',
-      );
-    });
-
-    test('un ordre dont chaque biome est fait ou en attente n a pas de faute',
-        () {
-      expect(
-        biomeLoopFaults(
-          loop: loop(),
-          locations: catalog(['bois', 'geole', 'tombes']),
-        ),
-        isEmpty,
-      );
+    test('un ordre dont chaque biome a son dossier n a pas de faute', () {
+      expect(biomeLoopFaults(loop: loop(), locations: catalog(order)), isEmpty);
     });
 
     test('chaque faute entre l ordre et les dossiers nomme l id', () {
-      for (final (broken, folders, id, message) in [
-        (loop(), ['bois', 'tombes'], 'geole', 'sans dossier'),
-        (
-          loop(),
-          ['bois', 'braises', 'geole', 'tombes'],
-          'braises',
-          'en attente',
-        ),
-        (
-          loop(),
-          ['bois', 'geole', 'grenier', 'tombes'],
-          'grenier',
-          'absent de',
-        ),
-        (
-          loop(standIn: 'braises'),
-          ['bois', 'geole', 'tombes'],
-          'braises',
-          'remplaçant',
-        ),
+      for (final (folders, id, message) in [
+        (['bois', 'braises', 'fosse', 'tombes'], 'geole', 'sans dossier'),
+        ([...order, 'grenier'], 'grenier', 'absent de'),
       ]) {
         final faults =
-            biomeLoopFaults(loop: broken, locations: catalog(folders));
+            biomeLoopFaults(loop: loop(), locations: catalog(folders));
 
         expect(faults, hasLength(1), reason: message);
         expect(faults.single, contains(id));

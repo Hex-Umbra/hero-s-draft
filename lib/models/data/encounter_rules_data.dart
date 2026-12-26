@@ -2,6 +2,7 @@ import 'dart:math' show max, min;
 
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
+import 'gesture_table.dart';
 
 /// Comment une valeur d'effet d'ennemi suit la difficulté (spec P-05 vague 7,
 /// A17) : avec les PV de l'ennemi, en douceur, ou telle qu'écrite.
@@ -53,6 +54,10 @@ class EffectFamilyLine {
   /// vers soi.
   static EnemyEffectTarget? keyed(EnemyEffectTarget? target) =>
       target != null && target.isOthers ? target : null;
+
+  /// Le type de la ligne des gestes (biomes, vague 5, V5), la même pour tout
+  /// trait qui porte une `GestureTable` : une famille par geste, sous son nom.
+  static const String gestures = 'gestures';
 
   String get label => EncounterRulesData._key(type, statusId, target);
 }
@@ -167,20 +172,10 @@ class RewardRules {
 /// La boucle des biomes (biomes, vague 1, L4) : le bloc `loop`.
 class BiomeLoop {
   /// Les biomes d'une boucle, un par acte, dans l'ordre de la première (M1) :
-  /// au moins deux, distincts.
+  /// au moins deux, distincts, chacun avec son lieu.
   final List<String> order;
 
-  /// Ceux de [order] dont le lieu n'est pas encore fait.
-  final List<String> pending;
-
-  /// Le biome dont le lieu joue chaque biome absent (A9).
-  final String standIn;
-
-  const BiomeLoop({
-    required this.order,
-    required this.pending,
-    required this.standIn,
-  });
+  const BiomeLoop({required this.order});
 }
 
 /// Le niveau d'un acte (biomes, vague 1, L16) : le bloc `levels`.
@@ -412,7 +407,7 @@ class EncounterRulesData {
     'reward',
     'families',
   ];
-  static const _loopKeys = ['order', 'pending', 'standIn'];
+  static const _loopKeys = ['order'];
   static const _levelsKeys = ['places', 'perLoop'];
   static const _eliteKeys = ['tierOffset'];
   static const _everywhereKeys = ['start', 'perLoop'];
@@ -457,6 +452,9 @@ class EncounterRulesData {
     'perBuried',
     'perFault',
   ];
+  static final _gestureNames = [
+    for (final gesture in CardGesture.values) gesture.name,
+  ];
 
   /// L'écart à 1 admis sur la somme des parts d'une ligne de la table des
   /// tiers : l'erreur de flottant, pas une part oubliée.
@@ -465,13 +463,13 @@ class EncounterRulesData {
   /// Lit les règles. Refuse, en nommant la clé : une clé inconnue ou absente,
   /// un nombre négatif ou nul là où il en faut un positif, un entier attendu
   /// qui n'en est pas un, un ordre de moins de deux biomes, un biome en double,
-  /// un biome en attente hors de l'ordre, des niveaux qui baissent ou qui ne
-  /// sont pas un par biome, une table des tiers vide ou une ligne dont les
-  /// parts ne font pas 1, une part tirée partout hors de 0 à 1, une promotion
-  /// sous 1, des actes de crans non croissants, une table de récompense vide,
-  /// non croissante ou au-dessus de sa droite, une ligne de
-  /// [EnemyEffect.castable] ou un trait chiffré sans famille, une famille pour
-  /// un effet ou un trait que la table ne connaît pas.
+  /// des niveaux qui baissent ou qui ne sont pas un par biome, une table des
+  /// tiers vide ou une ligne dont les parts ne font pas 1, une part tirée
+  /// partout hors de 0 à 1, une promotion sous 1, des actes de crans non
+  /// croissants, une table de récompense vide, non croissante ou au-dessus de
+  /// sa droite, une ligne de [EnemyEffect.castable] ou un trait chiffré sans
+  /// famille, une famille pour un effet ou un trait que la table ne connaît
+  /// pas.
   factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
     _checkKeys(json, _rootKeys, 'encounters');
     final loop = _loop(_section(json, 'loop', _loopKeys));
@@ -569,19 +567,7 @@ class EncounterRulesData {
         '${order.length}',
       );
     }
-    final pending = _ids(section, 'pending', 'loop.pending');
-    for (final id in pending) {
-      if (!order.contains(id)) {
-        throw FormatException(
-          'encounters : "loop.pending" porte `$id`, absent de "loop.order"',
-        );
-      }
-    }
-    return BiomeLoop(
-      order: order,
-      pending: pending,
-      standIn: _id(section['standIn'], 'loop.standIn'),
-    );
+    return BiomeLoop(order: order);
   }
 
   /// Le niveau de chaque place : un par biome de l'ordre de [loop], et jamais
@@ -684,22 +670,17 @@ class EncounterRulesData {
   ) {
     final ids = <String>[];
     for (final value in _list(section, key, name)) {
-      final id = _id(value, name);
-      if (ids.contains(id)) {
-        throw FormatException('encounters : "$name" porte `$id` deux fois');
+      if (value is! String || value.isEmpty) {
+        throw FormatException(
+          'encounters : "$name" porte "$value" ; un id est exige',
+        );
       }
-      ids.add(id);
+      if (ids.contains(value)) {
+        throw FormatException('encounters : "$name" porte `$value` deux fois');
+      }
+      ids.add(value);
     }
     return List.unmodifiable(ids);
-  }
-
-  static String _id(Object? value, String name) {
-    if (value is! String || value.isEmpty) {
-      throw FormatException(
-        'encounters : "$name" porte "$value" ; un id est exige',
-      );
-    }
-    return value;
   }
 
   /// Les premiers actes de la table de récompense ([where]) : au moins un,
@@ -769,7 +750,8 @@ class EncounterRulesData {
   /// chiffré sans famille, ou une famille sans l'un ni l'autre, est une faute. La
   /// cible compte dans la clé : une ligne écrit `"target": "ally"` pour un effet
   /// vers un allié (vague 8, A6), `"target": "allies"` vers tous les autres
-  /// (biomes, vague 4, F6), et rien sinon.
+  /// (biomes, vague 4, F6), et rien sinon. La ligne des gestes (vague 5, V5) est
+  /// exigée elle aussi, une famille à chacun.
   static List<EffectFamilyLine> _families(Object? raw) {
     if (raw is! List) {
       throw const FormatException('encounters : "families" doit etre une liste');
@@ -789,12 +771,15 @@ class EncounterRulesData {
           'encounters : chaque ligne de "families" doit etre un objet',
         );
       }
+      final type = entry['type'];
+      final isOfGestures = type == EffectFamilyLine.gestures;
       _checkKeys(
         entry,
-        ['type', 'statusId', 'target', ..._familyFieldKeys],
+        isOfGestures
+            ? ['type', ..._gestureNames]
+            : ['type', 'statusId', 'target', ..._familyFieldKeys],
         'encounters.families',
       );
-      final type = entry['type'];
       final statusId = entry['statusId'];
       final rawTarget = entry['target'];
       final target = EnemyEffectTarget.values
@@ -808,7 +793,7 @@ class EncounterRulesData {
       }
       final key = _key('$type', statusId as String?, target);
       final castable = lineFor[key];
-      if (castable == null && !scaledTraits.contains(key)) {
+      if (castable == null && !scaledTraits.contains(key) && !isOfGestures) {
         throw FormatException(
           'encounters : "families" nomme `$key`, un effet que '
           '`EnemyEffect.castable` ne connait pas, ni un trait chiffre',
@@ -819,7 +804,7 @@ class EncounterRulesData {
       }
 
       final fields = <String, EffectFamily>{};
-      for (final field in _familyFieldKeys) {
+      for (final field in isOfGestures ? _gestureNames : _familyFieldKeys) {
         if (!entry.containsKey(field)) continue;
         final family = EffectFamily.named(entry[field]);
         if (family == null) {
@@ -830,8 +815,9 @@ class EncounterRulesData {
         }
         fields[field] = family;
       }
-      if (!fields.containsKey('value')) {
-        throw FormatException('encounters : `$key` n a pas de "value"');
+      for (final field in isOfGestures ? _gestureNames : const ['value']) {
+        if (fields.containsKey(field)) continue;
+        throw FormatException('encounters : `$key` n a pas de "$field"');
       }
       final needsDuration = castable?.needsDuration == true;
       if (fields.containsKey('duration') != needsDuration) {
@@ -865,6 +851,12 @@ class EncounterRulesData {
           'chiffre',
         );
       }
+    }
+    if (!lines.any((line) => line.type == EffectFamilyLine.gestures)) {
+      throw const FormatException(
+        'encounters : "families" n a pas de ligne pour '
+        '`${EffectFamilyLine.gestures}`, ce que valent les gestes',
+      );
     }
     return lines;
   }

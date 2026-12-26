@@ -1035,10 +1035,13 @@ class _ContentEditorScreenState extends ConsumerState<ContentEditorScreen> {
   /// contredirait.
   Widget? _resources(String root, Map<String, String> faults) {
     if (_rawView || _descriptor.assetKeys.isEmpty) return null;
+    final body = _document!.root;
+    final offered = _descriptor.assetKeys.entries
+        .where((entry) => !body.containsKey(entry.value.replacedBy));
     final slots = [
-      for (final entry in _descriptor.assetKeys.entries)
+      for (final entry in offered)
         if (entry.value.isRequired) entry,
-      for (final entry in _descriptor.assetKeys.entries)
+      for (final entry in offered)
         if (!entry.value.isRequired) entry,
     ];
     return Column(

@@ -104,6 +104,7 @@ extension IntentKindLabels on IntentKind {
         IntentKind.devour => l10n.intentDevour(value),
         IntentKind.windUp || IntentKind.mark =>
           l10n.intentLabelValue(title(l10n), value),
+        IntentKind.reflect => title(l10n),
       };
 
   /// Le nom sans valeur, celui de la fiche.
@@ -122,6 +123,7 @@ extension IntentKindLabels on IntentKind {
         IntentKind.mark => l10n.intentNameMark,
         IntentKind.countdown => l10n.intentNameCountdown,
         IntentKind.devour => l10n.intentNameDevour,
+        IntentKind.reflect => l10n.intentNameReflect,
       };
 }
 

@@ -11,11 +11,10 @@ avance par boucles de cinq biomes, un par acte.
 - **Première boucle** : l'ordre écrit dans `assets/data/encounters.json` (`loop.order`) — Forêt, Cimetière,
   Donjon, Enfers, Abysses. **Les suivantes** : au hasard, tirées à l'ouverture de leur premier acte, jamais
   le dernier biome de la boucle d'avant en premier.
-- **Un biome pas encore fait** (`loop.pending`) se joue dans la Forêt (`loop.standIn`), avec son décor et ses
-  boss ; la run garde pourtant le vrai nom. Reste à faire : les Abysses.
+- **Chaque biome a son lieu**, son décor et ses boss ; l'un sans l'autre empêche le jeu de charger
+  ([ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md)). Une run sans biome, faite à la main ou d'une vieille sauvegarde, joue le premier de l'ordre.
 - **La carte dit où l'on est** ([ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md), M45) :
-  son titre est le lieu **joué** et l'acte, « Le Cimetière — Acte 2 » ; un biome absent s'y lit donc
-  « La Forêt ». Le lieu s'annonce par-dessus la carte, 2,9 s, **une fois par acte** : il ne prend aucun
+  son titre est le lieu et l'acte, « Le Cimetière — Acte 2 ». Le lieu s'annonce par-dessus la carte, 2,9 s, **une fois par acte** : il ne prend aucun
   clic, attend la fin d'une récompense ou d'un choix de niveau, et ne revient pas après une reprise.
   Le niveau de l'acte ne s'affiche pas.
 - La carte elle-même — étages, nœuds, quotas — ne dépend pas du biome.

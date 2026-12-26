@@ -5,9 +5,10 @@ import 'package:flame/cache.dart';
 import 'package:flame/game.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/widgets.dart' show IconData, View;
+import 'package:flutter/widgets.dart' show IconData, MediaQuery, View;
 import 'components/card_component.dart';
 import 'components/contract_card.dart';
+import 'components/decor_animation_sprite.dart';
 import 'components/signature_medallion.dart';
 import 'components/entities/combat_entity.dart';
 import 'components/entities/hero_card.dart';
@@ -30,7 +31,9 @@ import '../models/data/charge_data.dart';
 import '../models/data/encounter_rules_data.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
+import '../models/enemy_instance.dart';
 import '../models/entity_stats.dart';
+import '../models/seduced_play.dart';
 import '../models/signature_instance.dart';
 import 'services/displayed_effect_value.dart';
 import 'services/effect_resolver.dart';
@@ -57,6 +60,7 @@ import 'systems/hud_layout.dart';
 import 'systems/intent_texts.dart';
 import 'systems/ornament_layout.dart';
 import 'systems/player_agency.dart';
+import 'systems/seduction_rules.dart';
 import 'systems/signature_state.dart';
 import 'systems/sprite_metrics.dart';
 
@@ -101,6 +105,10 @@ class SignatureDetailRequest {
     required this.onLeft,
   });
 }
+
+/// Une carte que l'état vient de jouer, avant tout geste (biomes, vague 5, V29) :
+/// ce que la Séduction en a fait, nul si elle s'est jouée.
+typedef CardPlay = ({SeducedPlay? seduced});
 
 /// Le sprite du décor de combat. B88 : jamais lissé, quel que soit le facteur
 /// d'échelle ; le filtrage est posé ici, non laissé au défaut de Flame.
@@ -183,6 +191,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   }
 
   RunState? get currentRunState => stateSyncSystem?.currentState;
+
+  /// La classe du héros, qui choisit l'allure d'un ennemi (`EnemyData.lookFor`) ;
+  /// nulle avant le premier état de la run.
+  String? get heroClass => currentRunState?.heroClassId;
+
   CombatState? get currentCombatState => stateSyncSystem?.currentCombatState;
 
   TurnPhase _currentPhase = TurnPhase.player;
@@ -368,6 +381,18 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   double get devicePixelRatio =>
       buildContext == null ? 1 : View.maybeOf(buildContext!)?.devicePixelRatio ?? 1;
 
+  /// Vrai si le joueur a demandé à son système de réduire les animations, lu à
+  /// l'instant sur la vue qui porte le jeu ; faux quand il n'est pas attaché. La
+  /// seule lecture du réglage en combat : ce qui bouge pour le décor s'arrête,
+  /// l'information reste (biomes, vague 5, V31). iOS a son propre réglage, que
+  /// Flutter dit à part.
+  bool get reducesAnimations {
+    final context = buildContext;
+    if (context == null) return false;
+    return (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
+        (MediaQuery.maybeReduceMotionOf(context) ?? false);
+  }
+
   SpriteComponent? _decor;
 
   /// Vrai si le combat est fini, lu dans l'état du moment : un plateau sans
@@ -384,7 +409,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     CardTooltipAnchor anchor,
   ) onShowTooltip;
   final void Function() onHideTooltip;
-  final bool Function(CardInstance, EnemyCard?) onPlayCard;
+
+  /// Joue une carte sur un ennemi ; nul si la règle la refuse.
+  final CardPlay? Function(CardInstance, EnemyCard?) onPlayCard;
 
   /// Le héros signe le Contrat que tend l'ennemi [bearerId] (biomes, vague 4,
   /// F18) ; faux si la règle le refuse.
@@ -808,6 +835,19 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   bool showsForbidden(CardType type) => enemyCards
       .any((enemy) => !enemy.isDead && enemy.instance.forbiddenType == type);
 
+  Iterable<EnemyInstance> get _shownEnemies =>
+      enemyCards.where((enemy) => !enemy.isDead).map((enemy) => enemy.instance);
+
+  /// La Séduction du héros, en %, telle que les ennemis la montrent (biomes,
+  /// vague 5, V29) ; 0 sans porteur.
+  int get shownSeduction => SeductionRules.chanceOf(_shownEnemies);
+
+  /// La chance montrée, en %, que [card], carte ou vue d'une signature, soit
+  /// séduite : ce que porte son jeton.
+  int seductionOf(CardInstance card) => shownSeduction == 0
+      ? 0
+      : SeductionRules.chanceFor(card, _shownEnemies);
+
   bool _isAlive(EnemyCard enemy) => !enemy.isDead && !enemy.isPendingDeath;
 
   /// Ne recoit que les touchers du decor : un ennemi, le heros ou une carte
@@ -856,6 +896,13 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     if (decorPath != null) {
       final decor = decorSpriteFor(await images.load(decorPath));
       _decor = decor;
+      if (location?.animationFor(DecorScreen.combat)
+          case (:final sheetPath, :final animation)) {
+        decor.add(DecorAnimationSprite(
+          animation: animation,
+          sheet: await images.load(sheetPath),
+        ));
+      }
       await add(decor);
       _placeDecor();
     }
@@ -934,7 +981,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   bool tryPlayCard(dynamic cardComp, EnemyCard? target) {
     if (!playerCanAct) return false;
     if (cardComp is ContractCard) return _signContract(cardComp);
-    if (cardComp is CardComponent && onPlayCard(cardComp.card, target)) {
+    if (cardComp is CardComponent) {
+      final play = onPlayCard(cardComp.card, target);
+      if (play == null) return false;
       handCards.remove(cardComp);
       layoutHand();
 
@@ -942,6 +991,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
       cardComp.playAnimation(
         target,
+        seduced: play.seduced,
         // Les degats sont deja appliques dans l'etat : c'est leur *rendu*
         // — nombres flottants et bruitages — qui attend ici la frappe de
         // l'animation, pour ne plus se superposer au son de la carte ni le
@@ -1567,9 +1617,9 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         // consomme le gel même sans intention (spec P-53, A13).
         enemy?.frozenTurnAnimation();
         await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayFrozenShakeMs));
-      } else if (action.cue != EnemyActionCue.cancelled) {
+      } else if (!action.cue.isSilent) {
         // Un coup annulé ne montre rien : ni élan, ni son (bestiaire, vague 10,
-        // A38).
+        // A38) ; un reflet sans geste non plus (biomes, vague 5, V8).
         var delay = GameConstants.combatDelayEnemyDashMs;
         switch (action.cue) {
           case EnemyActionCue.strike when enemy != null:

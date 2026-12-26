@@ -63,6 +63,11 @@ class EnemyIntent {
   /// `contracts` (biomes, vague 4, F17).
   final bool offers;
 
+  /// Vrai pour l'intention effective d'un `reflect` : un effet par geste
+  /// renvoyé, sans la borne de [maxEffects], ou le `reflect` lui-même sans
+  /// geste (biomes, vague 5, V8). `EnemyInstance` la déploie ; jamais écrite.
+  final bool isDeployed;
+
   const EnemyIntent(
     this.effects, {
     this.weight,
@@ -77,7 +82,46 @@ class EnemyIntent {
     this.forbids,
     this.innocent,
     this.offers = false,
+    this.isDeployed = false,
   });
+
+  /// Vrai pour un reflet, écrit ou déployé.
+  bool get isReflection => isDeployed || lead.isReflect;
+
+  /// Vrai pour un coup qui vole une carte (biomes, vague 5, V9).
+  bool get stealsCard => effects.any((effect) => effect.isCardTheft);
+
+  /// Vrai pour une Trahison, telle qu'écrite (biomes, vague 5, V9) : la valeur
+  /// effective l'a déjà changée en ce que fait la carte volée.
+  bool get betrays => lead.isBetrayal;
+
+  /// Les effets que l'ennemi lance : la Puissance d'un reflet, déjà dans ses
+  /// coups, ne s'y pose pas (biomes, vague 5, V8).
+  List<EnemyEffect> get cast => isDeployed
+      ? [
+          for (final effect in effects)
+            if (!effect.isLeadMight) effect,
+        ]
+      : effects;
+
+  /// Les effets tels que le plateau les montre. Ceux d'un reflet se réunissent
+  /// par geste (biomes, vague 5, V8) : ses coups, tous de même valeur, en un
+  /// seul de plusieurs coups, puis son Armure ; sa Puissance ne se montre que
+  /// seule, ses coups la comptant déjà et l'Armure n'en faisant rien.
+  List<EnemyEffect> get shown {
+    if (!isDeployed) return effects;
+    List<EnemyEffect> of(String type) =>
+        [for (final e in effects) if (e.effect.type == type) e];
+    EnemyEffect summed(List<EnemyEffect> same) => same.first
+        .withValue(same.fold(0, (sum, effect) => sum + effect.effect.value));
+    final blows = of('damage');
+    final armors = of('armor');
+    if (blows.isEmpty && armors.isEmpty) return [summed(effects)];
+    return [
+      if (blows.isNotEmpty) blows.first.withHits(blows.length),
+      if (armors.isNotEmpty) summed(armors),
+    ];
+  }
 
   /// Son nom dans [locale] (`fr`, sinon l'anglais) ; nul sans nom.
   String? nameOf(String locale) => locale == 'fr' ? nameFr : nameEn;
@@ -677,6 +721,19 @@ class EnemyEffect {
       EnemyEffectTarget.self,
       role: CastableRole.follow,
     ),
+    // Le reflet (biomes, vague 5, V6) : seul dans son intention, sans montant
+    // écrit.
+    CastableEffect('reflect', EnemyEffectTarget.hero, role: CastableRole.lead),
+    // Le vol d'une carte (biomes, vague 5, V9) : le complément d'un coup, sans
+    // montant écrit.
+    CastableEffect(
+      'steal_card',
+      EnemyEffectTarget.hero,
+      role: CastableRole.follow,
+    ),
+    // La Trahison (biomes, vague 5, V9) : seule dans son intention ; son montant
+    // est celui du coup qu'elle donne sans carte volée.
+    CastableEffect('betray', EnemyEffectTarget.hero, role: CastableRole.lead),
   ];
 
   /// Les effets sans montant écrit, chacun avec d'où vient ce montant.
@@ -685,6 +742,8 @@ class EnemyEffect {
     'countdown': 'celui des tours qui restent',
     'devour': 'celui des PV de sa proie',
     'burst_sack': 'celui du sac entier',
+    'reflect': 'celui des gestes retenus',
+    'steal_card': 'celui d\'une seule carte',
   };
 
   /// Vrai pour un élan (bestiaire, vague 9, A4) : le tour où l'ennemi ne
@@ -701,6 +760,19 @@ class EnemyEffect {
   /// ses petits. Lu d'un fichier, il vaut 0 ; `EnemyInstance.effectiveEffect`
   /// lui donne les PV de la proie visée.
   bool get isDevour => effect.type == 'devour';
+
+  /// Vrai pour un reflet (biomes, vague 5, V6) : l'ennemi renvoie au héros les
+  /// gestes de ses dernières cartes. Il vaut 0 ;
+  /// `EnemyInstance.effectiveIntent` le déploie en ces gestes.
+  bool get isReflect => effect.type == 'reflect';
+
+  /// Vrai pour le vol d'une carte (biomes, vague 5, V9). Il vaut toujours 1.
+  bool get isCardTheft => effect.type == 'steal_card';
+
+  /// Vrai pour une Trahison (biomes, vague 5, V9) : l'ennemi joue contre le
+  /// héros la carte qu'il lui a volée. `EnemyInstance.effectiveEffect` la change
+  /// en ce que fait cette carte.
+  bool get isBetrayal => effect.type == 'betray';
 
   /// Vrai pour une marque (bestiaire, vague 9, A10) : un statut à échéance posé
   /// sur le héros, qui frappe au bout de `duration` de ses tours.
@@ -750,8 +822,9 @@ class EnemyEffect {
 
   /// Lit un effet d'ennemi. Refuse, dans l'ordre : une clé hors des clés
   /// admises, `target` absente ou inconnue, toute clé d'un élan, d'un compte à
-  /// rebours, d'un sac qui crève ou d'un Festin autre que `type`, `target` et, pour ce dernier,
-  /// `select` (vague 9, A4 ; vague 10, A15, A23), `ally` sans `select`, `select`
+  /// rebours, d'un sac qui crève, d'un reflet, d'un vol de carte ou d'un Festin
+  /// autre que `type`, `target` et, pour ce dernier, `select` (vague 9, A4 ;
+  /// vague 10, A15, A23), `ally` sans `select`, `select`
   /// hors d'un effet vers `ally` ou fautif (`TargetSelector.fromJson`), un
   /// Festin réglé sur autre chose que `strongest` (vague 10, A23),
   /// `statusId` ou `duration` sur un effet qui n'est pas `apply_status`,
@@ -918,7 +991,10 @@ class EnemyEffect {
     }
     final effect = EnemyEffect(
       shown != null
-          ? CardEffect(type: type as String, value: type == 'burst_sack' ? 1 : 0)
+          ? CardEffect(
+              type: type as String,
+              value: const ['burst_sack', 'steal_card'].contains(type) ? 1 : 0,
+            )
           : CardEffect.fromJson(json),
       target,
       enemyId: enemyId as String?,
@@ -977,7 +1053,8 @@ class EnemyEffect {
     }
     final status = effect.effect.statusId;
     final label = status == null ? '`${line.type}`' : '`${line.type}` (`$status`)';
-    if (const ['damage', 'armor', 'apply_status', 'heal'].contains(line.type) &&
+    if (const ['damage', 'armor', 'apply_status', 'heal', 'betray']
+            .contains(line.type) &&
         value < 1) {
       throw FormatException(
         '$label : `value` est lue par les familles, au moins 1 — reçu $value',
@@ -1144,7 +1221,11 @@ enum IntentKind {
   countdown,
 
   /// Le Festin (vague 10, A38) : le cœur rose, aux PV de la proie.
-  devour;
+  devour,
+
+  /// Le reflet (biomes, vague 5, V8) : l'œil gris tant qu'il n'a rien à
+  /// renvoyer ; déployé, ses gestes ont les pastilles des leurs.
+  reflect;
 
   /// Les seuils de dégâts qui séparent les quatre paliers d'attaque : écrits
   /// ici et nulle part ailleurs.
@@ -1161,13 +1242,14 @@ enum IntentKind {
   static IntentKind ofDamage(int damage) =>
       _attackTiers[attackThresholds.where((t) => t <= damage).length];
 
-  /// Le genre d'un effet d'ennemi ; lève une [ArgumentError] si aucun genre
+  /// Le genre d'un effet d'ennemi, une Trahison étant le coup que son fichier
+  /// écrit ; lève une [ArgumentError] si aucun genre
   /// ne lui est donné : toute ligne de [EnemyEffect.castable] en exige un.
   static IntentKind of(EnemyEffect effect) {
     switch (effect.effect.type) {
       case 'damage' when effect.pierce != null:
         return piercingAttack;
-      case 'damage':
+      case 'damage' || 'betray':
         return ofDamage(effect.effect.value * effect.effect.hits);
       case 'armor':
         return defend;
@@ -1183,6 +1265,8 @@ enum IntentKind {
         return countdown;
       case 'devour':
         return devour;
+      case 'reflect':
+        return reflect;
       case 'apply_status' when effect.effect.statusId == 'might':
         return buff;
       case 'apply_status' when effect.isMark:
@@ -1208,7 +1292,10 @@ enum IntentFollow {
   bury,
 
   /// Le sac qui crève (biomes, vague 3, M57) : sa phrase suit celle du coup.
-  burst;
+  burst,
+
+  /// Le vol d'une carte (biomes, vague 5, V9) : sa phrase suit celle du coup.
+  stealCard;
 
   /// Le genre d'un complément ; lève une [ArgumentError] pour tout autre
   /// effet : toute ligne `follow` de [EnemyEffect.castable], et toute ligne
@@ -1226,6 +1313,8 @@ enum IntentFollow {
         return bury;
       case 'burst_sack':
         return burst;
+      case 'steal_card':
+        return stealCard;
       case 'armor' when effect.target == EnemyEffectTarget.self:
         return cover;
     }

@@ -65,10 +65,14 @@ class AssetSlot {
   const AssetSlot.sound()
       : kind = AssetKind.sound,
         fileName = null,
-        isRequired = false;
+        isRequired = false,
+        replacedBy = null;
 
-  const AssetSlot.image(String this.fileName, {this.isRequired = true})
-      : kind = AssetKind.image;
+  const AssetSlot.image(
+    String this.fileName, {
+    this.isRequired = true,
+    this.replacedBy,
+  }) : kind = AssetKind.image;
 
   final AssetKind kind;
 
@@ -78,6 +82,10 @@ class AssetSlot {
   /// Vrai si l'entite ne se charge pas sans : l'ecrivain calcule alors la cle
   /// a chaque ecriture. Un son n'est jamais obligatoire.
   final bool isRequired;
+
+  /// La cle du corps qui prend la place de cet emplacement : la ou elle est
+  /// ecrite, `fromJson` refuse l'image. `null` : aucune.
+  final String? replacedBy;
 
   /// Les extensions qu'un import accepte.
   List<String> get extensions => kind == AssetKind.sound
@@ -200,10 +208,14 @@ class EntityDescriptor {
       .map((entry) => entry.key);
 
   /// Vrai pour une image **obligatoire** : sa cle n'est jamais saisie,
-  /// l'ecrivain la calcule a chaque ecriture.
-  bool isComputedImage(String key) {
+  /// l'ecrivain la calcule a chaque ecriture. Le corps [body] peut l'avoir
+  /// remplacee.
+  bool isComputedImage(String key, [Map<String, dynamic> body = const {}]) {
     final slot = assetKeys[key];
-    return slot != null && slot.kind == AssetKind.image && slot.isRequired;
+    return slot != null &&
+        slot.kind == AssetKind.image &&
+        slot.isRequired &&
+        !body.containsKey(slot.replacedBy);
   }
 
   /// Le chemin du fichier, relatif a la racine du projet. Sans proprietaire,
@@ -714,11 +726,20 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
     bilingualBases: const ['name'],
     construct: EnemyData.fromJson,
     assetKeys: const {
-      'spritePath': AssetSlot.image('sprite.png'),
-      'shadowPath': AssetSlot.image('sprite_shadow.png'),
+      // Celles de la racine, que l'allure par classe remplace (biomes, vague
+      // 5, V22).
+      'spritePath': AssetSlot.image('sprite.png', replacedBy: 'byHeroClass'),
+      'shadowPath':
+          AssetSlot.image('sprite_shadow.png', replacedBy: 'byHeroClass'),
       // Exigée sur un boss, refusée sur tout autre : l'écrivain ne la calcule
       // pas, `EnemyData.fromJson` la juge.
-      'headPath': AssetSlot.image('head.png', isRequired: false),
+      'headPath': AssetSlot.image(
+        'head.png',
+        isRequired: false,
+        replacedBy: 'byHeroClass',
+      ),
+      // Optionnelle, à côté de `byHeroClass` : le tourbillon.
+      'vortexPath': AssetSlot.image('vortex.png', isRequired: false),
       // Optionnelles, et ensemble : la pièce qui balance, le corps sans elle.
       'swingPath': AssetSlot.image('sprite_swing.png', isRequired: false),
       'stillPath': AssetSlot.image('sprite_still.png', isRequired: false),
@@ -734,7 +755,8 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       'pieces[].when': _names(PieceMoment.values),
       // Les listes d'intentions valent sous la racine, sous chaque phase
       // (`phases[].intents[]`, A31) et dans son ouverture (bestiaire, vague 10,
-      // A17) : une même table, trois chemins.
+      // A17) : une même table, trois chemins. La rive d'une traversée (biomes,
+      // vague 5, V18) n'en prend que les effets, plus bas.
       for (final list in const [
         'intents[]',
         'phases[].intents[]',
@@ -786,6 +808,17 @@ final Map<EntityCategory, EntityDescriptor> kEntityDescriptors = {
       ],
       'traits[].effects[].statusId': [
         ...{for (final row in RiposteTrait.castable) ...?row.statusIds},
+      ],
+      // La rive d'une traversée ouvre par un coup vers le héros, et le suit de ce
+      // qui suit un coup (biomes, vague 5, V18).
+      'traits[].landing.effects[].type': [
+        ...{for (final row in CrossingTrait.castable) row.type},
+      ],
+      'traits[].landing.effects[].target': [
+        ...{for (final row in CrossingTrait.castable) row.target.name},
+      ],
+      'traits[].landing.effects[].statusId': [
+        ...{for (final row in CrossingTrait.castable) ...?row.statusIds},
       ],
       // Ce qu'un Contrat donne au héros, puis au porteur (biomes, vague 4, F15).
       'traits[].list[].hero.type': _names(ContractGainKind.ofHero),

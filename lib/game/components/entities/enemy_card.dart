@@ -24,6 +24,7 @@ import '../../systems/enemy_gaze.dart';
 import '../../systems/hud_layout.dart';
 import '../../systems/inspection_fit.dart';
 import '../../systems/intent_texts.dart';
+import '../../systems/mechanism_pips.dart';
 import '../../systems/ornament_layout.dart';
 import '../../systems/phase_rules.dart';
 import '../../systems/piece_rules.dart';
@@ -40,6 +41,7 @@ import '../visual_effects/silhouette_fx.dart';
 import '../effect_icon.dart';
 import 'combat_entity.dart';
 import 'enemy_crest.dart';
+import 'mechanism_board.dart';
 import 'toll_counter.dart';
 
 /// Les statuts d'un ennemi, montrés et cachés sous « +N ».
@@ -87,6 +89,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// Le compte de sa cloche ; nul s'il n'en porte pas.
   TollCounter? _tollCounter;
 
+  /// Ce que ses mécanismes montrent sur le plateau ; vide sans eux.
+  List<MechanismBoard> _boards = const [];
+
   /// Ce que l'arc garde au-dessus de sa couronne, en px réf.
   double get arcStack =>
       EnemyStackLayout.stackFor(markPixels) + (data.bearsLaw ? lawRoom : 0);
@@ -118,9 +123,12 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   bool get isPlayer => false;
   @override
-  String get spritePath => data.spriteAt(_shownPhase).spritePath;
+  String get spritePath => _worn.spritePath;
   @override
-  String get shadowPath => data.spriteAt(_shownPhase).shadowPath;
+  String get shadowPath => _worn.shadowPath;
+
+  ({String spritePath, String shadowPath}) get _worn =>
+      data.spriteAt(_shownPhase, heroClass: game.heroClass);
 
   /// Où regarde le sprite montré, tel qu'il est dessiné.
   SpriteFacing get drawnFacing => data.facingAt(_shownPhase);
@@ -374,6 +382,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     if (instance.cardsToToll != null) {
       game.add(_tollCounter = TollCounter(this));
     }
+    _mountBoards();
     add(ChampionAura());
     _refreshChampionMark();
     refreshRestScale();
@@ -384,6 +393,19 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshBorderVisuals();
     game.stateSyncSystem?.refreshSupportMarks();
     if (isRising) _rise();
+  }
+
+  void _mountBoards() {
+    _boards = MechanismBoard.of(this);
+    game.addAll(_boards);
+  }
+
+  void _dropBoards() {
+    final boards = _boards;
+    _boards = const [];
+    for (final board in boards) {
+      board.leave();
+    }
   }
 
   /// Crée ce que l'ennemi montre de son état et le pose à sa place : ici, sa
@@ -477,12 +499,15 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     final escort = _escort;
     final intent =
         escort == null ? instance.effectiveIntent : escort.effectiveIntent;
-    final pips = IntentPips.of(
-      intent,
-      skipped: intent != null && instance.losesAction,
-      l10n: l10n,
-      burial: game.gravePit.burialOf(id),
-    );
+    final pips = [
+      ...IntentPips.of(
+        intent,
+        skipped: intent != null && instance.losesAction,
+        l10n: l10n,
+        burial: game.gravePit.burialOf(id),
+      ),
+      ...MechanismPips.of(instance, l10n),
+    ];
     crest.setIntent(
       pips,
       hoverColor: IntentPips.frameColorOf(instance, pips),
@@ -643,6 +668,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     bool suppressArmorChange = false,
   }) {
     if (next.data.id != data.id) _hatchInto(next);
+    final before = instance;
     final phase = PhaseRules.shownPhase(shown: _shownPhase, applied: next);
     final passage = phase > _shownPhase;
     final worn = spritePath;
@@ -682,6 +708,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     refreshIntent();
     _refreshStatuses();
     _refreshPieces();
+    for (final board in _boards) {
+      board.show(before, next);
+    }
     // Les marques se lisent sur l'état d'un autre ennemi que celui qui les
     // porte : chaque état appliqué les relit toutes.
     game.stateSyncSystem?.refreshSupportMarks();
@@ -714,6 +743,11 @@ class EnemyCard extends CombatEntity with TapCallbacks {
         currentPv: next.stats.currentPv,
       ),
     );
+    // Ses mécanismes sont ceux de l'espèce neuve.
+    if (_crest != null) {
+      _dropBoards();
+      _mountBoards();
+    }
     if (spritePath == worn) return;
     _wearPhaseSprite();
     glideToBaseScale();
@@ -1004,8 +1038,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     ]);
   }
 
-  /// Il quitte le plateau : ni marque, ni cloche, ni sac en vol, ni tiroir ne
-  /// lui survivent.
+  /// Il quitte le plateau : ni marque, ni cloche, ni mécanisme, ni sac en vol,
+  /// ni tiroir ne lui survivent.
   @protected
   void leave() {
     isDead = true;
@@ -1013,6 +1047,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshChampionMark();
     game.stateSyncSystem?.refreshSupportMarks();
     _tollCounter?.removeFromParent();
+    _dropBoards();
     _dropFlight();
     game.statusDrawer.hideFor(this);
   }
@@ -1058,6 +1093,10 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   void onRemove() {
     _tollCounter?.removeFromParent();
+    // Sans adieu : ici, l'écran peut être en train de se démonter.
+    for (final board in _boards) {
+      board.removeFromParent();
+    }
     _dropFlight();
     super.onRemove();
   }

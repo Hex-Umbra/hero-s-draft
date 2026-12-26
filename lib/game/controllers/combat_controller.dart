@@ -13,6 +13,7 @@ import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/fallen_enemy.dart';
+import '../../../models/ferry_boat.dart';
 import '../../../models/grave_pit.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/encounter_rules_data.dart';
@@ -21,7 +22,9 @@ import '../../../models/data/enemy_data.dart';
 import '../../../models/data/enemy_values.dart';
 import '../../../models/data/relic_data.dart';
 import '../../../models/map_node.dart';
+import '../../../models/seduced_play.dart';
 import '../../../models/signature_instance.dart';
+import '../../../models/stolen_card.dart';
 import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
 import '../systems/cancel_rules.dart';
@@ -30,13 +33,16 @@ import '../systems/contract_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/fault_rules.dart';
 import '../systems/journal/encounter_record.dart';
+import '../systems/mirror_rules.dart';
 import '../systems/pack_rules.dart';
 import '../systems/parts_rules.dart';
 import '../systems/phase_rules.dart';
 import '../systems/pit_rules.dart';
 import '../systems/sack_rules.dart';
+import '../systems/seduction_rules.dart';
 import '../systems/stat_gains.dart';
 import '../systems/support_rules.dart';
+import '../systems/theft_rules.dart';
 import '../systems/passives/passive_strategy.dart';
 import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
@@ -366,6 +372,7 @@ class CombatController extends Notifier<CombatState> {
   /// Festin joué ne se montre plus : il viserait le petit suivant, qu'il ne
   /// mangera pas.
   void devour(String eaterId, String preyId) {
+    returnStolenCards({preyId});
     final pit = _pitOnceGone({preyId});
     final enemies = state.enemies;
     final prey = enemies.firstWhere((e) => e.id == preyId);
@@ -511,6 +518,41 @@ class CombatController extends Notifier<CombatState> {
     final deck = ref.read(deckProvider.notifier);
     state.pit.buried.forEach(deck.addCardToDiscardPile);
     return GravePit();
+  }
+
+  /// [thiefId] vole au héros la carte que [TheftRules.targetOf] lui désigne
+  /// (biomes, vague 5, V10, V11) : elle sort des piles et vit sur lui. Sans carte
+  /// à voler, ou sur un combat fini, le héros qu'il vient de tuer compris, rien.
+  void stealCard(String thiefId) {
+    if (isCombatOver) return;
+    final thief = state.enemies.where((e) => e.id == thiefId).firstOrNull;
+    if (thief == null) return;
+    final target = TheftRules.targetOf(thief, state, ref.read(deckProvider));
+    if (target == null) return;
+    final card = ref.read(deckProvider.notifier).takeCard(target.uniqueId)!;
+    updateEnemy(thief.copyWith(stolen: StolenCard.of(card)));
+  }
+
+  /// La carte qu'a volée chacun de [thiefIds] revient à la défausse (biomes,
+  /// vague 5, V13) : la seule sortie d'une carte volée, sa Trahison passée ou le
+  /// voleur sur le point de quitter le plateau. Son intention s'efface avec
+  /// elle : elle se lirait comme une Trahison sans carte. Sur un combat fini,
+  /// rien : les piles ne servent plus, et le deck complet garde la carte.
+  void returnStolenCards(Set<String> thiefIds) {
+    final returned = [
+      for (final enemy in state.enemies)
+        if (thiefIds.contains(enemy.id)) ?enemy.stolen?.card,
+    ];
+    if (isCombatOver || returned.isEmpty) return;
+    returned.forEach(ref.read(deckProvider.notifier).addCardToDiscardPile);
+    state = state.copyWith(
+      enemies: [
+        for (final enemy in state.enemies)
+          thiefIds.contains(enemy.id) && enemy.stolen != null
+              ? enemy.copyWith(clearStolen: true, clearIntent: true)
+              : enemy,
+      ],
+    );
   }
 
   /// L'index où entre un invoqué (B182) : à droite si ses invoqués vivants à
@@ -675,6 +717,7 @@ class CombatController extends Notifier<CombatState> {
       phaseIndex: 0,
       intentStep: 0,
       turnsPlayed: 0,
+      boat: const FerryBoat(),
     );
   }
 
@@ -730,19 +773,62 @@ class CombatController extends Notifier<CombatState> {
       (card.data.target != CardTarget.singleEnemy ||
           state.enemies.any((enemy) => enemy.id == enemyId));
 
+  /// Tire, avant toute autre écriture, ce que la Séduction fait de [card], carte
+  /// ou vue d'une signature, et l'écrit pour l'écran (biomes, vague 5, V15) ; nul
+  /// si elle se joue.
+  SeducedPlay? _drawSeduction(CardInstance card) {
+    final seduced = SeductionRules.draw(
+      card,
+      hero: ref.read(runProvider).heroStats,
+      combat: state,
+      die: ref.read(intentRandomProvider),
+    );
+    if (seduced != null || state.seducedPlay != null) {
+      state = state.copyWith(
+        seducedPlay: seduced,
+        clearSeducedPlay: seduced == null,
+      );
+    }
+    return seduced;
+  }
+
+  /// Le héros retourne contre lui la carte de [seduced] (biomes, vague 5, V17) :
+  /// il la paie, puis un seul coup remplace tous ses effets, par le chemin
+  /// ordinaire de ses dégâts. Ni écho, ni remboursement. Rend les ennemis
+  /// qu'elle a manqués : tous.
+  Set<String> _turnOnHero(SeducedPlay seduced) {
+    final runController = ref.read(runProvider.notifier);
+    EffectResolver.pay(seduced.card, runController);
+    runController.takeDamage(seduced.damage!);
+    return {for (final enemy in state.enemies) enemy.id};
+  }
+
   /// Applique le jeu d'une carte par le joueur ; sans effet sur un combat fini,
   /// le héros qu'un glas vient de tuer compris (biomes, vague 2, C15), ni quand
-  /// [canPlay] la refuse.
+  /// [canPlay] la refuse. Séduite et refusée, elle part à la défausse sans être
+  /// jouée : rien n'est payé, rien ne l'entend, et elle reste volable ;
+  /// retournée, elle est jouée, mais ne touche que le héros, et rien ne la suit
+  /// s'il en meurt (vague 5, V16, V17).
   void applyPlayerCardPlay(CardInstance card) {
     if (isCombatOver || !canPlay(card, state.selectedEnemyId)) return;
     final runController = ref.read(runProvider.notifier);
     final deckController = ref.read(deckProvider.notifier);
+    final seduced = _drawSeduction(card);
+    final stealableIds = [...state.stealableIds, card.uniqueId];
+    if (seduced != null && seduced.isRefused) {
+      deckController.discardRefused(card);
+      state = state.copyWith(stealableIds: stealableIds);
+      releaseLostMark();
+      return;
+    }
     final shownTolls = _shownTolls();
     final forbidding = FaultRules.forbidding(state.enemies, card.data.type);
 
     // 1. Résolution des effets
     final dodged = <String>{};
-    final success = EffectResolver.resolveCard(
+    if (seduced != null) {
+      dodged.addAll(_turnOnHero(seduced));
+    } else if (!EffectResolver.resolveCard(
       card,
       runController,
       deckController,
@@ -750,14 +836,17 @@ class CombatController extends Notifier<CombatState> {
       state.selectedEnemyId,
       ref.read(effectRegistryProvider),
       dodgedEnemyIds: dodged,
-    );
-    if (!success) return;
+    )) {
+      return;
+    }
 
     // 2. Transmettre au deck que la carte est jouée
     deckController.playCard(card);
+    state = state.copyWith(stealableIds: stealableIds);
     if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).cardPlayed(card.data.id, signature: false);
     }
+    if (seduced != null && isCombatOver) return;
 
     // 3. La suite commune. `enemyId` n'est renseigné que pour une carte qui
     // vise un seul ennemi (contrat de `PassiveEvent.enemyId`) : une carte à
@@ -780,7 +869,9 @@ class CombatController extends Notifier<CombatState> {
   /// Rend `false` sans rien toucher si le tour n'est pas au joueur, si le
   /// combat est fini, si la signature n'est pas de la run, si elle recharge,
   /// si elle vise un seul ennemi sans [enemyId] — jamais la sélection
-  /// restante d'une carte précédente —, ou si [canPlay] la refuse.
+  /// restante d'une carte précédente —, ou si [canPlay] la refuse. Séduite, elle
+  /// suit la règle d'une carte ([applyPlayerCardPlay]) ; refusée, elle part quand
+  /// même en recharge, et rend `true` (biomes, vague 5, V16).
   bool playSignature(SignatureInstance signature, {String? enemyId}) {
     final runController = ref.read(runProvider.notifier);
     final runState = runController.currentState;
@@ -800,6 +891,19 @@ class CombatController extends Notifier<CombatState> {
     // 2. Mana et cible, avant toute écriture.
     if (!canPlay(card, enemyId)) return false;
 
+    // Le tour à partir duquel elle se rejoue.
+    void recharge() => state = state.copyWith(
+          signaturesReadyOn: {
+            ...state.signaturesReadyOn,
+            id: state.turnCount + signature.cooldown,
+          },
+        );
+    final seduced = _drawSeduction(card);
+    if (seduced != null && seduced.isRefused) {
+      recharge();
+      return true;
+    }
+
     // 3. La cible, comme l'écran la pose avant de jouer une carte, puis la
     // résolution, qui paie le mana. Le contrôle de l'étape 2 porte sur le
     // même état : elle réussit.
@@ -807,26 +911,26 @@ class CombatController extends Notifier<CombatState> {
     final shownTolls = _shownTolls();
     final forbidding = FaultRules.forbidding(state.enemies, card.data.type);
     final dodged = <String>{};
-    EffectResolver.resolveCard(
-      card,
-      runController,
-      ref.read(deckProvider.notifier),
-      this,
-      enemyId,
-      ref.read(effectRegistryProvider),
-      dodgedEnemyIds: dodged,
-    );
+    if (seduced != null) {
+      dodged.addAll(_turnOnHero(seduced));
+    } else {
+      EffectResolver.resolveCard(
+        card,
+        runController,
+        ref.read(deckProvider.notifier),
+        this,
+        enemyId,
+        ref.read(effectRegistryProvider),
+        dodgedEnemyIds: dodged,
+      );
+    }
 
-    // 4. La recharge : le tour à partir duquel elle se rejoue.
-    state = state.copyWith(
-      signaturesReadyOn: {
-        ...state.signaturesReadyOn,
-        id: state.turnCount + signature.cooldown,
-      },
-    );
+    // 4. La recharge.
+    recharge();
     if (ref.read(runJournalProvider.notifier).isActive) {
       ref.read(runJournalProvider.notifier).cardPlayed(id, signature: true);
     }
+    if (seduced != null && isCombatOver) return true;
 
     // 5. Aucune pile. 6. La suite commune.
     _afterCardPlayed(
@@ -846,7 +950,8 @@ class CombatController extends Notifier<CombatState> {
   /// [forbidding], dont la loi l'interdisait avant elle (biomes, vague 4, F11),
   /// le déterrement, et enfin le glas, aux seuils [shownTolls] (vague 2, C11,
   /// C14). La marque d'une carte
-  /// sortie de la main tombe d'abord, avant qu'un passif la fasse repiocher (C5).
+  /// sortie de la main tombe d'abord, avant qu'un passif la fasse repiocher (C5),
+  /// puis chaque miroir note son geste (vague 5, V7).
   /// Un seul chemin : tout ce qui écoute une carte jouée voit une signature jouée
   /// (spec P-43 E4, §4.4 ; Q-P1).
   void _afterCardPlayed(
@@ -862,6 +967,10 @@ class CombatController extends Notifier<CombatState> {
     // Une signature compte, résolue comme une carte (A12) ; le compte se
     // remet à zéro de lui-même au tour suivant.
     state = state.recordCardPlayed();
+    final watching = MirrorRules.watching(state.enemies, card.effective);
+    if (!identical(watching, state.enemies)) {
+      state = state.copyWith(enemies: watching);
+    }
 
     TraitSystem.dispatch(
       runController,
@@ -970,6 +1079,10 @@ class CombatController extends Notifier<CombatState> {
     _turnPhaseManager.startPlayerTurn();
   }
 
+  /// La fin du tour du joueur : l'obole, le passif et les reliques, la défausse
+  /// (biomes, vague 5, V20).
+  void endPlayerTurn() => _turnPhaseManager.endPlayerTurn();
+
   /// Les marques dues du héros le frappent, une par appel, dans la phase
   /// ennemie, après le Feu et le Poison des ennemis ; faux quand il n'y en a
   /// plus (bestiaire, vague 9, A14 ; biomes, vague 2, M51).
@@ -1019,7 +1132,8 @@ class CombatController extends Notifier<CombatState> {
   /// (vague 4, F8, F9). Puis la réserve avance, la meute se recompte, la
   /// victoire attend que plateau et réserve soient vides, invoqués compris
   /// (invariant 2), et que [CombatState.divided] le soit. Le combat continuant,
-  /// le porteur mort ou tombé rend les cartes de sa fosse (C6), et ses Contrats
+  /// le porteur mort ou tombé rend les cartes de sa fosse (C6), le voleur celle
+  /// qu'il tient (vague 5, V13), et ses Contrats
   /// s'éteignent ([endContractsOf]). Un porteur de
   /// sac, invoqué ou membre compris, rend son or à sa mort, avant la récompense
   /// (vague 3, M65).
@@ -1100,6 +1214,7 @@ class CombatController extends Notifier<CombatState> {
 
     final bool isCombatEnded =
         remainingEnemies.isEmpty && nextPending.isEmpty && divided.isEmpty;
+    if (!isCombatEnded) returnStolenCards(goneIds);
 
     state = state.copyWith(
       enemies: PackRules.refresh(remainingEnemies),
@@ -1171,8 +1286,8 @@ class CombatController extends Notifier<CombatState> {
   /// condition tient sur [board] (le plateau courant par défaut), sinon la
   /// dernière. Sans intention, il n'en a pas, et ne fait rien (A10). L'annonce
   /// écrit aussi la cible d'une intention qui vise un allié, lue sur [board],
-  /// seuil compris, nulle sinon (vague 8, A7), et efface l'annulation du coup
-  /// d'avant (vague 10, A28).
+  /// seuil compris, nulle sinon (vague 8, A7), et le reste de ce qu'une annonce
+  /// fige ([EnemyInstance.announcing]).
   EnemyInstance rollIntent(
     EnemyInstance enemy, {
     Iterable<EnemyInstance>? board,
@@ -1196,13 +1311,7 @@ class CombatController extends Notifier<CombatState> {
               ),
           };
     final target = SupportRules.targetOf(enemy, intent, onBoard);
-    return enemy.copyWith(
-      currentIntent: intent,
-      intentStep: step,
-      intentTargetId: target,
-      clearIntentTarget: target == null,
-      isCancelled: false,
-    );
+    return enemy.announcing(intent, step: step, targetId: target);
   }
 
   /// L'intention que le cycle de [enemy], ses [opening] pas d'ouverture passés,

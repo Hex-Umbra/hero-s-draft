@@ -280,6 +280,19 @@ class DeckNotifier extends Notifier<DeckState> {
     }
   }
 
+  /// La carte [card], que le héros refuse de jouer, passe de la main à la
+  /// défausse, même si la jouer l'épuiserait (biomes, vague 5, V16).
+  void discardRefused(CardInstance card) {
+    bool isRefused(CardInstance other) => other.uniqueId == card.uniqueId;
+    state = state.copyWith(
+      hand: [
+        for (final held in state.hand)
+          if (!isRefused(held)) held,
+      ],
+      discardPile: [...state.discardPile, ...state.hand.where(isRefused)],
+    );
+  }
+
   /// Ajoute une carte au Master Deck
   void addCardToMasterDeck(CardInstance newCard) {
     state = state.copyWith(masterDeck: [...state.masterDeck, newCard]);

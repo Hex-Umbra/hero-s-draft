@@ -133,6 +133,15 @@ class EffectResolver {
     return true;
   }
 
+  /// Débite le coût de [card], mana, PV et Armure, en une écriture ; faux, sans
+  /// rien toucher, si le héros ne peut pas le payer.
+  static bool pay(CardInstance card, RunController runController) =>
+      runController.consumeResource(
+        mana: card.currentCost,
+        hp: card.data.hpCost,
+        armor: card.data.armorCost,
+      );
+
   /// Joue une carte, dans l'ordre de spec §4.7 : (1) refusée, rien n'est
   /// écrit ; (2) le paiement ; (3) les effets ; (4) l'écho ; (5)
   /// *Transfusion*. Une carte payée se résout jusqu'au bout. [random] tire le
@@ -162,13 +171,7 @@ class EffectResolver {
     // 2. Une écriture, hors du pipeline. Le contrôle de l'étape 1 porte sur
     // le même état : le débit réussit.
     final hpCost = card.data.hpCost;
-    if (!runController.consumeResource(
-      mana: card.currentCost,
-      hp: hpCost,
-      armor: card.data.armorCost,
-    )) {
-      return false;
-    }
+    if (!pay(card, runController)) return false;
 
     // 3. et 4. Une seconde résolution au plus, sans coût ni second jet (A19).
     // Elle ne rejoue pas la carte : les piles et les événements « carte

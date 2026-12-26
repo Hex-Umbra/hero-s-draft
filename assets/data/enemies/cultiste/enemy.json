@@ -1,0 +1,52 @@
+{
+  "id": "cultiste",
+  "name_en": "Cultist",
+  "name_fr": "Cultiste",
+  "maxHp": 42,
+  "baseDamage": 6,
+  "spritePath": "assets/data/enemies/cultiste/sprite.png",
+  "shadowPath": "assets/data/enemies/cultiste/sprite_shadow.png",
+  "tier": 3,
+  "locations": ["abyss"],
+  "critChance": 15,
+  "intents": [
+    {
+      "name_fr": "Dague",
+      "name_en": "Dagger",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 50,
+      "icon": "🎭",
+      "name_fr": "la révélation",
+      "name_en": "the unmasking",
+      "state_fr": "Démasqué",
+      "state_en": "Unmasked",
+      "shout_fr": "Le masque tombe !",
+      "shout_en": "The mask falls!",
+      "spritePath": "assets/data/enemies/cultiste/sprite_revele.png",
+      "shadowPath": "assets/data/enemies/cultiste/sprite_revele_shadow.png",
+      "intents": [
+        {
+          "name_fr": "Révélation",
+          "name_en": "Revelation",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 14,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -24,6 +24,8 @@ commit, `release.yml` run `43727018143` vert — constaté par la porte d'entré
 (`b50eca31`) et re-vérifié par `gh` le 2026-11-17.
 **Complété le 2026-11-18 par [ADR-118](ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md)** (P-42 tranche 3, vague 8, livré sur la branche `feat/v0.6.0-p42-tranche-3`, en attente du test, de la PR, de la fusion et du tag du propriétaire) : `hp_regen`, la *Source de Vie*, suit le modèle de `mana_regen`, symétrique et bornée aux PV max.
 
+**Complété le 2026-12-26 par [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md)** (vague 5 du chantier des biomes) : l'obole du Passeur se prend avant la réserve ; l'aperçu la retire.
+
 ### Contexte
 
 Sous la tranche 1 (vague 5, [ADR-112](ADR-112-forme-c-un-lot-de-cartes-par-passif.md)), six passifs

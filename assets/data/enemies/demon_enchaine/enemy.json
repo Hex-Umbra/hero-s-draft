@@ -7,7 +7,7 @@
   "spritePath": "assets/data/enemies/demon_enchaine/sprite.png",
   "shadowPath": "assets/data/enemies/demon_enchaine/sprite_shadow.png",
   "tier": 5,
-  "locations": ["forest", "hell"],
+  "locations": ["hell"],
   "critChance": 15,
   "intents": [
     {

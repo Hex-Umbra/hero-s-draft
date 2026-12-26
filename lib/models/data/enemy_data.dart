@@ -6,6 +6,7 @@ import '../enemy_trait.dart';
 import 'contract_data.dart';
 import 'enemy_collapse.dart';
 import 'enemy_hatching.dart';
+import 'enemy_look.dart';
 import 'enemy_parts.dart';
 import 'enemy_phase_data.dart';
 import 'enemy_piece.dart';
@@ -31,6 +32,9 @@ class EnemyData implements AudioSource {
   final String? namePluralFr;
   final int maxHp;
   final int baseDamage;
+
+  /// Son sprite à la racine, vide avec [byHeroClass] : ce qui se montre se lit
+  /// par [spriteAt].
   final String spritePath;
 
   /// L'ombre du sprite, un PNG de même taille que lui (spec P-05 vague 3 bis,
@@ -47,6 +51,15 @@ class EnemyData implements AudioSource {
   /// (biomes, vague 2, C46) : deux images au cadre du sprite, les clés
   /// `swingPath` et `stillPath` ; nulle, rien ne balance.
   final ({String swingPath, String stillPath})? swing;
+
+  /// Son allure face à chaque classe de héros, par id de classe (biomes, vague
+  /// 5, V22), le bloc `byHeroClass` ; vide, il n'en a qu'une. Elle se lit par
+  /// [lookFor].
+  final Map<String, EnemyLook> byHeroClass;
+
+  /// L'image du tourbillon que chaque allure place : ses poses, carrées, sur une
+  /// seule ligne. Nulle sans tourbillon.
+  final String? vortexPath;
 
   /// Ses pièces de décor, le bloc `pieces`, dans l'ordre de leur dessin
   /// (biomes, vague 3, E23) ; vide sans elles.
@@ -87,6 +100,10 @@ class EnemyData implements AudioSource {
   /// du porteur de [parts] (vague 4, F3), qui n'en écrivent pas : un ennemi sans
   /// intention ne fait rien.
   final List<EnemyIntent> intents;
+
+  /// La part de ses valeurs qu'il joue dans sa première phase, en % (biomes,
+  /// vague 5, V3) : 100 sans la clé `share`. Chaque phase écrit la sienne.
+  final int share;
 
   /// Ses phases après la première, dans l'ordre de leurs seuils décroissants
   /// (bestiaire, vague 6, A1) : la phase 0 est la racine [intents], la phase
@@ -140,6 +157,8 @@ class EnemyData implements AudioSource {
     this.shadowPath = '',
     this.facing = SpriteFacing.front,
     this.swing,
+    this.byHeroClass = const {},
+    this.vortexPath,
     this.pieces = const [],
     this.tier = 1,
     this.critChance = 0,
@@ -150,6 +169,7 @@ class EnemyData implements AudioSource {
     this.feminineFr = false,
     this.place = 1.0,
     this.intents = const [],
+    this.share = 100,
     this.phases = const [],
     this.hatching,
     this.collapse,
@@ -179,6 +199,8 @@ class EnemyData implements AudioSource {
         shadowPath = source.shadowPath,
         facing = source.facing,
         swing = source.swing,
+        byHeroClass = source.byHeroClass,
+        vortexPath = source.vortexPath,
         pieces = source.pieces,
         tier = source.tier,
         critChance = source.critChance,
@@ -189,6 +211,7 @@ class EnemyData implements AudioSource {
         feminineFr = source.feminineFr,
         place = source.place,
         intents = source.intents,
+        share = source.share,
         phases = source.phases,
         hatching = source.hatching,
         collapse = source.collapse,
@@ -227,9 +250,10 @@ class EnemyData implements AudioSource {
       [for (final id in parts?.members ?? const <String>[]) ?entrants[id]];
 
   /// Les intentions de toutes ses listes, la racine puis chaque phase, son
-  /// ouverture d'abord (A10) : ce que lisent l'invocation, le prix et les
-  /// parcours des lecteurs.
-  Iterable<EnemyIntent> get allIntents => _everyIntent(intents, phases);
+  /// ouverture d'abord (A10), et enfin la rive de sa traversée (biomes, vague 5,
+  /// V18) : ce que lisent l'invocation, le prix et les parcours des lecteurs.
+  Iterable<EnemyIntent> get allIntents =>
+      [..._everyIntent(intents, phases), ?crossing?.landing];
 
   /// Vrai s'il porte une loi (biomes, vague 4, F10) : une de ses intentions
   /// interdit un type de cartes.
@@ -253,16 +277,37 @@ class EnemyData implements AudioSource {
   List<EnemyIntent> openingAt(int phase) =>
       phase == 0 ? const [] : phases[phase - 1].opening;
 
+  /// La part de ses valeurs qu'il joue dans la phase [phase], en % (biomes,
+  /// vague 5, V3).
+  int shareAt(int phase) => phase == 0 ? share : phases[phase - 1].share;
+
+  /// Son allure face à un héros de la classe [heroClass] : le seul choix de
+  /// [byHeroClass], que lisent le combat et la carte du monde. Lève sur une
+  /// classe sans allure : le chargement les exige toutes.
+  EnemyLook lookFor(String? heroClass) => byHeroClass.isEmpty
+      ? EnemyLook(
+          spritePath: spritePath,
+          shadowPath: shadowPath,
+          headPath: headPath,
+        )
+      : byHeroClass[heroClass] ??
+          (throw StateError('`$id` : aucune allure pour la classe `$heroClass`'));
+
   /// Le sprite et l'ombre de la phase [phase] : ceux de la plus proche phase,
-  /// elle comprise, qui en écrit, la racine au bout (A12).
-  ({String spritePath, String shadowPath}) spriteAt(int phase) {
+  /// elle comprise, qui en écrit, la racine au bout (A12), à l'allure que voit
+  /// un héros de la classe [heroClass].
+  ({String spritePath, String shadowPath}) spriteAt(
+    int phase, {
+    required String? heroClass,
+  }) {
     for (var i = phase; i > 0; i--) {
       final written = phases[i - 1];
       if (written.spritePath != null) {
         return (spritePath: written.spritePath!, shadowPath: written.shadowPath!);
       }
     }
-    return (spritePath: spritePath, shadowPath: shadowPath);
+    final look = lookFor(heroClass);
+    return (spritePath: look.spritePath, shadowPath: look.shadowPath);
   }
 
   /// Où regarde le sprite de la phase [phase] (biomes, vague 3, M63) : le sens
@@ -277,13 +322,20 @@ class EnemyData implements AudioSource {
   /// La pièce qui balance à la phase [phase] : celle du sprite de la racine,
   /// nulle sous celui qu'une phase écrit.
   ({String swingPath, String stillPath})? swingAt(int phase) =>
-      spriteAt(phase).spritePath == spritePath ? swing : null;
+      (phases.take(phase).map((phase) => phase.spritePath).nonNulls.lastOrNull ??
+                  spritePath) ==
+              spritePath
+          ? swing
+          : null;
 
-  /// Ses sprites et leurs ombres, la racine puis chaque phase qui en écrit
-  /// (A12) : ce que le registre précharge et mesure, et ce que le contrôle des
-  /// sprites parcourt.
+  /// Ses sprites et leurs ombres, la racine, ou l'allure de chaque classe, puis
+  /// chaque phase qui en écrit (A12) : ce que le registre précharge et mesure, et
+  /// ce que le contrôle des sprites parcourt.
   Iterable<({String spritePath, String shadowPath})> get allSprites => [
-        (spritePath: spritePath, shadowPath: shadowPath),
+        if (byHeroClass.isEmpty)
+          (spritePath: spritePath, shadowPath: shadowPath),
+        for (final look in byHeroClass.values)
+          (spritePath: look.spritePath, shadowPath: look.shadowPath),
         for (final phase in phases)
           if (phase.spritePath != null)
             (spritePath: phase.spritePath!, shadowPath: phase.shadowPath!),
@@ -303,6 +355,19 @@ class EnemyData implements AudioSource {
   /// Ses Contrats ; nuls sans trait `contracts`.
   ContractsTrait? get contracts =>
       traits.whereType<ContractsTrait>().firstOrNull;
+
+  /// Son miroir ; nul sans trait `mirror`.
+  MirrorTrait? get mirror => traits.whereType<MirrorTrait>().firstOrNull;
+
+  /// Son vol ; nul sans trait `theft`.
+  TheftTrait? get theft => traits.whereType<TheftTrait>().firstOrNull;
+
+  /// Sa Séduction ; nulle sans trait `seduction`.
+  SeductionTrait? get seduction =>
+      traits.whereType<SeductionTrait>().firstOrNull;
+
+  /// Sa traversée ; nulle sans trait `crossing`.
+  CrossingTrait? get crossing => traits.whereType<CrossingTrait>().firstOrNull;
 
   /// L'invocation que ses intentions écrivent, toutes listes comprises :
   /// l'unique couple `enemyId`, `max` de ses `summon` ; nulle s'il n'en lance
@@ -373,10 +438,14 @@ class EnemyData implements AudioSource {
   /// nomment pas le même invoqué et le même `max`, toutes listes comprises
   /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
   /// pluriels, ou un pluriel vide.
-  /// Refuse enfin un `facing` inconnu, une fosse, un sac, un prix des fautes ou
+  /// Refuse encore des allures par classe fautives (`_readLooks`,
+  /// `_checkLooks`).
+  /// Refuse enfin un `share` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
   /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
-  /// `_checkContracts`), des `pieces` fautives (`_readPieces`), un `toll` dont
-  /// `every`, une riposte dont `perPhase`, ou un coup dont `perFault`, écrit en
+  /// `_checkContracts`), un miroir, un vol ou une traversée incomplets
+  /// (`_checkMirror`, `_checkTheft`, `_checkCrossing`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// `every`, une traversée dont `turns`, une riposte ou une Séduction dont
+  /// `perPhase`, ou un coup dont `perFault`, écrit en
   /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
   /// fautif. Un `summonedOnly` peut ne pas écrire `intents` : le
   /// registre juge s'il est la pièce d'un `collapse` (biomes, vague 2, C2). Un
@@ -419,8 +488,9 @@ class EnemyData implements AudioSource {
         'son lieu nomme',
       );
     }
+    final byHeroClass = _readLooks(id, json, isBoss: boss != null);
     final head = json['headPath'];
-    if (boss != null
+    if (boss != null && byHeroClass.isEmpty
         ? head is! String || head.isEmpty
         : json.containsKey('headPath')) {
       throw FormatException(
@@ -460,16 +530,16 @@ class EnemyData implements AudioSource {
     final (:phases, :hatching) =
         _readPhases(id, json, intents, isBoss: boss != null);
     _checkWindUps(id, intents, phases);
-    final allIntents = _everyIntent(intents, phases);
+    final listed = _everyIntent(intents, phases);
     if (hatching == null &&
-        allIntents.any((intent) => intent.lead.isCountdown)) {
+        listed.any((intent) => intent.lead.isCountdown)) {
       throw FormatException(
         '`$id` : un `countdown` exige une phase `afterTurns`, dont il montre '
         'les tours restants',
       );
     }
     final summons = {
-      for (final intent in allIntents)
+      for (final intent in listed)
         for (final effect in intent.effects)
           if (effect.effect.type == 'summon') (effect.enemyId, effect.max),
     };
@@ -497,15 +567,32 @@ class EnemyData implements AudioSource {
         throw FormatException('`$id`, trait $i : ${e.message}');
       }
     }
+    final crossing = traits.whereType<CrossingTrait>().firstOrNull;
+    if (crossing != null) _checkCrossing(id, intents, phases);
+    final allIntents = [...listed, ?crossing?.landing];
     _checkPit(id, allIntents, traits);
     _checkSack(id, allIntents, traits);
     _checkFaults(id, allIntents, traits);
     _checkContracts(id, allIntents, traits);
+    _checkMirror(id, allIntents, traits);
+    _checkTheft(
+      id,
+      intents,
+      phases,
+      traits,
+      landing: crossing?.landing,
+      hatches: hatching != null,
+    );
     for (final (key, given) in [
       for (final toll in traits.whereType<TollTrait>())
         ('every', toll.every.length),
       for (final riposte in traits.whereType<RiposteTrait>())
         if (riposte.perPhase case final doses?) ('perPhase', doses.length),
+      for (final mirror in traits.whereType<MirrorTrait>())
+        ('memory', mirror.memory.length),
+      for (final seduction in traits.whereType<SeductionTrait>())
+        ('perPhase', seduction.perPhase.length),
+      if (crossing != null) ('turns', crossing.turns.length),
       for (final intent in allIntents)
         for (final effect in intent.effects)
           if (effect.perFault case final price? when price.isPerPhase)
@@ -527,14 +614,16 @@ class EnemyData implements AudioSource {
         throw FormatException('`$id`, `collapse` : ${e.message}');
       }
     }
-    final shadowPath = json['shadowPath'];
-    if (shadowPath is! String || shadowPath.isEmpty) {
+    final shadowPath = byHeroClass.isEmpty ? json['shadowPath'] : '';
+    if (byHeroClass.isEmpty && (shadowPath is! String || shadowPath.isEmpty)) {
       throw FormatException(
         '`$id` : `shadowPath` est exigé sur un ennemi : l\'ombre de son sprite',
       );
     }
     final SpriteFacing facing;
+    final int share;
     try {
+      share = EnemyPhaseData.readShare(json);
       facing = SpriteFacing.read(json);
     } on FormatException catch (e) {
       throw FormatException('`$id` : ${e.message}');
@@ -552,6 +641,7 @@ class EnemyData implements AudioSource {
         '`$id` : `swingPath` et `stillPath` vont ensemble, non vides',
       );
     }
+    if (byHeroClass.isNotEmpty) _checkLooks(id, swing: swing, phases: phases);
     final pieces = _readPieces(id, json, phases, allIntents, traits);
     final rawPlace = json['place'] ?? 1;
     if (rawPlace is! num || !places.contains(rawPlace.toDouble())) {
@@ -585,10 +675,12 @@ class EnemyData implements AudioSource {
       namePluralFr: pluralFr as String?,
       maxHp: parts == null ? _readStat(id, json, 'maxHp') : 0,
       baseDamage: parts == null ? _readStat(id, json, 'baseDamage') : 0,
-      spritePath: json['spritePath'] as String,
-      shadowPath: shadowPath,
+      spritePath: byHeroClass.isEmpty ? json['spritePath'] as String : '',
+      shadowPath: shadowPath as String,
       facing: facing,
       swing: swing,
+      byHeroClass: byHeroClass,
+      vortexPath: json['vortexPath'] as String?,
       pieces: pieces,
       tier: json['tier'] as int? ?? 1,
       critChance: json['critChance'] as int? ?? 0,
@@ -599,6 +691,7 @@ class EnemyData implements AudioSource {
       feminineFr: json['feminine_fr'] as bool? ?? false,
       place: rawPlace.toDouble(),
       intents: intents,
+      share: share,
       phases: phases,
       hatching: hatching,
       collapse: collapse,
@@ -608,11 +701,76 @@ class EnemyData implements AudioSource {
     );
   }
 
+  /// Les allures par classe de [json] (biomes, vague 5, V22) : aucune sans la clé
+  /// `byHeroClass`. Refuse un bloc fautif, une image de la racine à côté de lui,
+  /// que rien ne montrerait, et `vortexPath` sans une place dans chaque allure,
+  /// ou l'inverse.
+  static Map<String, EnemyLook> _readLooks(
+    String id,
+    Map<String, dynamic> json, {
+    required bool isBoss,
+  }) {
+    var looks = const <String, EnemyLook>{};
+    if (json.containsKey('byHeroClass')) {
+      for (final key in const ['spritePath', 'shadowPath', 'headPath']) {
+        if (json.containsKey(key)) {
+          throw FormatException(
+            '`$id` : `$key` ne s\'écrit pas à côté de `byHeroClass` : chaque '
+            'classe a le sien',
+          );
+        }
+      }
+      try {
+        looks = EnemyLook.readAll(json['byHeroClass'], isBoss: isBoss);
+      } on FormatException catch (e) {
+        throw FormatException('`$id` : ${e.message}');
+      }
+    }
+    final vortex = json['vortexPath'];
+    if (json.containsKey('vortexPath') &&
+        (vortex is! String || vortex.isEmpty || looks.isEmpty)) {
+      throw FormatException(
+        '`$id` : `vortexPath` est l\'image du tourbillon, un texte non vide, à '
+        'côté de `byHeroClass`',
+      );
+    }
+    if (looks.values.any((look) => (look.vortex == null) != (vortex == null))) {
+      throw FormatException(
+        '`$id` : `vortexPath` et un `vortex` dans chaque classe de '
+        '`byHeroClass` vont ensemble',
+      );
+    }
+    return looks;
+  }
+
+  /// Refuse, à côté de `byHeroClass`, ce qui ne va qu'avec un seul corps : une
+  /// pièce qui balance, découpée dans lui, et le sprite d'une phase, qui
+  /// prendrait la place de celui de la classe.
+  static void _checkLooks(
+    String id, {
+    required ({String swingPath, String stillPath})? swing,
+    required List<EnemyPhaseData> phases,
+  }) {
+    if (swing != null) {
+      throw FormatException(
+        '`$id` : `swingPath` ne va pas à côté de `byHeroClass`',
+      );
+    }
+    final worn = phases.indexWhere((phase) => phase.spritePath != null);
+    if (worn >= 0) {
+      throw FormatException(
+        '`$id`, `phases[$worn]` : `spritePath` ne va pas à côté de '
+        '`byHeroClass`',
+      );
+    }
+  }
+
   /// Ce qu'un porteur de `parts` n'écrit pas : ses membres l'ont à sa place.
   static const _ofMembers = [
     'intents',
     'maxHp',
     'baseDamage',
+    'share',
     'phases',
     'traits',
     'collapse',
@@ -766,6 +924,107 @@ class EnemyData implements AudioSource {
       givesHits
           ? '`$id` : un Contrat à `hits` exige un coup à `perContract`'
           : '`$id` : `perContract` exige un Contrat à `hits`',
+    );
+  }
+
+  /// Refuse un miroir fautif (biomes, vague 5, V6) : un `reflect` sans le trait
+  /// `mirror`, qui n'aurait rien à renvoyer ; avec lui, toute intention qui n'en
+  /// est pas un, ou aucune.
+  static void _checkMirror(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyTrait> traits,
+  ) {
+    if (!traits.any((trait) => trait is MirrorTrait)) {
+      if (!intents.any((intent) => intent.isReflection)) return;
+      throw FormatException('`$id` : `reflect` exige le trait `mirror`');
+    }
+    if (intents.isNotEmpty && intents.every((intent) => intent.isReflection)) {
+      return;
+    }
+    throw FormatException(
+      '`$id` : le porteur de `mirror` a pour seule intention `reflect` → `hero`',
+    );
+  }
+
+  /// Refuse l'un sans les autres du trait `theft`, du coup qui vole et de la
+  /// Trahison qui joue la carte volée puis la rend (biomes, vague 5, V9) ; une
+  /// Trahison à l'abri, que la carte rendue emporterait avec l'intention ; et un
+  /// voleur qui pourrait garder sa carte : une éclosion ([hatches]), dont l'espèce
+  /// neuve ne trahit pas, ou, depuis la première phase qui vole, une phase sans
+  /// Trahison dans son cycle. [landing], la rive d'une traversée, est de toutes
+  /// les phases.
+  static void _checkTheft(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyPhaseData> phases,
+    List<EnemyTrait> traits, {
+    required EnemyIntent? landing,
+    required bool hatches,
+  }) {
+    final listed = [..._everyIntent(intents, phases), ?landing];
+    final given = {
+      '`theft`': traits.any((trait) => trait is TheftTrait),
+      '`steal_card`': listed.any((intent) => intent.stealsCard),
+      '`betray`': listed.any((intent) => intent.betrays),
+    };
+    if (!given.containsValue(true)) return;
+    if (!given.containsValue(false)) {
+      if (hatches) {
+        throw FormatException(
+          '`$id` : `theft` ne va pas avec une phase `afterTurns` : éclos, le '
+          'voleur ne rendrait jamais sa carte',
+        );
+      }
+      if (listed.any((intent) => intent.betrays && intent.shelter)) {
+        throw FormatException(
+          '`$id` : `shelter` ne va pas sur un `betray` : la carte rendue emporte '
+          "l'intention, et l'abri avec elle",
+        );
+      }
+      var steals = false;
+      for (final (i, (opening, cycle)) in [
+        (const <EnemyIntent>[], intents),
+        for (final phase in phases) (phase.opening, phase.intents),
+      ].indexed) {
+        steals = steals ||
+            [...opening, ...cycle, ?landing].any((intent) => intent.stealsCard);
+        if (steals && ![...cycle, ?landing].any((intent) => intent.betrays)) {
+          throw FormatException(
+            '`$id` : ${i == 0 ? 'la racine' : '`phases[${i - 1}]`'} exige un '
+            '`betray` dans ses `intents` : une carte volée y resterait au voleur',
+          );
+        }
+      }
+      return;
+    }
+    final missing = [
+      for (final MapEntry(:key, :value) in given.entries)
+        if (!value) key,
+    ];
+    throw FormatException(
+      '`$id` : le trait `theft`, un `steal_card` et un `betray` vont ensemble '
+      '— il manque ${missing.join(' et ')}',
+    );
+  }
+
+  /// Refuse une traversée (biomes, vague 5, V18) à qui a plus, ou moins, que sa
+  /// rame : une seule intention dans chaque phase, et aucune ouverture, dont le
+  /// passage pourrait couper la rive annoncée.
+  static void _checkCrossing(
+    String id,
+    List<EnemyIntent> intents,
+    List<EnemyPhaseData> phases,
+  ) {
+    if (intents.length == 1 &&
+        phases.every(
+          (phase) => phase.intents.length == 1 && phase.opening.isEmpty,
+        )) {
+      return;
+    }
+    throw FormatException(
+      '`$id` : le porteur de `crossing` a dans chaque phase une seule intention, '
+      'sa rame, et aucune `opening`',
     );
   }
 

@@ -1,14 +1,30 @@
+import 'dart:math' show min;
+
 import 'package:meta/meta.dart';
 
 import 'data/bilingual_pair.dart';
 import 'data/contract_data.dart';
+import 'data/gesture_table.dart';
 import 'enemy_intent.dart';
 
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
 /// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1 ; les Contrats, vague
-/// 4, F1).
-enum TraitKind { dodge, riposte, pack, unearth, toll, sack, contracts }
+/// 4, F1 ; le miroir, le vol, la Séduction et la traversée, vague 5, V1, V9,
+/// V14, V18).
+enum TraitKind {
+  dodge,
+  riposte,
+  pack,
+  unearth,
+  toll,
+  sack,
+  contracts,
+  mirror,
+  theft,
+  seduction,
+  crossing,
+}
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
 /// le champion d'une élite, un ennemi d'un nœud d'élite ou un boss, ou tout
@@ -115,7 +131,10 @@ sealed class EnemyTrait {
   /// Les traits chiffrés : ceux dont le nombre suit la difficulté, chacun à sa
   /// ligne dans la table des familles de `encounters.json`, qui la refuse
   /// manquante ou de trop (biomes, vague 2, C3). La meute n'en est pas : son
-  /// aura ne suit aucune famille. Le glas non plus : son coup est un `damage`.
+  /// aura ne suit aucune famille. Le glas et la traversée non plus : leur coup
+  /// est un `damage`.
+  /// Le miroir et le vol non plus : leurs gestes ont la leur, celle de tout
+  /// porteur d'une [GestureTable].
   static const List<TraitKind> scaled = [
     TraitKind.unearth,
     TraitKind.contracts,
@@ -130,6 +149,10 @@ sealed class EnemyTrait {
     'perPhase',
     ..._sackImageKeys,
     ..._contractKeys,
+    ..._mirrorKeys,
+    'refusal',
+    'selfShare',
+    ..._crossingKeys,
   ];
 
   /// Les deux images d'un sac qui se lance.
@@ -143,6 +166,37 @@ sealed class EnemyTrait {
     'list',
   ];
 
+  /// Les clés du miroir, `type` à part.
+  static const List<String> _mirrorKeys = ['memory', 'gestures'];
+
+  /// Les clés du vol, `type` à part.
+  static const List<String> _theftKeys = ['gestures'];
+
+  /// Les clés de la Séduction, `type` à part.
+  static const List<String> _seductionKeys = [
+    'perPhase',
+    'chance',
+    'refusal',
+    'selfShare',
+  ];
+
+  /// Les clés de la traversée, `type` à part.
+  static const List<String> _crossingKeys = ['turns', 'fare', 'landing'];
+
+  /// Celles d'entre elles que d'autres traits lisent aussi, chacune jugée à sa
+  /// place.
+  static const List<String> _sharedKeys = ['perPhase', 'chance'];
+
+  /// Les traits qui n'admettent que leurs propres clés, que nul autre n'admet,
+  /// [_sharedKeys] à part.
+  static const Map<TraitKind, List<String>> _ownKeys = {
+    TraitKind.contracts: _contractKeys,
+    TraitKind.mirror: _mirrorKeys,
+    TraitKind.theft: _theftKeys,
+    TraitKind.seduction: _seductionKeys,
+    TraitKind.crossing: _crossingKeys,
+  };
+
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
   /// type absent ou inconnu, toute autre clé que `type` et ses deux images sur
   /// `sack`, qui vont ensemble et n'ont de sens que là, `value` hors de `pack` et d'`unearth`, `every` hors
@@ -152,11 +206,13 @@ sealed class EnemyTrait {
   /// coup vers le héros ; ailleurs une chance absente ou hors de 1 à
   /// 100 ([TraitChance.fromJson]), `effects` sur une esquive, puis sur une
   /// riposte `effects` absente, vide ou de plus d'un effet, tout effet hors
-  /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle, qui n'est
+  /// de [RiposteTrait.castable], et un `perPhase`, refusé hors d'elle et de la Séduction, qui n'est
   /// pas une liste non vide d'entiers d'au moins 1 ou dont la première n'est pas
-  /// la `value` de l'effet (biomes, vague 3, E2). Les clés de `contracts` ne se
-  /// lisent que sur lui, qui n'en admet aucune autre : [_readContracts] les juge
-  /// (vague 4, F15).
+  /// la `value` de l'effet (biomes, vague 3, E2). Les clés de `contracts`, de
+  /// `mirror`, de `theft`, de `seduction` et de `crossing` ne se lisent que sur
+  /// eux, [_sharedKeys] à part, et ils n'en admettent aucune autre :
+  /// [_readContracts], [_readMirror], [GestureTable.fromJson], [_readSeduction]
+  /// et [_readCrossing] les jugent (vague 4, F15 ; vague 5, V6, V9, V14, V18).
   factory EnemyTrait.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_admittedKeys.contains(key)) {
@@ -189,14 +245,20 @@ sealed class EnemyTrait {
     }
     for (final key in json.keys) {
       if (key == 'type') continue;
-      final isOfContracts = _contractKeys.contains(key);
-      if (isOfContracts == (kind == TraitKind.contracts)) continue;
-      throw FormatException(
-        isOfContracts
-            ? '`$key` ne se lit que sur `contracts`'
-            : 'clé `$key` refusée sur `contracts` — admises : `type`, '
-                '${_contractKeys.map((k) => '`$k`').join(', ')}',
-      );
+      final own = _ownKeys[kind];
+      if (own != null) {
+        if (own.contains(key)) continue;
+        throw FormatException(
+          'clé `$key` refusée sur `${kind.name}` — admises : `type`, '
+          '${own.map((k) => '`$k`').join(', ')}',
+        );
+      }
+      final owners = [
+        for (final MapEntry(key: owner, value: keys) in _ownKeys.entries)
+          if (keys.contains(key)) '`${owner.name}`',
+      ];
+      if (owners.isEmpty || _sharedKeys.contains(key)) continue;
+      throw FormatException('`$key` ne se lit que sur ${owners.join(' et ')}');
     }
     if (kind != TraitKind.pack &&
         kind != TraitKind.unearth &&
@@ -208,8 +270,12 @@ sealed class EnemyTrait {
     if (kind != TraitKind.toll && json.containsKey('every')) {
       throw const FormatException('`every` ne se lit que sur `toll`');
     }
-    if (kind != TraitKind.riposte && json.containsKey('perPhase')) {
-      throw const FormatException('`perPhase` ne se lit que sur `riposte`');
+    if (kind != TraitKind.riposte &&
+        kind != TraitKind.seduction &&
+        json.containsKey('perPhase')) {
+      throw const FormatException(
+        '`perPhase` ne se lit que sur `riposte` et `seduction`',
+      );
     }
     switch (kind) {
       case TraitKind.pack:
@@ -222,6 +288,14 @@ sealed class EnemyTrait {
         return _readSack(json);
       case TraitKind.contracts:
         return _readContracts(json);
+      case TraitKind.mirror:
+        return _readMirror(json);
+      case TraitKind.theft:
+        return TheftTrait(GestureTable.fromJson(json['gestures']));
+      case TraitKind.seduction:
+        return _readSeduction(json);
+      case TraitKind.crossing:
+        return _readCrossing(json);
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -332,6 +406,94 @@ sealed class EnemyTrait {
       shoutEn: shoutEn,
       list: List.unmodifiable(list),
     );
+  }
+
+  static MirrorTrait _readMirror(Map<String, dynamic> json) {
+    final memory = json['memory'];
+    if (memory is! List ||
+        memory.isEmpty ||
+        memory.any((cards) => cards is! int || cards < 1)) {
+      throw FormatException(
+        '`memory` est une liste non vide de nombres de cartes, au moins 1, un '
+        'par phase — reçu `$memory`',
+      );
+    }
+    return MirrorTrait(
+      memory.cast<int>(),
+      GestureTable.fromJson(json['gestures']),
+    );
+  }
+
+  static SeductionTrait _readSeduction(Map<String, dynamic> json) {
+    final charges = json['perPhase'];
+    if (charges is! List ||
+        charges.isEmpty ||
+        charges.any((count) => count is! int || count < 1)) {
+      throw FormatException(
+        '`perPhase` est une liste non vide de charges, au moins 1, une valeur '
+        'par phase — reçu `$charges`',
+      );
+    }
+    int percent(String key) {
+      final value = json[key];
+      if (value is int && value >= 1 && value <= 100) return value;
+      throw FormatException(
+        '`$key` est un pourcentage sur `seduction`, de 1 à 100 — reçu `$value`',
+      );
+    }
+
+    return SeductionTrait(
+      charges.cast<int>(),
+      chance: percent('chance'),
+      refusal: percent('refusal'),
+      selfShare: percent('selfShare'),
+    );
+  }
+
+  /// La traversée de [json] : une longueur d'au moins 2 par phase, une rame
+  /// puis la rive ; un prix d'au moins 1 ; et une rive, une intention nommée,
+  /// sans autre clé que ses noms et ses effets, qui ouvre par un coup.
+  static CrossingTrait _readCrossing(Map<String, dynamic> json) {
+    final turns = json['turns'];
+    if (turns is! List ||
+        turns.isEmpty ||
+        turns.any((count) => count is! int || count < 2)) {
+      throw FormatException(
+        '`turns` est une liste non vide de nombres de tours, au moins 2, un par '
+        'phase — reçu `$turns`',
+      );
+    }
+    final fare = json['fare'];
+    if (fare is! int || fare < 1) {
+      throw FormatException(
+        '`fare` est le mana que coûte de retenir la barque un tour, au moins 1 '
+        '— reçu `$fare`',
+      );
+    }
+    final raw = json['landing'];
+    if (raw is! Map<String, dynamic>) {
+      throw const FormatException('`landing` est une intention, un objet');
+    }
+    const admitted = ['name_fr', 'name_en', 'effects'];
+    final EnemyIntent landing;
+    try {
+      for (final key in raw.keys) {
+        if (admitted.contains(key)) continue;
+        throw FormatException(
+          'clé `$key` refusée — admises : '
+          '${admitted.map((k) => '`$k`').join(', ')}',
+        );
+      }
+      bilingualPair(raw, 'name');
+      landing = EnemyIntent.fromJson(raw);
+      if (landing.lead.effect.type != 'damage' ||
+          landing.lead.target != EnemyEffectTarget.hero) {
+        throw const FormatException('elle ouvre par un `damage` → `hero`');
+      }
+    } on FormatException catch (e) {
+      throw FormatException('`landing` : ${e.message}');
+    }
+    return CrossingTrait(turns.cast<int>(), fare: fare, landing: landing);
   }
 
   /// La `value` d'un trait [kind] sans chance ni effets.
@@ -522,6 +684,139 @@ final class ContractsTrait extends EnemyTrait {
         'shout_fr': shoutFr,
         'shout_en': shoutEn,
         'list': [for (final contract in list) contract.toJson()],
+      };
+}
+
+/// Le miroir (biomes, vague 5, V6 à V8) : le porteur retient le geste des
+/// dernières cartes et signatures jouées à chaque tour du héros, et son
+/// `reflect` les lui renvoie au tour suivant.
+final class MirrorTrait extends EnemyTrait {
+  /// Les gestes qu'il retient, une valeur par phase : la racine d'abord.
+  /// `EnemyData.fromJson` en vérifie le compte.
+  final List<int> memory;
+
+  /// Ce que vaut chacun quand il le renvoie.
+  final GestureTable gestures;
+
+  const MirrorTrait(this.memory, this.gestures);
+
+  /// Les gestes qu'il retient dans la phase [phase].
+  int memoryAt(int phase) => memory[phase];
+
+  @override
+  TraitKind get kind => TraitKind.mirror;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'mirror',
+        'memory': memory,
+        'gestures': gestures.toJson(),
+      };
+}
+
+/// Le vol (biomes, vague 5, V9 à V13) : le coup du porteur qui porte
+/// `steal_card` prend au héros la dernière carte qu'il a jouée, et son `betray`
+/// la joue contre lui, puis la lui rend.
+final class TheftTrait extends EnemyTrait {
+  /// Ce que vaut le geste de la carte volée, par mana de son coût.
+  final GestureTable gestures;
+
+  const TheftTrait(this.gestures);
+
+  @override
+  TraitKind get kind => TraitKind.theft;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'theft',
+        'gestures': gestures.toJson(),
+      };
+}
+
+/// La Séduction (biomes, vague 5, V14 à V17) : tant que le porteur vit, chaque
+/// carte et chaque signature du héros qui blesse peut être refusée, ou se
+/// retourner contre lui.
+final class SeductionTrait extends EnemyTrait {
+  /// Les charges que pose chaque phase en s'ouvrant, la racine d'abord ; celles
+  /// d'avant restent. `EnemyData.fromJson` en vérifie le compte.
+  final List<int> perPhase;
+
+  /// Ce que chaque charge ajoute à la chance d'être séduite, en %.
+  final int chance;
+
+  /// La part des cartes séduites que le héros refuse, en % ; il retourne les
+  /// autres contre lui.
+  final int refusal;
+
+  /// La part de ses dégâts qu'une carte retournée inflige au héros, en %.
+  final int selfShare;
+
+  const SeductionTrait(
+    this.perPhase, {
+    required this.chance,
+    required this.refusal,
+    required this.selfShare,
+  });
+
+  /// La chance d'être séduite dans la phase [phase], en % : toutes les charges
+  /// posées jusqu'à elle, deux paliers franchis d'un coup compris ; jamais plus
+  /// de 100.
+  int chanceAt(int phase) => min(
+        100,
+        chance * perPhase.take(phase + 1).fold(0, (sum, count) => sum + count),
+      );
+
+  @override
+  TraitKind get kind => TraitKind.seduction;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'seduction',
+        'perPhase': perPhase,
+        'chance': chance,
+        'refusal': refusal,
+        'selfShare': selfShare,
+      };
+}
+
+/// La traversée (biomes, vague 5, V18 à V20) : chaque action du porteur, sa
+/// rame, fait avancer sa barque d'un cran ; au dernier, [landing] en prend la
+/// place, puis une autre traversée commence. Le héros qui finit son tour avec
+/// [fare] de mana le paie, et la barque n'avance pas.
+final class CrossingTrait extends EnemyTrait {
+  /// Les tours que dure une traversée, la rive comprise, une valeur par phase :
+  /// la racine d'abord. `EnemyData.fromJson` en vérifie le compte.
+  final List<int> turns;
+
+  /// Le mana de l'obole.
+  final int fare;
+
+  /// L'intention de l'autre rive.
+  final EnemyIntent landing;
+
+  const CrossingTrait(this.turns, {required this.fare, required this.landing});
+
+  /// Les lignes de [EnemyEffect.castable] que [landing] admet : un coup vers le
+  /// héros, puis ce qui suit un coup.
+  static Iterable<CastableEffect> get castable => EnemyEffect.castable.where(
+        (line) =>
+            line.type == 'damage' ||
+            line.role == CastableRole.follow ||
+            line.alsoFollows,
+      );
+
+  /// Les tours que dure une traversée commencée dans la phase [phase].
+  int turnsAt(int phase) => turns[phase];
+
+  @override
+  TraitKind get kind => TraitKind.crossing;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'crossing',
+        'turns': turns,
+        'fare': fare,
+        'landing': landing.toJson(),
       };
 }
 

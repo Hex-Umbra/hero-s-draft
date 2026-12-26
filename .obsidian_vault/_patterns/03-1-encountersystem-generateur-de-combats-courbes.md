@@ -16,8 +16,7 @@ départ : [`_rules/02-6`](../_rules/02-6-equilibrage-hybride-budget-de-menace-et
 > et servi par `encounterRulesProvider` (`lib/services/game_data_service.dart`) ; chaque fonction du
 > moteur reçoit ces règles en paramètre (`rules`). Aucune constante d'équilibrage en Dart.
 
-**`EncounterRulesData`** — un bloc, une classe : `BiomeLoop` (`loop` : l'ordre, les biomes en attente, le
-remplaçant), `LevelRules` (`levels`), `tierTable` (une table décalage → part par boucle),
+**`EncounterRulesData`** — un bloc, une classe : `BiomeLoop` (`loop` : l'ordre), `LevelRules` (`levels`), `tierTable` (une table décalage → part par boucle),
 `eliteTierOffset`, `EverywhereShare` (`everywhere`), `StrengthRules` (`strength`), `PromotionRules`
 (`promotion`), `SoftSteps` (`softSteps`), deux `NodeMultipliers` (`nodeMultipliers` pour le m,
 `attackRatios`), `PlaceRules`, le poids du champion et `ChampionRevealRules` (lu par l'écran seul —
@@ -29,8 +28,8 @@ qui baisse ou n'est pas un par biome, des parts dont la somme n'est pas 1, un po
 positif, une hausse sous 1, des actes de crans qui ne croissent pas, une récompense qui recule.
 
 **`BiomeRules`** : `positionAt(act, loop)` → la boucle et la place ; `orderOf` → l'ordre d'une boucle,
-écrit pour la première, tiré ensuite ; `openAct` → l'ordre et le biome d'un acte ; **`locationOf`, le seul
-endroit où un biome absent devient son remplaçant**.
+écrit pour la première, tiré ensuite ; `openAct` → l'ordre et le biome d'un acte ; **`locationOf`, le lieu d'un
+biome** — celui du premier de l'ordre pour une run sans biome ou au biome inconnu ([ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md)).
 
 **`TierRules`** :
 

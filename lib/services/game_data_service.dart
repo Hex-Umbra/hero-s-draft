@@ -222,17 +222,20 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     data: locationData,
   );
   locations.faults.forEach(loader.fault);
+  (await decorSheetFaults(bundle: bundle, locations: locations))
+      .forEach(loader.fault);
   bossLocationFaults(enemies: enemies, locations: locations)
       .forEach(loader.fault);
   enemyLocationFaults(
     enemies: enemies,
     locations: locations,
-    pending: encounterRules?.loop.pending ?? const [],
   ).forEach(loader.fault);
   if (encounterRules != null) {
     biomeLoopFaults(loop: encounterRules.loop, locations: locations)
         .forEach(loader.fault);
   }
+
+  heroClassLookFaults(enemies: enemies, heroes: heroes).forEach(loader.fault);
 
   // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
   // sans marque est une faute.
@@ -270,6 +273,38 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     locations: locations,
     audio: audio,
   );
+}
+
+/// Les fautes des planches qui animent un décor de lieu (biomes, vague 5,
+/// V21) : une planche qui ne se découpe pas en poses, ou à qui manque une pose
+/// de sa boucle. Seule la taille se lit, dans l'en-tête du PNG : l'image
+/// n'est pas décodée.
+Future<List<String>> decorSheetFaults({
+  required AssetBundle bundle,
+  required LocationCatalog locations,
+}) async {
+  final faults = <String>[];
+  for (final location in locations.locations) {
+    for (final (:sheetPath, :animation) in location.animations) {
+      final size = _pngSize(await bundle.load(sheetPath));
+      final fault = size == null
+          ? "ce n'est pas un PNG"
+          : animation.sheetFault(size.$1, size.$2);
+      if (fault != null) faults.add('$sheetPath : $fault');
+    }
+  }
+  return faults;
+}
+
+/// La largeur et la hauteur que dit l'en-tête d'un PNG ; nul si [bytes] n'en
+/// est pas un.
+(int, int)? _pngSize(ByteData bytes) {
+  if (bytes.lengthInBytes < 24 ||
+      bytes.getUint32(0) != 0x89504E47 ||
+      bytes.getUint32(4) != 0x0D0A1A0A) {
+    return null;
+  }
+  return (bytes.getUint32(16), bytes.getUint32(20));
 }
 
 /// Les fautes de l'échelle des tiers (biomes, vague 1, K4), lue sur les ennemis
@@ -329,14 +364,34 @@ List<String> bossLocationFaults({
   ];
 }
 
+/// Les fautes des allures par classe (biomes, vague 5, V22) : à un ennemi qui
+/// en porte, une classe du jeu qui manque, ou une classe inconnue.
+List<String> heroClassLookFaults({
+  required List<EnemyData> enemies,
+  required List<HeroData> heroes,
+}) {
+  final known = {for (final hero in heroes) hero.id};
+  return [
+    for (final enemy in enemies)
+      if (enemy.byHeroClass.isNotEmpty) ...[
+        for (final id in known)
+          if (!enemy.byHeroClass.containsKey(id))
+            'assets/data/enemies/${enemy.id}/enemy.json : la classe `$id` manque '
+                'dans `byHeroClass`',
+        for (final id in enemy.byHeroClass.keys)
+          if (!known.contains(id))
+            'assets/data/enemies/${enemy.id}/enemy.json : `$id`, dans '
+                '`byHeroClass`, est une classe inconnue',
+      ],
+  ];
+}
+
 /// Les fautes des biomes des ennemis (biomes, vague 1, L10) : un ennemi
-/// ordinaire sans biome, un biome en attente dans [pending], que rien ne
-/// jouerait, un biome dont le lieu n'est pas dans [locations]. Un boss et un
-/// ennemi invoqué seulement ne se tirent pas : ils y échappent.
+/// ordinaire sans biome, un biome dont le lieu n'est pas dans [locations]. Un
+/// boss et un ennemi invoqué seulement ne se tirent pas : ils y échappent.
 List<String> enemyLocationFaults({
   required List<EnemyData> enemies,
   required LocationCatalog locations,
-  required List<String> pending,
 }) {
   final known = {for (final location in locations.locations) location.id};
   return [
@@ -346,10 +401,7 @@ List<String> enemyLocationFaults({
           'assets/data/enemies/${enemy.id}/enemy.json : `locations` est '
               'exigée, les biomes où il vit',
         for (final id in enemy.locations)
-          if (pending.contains(id))
-            'assets/data/enemies/${enemy.id}/enemy.json : vit dans `$id`, un '
-                'biome en attente dans assets/data/encounters.json'
-          else if (!known.contains(id))
+          if (!known.contains(id))
             'assets/data/enemies/${enemy.id}/enemy.json : vit dans `$id`, un '
                 'lieu absent de assets/data/locations/',
       ],
@@ -357,9 +409,8 @@ List<String> enemyLocationFaults({
 }
 
 /// Les fautes entre la boucle des biomes et les dossiers des lieux (biomes,
-/// vague 1, L4) : un biome de l'ordre sans lieu et hors de l'attente, un biome
-/// en attente qui a son lieu, un lieu que l'ordre ne nomme pas et qui ne se
-/// jouerait jamais, un remplaçant sans lieu.
+/// vague 1, L4 ; vague 5, M108) : un biome de l'ordre sans lieu, un lieu que
+/// l'ordre ne nomme pas et qui ne se jouerait jamais.
 List<String> biomeLoopFaults({
   required BiomeLoop loop,
   required LocationCatalog locations,
@@ -369,19 +420,11 @@ List<String> biomeLoopFaults({
   final known = {for (final location in locations.locations) location.id};
   return [
     for (final id in loop.order)
-      if (!known.contains(id) && !loop.pending.contains(id))
-        '$file : `$id`, biome de "loop.order" sans dossier dans $folder/ ni '
-            'ligne dans "loop.pending"',
-    for (final id in loop.pending)
-      if (known.contains(id))
-        '$file : `$id`, en attente dans "loop.pending", a son dossier dans '
-            '$folder/',
+      if (!known.contains(id))
+        '$file : `$id`, biome de "loop.order" sans dossier dans $folder/',
     for (final id in known)
       if (!loop.order.contains(id))
         '$folder/$id : lieu absent de "loop.order" dans $file',
-    if (!known.contains(loop.standIn))
-      '$file : `${loop.standIn}`, le remplaçant de "loop.standIn", n\'a pas de '
-          'dossier dans $folder/',
   ];
 }
 

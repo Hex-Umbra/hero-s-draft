@@ -1,5 +1,38 @@
 [
   {
+    "version": "0.7.5",
+    "date": "2026-12-26",
+    "title": "De l'Autre Côté, les Abysses",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "L'acte 5 se joue désormais aux Abysses, une mer noire sous un œil géant qui bouge : les cinq premiers actes ont chacun leur lieu.",
+          "Le Reflet retient les dernières cartes jouées à votre tour et vous les renvoie au suivant, en coups, en Armure ou en Puissance.",
+          "La Tentatrice vole votre dernière carte jouée et la joue contre vous ; sa Séduction peut annuler une attaque ou la retourner sur votre héros.",
+          "La barque du Passeur avance vers l'autre rive, où il frappe très fort : finissez votre tour avec 1 Mana, l'obole, pour la retenir.",
+          "Huit nouvelles créatures peuplent les Abysses : la Méduse luisante, l'Étoile tombée, l'Œil errant, le Tentacule, la Stèle éveillée, le Cultiste, la Murène d'étoiles et la Roue d'yeux."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "L'Élémentaire de givre quitte la Forêt pour les Abysses, où vivent aussi trois autres créatures déjà connues.",
+          "Le Démon enchaîné quitte la Forêt et ne vit plus qu'aux Enfers."
+        ]
+      },
+      {
+        "category": "Corrections",
+        "emoji": "🐛",
+        "entries": [
+          "La légende « au prochain tour » de l'orbe de mana n'est plus coupée par le bas de l'écran : elle passe au-dessus de l'orbe."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.4",
     "date": "2026-12-23",
     "title": "Aux Portes du Soleil Noir",

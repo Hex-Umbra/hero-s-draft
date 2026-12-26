@@ -58,9 +58,8 @@ class EncounterEnemy {
 }
 
 /// L'acte où se joue une rencontre (biomes, L27) : son biome tel que l'ordre de
-/// la run le nomme, absent compris, et nul pour une run faite à la main ; le
-/// lieu qui le joue ; sa boucle et sa place ; son niveau, qui n'est pas celui
-/// du héros.
+/// la run le nomme, et nul pour une run faite à la main ; le lieu qui le joue ;
+/// sa boucle et sa place ; son niveau, qui n'est pas celui du héros.
 @immutable
 class EncounterAct {
   const EncounterAct({
@@ -117,7 +116,7 @@ class EncounterRecord {
                 ? enemy.data.tier + enemy.promotion.tiers
                 : null,
             hp: enemy.stats.maxPv,
-            damage: enemy.stats.might,
+            damage: enemy.strikeMight,
             coefficient: enemy.coefficient,
             softSteps: enemy.softSteps,
             isChampion: enemy.isChampion,

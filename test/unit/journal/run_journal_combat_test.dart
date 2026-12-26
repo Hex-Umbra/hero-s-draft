@@ -640,14 +640,13 @@ void main() {
   });
 
   group('RunJournal, l acte de la rencontre (biomes, L27)', () {
-    /// Deux biomes, le second sans lieu : le premier le joue. A l acte 4, la
-    /// seconde place de la boucle 2, au niveau 9 + 1.
+    /// Deux biomes, le second sans lieu dans ce registre fait a la main : le
+    /// premier de l ordre le joue. A l acte 4, la seconde place de la boucle 2,
+    /// au niveau 9 + 1.
     final rules = EncounterRulesData.fromJson({
       ...shippedEncounterRulesJson(
         loop: {
           'order': ['bois', 'tombes'],
-          'pending': ['tombes'],
-          'standIn': 'bois',
         },
       ),
       'levels': {
