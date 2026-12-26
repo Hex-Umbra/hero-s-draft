@@ -1,7 +1,7 @@
 # Vague 5 — `0.7.5` — les Abysses — tests manuels
 
 **Branche** : `feat/v0.7.5-abysses` · **Fichier de lot** : [lourd](../../chantiers/chantier_biomes/spec/vague_5_abysses_lourd_spec.md) · **Décisions prises sans toi** : [M103 à M109](../../chantiers/chantier_biomes/spec/vague_5_abysses_decisions_continu.md)
-**Testé le** : 26/12/2026 · **Résultat** : ✅ les vingt tests validés en bloc par le propriétaire, sans relevé étape par étape ; les points « À juger » restent sans réponse
+**Testé le** : 26/12/2026 · **Résultat** : ✅ les vingt tests validés en bloc par le propriétaire, sans relevé étape par étape ; des points « À juger », les neuf premiers sont validés, les trois autres restent sans réponse
 
 **Ce que la vague change.** L'acte 5 se joue aux Abysses, une mer noire où un œil géant bouge à l'horizon. Tu y croises huit créatures neuves et un boss parmi trois. Le Reflet te renvoie tes dernières cartes. La Tentatrice te vole une carte et retourne tes attaques contre toi. Le Passeur approche d'une rive à chaque tour. Les cinq actes ont enfin cinq lieux.
 
@@ -165,15 +165,15 @@ Avec le Mage.
 
 **Les choix faits sans toi.** Dis « ok », ou lesquels renverser ; tous sont expliqués au [fichier des décisions](../../chantiers/chantier_biomes/spec/vague_5_abysses_decisions_continu.md).
 
-1. **M103** — la Stèle couvre les autres, **pas elle-même**. C'est une exception à M93, qui disait « tous les ennemis » :
-2. **M103** — les PV et les coups des huit créatures. À l'acte 5, l'Étoile tombée ne sort jamais à l'élite :
-3. **M104** — la Tentatrice ne vole qu'une carte du tour qui finit ; si tu n'as rien joué, elle ne vole rien :
-4. **M105** — une attaque refusée ne coûte rien, mais une signature refusée part quand même en recharge :
-5. **M105** — une attaque retournée devient un seul coup sur toi : son Armure, sa pioche et ses états sont perdus :
-6. **M106** — l'obole est prise avant tout le reste, reliques de fin de tour et *Canalisation* comprises :
-7. **M107** — qui réduit les animations voit l'œil ouvert et fixe, sans même un clignement :
-8. **M108** — la Forêt ne remplace plus un lieu absent : un sixième lieu devra arriver entier :
-9. **M109** — le Reflet s'appelle « **Reflection** » en anglais ; tous les autres mots sont au fichier :
+1. **M103** — la Stèle couvre les autres, **pas elle-même**. C'est une exception à M93, qui disait « tous les ennemis » : ✅ validé le 26/12
+2. **M103** — les PV et les coups des huit créatures. À l'acte 5, l'Étoile tombée ne sort jamais à l'élite : ✅ validé le 26/12
+3. **M104** — la Tentatrice ne vole qu'une carte du tour qui finit ; si tu n'as rien joué, elle ne vole rien : ✅ validé le 26/12
+4. **M105** — une attaque refusée ne coûte rien, mais une signature refusée part quand même en recharge : ✅ validé le 26/12
+5. **M105** — une attaque retournée devient un seul coup sur toi : son Armure, sa pioche et ses états sont perdus : ✅ validé le 26/12
+6. **M106** — l'obole est prise avant tout le reste, reliques de fin de tour et *Canalisation* comprises : ✅ validé le 26/12
+7. **M107** — qui réduit les animations voit l'œil ouvert et fixe, sans même un clignement : ✅ validé le 26/12
+8. **M108** — la Forêt ne remplace plus un lieu absent : un sixième lieu devra arriver entier : ✅ validé le 26/12
+9. **M109** — le Reflet s'appelle « **Reflection** » en anglais ; tous les autres mots sont au fichier : ✅ validé le 26/12
 10. **M96**, sa mise à l'écran — la boîte « Il retient » montre **le genre du geste** (coup, Armure, Puissance), pas l'image de la carte :
 
 **À l'usage**

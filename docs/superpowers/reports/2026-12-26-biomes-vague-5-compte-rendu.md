@@ -2,9 +2,11 @@
 
 **Branche** : `feat/v0.7.5-abysses` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M91 à M102 ; M103 à M109, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantiers/chantier_biomes/spec/vague_5_abysses_lourd_spec.md) · **Fiche** : [vague 5](../../chantiers/chantier_biomes/vague_5_abysses.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6), **en continu** (P12), avec des pistes parallèles à l'essai (P16)
 
+**Clôture, le 26/12/2026** : fusionnée, taguée `v0.7.5` et publiée ([journal du chantier](../../chantiers/chantier_biomes/README.md), §4). Tests manuels validés en bloc par le propriétaire. **M103 à M109 validées en bloc le même jour.** Restent à juger : les points 10 à 12 du livret, la force du Reflet et du Passeur, et P16.
+
 ## 0. Pour le propriétaire
 
-**À tester d'abord, par risque** ([tests manuels](2026-12-25-biomes-vague-5-tests-manuels.md)) :
+**Les trois risques de la vague**, tels qu'annoncés avant le test ([tests manuels](2026-12-25-biomes-vague-5-tests-manuels.md)) :
 1. **La force du Reflet et du Passeur.** Au banc, ils prennent 9 % et 5 % des PV à l'acte 5, contre 16 % à 51 % pour les boss des autres lieux. Rien n'a changé : M99 te réserve ces valeurs.
 2. **Les sept décisions prises sans toi**, M103 à M109 (§2.1). M103 contient une exception à M93 : la Stèle ne se couvre pas elle-même.
 3. **Windows, le son et un écran tactile** : seul le build web a été joué, sans l'écouter.
@@ -47,7 +49,7 @@ Le jeu compte 77 fichiers d'ennemis et 5 lieux. Créatures par tier, du 1 au 5 :
 
 ADR nés de la vague : [ADR-151](../../../.obsidian_vault/_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md), les cartes du héros retournées contre lui ; [ADR-152](../../../.obsidian_vault/_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md), le décor animé, les animations réduites et l'allure par classe ; [ADR-153](../../../.obsidian_vault/_adr/ADR-153-chaque-biome-a-son-lieu.md), chaque biome a son lieu. Les choix V1 à V32 sont au fichier de lot.
 
-### 2.1. Pris en continu, sur recommandation : à juger par le propriétaire
+### 2.1. Pris en continu, sur recommandation : validés en bloc par le propriétaire le 26/12
 
 | Décision | En une ligne |
 |:---|:---|
@@ -77,7 +79,7 @@ ADR nés de la vague : [ADR-151](../../../.obsidian_vault/_adr/ADR-151-les-carte
 
 ## 3. Les tests manuels
 
-[Le livret](2026-12-25-biomes-vague-5-tests-manuels.md) : vingt tests, douze points à juger. **Validés en bloc par le propriétaire le 26/12**, sans relevé étape par étape ; les douze points restent sans réponse. Un agent les a joués sur un build web et a corrigé ceux qui se trompaient. **Jamais essayés** : Windows, le son, un écran tactile. **Joué en partie** : le Passeur à 1000 × 460, un tour sur deux.
+[Le livret](2026-12-25-biomes-vague-5-tests-manuels.md) : vingt tests, douze points à juger. **Validés en bloc par le propriétaire le 26/12**, sans relevé étape par étape ; les points 1 à 9, M103 à M109, sont validés, les trois autres restent sans réponse. Un agent les a joués sur un build web et a corrigé ceux qui se trompaient. **Jamais essayés** : Windows, le son, un écran tactile. **Joué en partie** : le Passeur à 1000 × 460, un tour sur deux.
 
 ## 4. Laissé ouvert, et pour la file
 

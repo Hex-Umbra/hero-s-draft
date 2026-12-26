@@ -10,7 +10,7 @@ description: Abyss boss mechanisms carried by data (biomes wave 5; M95 to M99, M
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3). Vague 5 du
 [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md), les Abysses ; sa clôture est à
 l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
-**M104 à M106 ont été prises en continu, sur recommandation : le propriétaire ne les a pas encore jugées**
+**M104 à M106 ont été prises en continu, sur recommandation, et validées par le propriétaire le 2026-12-26**
 ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_5_abysses_decisions_continu.md)).
 [Fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_5_abysses_lourd_spec.md), lourd (V1 à V32).
 Livrée avec [ADR-152](ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md) et

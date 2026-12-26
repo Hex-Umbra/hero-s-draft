@@ -1,6 +1,6 @@
 # Vague 5 — `0.7.5` — les Abysses : les décisions prises en continu
 
-> La vague se fait **en continu** (P12, choix du propriétaire le 25/12/2026) : partout où la méthode s'arrêterait pour lui demander une décision, la recommandation est prise et la vague avance. Chacune porte un numéro M au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), avec la mention « prise en continu, sur recommandation ». **Le propriétaire les juge à la sortie de la vague.** Fichier de lot : [vague 5](vague_5_abysses_lourd_spec.md).
+> La vague se fait **en continu** (P12, choix du propriétaire le 25/12/2026) : partout où la méthode s'arrêterait pour lui demander une décision, la recommandation est prise et la vague avance. Chacune porte un numéro M au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), avec la mention « prise en continu, sur recommandation ». **Le propriétaire les a validées en bloc le 26/12**, après la publication de la version ; les valeurs des trois boss, en fin de fichier, restent à trancher. Fichier de lot : [vague 5](vague_5_abysses_lourd_spec.md).
 
 ## M103 — Les huit créatures nouvelles : valeurs et intentions
 
