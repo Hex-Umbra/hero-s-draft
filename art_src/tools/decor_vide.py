@@ -1,9 +1,13 @@
 """Le decor de combat du Vide, « les statues et la fissure », dessine entierement par le code : 640 x 360.
 
-    python decor_vide.py <decor.png> [--aseprite <decor.aseprite>]
+    python decor_vide.py <decor.png> [--aseprite <decor.aseprite>] [--ordre forest,graveyard,dungeon,hell,abyss]
+                         [--decoupe <dossier>]
 
 Le blanc a tout recouvert. Chaque lieu de la boucle est une statue de platre qui s'efface par le haut ; sa couleur ne
 tient plus que dans son ombre, et une fissure noire l'avale. La camera est celle du gabarit (decor_gabarit.py).
+
+Les statues se rangent de gauche a droite dans l'ordre ou le joueur a visite les lieux : cinq places fixes (PLACES), ou
+chacune des cinq statues tient entiere, a la taille de sa place. --decoupe ecrit les 25 statues et les 25 ombres.
 
 Une statue rend, pour chacun de ses pixels, une normale et un creux : une seule fonction, platre(), en fait la matiere.
 Son haut est ensuite casse en eclats qui se detachent et derivent vers la fissure (effacer).
@@ -13,12 +17,13 @@ plus. Elle est posee dans l'image, de son pied a sa pointe (Ombre), et non proje
 de la forme, et le crane ne s'y reconnait pas. Le pied, la pointe et les largeurs restent ceux d'un objet pose au sol.
 """
 import argparse
+import json
 import math
 import os
 import random
 from concurrent.futures import ProcessPoolExecutor
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from aseprite_io import build, check_independent, work, write_manifest
 from decor_crane import Crane
@@ -160,25 +165,25 @@ def fissure():
     return im
 
 
-def eclats():
-    """Les dernieres couleurs, en eclats : ils se serrent et rapetissent en approchant de la fissure, la pointe vers elle."""
-    im = calque()
-    d, r = ImageDraw.Draw(im), random.Random(23)
-    # chaque couleur arrive du cote de sa statue
-    for R_, a0, a1, n in ((ROUGE, 2.95, 3.5, 13), (VERT, 2.75, 3.2, 13), (BLEU, 2.55, 3.05, 13), (VIOLET, -.35, .25, 13), (ORANGE, -.60, .05, 15)):
-        for _ in range(n):
-            q, a = r.random() ** 1.25, r.uniform(a0, a1)
-            m = 19 + 92 * q
-            x, y = FISSURE[0] + m * math.cos(a), 32 + m * .62 * math.sin(a) + r.uniform(-12, 12)
-            t, u, c = 1.3 + 2.3 * q * r.uniform(.5, 1) + .5, math.atan2(30 - y, FISSURE[0] - x), r.randrange(1, 5)
-            if not 1 < y < 57 or 318 < x < 360:         # jamais dans la rosace
-                continue
-            P = [(x + math.cos(u) * t * 1.5, y + math.sin(u) * t * 1.5), (x + math.cos(u + 2.3) * t, y + math.sin(u + 2.3) * t),
-                 (x + math.cos(u - 2.2) * t * .8, y + math.sin(u - 2.2) * t * .8)]
-            d.polygon(P, fill=R_[c] + (255,))
-            if t > 2.4:
-                d.line([P[1], P[0]], fill=R_[min(5, c + 1)] + (255,))
-    return im
+def eclats(im, rampe, gauche, g):
+    """Les dernieres couleurs, en eclats : ils se serrent et rapetissent en approchant de la fissure, la pointe vers elle.
+    Ils passent entre les statues, jamais derriere : un point de couleur y ferait un defaut de la pierre."""
+    d, r = ImageDraw.Draw(im), random.Random(g)
+    faits = []
+    while len(faits) < 7:
+        q, a = r.random() ** 1.6, r.uniform(-1.1, 1.1) + (math.pi if gauche else 0)
+        m = 20 + 88 * q
+        x, y = FISSURE[0] + m * math.cos(a), 24 + m * .42 * math.sin(a) + r.uniform(-9, 9)
+        libre = y < 46 and x > 380 if gauche else y < 9 and x < 545 or y < 17 and x < 474
+        if not (1 < y and libre) or any(math.hypot(x - i, y - j) < 7 for i, j in faits):
+            continue
+        faits.append((x, y))
+        t, u, c = 1.5 + 2.2 * q, math.atan2(28 - y, FISSURE[0] - x), r.randrange(1, 5)
+        P = [(x + math.cos(u) * t * 1.5, y + math.sin(u) * t * 1.5), (x + math.cos(u + 2.3) * t, y + math.sin(u + 2.3) * t),
+             (x + math.cos(u - 2.2) * t * .8, y + math.sin(u - 2.2) * t * .8)]
+        d.polygon(P, fill=rampe[c] + (255,))
+        if t > 2.4:
+            d.line([P[1], P[0]], fill=rampe[min(5, c + 1)] + (255,))
 
 
 # ---------------------------------------------------------------- le platre
@@ -258,24 +263,27 @@ def ogive(x, y, w, spring, k=1.55):
     return x - w if y < spring else math.hypot(x + R_ - w, y - spring) - R_
 
 
+def abbaye_jour(x, y):
+    """Ce point est-il dans le portail ou dans une fenetre ?"""
+    return ogive(x, y, 12.5, 20) < 0 or y > 9 and ogive(abs(x) - 41, y, 5.5, 24) < 0
+
+
 def abbaye_forme(x, y):
-    """La facade au point (x, y), en pixels de la statue, y vers le haut : son relief, ou None s'il n'y a rien."""
+    """La facade au point (x, y), y vers le haut, a la taille de la place la plus proche : son relief, ou None s'il n'y a rien."""
     a = abs(x)
-    if a > 70 or y < 0:
+    if a > 56 or y < 0:
         return None
     haut = 63 + (28 - a) * .74 if a < 28 else 46
-    for c, h, l in ((29.5, 66, 3.5), (66.5, 52, 3.5)):              # les contreforts et leurs pinacles
+    for c, h, l in ((29.5, 66, 3.5), (52.5, 52, 3.5)):              # les contreforts et leurs pinacles
         if abs(a - c) <= l:
             haut = max(haut, h) if abs(a - c) > l - .6 else h + (l - abs(a - c)) * 2.9
             if y <= haut:
                 return 3.0 if y < h - 16 else 2.2
-    if abs(x) < 1.2 and 83 <= y < 92 or a < 3.6 and 86.6 <= y < 89:                       # la croix du faite
+    if a < 1.2 and 83 <= y < 92 or a < 3.6 and 86.6 <= y < 89:      # la croix du faite
         return 1.0
-    if y > haut:
+    if y > haut or abbaye_jour(x, y):
         return None
-    p, f = ogive(x, y, 12.5, 20), ogive(a - 48, y, 6.5, 24)
-    if p < 0 or f < 0 and y > 9:
-        return None
+    p, f = ogive(x, y, 12.5, 20), ogive(a - 41, y, 5.5, 24)
     if a < 28:
         if p < 5.4:
             return -1.5 + .5 * math.floor(p / 1.8)
@@ -284,10 +292,8 @@ def abbaye_forme(x, y):
             t = math.atan2(y - 57, x)
             b = abs((t / (math.pi / 4) + .5) % 1 - .5) * (math.pi / 4) * q
             return -.8 if q < 2.6 or b < .85 or 5.6 < q < 7.0 else None
-        if q < 14:
-            return 1.4
-        if haut - y < 2.6:
-            return 1.4                               # le rampant du pignon
+        if q < 14 or haut - y < 2.6:
+            return 1.4                               # son cercle, et le rampant du pignon
     elif y > 43.2:
         return 1.3                                   # la corniche des bas-cotes
     if y > 9 and f < 2.2:
@@ -295,17 +301,18 @@ def abbaye_forme(x, y):
     return 1.8 if y < 5 else 0
 
 
-def abbaye(x0, y0):
+def abbaye(x0, y0, e, sens):
     im, S = calque(), Statue()
-    for y in range(0, 94):
-        for x in range(-71, 72):
-            r = abbaye_forme(x + .01, y + .5)
+    p = 1 / e                                        # un pixel de l'image, dans les mesures de la facade
+    for j in range(0, math.ceil(93 * e)):
+        for i in range(-math.ceil(57 * e), math.ceil(57 * e) + 1):
+            x, y = (i + .01) * p, (j + .5) * p
+            r = abbaye_forme(x, y)
             if r is None:
-                mur = abbaye_forme(x - 2, y + .5) is not None or abbaye_forme(x + .01, y + 2.6) is not None
-                if mur and abs(x) < 60 and y < 46 and (ogive(x, y, 12.5, 20) < 0 or ogive(abs(x) - 48, y, 6.5, 24) < 0 and y > 8):
-                    S.pose(x0 + x, y0 - y, (.6, -.5, .3), -.10)      # l'epaisseur du mur, dans l'ouverture
+                if abbaye_jour(x, y) and (abbaye_forme(x - 2 * p, y) is not None or abbaye_forme(x, y + 2 * p) is not None):
+                    S.pose(x0 + i, y0 - j, (.6, -.5, .3), -.10)      # l'epaisseur du mur, dans l'ouverture
                 continue
-            l, b = abbaye_forme(x - 1, y + .5), abbaye_forme(x + .01, y + 1.5)
+            l, b = abbaye_forme(x - p, y), abbaye_forme(x, y + p)
             v = 0.0
             if l is not None:
                 v += .11 * max(-1.4, min(1.4, r - l))
@@ -313,21 +320,23 @@ def abbaye(x0, y0):
                 v += .13 * max(-1.4, min(1.4, r - b))
             if r in (0, 2.2, 3.0, 1.8):              # les pierres de taille
                 k = math.floor(y / 5)
-                p = (x + 200) / (9 + 3 * case(k, 5)) + .5 * (k % 2)
-                v += .10 * (case(math.floor(p), k + 11) - .5)
-                if y % 5 == 0 or (p % 1) * 10 < 1:
-                    v -= .085
-            if y == 0:
-                v -= .1
-            S.pose(x0 + x, y0 - y, (0, .10, .99), v - .02)
-    pix = S.peindre(3, .07)
-    effacer(im, pix, 3, y0 - 52, y0 - 104, 1, 4.6)
-    gravats(im, x0 - 78, x0 - 66, y0, 4, 5)
-    gravats(im, x0 + 64, x0 + 80, y0, 6, 6)
+                pas, dec = 9 + 3 * case(k, 5), .5 * (k % 2)
+                q = math.floor((x + 200) / pas + dec)
+                v += .10 * (case(q, k + 11) - .5)
+                if math.floor((y - p) / 5) != k or math.floor((x - p + 200) / pas + dec) != q:
+                    v -= .085 * e
+            S.pose(x0 + i, y0 - j, (0, .10, .99), v - .02 - (.1 if j == 0 else 0))
+    effacer(im, S.peindre(3, .07), 3, y0 - 66 * e, y0 - 106 * e, sens, 4.6 * e)
+    gravats(im, x0 - 57 * e, x0 - 48 * e, y0, 3, 5)
+    gravats(im, x0 + 46 * e, x0 + 56 * e, y0, 4, 6)
     return im
 
 
 # ---------------------------------------------------------------- les pins : la Foret
+PINS = ((0, 6, 72, 20, 5, 44, 92, 71, 56), (-34, 2, 68, 20, 11, 40, 88, 50, 52), (34, 0, 64, 19, 8, 38, 84, 53, 50))
+# milieu, recul, hauteur, demi-largeur, graine, d'ou a ou il s'efface, longueur et largeur de son ombre
+
+
 def pin_points(h, demi, g, e=1.0):
     """Les pixels d'un pin sculpte, de pied (0, 0), a l'echelle e : des etages de palmes arrondies, comme taillees au ciseau."""
     r = random.Random(g)
@@ -366,12 +375,15 @@ def pin_points(h, demi, g, e=1.0):
     return out
 
 
-def pin(x0, y0, h, demi, g, bas, haut):
-    im, S = calque(), Statue()
-    for (x, y), (n, v) in pin_points(h, demi, g).items():
-        S.pose(x0 + x, y0 - y, n, v)
-    effacer(im, S.peindre(g, .05), g, y0 - bas, y0 - haut, 1, 4.2)
-    gravats(im, x0 - 12, x0 + 12, y0, 4, g)
+
+def pins(x0, y0, e, sens):
+    im = calque()
+    for dx, dy, h, demi, g, bas, haut, *_ in PINS:
+        S, x, y = Statue(), round(x0 + dx * e), round(y0 - dy * e)
+        for (i, j), (n, v) in pin_points(h, demi, g, e).items():
+            S.pose(x + i, y - j, n, v)
+        effacer(im, S.peindre(g, .05), g, y - bas * e, y - haut * e, sens, 4.2 * e)
+        gravats(im, x - 12 * e, x + 12 * e, y, 4, g)
     return im
 
 
@@ -404,23 +416,22 @@ def lire_tube(T, x, y):
     return q, u, l + (dx * math.cos(t) + dy * math.sin(t)) * r, r, (dx, -dy, math.sqrt(max(0.0, 1 - q * q)))
 
 
-# le pied, puis l'axe, en pixels de l'image
-TENTACULE = ((528, 107), (536, 78), (529, 48), (504, 28), (479, 34), (471, 53), (481, 64), (493, 57))
+
+# l'axe du tentacule, du pied a la pointe ; il s'enroule vers la fissure
+AXE = ((20, 0), (28, -29), (21, -59), (-4, -79), (-29, -73), (-37, -54), (-27, -43), (-15, -50))
 
 
-def tentacule():
+def tentacule(x0, y0, e, sens):
     im, S = calque(), Statue()
-    T = tube(TENTACULE, 15.5, 1.6)
-    for y in range(8, 112):
-        for x in range(452, 556):
+    T = tube([(x0 - sens * a * e, y0 + b * e) for a, b in AXE], 15.5 * e, 1.6 * e)
+    xp = x0 - sens * 20 * e
+    for y in range(max(0, math.floor(y0 - 98 * e)), y0 + 5):
+        for x in range(math.floor(x0 - 50 * e), math.ceil(x0 + 50 * e) + 1):
             m = lire_tube(T, x + .5, y + .5)
-            if not m:
+            if not m or y > y0 + 3 * e * math.sqrt(max(0, 1 - ((x - xp) / (16 * e)) ** 2)):
                 continue
             q, u, l, r, n = m
-            pied = 107 + 3 * math.sqrt(max(0, 1 - ((x - 528) / 16) ** 2))
-            if y > pied:
-                continue
-            v, u = 0.0, -u                           # les ventouses sont dans le creux de la courbe
+            v, u, l, r = 0.0, u * sens, l / e, r / e  # les ventouses sont dans le creux de la courbe
             if u > .30 and r > 2.4:                  # la bande des ventouses : un anneau rond, un trou sombre
                 pas = r * .98 + 1.3
                 c = (l / pas) % 1 - .5
@@ -434,39 +445,32 @@ def tentacule():
             elif r > 5 and (l / (r * .55 + 2.5)) % 1 < .15 and u < .1:
                 v = -.10                             # les plis du dos
             S.pose(x, y, n, v)
-    effacer(im, S.peindre(8, .06), 8, 27, -16, -1, 4.6)
-    gravats(im, 504, 516, 108, 4, 12)
-    gravats(im, 540, 550, 108, 4, 13)
+    effacer(im, S.peindre(8, .06), 8, y0 - 80 * e, y0 - 123 * e, sens, 4.6 * e)
+    gravats(im, xp - 24 * e, xp - 13 * e, y0 + 1, 4, 12)
+    gravats(im, xp + 12 * e, xp + 22 * e, y0 + 1, 4, 13)
     return im
 
 
 # ---------------------------------------------------------------- le crane : les Enfers
-CRANE_X, CRANE_Y, CRANE_E = 74, 111, 31.0             # le milieu du pied, et les pixels par unite
-
-
-def cornes(cote, x, y):
-    """L'axe d'une corne, du front a la pointe, en pixels de l'image ; (x, y) : sa racine."""
-    P = ((x, y), (x + 17 * cote, y - 1), (x + 31 * cote, y - 15), (x + 33 * cote, y - 33), (x + 24 * cote, y - 48))
-    return tube(P, 8.6, 1.0, 16, .85)
-
-
-def crane():
+def crane(x0, y0, e, sens):
     im, S = calque(), Statue()
-    C = Crane(.30, .06, .03)
-    cy = CRANE_Y - 1.00 * CRANE_E                    # la machoire est un peu enfoncee dans la poussiere
-    for cote, dx, dy in ((-1, -15, -17), (1, 19, -18)):
-        T = cornes(cote, CRANE_X + dx, cy + dy)
-        x0, x1 = min(t[0] - t[2] for t in T), max(t[0] + t[2] for t in T)
-        for y in range(4, CRANE_Y):
-            for x in range(math.floor(x0), math.ceil(x1) + 1):
+    cote_heros = 1 if x0 < W / 2 else -1             # il se tourne vers le heros
+    C, E = Crane(.30 * cote_heros, .06, .03 * cote_heros), 31.0 * e
+    cy = y0 - E                                      # la machoire touche la poussiere
+    for cote in (-1, 1):
+        x, y = x0 + cote * (17 + 2 * cote * cote_heros) * e, cy - 17.5 * e
+        P = [(x + a * cote * e, y - b * e) for a, b in ((0, 0), (17, 1), (31, 15), (33, 33), (24, 48))]
+        T = tube(P, 8.6 * e, 1.0, 16, .85)
+        for y in range(max(0, math.floor(cy - 72 * e)), y0):
+            for x in range(math.floor(min(t[0] - t[2] for t in T)), math.ceil(max(t[0] + t[2] for t in T)) + 1):
                 m = lire_tube(T, x + .5, y + .5)
                 if m:
                     q, u, l, r, n = m
                     a = (l / (r * .55 + 1.6)) % 1    # les anneaux de la corne
-                    S.pose(x, y, n, (-.17 if a < .26 else .05 if a < .55 else 0) - .22 * lisse(12, 2, l))
-    for y in range(math.floor(cy - 1.15 * CRANE_E), CRANE_Y + 1):
-        for x in range(CRANE_X - 38, CRANE_X + 40):
-            t = C.touche((x + .5 - CRANE_X) / CRANE_E, (cy - y - .5) / CRANE_E)
+                    S.pose(x, y, n, (-.17 if a < .26 else .05 if a < .55 else 0) - .22 * lisse(12, 2, l / e))
+    for y in range(math.floor(cy - 1.15 * E), y0 + 1):
+        for x in range(round(x0 - 40 * e), round(x0 + 40 * e) + 1):
+            t = C.touche((x + .5 - x0) / E, (cy - y - .5) / E)
             if not t:
                 continue
             z, n, p, creux = t
@@ -476,95 +480,98 @@ def crane():
             elif creux < .06:
                 v = -.05
             elif p[1] < -.76 and p[2] > .3:          # les dents : des fentes nettes, sous une ligne de gencive
-                v = -.24 if p[1] > -.80 else -.40 if (p[0] / .125 + .5) % 1 < .27 else .16
+                v = -.24 if p[1] > -.80 else -.40 if (p[0] / (.125 / min(1, e + .08)) + .5) % 1 < .27 else .16
             f = abs(bruit(p[0] * 2.3 + 5, p[1] * 2.3 + p[2], 3) - .5)
             if f < .014 and p[1] > .05:
                 v -= .20                             # une felure du front
             S.pose(x, y, n, v)
-    effacer(im, S.peindre(6, .05), 6, 42, -6, 1, 4.8)
-    gravats(im, 34, 50, 110, 6, 21)
-    gravats(im, 98, 116, 110, 6, 22)
+    effacer(im, S.peindre(6, .05), 6, y0 - 69 * e, y0 - 117 * e, sens, 4.8 * e)
+    gravats(im, x0 - 40 * e, x0 - 24 * e, y0 - 1, 5, 21)
+    gravats(im, x0 + 24 * e, x0 + 42 * e, y0 - 1, 5, 22)
     return im
 
 
 # ---------------------------------------------------------------- le pilier et sa lanterne : le Donjon
-PILIER_X, PILIER_Z = 3.06, 5.9
+LANTERNE = ("....#....", "...###...", "..#####..", ".#######.", "#########", ".#--#--#.", ".#--#--#.", ".#--#--#.", ".#--#--#.", ".#--#--#.",
+            ".#--#--#.", "#########", ".#######.", "...###...")
 
 
-def pilier():
+def pilier(x0, y0, e, sens):
+    """Un vrai volume, vu de sa place ; sa lanterne pend du cote de la fissure."""
     im, S = calque(), Statue()
-    X, Z = PILIER_X, PILIER_Z
-    volumes = [Boite(X, Z, a, a, b, c, .06) for a, b, c in ((.41, -.02, .11), (.355, .11, .20), (.305, .20, .26), (.250, .26, 1.9), (.285, 1.04, 1.10), (.285, .70, .74))]
-    x0, y0 = ecran(X, 0, Z)
+    Z = F * OEIL / (y0 - 60)
     p = F / Z
+    X = (x0 - sens * 11 * e - W / 2) / p
+    volumes = [Boite(X, Z, a, a, b, c) for a, b, c in ((.36, -.02, .10), (.31, .10, .18), (.265, .18, .235), (.215, .235, 1.42), (.25, .92, .975), (.25, .60, .64))]
     def vue(x, y):
         dx, dy = rayon(x, y)
         c = [(t, i) for i, b in enumerate(volumes) if (t := b.touche(dx, dy))]
         return min(c, key=lambda k: k[0][0]) if c else None
-    for y in range(-30, 134):
-        for x in range(540, W):
+    fut = {}
+    for y in range(max(-8, round(y0 - 116 * e)), y0 + 6):
+        for x in range(max(0, round(x0 - 60 * e)), min(W, round(x0 + 60 * e))):
             t = vue(x, y)
             if not t:
                 continue
             (z, n, u, v_, face), i = t
+            fut.setdefault(y, []).append(x)
             v = 0.0
             if face == "dessus":
                 v = .12
             elif i == 3:                             # le fut : des assises, une frise de losanges entre deux bandeaux
-                if .74 < v_ < 1.04:
-                    a = (u / .19 + .5) % 1 - .5
-                    d = abs(abs(a) * 2 + abs(v_ - .89) / .13 - .86)
-                    v = -.26 if d < .11 else .10 if d < .24 and v_ < .89 else 0
-                    v -= .10 * lisse(1.00, 1.04, v_)
+                if .64 < v_ < .92:
+                    a = (u / .143 + .5) % 1 - .5
+                    d = abs(abs(a) * 2 + abs(v_ - .78) / .12 - .86)
+                    v = -.26 if d < .13 else .10 if d < .28 and v_ < .78 else 0
+                    v -= .10 * lisse(.88, .92, v_)
                 else:
-                    k = math.floor(v_ / .22)
-                    s = u / .30 + .5 * (k % 2)
+                    k = math.floor(v_ / .19)
+                    s = u / .26 + .5 * (k % 2)
                     v = .03 * (case(math.floor(s) + (7 if face == "cote" else 0), k + 3) - .5)
-                    j, l = (v_ / .22) % 1 * .22 * p, (s % 1) * .30 * p
-                    v += -.20 if j < 1 or l < 1 else .07 if j > .22 * p - 1 else 0
-                    v -= .10 * lisse(.62, .70, v_) + .14 * lisse(.32, .26, v_)
+                    j, l = (v_ / .19) % 1 * .19 * p, (s % 1) * .26 * p
+                    v += -.20 if j < 1 or l < 1 else .07 if j > .19 * p - 1 else 0
+                    v -= .10 * lisse(.53, .60, v_) + .14 * lisse(.29, .235, v_)
             else:
-                v = .03
-                if i in (0, 1, 2) and vue(x, y - 1) and vue(x, y - 1)[1] != i:
-                    v += .20                         # l'arete de chaque marche
+                haut = vue(x, y - 1)
+                v = .23 if i < 3 and haut and haut[1] != i else .03           # l'arete de chaque marche
             f = abs(bruit(u * 2.6 + 3, v_ * 2.1 + 6 * (face == "cote"), 3) - .5)
             if f < .010 and face == "devant" and i == 3:
                 v -= .26
-            S.pose(x, y, (n[0], n[1], max(.3, -n[2])), v - (.03 if face == "devant" else -.05))
+            S.pose(x, y, (n[0], n[1], max(.3, -n[2])), v + (.05 if face == "cote" else -.03))
     # la potence, la chaine et la lanterne
-    lx, ly = 559, 26
-    for x in range(lx - 3, 575):
-        for k in range(3):
-            S.pose(x, ly + k, (0, 1 - k, .5), .0)
-    for k in range(9):                               # le contrefort de la potence
-        for e in (0, 1):
-            S.pose(572 - k, ly + 11 - k + e, (0, .4, .8), -.05)
-    for k in range(3, 11):
-        S.pose(lx, ly + k, (0, 0, 1), .05 if k % 3 else -.4)
-        if k % 3:
-            S.pose(lx + 1, ly + k, (0, 0, 1), -.25)
-    L = ("....#....", "...###...", "..#####..", ".#######.", "#########", ".#--#--#.", ".#--#--#.", ".#--#--#.", ".#--#--#.", ".#--#--#.", ".#--#--#.", "#########", ".#######.", "...###...")
-    for j, l in enumerate(L):
+    ly = round(y0 - 76 * e)
+    bord = max(fut[ly]) if sens > 0 else min(fut[ly])
+    lx = bord + sens * 10
+    for k in range(0, 13):
+        for j in range(3):
+            S.pose(bord + sens * k, ly + j, (0, 1 - j, .5), .0)
+    for k in range(7):                               # le contrefort de la potence
+        for j in (0, 1):
+            S.pose(bord + sens * k, ly + 9 - k + j, (0, .4, .8), -.05)
+    n = 2 if e < .9 else 4
+    for k in range(3, 3 + n):
+        S.pose(lx, ly + k, (0, 0, 1), -.3 if k % 2 else .05)
+    for j, l in enumerate(LANTERNE if e > .9 else LANTERNE[:6] + LANTERNE[9:]):
         for i, c in enumerate(l):
             if c != ".":
-                S.pose(lx - 4 + i, ly + 11 + j, ((i - 4) / 6, .5 if j < 5 else 0, .7), -.45 if c == "-" else .04)
-    effacer(im, S.peindre(9, .05), 9, 20, -26, -1, 7.0)
-    gravats(im, 544, 560, 122, 7, 33)
+                S.pose(lx - 4 + i, ly + 3 + n + j, ((i - 4) / 6, .5 if j < 5 else 0, .7), -.45 if c == "-" else .04)
+    effacer(im, S.peindre(9, .05), 9, y0 - 86 * e, y0 - 124 * e, sens, 5.6 * e)
+    gravats(im, x0 + sens * 34 * e - 6, x0 + sens * 34 * e + 6, y0 + 1, 4, 33)
     return im
 
 
-# ---------------------------------------------------------------- les ombres
+# ---------------------------------------------------------------- les formes des ombres, entieres, en grand
 def masque(l, h):
     m = Image.new("L", (l, h), 0)
     return m, ImageDraw.Draw(m)
 
 
 def forme_abbaye(e=4):
-    m, _ = masque(142 * e, 94 * e)
+    m, _ = masque(114 * e, 94 * e)
     a = m.load()
     for y in range(m.height):
         for x in range(m.width):
-            if abbaye_forme(x / e - 71 + .01, (m.height - 1 - y) / e) is not None:
+            if abbaye_forme(x / e - 57 + .01, (m.height - 1 - y) / e) is not None:
                 a[x, y] = 255
     return m
 
@@ -581,23 +588,17 @@ def forme_pin(h, demi, g, e=4):
     return m.filter(ImageFilter.MaxFilter(3))
 
 
-def forme_tube(d, T, e, ox, oy):
-    for x, y, r, _, _ in T:
-        q = r * e
-        d.ellipse([(x - ox) * e - q, (y - oy) * e - q, (x - ox) * e + q, (y - oy) * e + q], fill=255)
-
 
 def forme_tentacule(e=4):
-    m, d = masque(104 * e, 96 * e)
-    T = tube(TENTACULE, 15.5, 1.6, 40)
-    forme_tube(d, T, e, 452, 12)
+    m, d = masque(96 * e, 96 * e)
+    P = [(48 + a, 95 + b) for a, b in AXE]
     fait = 0
-    for x, y, r, t, l in T:                          # les ventouses depassent, dans le creux de la courbe
-        if l > fait and r > 2.6:
-            fait = l + r * .98 + 1.3
-            q = r * .36
+    for x, y, r, t, l in tube(P, 15.5, 1.6, 40):
+        d.ellipse([(x - r) * e, (y - r) * e, (x + r) * e, (y + r) * e], fill=255)
+        if l > fait and r > 2.6:                     # les ventouses depassent, dans le creux de la courbe
+            fait, q = l + r * .98 + 1.3, r * .36
             a, b = x + math.sin(t) * r * .98, y - math.cos(t) * r * .98
-            d.ellipse([(a - 452 - q) * e, (b - 12 - q) * e, (a - 452 + q) * e, (b - 12 + q) * e], fill=255)
+            d.ellipse([(a - q) * e, (b - q) * e, (a + q) * e, (b + q) * e], fill=255)
     return m
 
 
@@ -644,110 +645,116 @@ def forme_pilier(e=4):
     return m
 
 
-class Ombre:
-    """Une ombre posee dans l'image : pied et pointe, points du sol ; l0 et l1, sa largeur entiere au pied et a la pointe."""
-
-    def __init__(self, nom, forme, pied, pointe, l0, l1, rampe, centre=.5, g=1, flanc=None, voie=.5, brins=6):
-        self.voie, self.brins = voie, brins          # voie : ou passent ses brins, de la fissure (0) a son pied (1)
-        self.flanc = flanc                            # d'ou partent ses brins, si ce n'est de tout son pied
-        self.nom, self.m, self.pied, self.pointe, self.l0, self.l1, self.rampe, self.c, self.g = nom, forme, pied, pointe, l0, l1, rampe, centre, g
-        self.a = forme.load()
-
-    def dedans(self, x, y):
-        (x0, y0), (x1, y1) = self.pied, self.pointe
-        q = (y - y0) / (y1 - y0)
-        if not 0 <= q < 1:
-            return None
-        u = (x - x0 - (x1 - x0) * q) / (self.l0 + (self.l1 - self.l0) * q) + self.c
-        w, h = self.m.size
-        return q if 0 <= u < 1 and self.a[int(u * w), int((1 - q) * h - 1e-6)] > 127 else None
-
-    def peindre(self):
-        im = calque()
-        px = im.load()
-        filets(im, self)
-        for y in range(self.pied[1], min(H, self.pointe[1] + 1)):
-            z = -OEIL / rayon(0, y)[1]
-            for x in range(W):
-                q = self.dedans(x + .5, y + .5)
-                if q is None:
-                    continue
-                X = rayon(x, y)[0] * z
-                # la poussiere se devine sous la couleur, qui palit vers la pointe
-                v = .10 + .56 * q + 1.1 * (clarte_sol(X, z) - .94) + .22 * (bruit(X * 1.6 + self.g, z * 2.2, 3) - .5)
-                put(px, x, y, ton(self.rampe, max(0, min(.92, v))))
-        return im
+# ---------------------------------------------------------------- les places et les lieux
+# De gauche a droite, dans l'ordre ou le joueur a visite les lieux : le milieu de la statue, son pied, de combien son
+# ombre penche, ou passent ses brins (0, au ras de la fissure ; 1, a la hauteur du pied).
+PLACES = ((62, 112, 14, .42), (188, 107, 8, .16), (359, 103, -4, .45), (503, 97, -16, .42), (591, 102, -13, .10))
+PREMIERE = ("forest", "graveyard", "dungeon", "hell", "abyss")       # la premiere boucle, toujours la meme
+NOMS = dict(forest="la forêt", graveyard="l'abbaye", dungeon="le pilier", hell="le crâne", abyss="le tentacule")
+LIEUX = dict(forest=(pins, VERT, 5), graveyard=(abbaye, BLEU, 3), dungeon=(pilier, ORANGE, 9), hell=(crane, ROUGE, 6), abyss=(tentacule, VIOLET, 8))
 
 
-def filets(im, o):
+def mesures(place):
+    x, y, _, _ = PLACES[place]
+    return x, y, (y - 60) / 52, 1 if x < FISSURE[0] else -1          # la taille suit la profondeur, comme le sol
+
+
+def statue(lieu, place):
+    x, y, e, sens = mesures(place)
+    return LIEUX[lieu][0](x, y, e, sens)
+
+
+def poser_ombre(im, forme, pied, pointe, l0, l1, rampe, g):
+    """Une ombre, de son pied a sa pointe, qui sont des points du sol ; l0 et l1 : la largeur de la forme aux deux bouts."""
+    px, a = im.load(), forme.load()
+    (x0, y0), (x1, y1), (w, h) = pied, pointe, forme.size
+    for y in range(y0, round(y1) + 1):
+        z, q = -OEIL / rayon(0, y)[1], (y + .5 - y0) / (y1 - y0)
+        if q >= 1:
+            break
+        for x in range(W):
+            u = (x + .5 - x0 - (x1 - x0) * q) / (l0 + (l1 - l0) * q) + .5
+            if not 0 <= u < 1 or a[int(u * w), int((1 - q) * h - 1e-6)] < 128:
+                continue
+            X = rayon(x, y)[0] * z
+            # la poussiere se devine sous la couleur, qui palit vers la pointe
+            v = .10 + .56 * q + 1.1 * (clarte_sol(X, z) - .94) + .22 * (bruit(X * 1.6 + g, z * 2.2, 3) - .5)
+            put(px, x, y, ton(rampe, max(0, min(.92, v))))
+
+
+def filets(im, place, rampe, g):
     """Du pied de la statue, la couleur file au sol vers la fissure, en brins qui se rejoignent, puis elle y monte."""
-    d = ImageDraw.Draw(im)
-    r = random.Random(o.g * 17)
-    (x0, y0), (xf, yf) = o.pied, FISSURE
-    cote = 1 if xf > x0 else -1
-    n = o.brins
+    d, r = ImageDraw.Draw(im), random.Random(g * 17)
+    x0, y0, e, cote = mesures(place)
+    voie = PLACES[place][3]
+    xf, yf = FISSURE
+    n = 7
     for k in range(n):
         s = (k + .5) / n
-        a = (x0 + o.l0 * (s - .5) * .8, y0 - 1 - 1.5 * s) if o.flanc is None else (o.flanc, y0 - 1 - 5 * s)
-        b = (a[0] + (xf - a[0]) * .42, yf + (y0 - yf) * o.voie + 4 * (s - .5) + r.uniform(-.6, .6))
+        a = (x0 + cote * e * (10 + 30 * s), y0 - 1 - 3 * s)
+        b = (a[0] + (xf - a[0]) * .42, yf + (y0 - yf) * voie + 4 * (s - .5) + r.uniform(-.6, .6))
         c = (xf - cote * min(30 - 5 * k % 13, abs(a[0] - xf) * .22), yf + 1.5 + 2.2 * (s - .5))
-        e = (xf - cote * (9 - 3 * s), yf - 1)
-        A = courbe([a, b, c, e], 26)
+        A = courbe([a, b, c, (xf - cote * (9 - 3 * s), yf - 1)], 26)
         for i in range(len(A) - 1):
             t = i / len(A)
-            if bruit(t * 5 + k * 3 + o.g, k, 2) < .33:              # le brin s'interrompt
+            if bruit(t * 5 + k * 3 + g, k, 2) < .33:                # le brin s'interrompt
                 continue
-            coul = mele(o.rampe[1 + (k + o.g) % 3], ENCRE[1], lisse(.55, 1, t))
+            coul = mele(rampe[1 + (k + g) % 3], ENCRE[1], lisse(.62, 1, t))
             d.line([A[i], A[i + 1]], fill=coul + (255,), width=2 if t < .35 and k % 2 else 1)
-    for k in range(3):                               # dans le noir, elle monte encore un peu
+    for k in range(4):                               # dans le noir, elle monte encore un peu
         x, y, L = xf - cote * r.uniform(1, 9), yf - 3, r.randrange(12, 30)
         for i in range(L):
             a, b = bords(round(y - i))
-            xx = x + 2.2 * math.sin(i / 6 + o.g + k) + (xf - x) * i / L * .5
+            xx = x + 2.2 * math.sin(i / 6 + g + k) + (xf - x) * i / L * .5
             if a + 1 < xx < b - 1:
-                d.point((round(xx), round(y - i)), fill=mele(o.rampe[3], ENCRE[0], .15 + .85 * i / L) + (255,))
+                d.point((round(xx), round(y - i)), fill=mele(rampe[3], ENCRE[0], .15 + .85 * i / L) + (255,))
 
 
-PINS = (("Pin 1", 206, 95, 72, 21, 5, 44, 92), ("Pin 2", 173, 99, 69, 21, 11, 40, 88), ("Pin 3", 239, 101, 64, 19, 8, 38, 84))      # x, pied, hauteur, demi, graine, ou il s'efface
-POINTES = ((203, 166, 62), (158, 147, 58), (240, 152, 56))
+def ombre(lieu, place, seule=False):
+    """Toute la couleur d'un lieu, a une place : ses eclats dans le ciel, ses brins au sol, et son ombre ; seule : l'ombre."""
+    _, rampe, g = LIEUX[lieu]
+    x, y, e, sens = mesures(place)
+    penche, im = PLACES[place][2], calque()
+    if not seule:
+        eclats(im, rampe, sens > 0, g + 31 * place)
+        filets(im, place, rampe, g)
+    if lieu == "forest":
+        for dx, dy, h, demi, gp, _, _, long_, large in PINS:
+            yp = round(y - dy * e)
+            poser_ombre(im, forme_pin(h, demi, gp), (round(x + dx * e), yp), (x + dx * e * 1.12 + penche, yp + long_ * e), demi * 2.24 * e, large * e, rampe, gp)
+        return im
+    f, l = dict(graveyard=(forme_abbaye, 114), hell=(forme_crane, 114), abyss=(forme_tentacule, 96), dungeon=(forme_pilier, 86))[lieu]
+    m = f()
+    if lieu == "abyss" and sens > 0 or lieu == "dungeon" and sens > 0:
+        m = ImageOps.mirror(m)
+    poser_ombre(im, m, (x, y), (x + penche, y + 73 * e), l * e, l * e * 1.18, rampe, g)
+    return im
 
 
-def ombres():
-    """Les ombres, dans l'ordre ou elles se posent : les brins des plus proches passent sous les ombres des plus lointaines."""
-    out = [Ombre("Ombre du crâne", forme_crane(), (CRANE_X, CRANE_Y - 1), (90, 184), 122, 150, ROUGE, g=6, voie=.36)]
-    out.append(Ombre("Ombre du pilier", forme_pilier(), (601, 122), (583, 199), 98, 122, ORANGE, .56, g=9, voie=.36))
-    out.append(Ombre("Ombre de l'abbaye", forme_abbaye(), (338, 95), (339, 157), 142, 196, BLEU, g=3, flanc=404))
-    for (nom, x, y, h, demi, g, *_), (xp, yp, l) in zip(PINS, POINTES):
-        out.append(Ombre("Ombre du " + nom.lower(), forme_pin(h, demi, g), (x, y), (xp, yp), demi * 2.24, l, VERT, g=g, voie=.12, brins=3))
-    out.append(Ombre("Ombre du tentacule", forme_tentacule(), (528, 107), (508, 176), 104, 146, VIOLET, (528 - 452) / 104, g=8, voie=.44))
-    return out
+def _faire(t):
+    genre, *a = t
+    return dict(ciel=ciel, sol=sol, fissure=fissure, statue=statue, ombre=ombre)[genre](*a)
 
 
-def _calque(k):
-    return (TACHES[k][0], TACHES[k][1]())
-
-
-def _ombre(i):
-    o = ombres()[i]
-    return (o.nom, o.peindre())
-
-
-TACHES = [("Ciel", ciel), ("Sol", sol), ("Fissure", fissure), ("Éclats de couleur", eclats), ("Abbaye", lambda: abbaye(338, 95))]
-TACHES += [(p[0], lambda p=p: pin(*p[1:6], p[6], p[7])) for p in PINS]
-TACHES += [("Tentacule", tentacule), ("Crâne", crane), ("Pilier", pilier)]
-PLACES = dict(Abbaye=(268, 408, 95), Tentacule=(510, 546, 110), Crâne=(12, 136, 111), Pilier=(540, 640, 128), **{p[0]: (p[1] - p[4], p[1] + p[4], p[2]) for p in PINS})
-
-
-def scene():
-    """Les calques, du fond vers l'avant : le lieu, la fissure, les ombres a plat, puis les statues."""
-    for nom, (x0, x1, y) in PLACES.items():
-        if not cam.libre(x0, x1, y):
-            raise SystemExit(f"{nom} empiete sur la place des ennemis ou du heros")
+def peindre(taches):
+    """Les calques demandes, sur six processus : ("ciel",), ("statue", lieu, place), ("ombre", lieu, place)..."""
     with ProcessPoolExecutor(6) as b:
-        objets = [b.submit(_calque, k) for k in range(len(TACHES))]
-        plats = [b.submit(_ombre, i) for i in range(len(PINS) + 4)]
-        objets, plats = [f.result() for f in objets], [f.result() for f in plats]
-    return objets[:4] + plats + objets[4:]
+        return dict(zip(taches, b.map(_faire, taches)))
+
+
+FOND = (("ciel",), ("sol",), ("fissure",))
+
+
+def scene(ordre=PREMIERE, faits=None):
+    """Les calques, du fond vers l'avant : le lieu, les ombres a plat, puis les statues ; ordre : les lieux, de gauche a droite."""
+    for k, (x, y, *_) in enumerate(PLACES):
+        demi = 56 * mesures(k)[2]
+        if not cam.libre(x - demi, x + demi, y):
+            raise SystemExit(f"la place {k + 1} empiete sur celle des ennemis ou du heros")
+    T = [(g, l, k) for g in ("ombre", "statue") for k, l in enumerate(ordre)]
+    faits = faits or peindre(list(FOND) + T)
+    noms = ["Ciel", "Sol", "Fissure"] + [("Ombre : " if g == "ombre" else "Statue : ") + f"{NOMS[l]}, place {k + 1}" for g, l, k in T]
+    return list(zip(noms, [faits[t] for t in list(FOND) + T]))
 
 
 def plat(calques):
@@ -755,6 +762,22 @@ def plat(calques):
     for _, im in calques:
         out.alpha_composite(im)
     return out.convert("RGB")
+
+
+def decouper(faits, dossier):
+    """Le decor en pieces, pour que le jeu le compose selon la run : fond.png, puis une statue et une ombre par lieu et par
+    place, rognees, et places.json, qui dit ou poser le coin de chacune."""
+    os.makedirs(dossier, exist_ok=True)
+    plat([(None, faits[t]) for t in FOND]).save(os.path.join(dossier, "fond.png"))
+    pieces = {}
+    for (genre, *a), im in faits.items():
+        if genre in ("statue", "ombre"):
+            lieu, place = a
+            b, nom = im.getbbox(), f"{lieu}_{place + 1}_{genre}.png"
+            im.crop(b).save(os.path.join(dossier, nom))
+            pieces.setdefault(lieu, {}).setdefault(str(place + 1), {})[genre] = dict(image=nom, at=[b[0], b[1]], size=[b[2] - b[0], b[3] - b[1]])
+    with open(os.path.join(dossier, "places.json"), "w", encoding="utf-8", newline="\n") as f:
+        json.dump(dict(size=[W, H], fond="fond.png", premiere=PREMIERE, pieces=pieces), f, ensure_ascii=False, indent=1)
 
 
 def ecrire(calques, image, sortie):
@@ -776,8 +799,17 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("sortie")
     ap.add_argument("--aseprite", help="ecrit aussi le .aseprite, un calque par objet")
+    ap.add_argument("--ordre", default=",".join(PREMIERE), help="les cinq lieux, de gauche a droite")
+    ap.add_argument("--decoupe", metavar="DOSSIER", help="ecrit aussi les pieces de toutes les places")
     a = ap.parse_args()
-    C = scene()
+    ordre = tuple(a.ordre.split(","))
+    if sorted(ordre) != sorted(LIEUX):
+        raise SystemExit(f"--ordre veut chacun des cinq lieux une fois : {', '.join(PREMIERE)}")
+    faits = None
+    if a.decoupe:
+        faits = peindre(list(FOND) + [(g, l, k) for g in ("ombre", "statue") for l in LIEUX for k in range(5)])
+        decouper(faits, a.decoupe)
+    C = scene(ordre, faits)
     image = plat(C)
     image.save(a.sortie)
     print(f"{a.sortie} : {len(C)} calques, {len(image.getcolors(W * H))} couleurs")

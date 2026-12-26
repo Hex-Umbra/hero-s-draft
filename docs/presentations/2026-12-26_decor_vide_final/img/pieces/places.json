@@ -1,0 +1,626 @@
+{
+ "size": [
+  640,
+  360
+ ],
+ "fond": "fond.png",
+ "premiere": [
+  "forest",
+  "graveyard",
+  "dungeon",
+  "hell",
+  "abyss"
+ ],
+ "pieces": {
+  "forest": {
+   "1": {
+    "ombre": {
+     "image": "forest_1_ombre.png",
+     "at": [
+      9,
+      9
+     ],
+     "size": [
+      429,
+      168
+     ]
+    },
+    "statue": {
+     "image": "forest_1_statue.png",
+     "at": [
+      10,
+      35
+     ],
+     "size": [
+      104,
+      82
+     ]
+    }
+   },
+   "2": {
+    "ombre": {
+     "image": "forest_2_ombre.png",
+     "at": [
+      140,
+      4
+     ],
+     "size": [
+      298,
+      162
+     ]
+    },
+    "statue": {
+     "image": "forest_2_statue.png",
+     "at": [
+      141,
+      30
+     ],
+     "size": [
+      95,
+      82
+     ]
+    }
+   },
+   "3": {
+    "ombre": {
+     "image": "forest_3_ombre.png",
+     "at": [
+      315,
+      1
+     ],
+     "size": [
+      123,
+      156
+     ]
+    },
+    "statue": {
+     "image": "forest_3_statue.png",
+     "at": [
+      316,
+      36
+     ],
+     "size": [
+      87,
+      72
+     ]
+    }
+   },
+   "4": {
+    "ombre": {
+     "image": "forest_4_ombre.png",
+     "at": [
+      438,
+      0
+     ],
+     "size": [
+      102,
+      144
+     ]
+    },
+    "statue": {
+     "image": "forest_4_statue.png",
+     "at": [
+      465,
+      33
+     ],
+     "size": [
+      76,
+      69
+     ]
+    }
+   },
+   "5": {
+    "ombre": {
+     "image": "forest_5_ombre.png",
+     "at": [
+      438,
+      3
+     ],
+     "size": [
+      194,
+      151
+     ]
+    },
+    "statue": {
+     "image": "forest_5_statue.png",
+     "at": [
+      549,
+      31
+     ],
+     "size": [
+      84,
+      76
+     ]
+    }
+   }
+  },
+  "graveyard": {
+   "1": {
+    "ombre": {
+     "image": "graveyard_1_ombre.png",
+     "at": [
+      6,
+      16
+     ],
+     "size": [
+      433,
+      167
+     ]
+    },
+    "statue": {
+     "image": "graveyard_1_statue.png",
+     "at": [
+      4,
+      15
+     ],
+     "size": [
+      115,
+      101
+     ]
+    }
+   },
+   "2": {
+    "ombre": {
+     "image": "graveyard_2_ombre.png",
+     "at": [
+      137,
+      16
+     ],
+     "size": [
+      302,
+      156
+     ]
+    },
+    "statue": {
+     "image": "graveyard_2_statue.png",
+     "at": [
+      135,
+      22
+     ],
+     "size": [
+      105,
+      89
+     ]
+    }
+   },
+   "3": {
+    "ombre": {
+     "image": "graveyard_3_ombre.png",
+     "at": [
+      306,
+      12
+     ],
+     "size": [
+      133,
+      150
+     ]
+    },
+    "statue": {
+     "image": "graveyard_3_statue.png",
+     "at": [
+      310,
+      22
+     ],
+     "size": [
+      97,
+      85
+     ]
+    }
+   },
+   "4": {
+    "ombre": {
+     "image": "graveyard_4_ombre.png",
+     "at": [
+      439,
+      0
+     ],
+     "size": [
+      104,
+      148
+     ]
+    },
+    "statue": {
+     "image": "graveyard_4_statue.png",
+     "at": [
+      461,
+      29
+     ],
+     "size": [
+      83,
+      72
+     ]
+    }
+   },
+   "5": {
+    "ombre": {
+     "image": "graveyard_5_ombre.png",
+     "at": [
+      439,
+      0
+     ],
+     "size": [
+      197,
+      160
+     ]
+    },
+    "statue": {
+     "image": "graveyard_5_statue.png",
+     "at": [
+      543,
+      22
+     ],
+     "size": [
+      95,
+      84
+     ]
+    }
+   }
+  },
+  "dungeon": {
+   "1": {
+    "ombre": {
+     "image": "dungeon_1_ombre.png",
+     "at": [
+      25,
+      7
+     ],
+     "size": [
+      413,
+      178
+     ]
+    },
+    "statue": {
+     "image": "dungeon_1_statue.png",
+     "at": [
+      7,
+      0
+     ],
+     "size": [
+      97,
+      118
+     ]
+    }
+   },
+   "2": {
+    "ombre": {
+     "image": "dungeon_2_ombre.png",
+     "at": [
+      155,
+      0
+     ],
+     "size": [
+      283,
+      173
+     ]
+    },
+    "statue": {
+     "image": "dungeon_2_statue.png",
+     "at": [
+      145,
+      0
+     ],
+     "size": [
+      82,
+      113
+     ]
+    }
+   },
+   "3": {
+    "ombre": {
+     "image": "dungeon_3_ombre.png",
+     "at": [
+      318,
+      9
+     ],
+     "size": [
+      120,
+      154
+     ]
+    },
+    "statue": {
+     "image": "dungeon_3_statue.png",
+     "at": [
+      327,
+      0
+     ],
+     "size": [
+      68,
+      109
+     ]
+    }
+   },
+   "4": {
+    "ombre": {
+     "image": "dungeon_4_ombre.png",
+     "at": [
+      441,
+      0
+     ],
+     "size": [
+      100,
+      149
+     ]
+    },
+    "statue": {
+     "image": "dungeon_4_statue.png",
+     "at": [
+      474,
+      8
+     ],
+     "size": [
+      64,
+      95
+     ]
+    }
+   },
+   "5": {
+    "ombre": {
+     "image": "dungeon_5_ombre.png",
+     "at": [
+      441,
+      3
+     ],
+     "size": [
+      180,
+      158
+     ]
+    },
+    "statue": {
+     "image": "dungeon_5_statue.png",
+     "at": [
+      559,
+      4
+     ],
+     "size": [
+      76,
+      104
+     ]
+    }
+   }
+  },
+  "hell": {
+   "1": {
+    "ombre": {
+     "image": "hell_1_ombre.png",
+     "at": [
+      12,
+      3
+     ],
+     "size": [
+      426,
+      181
+     ]
+    },
+    "statue": {
+     "image": "hell_1_statue.png",
+     "at": [
+      10,
+      11
+     ],
+     "size": [
+      112,
+      105
+     ]
+    }
+   },
+   "2": {
+    "ombre": {
+     "image": "hell_2_ombre.png",
+     "at": [
+      140,
+      0
+     ],
+     "size": [
+      298,
+      172
+     ]
+    },
+    "statue": {
+     "image": "hell_2_statue.png",
+     "at": [
+      141,
+      19
+     ],
+     "size": [
+      102,
+      92
+     ]
+    }
+   },
+   "3": {
+    "ombre": {
+     "image": "hell_3_ombre.png",
+     "at": [
+      306,
+      0
+     ],
+     "size": [
+      132,
+      163
+     ]
+    },
+    "statue": {
+     "image": "hell_3_statue.png",
+     "at": [
+      313,
+      16
+     ],
+     "size": [
+      94,
+      91
+     ]
+    }
+   },
+   "4": {
+    "ombre": {
+     "image": "hell_4_ombre.png",
+     "at": [
+      440,
+      0
+     ],
+     "size": [
+      94,
+      148
+     ]
+    },
+    "statue": {
+     "image": "hell_4_statue.png",
+     "at": [
+      459,
+      20
+     ],
+     "size": [
+      82,
+      81
+     ]
+    }
+   },
+   "5": {
+    "ombre": {
+     "image": "hell_5_ombre.png",
+     "at": [
+      440,
+      0
+     ],
+     "size": [
+      190,
+      160
+     ]
+    },
+    "statue": {
+     "image": "hell_5_statue.png",
+     "at": [
+      540,
+      20
+     ],
+     "size": [
+      93,
+      86
+     ]
+    }
+   }
+  },
+  "abyss": {
+   "1": {
+    "ombre": {
+     "image": "abyss_1_ombre.png",
+     "at": [
+      22,
+      4
+     ],
+     "size": [
+      418,
+      176
+     ]
+    },
+    "statue": {
+     "image": "abyss_1_statue.png",
+     "at": [
+      18,
+      22
+     ],
+     "size": [
+      86,
+      95
+     ]
+    }
+   },
+   "2": {
+    "ombre": {
+     "image": "abyss_2_ombre.png",
+     "at": [
+      151,
+      0
+     ],
+     "size": [
+      289,
+      169
+     ]
+    },
+    "statue": {
+     "image": "abyss_2_statue.png",
+     "at": [
+      148,
+      23
+     ],
+     "size": [
+      78,
+      89
+     ]
+    }
+   },
+   "3": {
+    "ombre": {
+     "image": "abyss_3_ombre.png",
+     "at": [
+      321,
+      7
+     ],
+     "size": [
+      119,
+      152
+     ]
+    },
+    "statue": {
+     "image": "abyss_3_statue.png",
+     "at": [
+      322,
+      27
+     ],
+     "size": [
+      72,
+      81
+     ]
+    }
+   },
+   "4": {
+    "ombre": {
+     "image": "abyss_4_ombre.png",
+     "at": [
+      438,
+      0
+     ],
+     "size": [
+      92,
+      145
+     ]
+    },
+    "statue": {
+     "image": "abyss_4_statue.png",
+     "at": [
+      473,
+      32
+     ],
+     "size": [
+      60,
+      70
+     ]
+    }
+   },
+   "5": {
+    "ombre": {
+     "image": "abyss_5_ombre.png",
+     "at": [
+      438,
+      0
+     ],
+     "size": [
+      185,
+      157
+     ]
+    },
+    "statue": {
+     "image": "abyss_5_statue.png",
+     "at": [
+      557,
+      29
+     ],
+     "size": [
+      68,
+      78
+     ]
+    }
+   }
+  }
+ }
+}

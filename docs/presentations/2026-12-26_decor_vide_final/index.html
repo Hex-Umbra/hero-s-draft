@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Décor final du Vide</title>
-<meta name="claude:search" content="La page du décor validé de combat du Vide, lieu final d’un jeu de cartes roguelike en pixel art : des statues blanches, leurs ombres en couleur, une fissure noire. On bascule entre le décor et la maquette, avec ou sans créatures et interface, puis on compare les détails côte à côte. En français.">
+<meta name="claude:search" content="La page du décor de combat du Vide, lieu final d’un jeu de cartes roguelike en pixel art : cinq statues blanches, leurs ombres en couleur, une fissure noire. On choisit l’ordre des statues, qui suit les lieux visités, avec ou sans créatures et interface, puis on compare avec la version précédente. En français.">
 <meta name="description" content="Le décor de combat du Vide, dessiné par le code, comparé à la maquette validée.">
 <style>
 :root{color-scheme:dark;--bg:#2d3244;--deep:#1f2230;--ink:#fbfaf6;--mut:#bfc5ce;--line:#626b84}
@@ -26,25 +26,36 @@ th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);font
 .note{color:var(--mut);font-size:15px}
 dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
 @media(max-width:760px){.barre span{width:100%}.boucle{grid-template-columns:repeat(3,minmax(0,1fr))}dl{grid-template-columns:minmax(0,1fr);gap:2px}dd{margin-bottom:8px}}
+#ordre button{border-left:10px solid var(--c)}#ordre button[aria-pressed=true]{border-left-color:var(--c)}
+.scene .p{image-rendering:pixelated;inset:auto}
+.cas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.cas .scene{aspect-ratio:128/190}
+details>summary{cursor:pointer;font:600 22px Bahnschrift,"Arial Narrow",sans-serif;min-height:44px}
+@media(max-width:760px){.cas{gap:4px}.cas figcaption{font-size:13px}}
 </style></head><body>
 <header class="b"><h1>Le Vide : le décor final</h1>
-<p>Le décor de combat, redessiné entièrement par le code à partir de la maquette validée. Passe de l’un à l’autre au même endroit.</p>
+<p>De gauche à droite, les statues suivent l’ordre des lieux visités. Touche deux statues pour les échanger, ou tire un ordre au hasard.</p>
+<div class="barre" id="ordre"><span>Ordre</span></div><div class="barre"><span></span><button id="prem">Première boucle</button><button id="hasard">Ordre au hasard</button></div>
 <div class="barre" id="quoi"><span>Image</span></div><div class="barre" id="qui"><span>Combat</span></div>
 <div class="scene" id="grand"></div><p class="note" id="sous"></p></header>
-<section class="b" id="zooms"><h2>Ce qui a changé, de près</h2><p class="note">À gauche la maquette, à droite le décor.</p></section>
-<section class="b fonce"><h2>Au bout de la boucle</h2><div class="boucle" id="boucle"></div></section>
-<section class="b"><h2>Les créatures se voient-elles ?</h2>
+<section class="b"><h2>Chaque statue, à chaque place</h2><p>Les 25 cas. Chaque statue est redessinée à la taille de sa place, et reste entière.</p><div class="barre" id="lieux"><span>Statue</span></div><div class="cas" id="cas"></div></section>
+<section class="b fonce"><h2>Ce qui est validé</h2><dl>
+<dt>L’ordre</dt><dd>La première boucle est toujours la même : Forêt, Cimetière, Donjon, Enfers, Abysses. C’est le décor par défaut. Les suivantes tirent leur ordre au hasard.</dd>
+<dt>La boucle montrée</dt><dd>On montre la dernière boucle accomplie. Cinq places ne peuvent en raconter qu’une.</dd>
+<dt>La troisième place</dt><dd>Elle est décalée à droite, contre la fissure. Au centre, l’ennemi du milieu cacherait la statue. Un ennemi très large, comme l’ange déchu, en cache encore la plus grande partie : regarde « Mage, créatures pâles ».</dd>
+<dt>Les tailles</dt><dd>Les statues proches de la fissure sont plus loin, donc plus petites. L’abbaye est plus petite qu’avant, pour tenir partout.</dd>
+<dt>L’animation</dt><dd>Rien ne bouge. Chaque ombre garde son propre calque.</dd></dl></section>
+<section class="b"><h2>Au bout de la boucle</h2><div class="boucle" id="boucle"></div></section>
+<section class="b fonce"><h2>Les créatures se voient-elles ?</h2>
 <p>L’écart de clarté entre chaque créature et le décor juste à côté, de 0 à 255. Toutes restent très au-dessus de 20, le repère d’alerte.</p>
 <div class="tab"><table><thead><tr><th></th><th>Élémentaire de foudre</th><th>Golem moine</th><th>Liche mineure</th><th>Élémentaire de givre</th><th>Chevalier spectral</th><th>Âme errante</th><th>Squelette</th><th>Ange déchu</th></tr></thead>
-<tbody><tr><th>La maquette</th><td>121</td><td>146</td><td>165</td><td>109</td><td>178</td><td>107</td><td>129</td><td>140</td></tr><tr><th>Le décor</th><td>117</td><td>121</td><td>171</td><td>108</td><td>163</td><td>104</td><td>108</td><td>132</td></tr></tbody></table></div></section>
-<section class="b fonce"><h2>Ce que la validation accepte</h2><dl>
-<dt>Le crâne</dt><dd>Il est maintenant debout et de face. Dans la maquette, il était couché, repris des Enfers.</dd>
-<dt>Le sol du héros</dt><dd>Il est nettement plus gris que dans la maquette. C’est le prix de la cape blanche.</dd>
-<dt>Les places cachées</dt><dd>L’ennemi du centre couvre toujours la rosace bleue, et le quatrième, le bas de la fissure.</dd>
-<dt>L’animation</dt><dd>Rien ne bouge. Chaque ombre a son propre calque, avec ses brins, pour qu’on puisse les animer plus tard.</dd></dl></section>
-<section class="b"><h2>Historique</h2><dl><dt>26/12, maquette</dt><dd>La combinaison des statues et des ombres aspirées est retenue, parmi quatre variations.</dd><dt>26/12, tour 1</dt><dd>Le décor dessiné par le code, 18 calques. Le propriétaire le valide.</dd></dl></section>
+<tbody><tr><th>La maquette</th><td>121</td><td>146</td><td>165</td><td>109</td><td>178</td><td>107</td><td>129</td><td>140</td></tr><tr><th>Le tour 1</th><td>117</td><td>121</td><td>171</td><td>108</td><td>163</td><td>104</td><td>108</td><td>132</td></tr><tr><th>Première boucle</th><td>111</td><td>97</td><td>179</td><td>128</td><td>203</td><td>104</td><td>81</td><td>165</td></tr><tr><th>Le plus bas de cinq ordres</th><td>97</td><td>97</td><td>179</td><td>120</td><td>189</td><td>99</td><td>81</td><td>151</td></tr></tbody></table></div></section>
+<section class="b"><h2>Historique</h2><dl><dt>26/12, maquette</dt><dd>La combinaison des statues et des ombres aspirées est retenue, parmi quatre variations.</dd><dt>26/12, tour 1</dt><dd>Le décor dessiné par le code, 18 calques. Le propriétaire le valide.</dd><dt>26/12, tour 2</dt><dd>Les statues suivent l’ordre des lieux visités, sur cinq places, et montrent la dernière boucle accomplie. Le propriétaire le valide.</dd></dl>
+<details id="zooms"><summary>Le tour 1, de près</summary><p class="note">À gauche la maquette, à droite le tour 1.</p></details></section>
 <script>{
-const Q=[["decor","Le décor","Cinq lieux devenus statues, leurs ombres en couleur, et la fissure qui les avale."],["maquette","La maquette","La combinaison validée, le point de départ."],["sans","Sans les ombres","Le même décor, les sept calques d’ombre masqués."]];
+const Q=[["decor","Le décor","Le décor validé, dans l’ordre choisi."],["sans","Sans les ombres","Le même décor, les cinq calques d’ombre masqués."],["avant","Avant : le tour 1","Le premier décor validé, où l’ordre des statues ne racontait rien."],["maquette","La maquette","La combinaison validée, le point de départ."]];
+const L={forest:["Forêt","#2a7050"],graveyard:["Cimetière","#3f6a9e"],dungeon:["Donjon","#cf7430"],hell:["Enfers","#ab272e"],abyss:["Abysses","#7560a8"]};
+const T={"forest":[[[9,9,429,168],[10,35,104,82]],[[140,4,298,162],[141,30,95,82]],[[315,1,123,156],[316,36,87,72]],[[438,0,102,144],[465,33,76,69]],[[438,3,194,151],[549,31,84,76]]],"graveyard":[[[6,16,433,167],[4,15,115,101]],[[137,16,302,156],[135,22,105,89]],[[306,12,133,150],[310,22,97,85]],[[439,0,104,148],[461,29,83,72]],[[439,0,197,160],[543,22,95,84]]],"dungeon":[[[25,7,413,178],[7,0,97,118]],[[155,0,283,173],[145,0,82,113]],[[318,9,120,154],[327,0,68,109]],[[441,0,100,149],[474,8,64,95]],[[441,3,180,158],[559,4,76,104]]],"hell":[[[12,3,426,181],[10,11,112,105]],[[140,0,298,172],[141,19,102,92]],[[306,0,132,163],[313,16,94,91]],[[440,0,94,148],[459,20,82,81]],[[440,0,190,160],[540,20,93,86]]],"abyss":[[[22,4,418,176],[18,22,86,95]],[[151,0,289,169],[148,23,78,89]],[[321,7,119,152],[322,27,72,81]],[[438,0,92,145],[473,32,60,70]],[[438,0,185,157],[557,29,68,78]]]};
+const PREM=["forest","graveyard","dungeon","hell","abyss"];
 const C=[["c_groupe","Paladin"],["c_pales","Mage, créatures pâles"],["i","Avec l’interface"],["","Décor seul"]];
 const Z=[["ombre_crane","L’ombre du crâne","Elle est vue de face, entière, avec ses orbites, son nez, ses dents et ses deux cornes."],
 ["cape","La cape du Paladin","Le sol est passé de 235 à 179 de clarté autour d’elle, pour une cape à 202 : c’est elle la plus claire, maintenant."],
@@ -53,16 +64,28 @@ const Z=[["ombre_crane","L’ombre du crâne","Elle est vue de face, entière, a
 ["pins","Les pins","Des étages de palmes taillées, au lieu d’un semis de points."],
 ["pilier","Le tentacule et le pilier","De vraies ventouses, une frise, des marches et une lanterne pendue à sa potence."],
 ["fissure","La fissure","Le ciel cassé comme une porcelaine. Les cinq couleurs y entrent et montent dans le noir."]];
-const B=[["foret","Forêt"],["cimetiere","Cimetière"],["donjon","Donjon"],["enfers","Enfers"],["abysses","Abysses"],["decor","Le Vide"]];
-const $=i=>document.getElementById(i);let q="decor",c="c_groupe";
+const B=[["foret","Forêt"],["cimetiere","Cimetière"],["donjon","Donjon"],["enfers","Enfers"],["abysses","Abysses"],["premiere","Le Vide"]];
+const $=i=>document.getElementById(i);let q="decor",c="c_groupe",o=[...PREM],pris=-1,lieu="dungeon";
 const im=n=>`<img src="img/${n}.webp" alt="">`;
 $('quoi').insertAdjacentHTML('beforeend',Q.map(x=>`<button data-q="${x[0]}">${x[1]}</button>`).join(''));
 $('qui').insertAdjacentHTML('beforeend',C.map(x=>`<button data-c="${x[0]}">${x[1]}</button>`).join(''));
-$('zooms').insertAdjacentHTML('beforeend',Z.map(([i,n,t])=>`<article class="zoom"><h3>${n}</h3><p>${t}</p><div class="duo">${[['m','La maquette'],['d','Le décor']].map(([k,l])=>`<figure><img class="${i==='cape'?'':'pix'}" src="img/z_${i}_${k}.webp" alt="${n}, ${l.toLowerCase()}"><figcaption>${l}</figcaption></figure>`).join('')}</div></article>`).join(''));
+$('zooms').insertAdjacentHTML('beforeend',Z.map(([i,n,t])=>`<article class="zoom"><h3>${n}</h3><p>${t}</p><div class="duo">${[['m','La maquette'],['d','Le tour 1']].map(([k,l])=>`<figure><img class="${i==='cape'?'':'pix'}" src="img/z_${i}_${k}.webp" alt="${n}, ${l.toLowerCase()}"><figcaption>${l}</figcaption></figure>`).join('')}</div></article>`).join(''));
 $('boucle').innerHTML=B.map(([i,n])=>`<figure>${im(i)}<figcaption>${n}</figcaption></figure>`).join('');
-const voir=()=>{$('grand').innerHTML=im(q)+(c==='i'?im('c_groupe')+im('i_groupe'):c?im(c):'');$('sous').textContent=Q.find(x=>x[0]===q)[2];
+const piece=(l,k,g)=>{const[x,y,w,h]=T[l][k][g];return`<img class="p" src="img/pieces/${l}_${k+1}_${g?'statue':'ombre'}.png" alt="" style="left:${x/6.4}%;top:${y/3.6}%;width:${w/6.4}%;height:${h/3.6}%">`};
+const FOND='<img src="img/pieces/fond.png" alt="">';
+const compose=()=>FOND+(q==='sans'?'':o.map((l,k)=>piece(l,k,0)).join(''))+o.map((l,k)=>piece(l,k,1)).join('');
+const X=[0,124,292,434,512];
+const cas=()=>{$('cas').innerHTML=X.map((x,k)=>`<figure><div class="scene"><div style="position:absolute;left:${-x/1.28}%;top:0;width:500%;aspect-ratio:16/9">${FOND}${piece(lieu,k,0)}${piece(lieu,k,1)}</div></div><figcaption>Place ${k+1}</figcaption></figure>`).join('')};
+$('lieux').insertAdjacentHTML('beforeend',PREM.map(l=>`<button data-l="${l}">${L[l][0]}</button>`).join(''));
+const voir=()=>{$('ordre').innerHTML='<span>Ordre</span>'+o.map((l,k)=>`<button data-k="${k}" aria-pressed="${k===pris}" style="--c:${L[l][1]}">${k+1}. ${L[l][0]}</button>`).join('');
+document.querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lieu));cas();
+$('grand').innerHTML=(q==='avant'?im('decor'):q==='maquette'?im(q):compose())+(c==='i'?im('c_groupe')+im('i_groupe'):c?im(c):'');$('sous').textContent=Q.find(x=>x[0]===q)[2];
 document.querySelectorAll('[data-q]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.q===q));
 document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))};
-document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('q' in b.dataset)q=b.dataset.q;if('c' in b.dataset)c=b.dataset.c;voir()});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('q' in b.dataset)q=b.dataset.q;if('l' in b.dataset)lieu=b.dataset.l;
+const change=n=>{o=n;pris=-1;if(q!=='sans')q='decor'};
+if(b.id==='prem')change([...PREM]);if(b.id==='hasard'){let n;do{n=PREM.map(l=>[Math.random(),l]).sort((a,b)=>a[0]-b[0]).map(x=>x[1])}while(n.join()===o.join());change(n)}
+if('k' in b.dataset){const k=+b.dataset.k;if(pris<0)pris=k;else{const n=[...o];[n[k],n[pris]]=[n[pris],n[k]];change(n)}}
+if('c' in b.dataset)c=b.dataset.c;voir()});
 voir();
 }</script></body></html>
