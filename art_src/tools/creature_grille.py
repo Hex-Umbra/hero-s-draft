@@ -1,7 +1,7 @@
 """La grille fine x1 : une figure generee, detouree par son masque, ramenee a sa taille de sprite.
 
     python creature_grille.py <figure.png> <masque.png> <sprite.aseprite> (--gabarit CODE | [--taille-h N | --hauteur H] [--taille-l N | --largeur L])
-                              [--couleurs 24] [--pieds R] [--sans-ombre | --ombre-corps | --ombre-pied]
+                              [--couleurs 24] [--pieds R] [--sans-ombre | --ombre-corps | --ombre-pied | --ombre-flaque]
 
 Un pixel d'art vaut un pixel d'ecran en 1080p (decision du proprietaire du 27/11/2026). La figure est
 rognee sur son masque (comfy_masque.py, BiRefNet), puis reduite jusqu'a tenir dans sa boite : une hauteur et une
@@ -26,10 +26,14 @@ l'ombre ordinaire, calculee sur les seules pattes les plus basses, fait flotter.
 
 --ombre-pied pose une ombre qui suit le bord du pied, dense puis transparente (decision du proprietaire du 16/12/2026,
 le Roi des slimes) : pour un corps pose a plat, dont le pied large recouvre les deux autres ombres.
+
+--ombre-flaque pose une flaque d'ombre opaque et dechiree, dont montent des filaments, ou, avec --appui au-dessus de 4, un ovale a plat sous un bas large (decision du proprietaire du
+26/12/2026, les creatures du Vide) : pour une ombre vivante, encore collee au sol.
 """
 import argparse
 import math
 import os
+import random
 import re
 
 from PIL import Image, ImageChops
@@ -153,6 +157,32 @@ def foot_shadow(alpha):
     return cells
 
 
+def puddle_shadow(alpha, feet_row, appui=4):
+    """La flaque dechiree d'une creature du Vide : des (x, y), en lambeaux plats sur les bords, et des filaments qui montent."""
+    cx, _, rx, _ = shadow_cells(alpha, feet_row, appui)
+    half, cy, ry = rx * 1.25 + 8, feet_row + 2, 7.5
+    if appui > 4:  # un bas large, pose plus haut sur les cotes : un ovale a plat sous tout l'appui
+        half, ry = rx / 0.674 - 12, appui / 2 + 0.5
+        cy = feet_row + 9 - appui // 2
+    rnd = random.Random(7)  # toujours la meme flaque pour la meme figure
+    cells = set()
+    for k in range(-int(ry), int(ry) + 1):
+        w = half * math.sqrt(1 - (k / (ry + 0.5)) ** 2)
+        for side in (-1, 1):
+            end = w * (rnd.uniform(0.72, 1.12) if appui <= 4 else rnd.uniform(0.93, 1.04))
+            cells.update((math.floor(cx) + side * d, cy + k) for d in range(round(end)))
+            start = end + rnd.randint(2, 6)  # un lambeau detache, au ras du sol
+            if abs(k) < 5 and rnd.random() < 0.6:
+                cells.update((math.floor(math.floor(cx) + side * (start + d)), cy + k) for d in range(rnd.randint(3, 11)))
+    for i in range(0 if appui > 4 else 6):
+        x, high = cx + (i - 2.5 + rnd.uniform(-0.25, 0.25)) / 3 * half, rnd.randint(7, 17)  # un par tranche, jamais en bouquet
+        lean = rnd.uniform(-0.25, 0.25)
+        for h in range(high):
+            thick = 3 if h < high * 0.35 else 2 if h < high * 0.75 else 1
+            cells.update((round(x + lean * h) + t, cy - h) for t in range(thick))
+    return cells
+
+
 def thin_pixels(alpha):
     """Les pixels opaques sans voisin opaque a gauche et a droite, ou en haut et en bas : un trait d'un pixel."""
     al = alpha.load()
@@ -183,6 +213,7 @@ def main():
     under.add_argument("--sans-ombre", action="store_true", help="un calque Ombre vide : pour une creature qui ne touche pas le sol")
     under.add_argument("--ombre-corps", action="store_true", help="une ombre large et transparente sous tout le corps : pour une grande bete")
     under.add_argument("--ombre-pied", action="store_true", help="une ombre qui suit le bord du pied : pour un corps pose a plat")
+    under.add_argument("--ombre-flaque", action="store_true", help="une flaque opaque et dechiree, a filaments : pour une creature du Vide")
     a = ap.parse_args()
     given = [v is not None for v in (a.taille_h, a.hauteur, a.taille_l, a.largeur)]
     if a.gabarit:
@@ -198,8 +229,9 @@ def main():
     small, alpha, palette = snap(a.figure, a.masque, a.hauteur, a.couleurs)
     feet_row = a.hauteur - 1 if a.pieds is None else a.pieds
     cx, cy, rx, ry = shadow_cells(alpha, feet_row, a.appui)
-    left = min(0, math.floor(cx - rx) - 1)
-    right = max(small.width, math.ceil(cx + rx) + 1)
+    puddle = puddle_shadow(alpha, feet_row, a.appui) if a.ombre_flaque else ()
+    left = min([0, math.floor(cx - rx) - 1] + [x for x, _ in puddle])
+    right = max([small.width, math.ceil(cx + rx) + 1] + [x + 1 for x, _ in puddle])
     below = a.hauteur - 1 - feet_row
     if below >= MARGE:
         raise SystemExit(f"la creature descend de {below} pixels sous ses pieds : le canevas n'en garde que {MARGE - 1}")
@@ -210,7 +242,7 @@ def main():
     dark = min(palette, key=lambda v: _lab(v)[0])
     shadow = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sp = shadow.load()
-    ellipses = body_shadow(alpha, feet_row, a.appui) if a.ombre_corps else [] if a.sans_ombre or a.ombre_pied else [(cx, cy, rx, ry, 255)]
+    ellipses = body_shadow(alpha, feet_row, a.appui) if a.ombre_corps else [] if a.sans_ombre or a.ombre_pied or a.ombre_flaque else [(cx, cy, rx, ry, 255)]
     if ellipses:
         for gy in range(H):
             for gx in range(W):
@@ -221,6 +253,8 @@ def main():
                         break
     for x, y, opacity in foot_shadow(alpha) if a.ombre_pied else ():
         sp[x + ox, y + oy] = dark + (opacity,)
+    for x, y in puddle:
+        sp[x + ox, y + oy] = dark + (255,)
     body = small.convert("RGBA")
     body.putalpha(alpha)
     creature = Image.new("RGBA", (W, H), (0, 0, 0, 0))

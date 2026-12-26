@@ -720,6 +720,44 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Le prompt suit chaque décision du propriétaire, dès qu'elle est prise.** Le propriétaire avait gardé les ailes que la graine lui donnait, mais le prompt disait encore « no wings » : la graine l'ignorait tant que la composition ne bougeait pas, puis l'a suivi dès que la lance l'a changée, et les ailes sont parties sur les trois images. Un trait gardé s'écrit en positif (« bat-like wings »), et ce qui le nie sort du prompt et des exclusions.
 - **« short » ne pèse pas plus sur une lance que sur une dague :** « a short wooden spear » sort plus haute que le kobold.
 
+**Ce que la Ronce a appris (26/12/2026), pour les créatures du Vide :**
+
+- **L'esquisse du code sert à choisir, pas à générer.** Elle règle avec le propriétaire la matière, la silhouette et la taille avant le brief ; il a ensuite refusé qu'elle soit repeinte, et le prompt seul a donné six images plus riches.
+- **« Almost pure black » tire la couleur du lieu vers le gris.** La teinte se reprend par le code, sur la figure, sans toucher au dessin : `python creature_vide.py teinte <nom> <figure brute> <figure>`.
+- **Des épines « large, widely spaced » sortent quand même fines et serrées,** sur les six images.
+- **L'ombre peinte au sol revient à chaque image** malgré « isolated » : elle s'efface du masque, puis `--ombre-flaque` pose la vraie.
+
+**Ce que la Pleureuse a appris (26/12/2026) :**
+
+- **« softly rounded over the top of her head » a donné un voile rond sur les six images,** sans une seule cagoule pointue.
+- **« a row of gothic pointed arches embroidered along the hem » sort sur l'ourlet une fois sur trois,** en socle de pierre une fois sur trois, et pas du tout le reste du temps.
+- **Une figure aux grands aplats se teinte plus sombre :** `--force 0.72`, sinon le corps sort en couleur et non en encre.
+- **Un bas étalé demande `--ombre-flaque --appui 34` :** la flaque devient un ovale à plat sous tout l'appui. Sans `--appui`, les pans flottent.
+- **Le nettoyage du fond par sa couleur perce une peau claire :** les mains, couleur chair, étaient proches du fond ocre ; la zone des mains s'exclut du nettoyage.
+
+**Ce que le Heaume vide a appris (26/12/2026) :**
+
+- **Une armure aux pièces séparées ne sort pas au prompt :** zéro sur six, malgré « separate armor pieces floating apart » et « wide empty gaps ». Le générateur relie toujours. On prend la meilleure armure entière et on l'éclate à la découpe (`creature_heaume_vide_decoupe.py`, avec l'accord du propriétaire) ; des plaques aux bords francs s'y prêtent.
+- **Une figure grise aux aplats clairs se teinte à `--force 0.42` ;** à 0.8, le fer sort orange vif.
+- **« worn forged iron, dents, rivets » sème des mouchetures blanches,** qui se confondent avec le blanc du regard : elles s'effacent avant la teinte.
+- **Des arêtes orange demandent un fond gris pâle,** et non ocre.
+
+**Ce que le Cornu a appris (26/12/2026) :**
+
+- **« a mane of tall torn black flames with dark red edges » donne une crinière de flammes sans feu orange ni halo,** six fois sur six.
+- **« two huge closed fists planted on the ground » sort des pattes griffues à plat,** six fois sur six : la bête l'emporte sur les poings.
+- **Un crâne demandé « dark red » sort ivoire :** la teinte le ramène au rouge sombre, à `--force 0.36`.
+- **« blank flat white eye sockets » ne sort plein que deux fois sur six ;** deux triangles blancs, posés sur la figure avant la teinte, suffisent.
+- **Quatre pattes à des hauteurs différentes demandent `--ombre-flaque --appui 20`,** sinon celles de derrière flottent.
+
+**Ce que le Noyé a appris (26/12/2026) :**
+
+- **Un nombre se dit une seule fois :** « four huge tentacles », puis « two thick tentacles » et « two thinner tentacles », en donnent souvent cinq ou six.
+- **Un corps suspendu ne sort pas au prompt :** les pieds descendent aussi bas que les porteurs, six fois sur six. La découpe allonge les porteurs sous la hanche (`creature_noye_decoupe.py`, 22 %), sans rien redessiner.
+- **« bloated » donne un corps musclé et sec,** six fois sur six.
+- **De petits glaçons disparaissent à la grille :** un détail qui dit un pouvoir se demande gros, ou se pose à la main.
+- **Les restes de fond pris dans des mèches se retirent du masque par zones,** au plus près : une zone trop large troue la peau et le tissu de même clarté.
+
 ### 4. Vérifier l'anatomie, et corriger
 
 **Compter les membres, les mains et les armes.** Le générateur en ajoute volontiers un. Il laisse aussi une trace de ce qu'on retire : une manche vide, une moitié de main.
@@ -761,7 +799,7 @@ Après chaque correction, on revérifie l'anatomie sur l'image entière.
 
 L'outil affiche la taille du sprite, ses couleurs et le nombre de pixels en trait d'un pixel de large : un trait fin (la hampe d'une lance) peut se perdre à cette densité.
 
-**Deux autres ombres, pour les grandes bêtes :** `--ombre-corps` pose une ombre large et transparente sous tout le corps (décision du propriétaire du 15/12/2026, sur la Mère des araignées) : pour une grande bête dont les pattes se posent à des hauteurs différentes, que l'ombre ordinaire fait flotter. `--ombre-pied` pose une ombre qui suit le bord du pied, dense puis transparente (décision du propriétaire du 16/12/2026, sur le Roi des slimes) : pour un corps posé à plat, dont le pied large recouvre les deux autres.
+**Trois autres ombres, pour les cas à part :** `--ombre-corps` pose une ombre large et transparente sous tout le corps (décision du propriétaire du 15/12/2026, sur la Mère des araignées) : pour une grande bête dont les pattes se posent à des hauteurs différentes, que l'ombre ordinaire fait flotter. `--ombre-pied` pose une ombre qui suit le bord du pied, dense puis transparente (décision du propriétaire du 16/12/2026, sur le Roi des slimes) : pour un corps posé à plat, dont le pied large recouvre les deux autres. `--ombre-flaque` pose une flaque opaque et déchirée, à filaments (décision du propriétaire du 26/12/2026, sur la Ronce) : pour les cinq créatures du Vide, des ombres encore collées au sol.
 
 ### 7. Contrôler dans l'arc, puis faire valider le design et la taille
 
