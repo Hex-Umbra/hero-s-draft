@@ -2,7 +2,7 @@
 
 **Branche** : `feat/v0.7.5-abysses` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M91 à M102 ; M103 à M109, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantiers/chantier_biomes/spec/vague_5_abysses_lourd_spec.md) · **Fiche** : [vague 5](../../chantiers/chantier_biomes/vague_5_abysses.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6), **en continu** (P12), avec des pistes parallèles à l'essai (P16)
 
-**Clôture, le 26/12/2026** : fusionnée, taguée `v0.7.5` et publiée ([journal du chantier](../../chantiers/chantier_biomes/README.md), §4). Tests manuels validés en bloc par le propriétaire. **M103 à M109 validées en bloc le même jour.** Restent à juger : les points 10 à 12 du livret, la force du Reflet et du Passeur, et P16.
+**Clôture, le 26/12/2026** : fusionnée, taguée `v0.7.5` et publiée ([journal du chantier](../../chantiers/chantier_biomes/README.md), §4). Tests manuels validés en bloc par le propriétaire. **M103 à M109 validées en bloc, et P16 gardée, le même jour.** Restent à juger : les points 10 à 12 du livret, et la force du Reflet et du Passeur.
 
 ## 0. Pour le propriétaire
 
@@ -102,7 +102,7 @@ ADR nés de la vague : [ADR-151](../../../.obsidian_vault/_adr/ADR-151-les-carte
 | Les trois écrans de boss | 1 h 33 | 33 min |
 | **Total** | **3 h 42** | **1 h 35** |
 
-Cinq fusions, chacune suivie de la suite entière (environ 3 min) : **aucun conflit, aucun défaut né d'une fusion**. Les trois écrans avaient pris 2 h 37 à la vague 4. Le prix : des doublons entre pistes, que la revue d'ensemble a trouvés et fait retirer. **Recommandation : garder P16.**
+Cinq fusions, chacune suivie de la suite entière (environ 3 min) : **aucun conflit, aucun défaut né d'une fusion**. Les trois écrans avaient pris 2 h 37 à la vague 4. Le prix : des doublons entre pistes, que la revue d'ensemble a trouvés et fait retirer. **Recommandation : garder P16.** Le propriétaire l'a gardée le 26/12.
 
 1. **La base commune fait le travail** : aucun conflit parce que T10 avait posé d'avance les points d'accroche et les textes. *Amendement : rien, P16 le demande déjà.*
 2. **La base peut partir en même temps que l'entrée du lieu**, contre l'ordre du lot : rien ne s'est heurté. *Amendement : le lot peut le prévoir.*
