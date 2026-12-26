@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Créatures du Vide</title>
+<meta name="claude:search" content="Planche des cinq créatures du Vide, lieu final d’un jeu de cartes roguelike en pixel art : des ombres vivantes verte, bleue, orange, rouge et violette. On compare trois matières d’ombre, dans l’arène et créature par créature. En français.">
+<meta name="description" content="Les cinq créatures du Vide en esquisse, dans trois matières d’ombre, posées dans leur arène.">
+<style>
+:root{color-scheme:light;--bg:#f3f3ef;--ink:#171925;--mut:#525a6e;--line:#a5acb9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:28px 16px 60px}main>*+*{margin-top:18px}
+h1,h2{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;padding-top:22px}
+p{margin:0;max-width:68ch}img{display:block;max-width:100%}.pix{image-rendering:pixelated}
+.barre{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);padding:8px 0;z-index:2}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,a:focus-visible{outline:3px solid #2f4f82;outline-offset:2px}
+.cinq{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 16px}figure{margin:0;display:flex;flex-direction:column}
+.cinq a{height:360px;display:flex;align-items:flex-end;justify-content:center}.cinq img{max-height:360px}
+figcaption{padding-top:10px;border-top:1px solid var(--line);font-size:16px}figcaption b,figcaption span{display:block}figcaption span{color:var(--mut);font-size:15px}
+.tab{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}
+li{max-width:68ch}
+</style></head><body><main>
+<h1>Les cinq créatures du Vide</h1>
+<p>Des esquisses dessinées par le code, pour choisir le style commun. Les sprites finis gagneront leur texture et leurs détails ensuite.</p>
+<div class="barre" role="group" aria-label="Matière de l’ombre"><button data-m="encre" aria-pressed="true">Encre (retenue)</button><button data-m="volume" aria-pressed="false">Pleine couleur</button><button data-m="aplat" aria-pressed="false">Aplat</button></div>
+<p id="mot" aria-live="polite"></p>
+<a id="gr" href="img/arene_encre.webp"><img id="scene" src="img/arene_encre.webp" width="1920" height="1080" style="height:auto" alt="Les cinq créatures dans l’arène du Vide, face au Paladin"></a>
+<h2>Le Noyé : le sprite, validé</h2>
+<p>La 694391 découpée, à l’encre violette, 206 × 360 pixels, avec sa flaque sous les deux porteurs. Les yeux ont perdu leur pupille.</p>
+<a href="img/noye_sprite.png"><img class="pix" src="img/noye_sprite.png" alt="Le sprite du Noyé" style="width:min(100%,428px)"></a>
+<p>Les cinq créatures ensemble, chacune devant sa statue.</p>
+<a href="img/noye_controle.webp"><img src="img/noye_controle.webp" width="1920" height="1080" style="height:auto" alt="Les cinq créatures du Vide dans leur arène"></a>
+<p>De gauche à droite : 360 pixels (retenu), le Cornu, 360, 390, et le Zombie du jeu.</p>
+<a href="img/noye_controle2.webp"><img src="img/noye_controle2.webp" width="1920" height="1080" style="height:auto" alt="Le Noyé à deux tailles, avec le Cornu et le Zombie"></a>
+<p>Entre les deux boss des Abysses à tentacules.</p>
+<a href="img/noye_controle3.webp"><img src="img/noye_controle3.webp" width="1920" height="1080" style="height:auto" alt="Le Noyé entre le Passeur et la Tentatrice"></a>
+<h2>Le Noyé : tour 1, au prompt seul</h2>
+<p>Six images libres. Un clic ouvre l’image en grand.</p>
+<div class="cinq"><figure><a href="img/n1_694391.webp"><img src="img/n1_694391.webp" alt="Noyé, graine 694391"></a><figcaption><b>694391</b>Conseillée, avec la découpe : visage caché, belles ventouses, tentacules bien séparés. Six à l’origine.</figcaption></figure>
+<figure><a href="img/n1_520804.webp"><img src="img/n1_520804.webp" alt="Noyé, graine 520804"></a><figcaption><b>520804</b>Six tentacules, gueule ouverte, corps massif.</figcaption></figure>
+<figure><a href="img/n1_356264.webp"><img src="img/n1_356264.webp" alt="Noyé, graine 356264"></a><figcaption><b>356264</b>Quatre tentacules, mais qui font des boucles ; les porteurs s’arrêtent au-dessus des pieds.</figcaption></figure>
+<figure><a href="img/n1_329712.webp"><img src="img/n1_329712.webp" alt="Noyé, graine 329712"></a><figcaption><b>329712</b>Six tentacules, les porteurs posés au sol, les pieds aussi.</figcaption></figure>
+<figure><a href="img/n1_437237.webp"><img src="img/n1_437237.webp" alt="Noyé, graine 437237"></a><figcaption><b>437237</b>Quatre en l’air, aucun ne porte.</figcaption></figure>
+<figure><a href="img/n1_734297.webp"><img src="img/n1_734297.webp" alt="Noyé, graine 734297"></a><figcaption><b>734297</b>Cinq en l’air, aucun ne porte.</figcaption></figure>
+</div>
+<p>La 694391 après la découpe : les deux tentacules en trop retirés, les deux porteurs allongés, le corps quitte le sol.</p>
+<a href="img/noye_decoupe.webp"><img src="img/noye_decoupe.webp" width="860" height="1475" style="height:auto;width:min(100%,480px)" alt="La 694391 découpée"></a>
+<p>À 360 pixels de haut, teinte et découpe provisoires, sans la flaque. De gauche à droite : 520804, 694391 découpée (conseillée), 356264, le Cornu livré.</p>
+<a href="img/noye_tour1.webp"><img src="img/noye_tour1.webp" width="1920" height="1080" style="height:auto" alt="Trois Noyés du tour 1 dans l’arène"></a>
+<h2>Le Noyé : la pose retenue, deux portent, deux dressés</h2>
+<p>Deux tentacules plantés au sol soulèvent le corps, deux s’enroulent au-dessus de lui. Esquisse, pour choisir la taille.</p>
+<a href="img/noye_mixte.png"><img class="pix" src="img/noye_mixte.png" alt="Le Noyé porté par deux tentacules, deux dressés" style="width:min(100%,357px)"></a>
+<p>À 330, 360 (conseillée) et 390 pixels de haut, entre le Heaume vide et le Cornu livrés.</p>
+<a href="img/noye_mixte_arene.webp"><img src="img/noye_mixte_arene.webp" width="1920" height="1080" style="height:auto" alt="La pose retenue du Noyé à trois tailles"></a>
+<h2>Le Noyé : les trois premières poses</h2>
+<p>Avec ses quatre tentacules dans le dos. Ces esquisses servent à choisir : le sprite se générera au prompt seul.</p>
+<div class="cinq"><figure><a href="img/noye_porte.png"><img class="pix" src="img/noye_porte.png" alt="Porté"></a><figcaption><b>Porté</b>Les quatre tentacules sont plantés au sol et le soulèvent ; le corps pend, inerte.</figcaption></figure>
+<figure><a href="img/noye_dresses.png"><img class="pix" src="img/noye_dresses.png" alt="Dressés"></a><figcaption><b>Dressés</b>Debout, les quatre tentacules en éventail au-dessus de lui.</figcaption></figure>
+<figure><a href="img/noye_saisit.png"><img class="pix" src="img/noye_saisit.png" alt="Il saisit"></a><figcaption><b>Il saisit</b>Debout, deux tentacules dressés, deux tendus vers le bas.</figcaption></figure>
+</div>
+<p>À 360 pixels de haut, de gauche à droite : la Ronce livrée, dressés, il saisit, porté, le Cornu livré.</p>
+<a href="img/noye_poses.webp"><img src="img/noye_poses.webp" width="1920" height="1080" style="height:auto" alt="Les trois poses du Noyé dans l’arène"></a>
+<p>Porté, à 300, 330 et 360 pixels de haut.</p>
+<a href="img/noye_tailles.webp"><img src="img/noye_tailles.webp" width="1920" height="1080" style="height:auto" alt="Trois tailles du Noyé"></a>
+<h2>Le Noyé : qui il est</h2>
+<p>Trois esquisses, pour choisir seulement. L’ombre du tentacule des Abysses : ce qui change est l’endroit où il pousse.</p>
+<div class="cinq"><figure><a href="img/noye_bras.png"><img class="pix" src="img/noye_bras.png" alt="Un bras"></a><figcaption><b>Un bras</b>Un bras devenu tentacule, enroulé en crosse comme la statue.</figcaption></figure>
+<figure><a href="img/noye_visage.png"><img class="pix" src="img/noye_visage.png" alt="Le visage"></a><figcaption><b>Le visage</b>Des tentacules à la place de la bouche, deux bras humains.</figcaption></figure>
+<figure><a href="img/noye_dos.png"><img class="pix" src="img/noye_dos.png" alt="Le dos"></a><figcaption><b>Le dos (retenu, à quatre tentacules)</b>Trois tentacules dressés derrière un corps entier.</figcaption></figure>
+</div>
+<h2>Le Cornu : le sprite, validé</h2>
+<p>La 272318 à sa taille de jeu : 300 pixels de haut, à l’encre et aux rouges des Enfers, avec sa flaque.</p>
+<div class="cinq">
+<figure><a href="img/cornu_sprite.png"><img class="pix" src="img/cornu_sprite.png" alt="Le Cornu, yeux agrandis"></a><figcaption><b>Yeux agrandis (retenue)</b>Le trou blanc du Vide, comme les trois autres.</figcaption></figure>
+<figure><a href="img/cornu_yeux_origine.png"><img class="pix" src="img/cornu_yeux_origine.png" alt="Le Cornu, yeux d’origine"></a><figcaption><b>Yeux d’origine</b>Deux éclats au fond d’orbites noires.</figcaption></figure>
+</div>
+<p>Avec les trois sprites livrés :</p>
+<a href="img/cornu_controle.webp"><img src="img/cornu_controle.webp" width="1920" height="1080" style="height:auto" alt="Les quatre sprites dans l’arène"></a>
+<p>À côté du Démon déchaîné. Le Cornu de droite porte les yeux d’origine.</p>
+<a href="img/cornu_controle2.webp"><img src="img/cornu_controle2.webp" width="1920" height="1080" style="height:auto" alt="Le Cornu et le Démon déchaîné dans l’arène"></a>
+<h2>Le Cornu : tour 1, au prompt seul</h2>
+<p>Six images libres. Un clic ouvre l’image en grand.</p>
+<div class="cinq"><figure><a href="img/c1_460789.webp"><img src="img/c1_460789.webp" alt="Cornu, graine 460789"></a><figcaption><b>460789</b>Le regard blanc, larges cornes, crinière de flammes aux bords rouges.</figcaption></figure>
+<figure><a href="img/c1_893186.webp"><img src="img/c1_893186.webp" alt="Cornu, graine 893186"></a><figcaption><b>893186</b>Les plus belles cornes et des flammes nettes, mais les orbites sont noires.</figcaption></figure>
+<figure><a href="img/c1_272318.webp"><img src="img/c1_272318.webp" alt="Cornu, graine 272318"></a><figcaption><b>272318</b>Retenue : flammes rouges, deux petits yeux blancs, cornes cassées en angle.</figcaption></figure>
+<figure><a href="img/c1_230567.webp"><img src="img/c1_230567.webp" alt="Cornu, graine 230567"></a><figcaption><b>230567</b>Regard blanc, mais une queue et des pattes arrière mal placées.</figcaption></figure>
+<figure><a href="img/c1_326625.webp"><img src="img/c1_326625.webp" alt="Cornu, graine 326625"></a><figcaption><b>326625</b>Orbites noires, mâchoire ouverte.</figcaption></figure>
+<figure><a href="img/c1_76363.webp"><img src="img/c1_76363.webp" alt="Cornu, graine 76363"></a><figcaption><b>76363</b>Orbites noires, corps étroit, crinière en cheveux.</figcaption></figure>
+</div>
+<p>À 300 pixels de haut, teinte et découpe provisoires, sans la flaque. De gauche à droite : le Heaume vide livré, 460789, 893186, 272318 (retenue).</p>
+<a href="img/cornu_tour1.webp"><img src="img/cornu_tour1.webp" width="1920" height="1080" style="height:auto" alt="Trois Cornus du tour 1 dans l’arène"></a>
+<h2>Le Cornu : la pose et la taille</h2>
+<p>Avec sa crinière de flammes. Ces esquisses servent à choisir : le sprite se générera au prompt seul.</p>
+<div class="cinq"><figure><a href="img/cornu_elan.png"><img class="pix" src="img/cornu_elan.png" alt="L’élan"></a><figcaption><b>L’élan</b>La tête au ras du sol, les cornes devant, un poing planté, l’autre bras armé : il va charger.</figcaption></figure>
+<figure><a href="img/cornu_poings.png"><img class="pix" src="img/cornu_poings.png" alt="Sur ses poings"></a><figcaption><b>Sur ses poings (retenue)</b>L’esquisse d’origine : la bête massive, qui attend.</figcaption></figure>
+<figure><a href="img/cornu_dresse.png"><img class="pix" src="img/cornu_dresse.png" alt="Dressé"></a><figcaption><b>Dressé</b>Debout, plus grand, le plus proche des Démons.</figcaption></figure>
+</div>
+<p>De gauche à droite : la Ronce livrée, sur ses poings (300), l’élan (270), dressé (330), le Heaume vide livré.</p>
+<a href="img/cornu_poses.webp"><img src="img/cornu_poses.webp" width="1920" height="1080" style="height:auto" alt="Les trois poses du Cornu dans l’arène"></a>
+<p>L’élan, à 240, 270 et 300 pixels de haut.</p>
+<a href="img/cornu_tailles.webp"><img src="img/cornu_tailles.webp" width="1920" height="1080" style="height:auto" alt="Trois tailles du Cornu"></a>
+<h2>Le Cornu : qui il est</h2>
+<p>Deux esquisses, pour choisir seulement. L’ombre du crâne des Enfers : ce qui change est la crinière, qui dit ou non qu’il brûle.</p>
+<div class="cinq">
+<figure><a href="img/cornu_flammes.png"><img class="pix" src="img/cornu_flammes.png" alt="Le Cornu à crinière de flammes"></a><figcaption><b>Crinière de flammes (retenue)</b>Des langues d’encre déchirées, sans lueur.</figcaption></figure>
+<figure><a href="img/cornu_epines.png"><img class="pix" src="img/cornu_epines.png" alt="Le Cornu à crinière d’épines"></a><figcaption><b>Crinière d’épines</b>L’esquisse d’origine.</figcaption></figure>
+</div>
+<h2>Le Heaume vide : le sprite, validé</h2>
+<p>La 755487 éclatée en neuf pièces, à sa taille de jeu : 330 pixels de haut, ramenée à l’encre et aux oranges du pilier, avec sa flaque.</p>
+<a href="img/heaume_sprite.png"><img class="pix" src="img/heaume_sprite.png" alt="Le sprite du Heaume vide" style="width:min(100%,414px)"></a>
+<p>Avec la Ronce et la Pleureuse livrées :</p>
+<a href="img/heaume_controle.webp"><img src="img/heaume_controle.webp" width="1920" height="1080" style="height:auto" alt="Les trois sprites dans l’arène"></a>
+<p>À côté du Chevalier déchu, l’autre armure de tier 3 :</p>
+<a href="img/heaume_controle2.webp"><img src="img/heaume_controle2.webp" width="1920" height="1080" style="height:auto" alt="Le Heaume vide et le Chevalier déchu dans l’arène"></a>
+<h2>Le Heaume vide : tour 1, au prompt seul</h2>
+<p>Six images libres. Aucune n’a les pièces séparées : le générateur les relie toutes. Un clic ouvre l’image en grand.</p>
+<div class="cinq"><figure><a href="img/h1_755487.webp"><img src="img/h1_755487.webp" alt="Heaume vide, graine 755487"></a><figcaption><b>755487</b>Retenue : trois losanges nets, regard et lanterne blancs, pièces faciles à séparer.</figcaption></figure>
+<figure><a href="img/h1_396503.webp"><img src="img/h1_396503.webp" alt="Heaume vide, graine 396503"></a><figcaption><b>396503</b>Regard blanc, mais sept losanges sur un bouclier de biais.</figcaption></figure>
+<figure><a href="img/h1_321574.webp"><img src="img/h1_321574.webp" alt="Heaume vide, graine 321574"></a><figcaption><b>321574</b>Trois losanges, mais pas de regard.</figcaption></figure>
+<figure><a href="img/h1_36617.webp"><img src="img/h1_36617.webp" alt="Heaume vide, graine 36617"></a><figcaption><b>36617</b>Losanges en désordre, pas de regard, genoux rouges.</figcaption></figure>
+<figure><a href="img/h1_46191.webp"><img src="img/h1_46191.webp" alt="Heaume vide, graine 46191"></a><figcaption><b>46191</b>Bouclier de profil, pas de regard.</figcaption></figure>
+<figure><a href="img/h1_870763.webp"><img src="img/h1_870763.webp" alt="Heaume vide, graine 870763"></a><figcaption><b>870763</b>Penché, losanges éparpillés.</figcaption></figure>
+</div>
+<p>La 755487, éclatée par la découpe : neuf pièces écartées, la maille effacée entre elles, le col creusé. Le dessin de chaque pièce ne change pas.</p>
+<a href="img/heaume_decoupe.webp"><img src="img/heaume_decoupe.webp" width="830" height="1300" style="height:auto;width:min(100%,560px)" alt="La 755487 éclatée"></a>
+<p>À 330 pixels de haut, teinte et découpe provisoires, sans la flaque. De gauche à droite : entière, éclatée, éclatée et plus sombre (conseillée).</p>
+<a href="img/heaume_tour1.webp"><img src="img/heaume_tour1.webp" width="1920" height="1080" style="height:auto" alt="Le Heaume vide entier et éclaté dans l’arène"></a>
+<h2>Le Heaume vide : la pose et la taille</h2>
+<p>Un bouclier percé de losanges, une lanterne. Ces esquisses servent à choisir : le sprite se générera au prompt seul.</p>
+<div class="cinq"><figure><a href="img/heaume_eclate.png"><img class="pix" src="img/heaume_eclate.png" alt="Éclaté (retenue)"></a><figcaption><b>Éclaté (retenue)</b>Les pièces flottent sans se toucher, le jour passe entre elles : personne dedans.</figcaption></figure>
+<figure><a href="img/heaume_garde.png"><img class="pix" src="img/heaume_garde.png" alt="En garde"></a><figcaption><b>En garde</b>Ramassé derrière son bouclier planté, la lanterne levée. Le protecteur.</figcaption></figure>
+<figure><a href="img/heaume_debout.png"><img class="pix" src="img/heaume_debout.png" alt="Debout"></a><figcaption><b>Debout</b>L’esquisse d’origine : seul le heaume flotte.</figcaption></figure>
+</div>
+<p>De gauche à droite : la Ronce livrée, en garde, debout, éclaté.</p>
+<a href="img/heaume_poses.webp"><img src="img/heaume_poses.webp" width="1920" height="1080" style="height:auto" alt="Les trois poses dans l’arène"></a>
+<p>Éclaté, à 270, 300 et 330 pixels de haut, à côté de la Pleureuse livrée.</p>
+<a href="img/heaume_tailles.webp"><img src="img/heaume_tailles.webp" width="1920" height="1080" style="height:auto" alt="Trois tailles du Heaume vide"></a>
+<h2>La Pleureuse : le sprite, validé</h2>
+<p>La 374183 à sa taille de jeu, 210 pixels de haut, ramenée à l’encre et aux bleus de l’abbaye. L’ombre peinte est partie, une flaque large la remplace sous toute la robe.</p>
+<a href="img/pleureuse_sprite.png"><img class="pix" src="img/pleureuse_sprite.png" alt="Le sprite de la Pleureuse" style="width:min(100%,632px)"></a>
+<p>Avec la Ronce livrée :</p>
+<a href="img/pleureuse_controle.webp"><img src="img/pleureuse_controle.webp" width="1920" height="1080" style="height:auto" alt="La Pleureuse et la Ronce dans l’arène"></a>
+<p>Avec les esquisses du Heaume vide et du Noyé, pour l’échelle :</p>
+<a href="img/pleureuse_controle2.webp"><img src="img/pleureuse_controle2.webp" width="1920" height="1080" style="height:auto" alt="La Pleureuse, le Heaume vide et le Noyé dans l’arène"></a>
+<h2>La Pleureuse : tour 1, au prompt seul</h2>
+<p>Six images libres. Un clic ouvre l’image en grand.</p>
+<div class="cinq"><figure><a href="img/p1_374183.webp"><img src="img/p1_374183.webp" alt="Pleureuse, graine 374183"></a><figcaption><b>374183</b>Retenue : les ogives courent sur l’ourlet, le bleu est franc, le visage n’est que larmes.</figcaption></figure>
+<figure><a href="img/p1_495114.webp"><img src="img/p1_495114.webp" alt="Pleureuse, graine 495114"></a><figcaption><b>495114</b>La plus sombre, bords déchirés ; les ogives font un socle de pierre plutôt qu’une robe.</figcaption></figure>
+<figure><a href="img/p1_423171.webp"><img src="img/p1_423171.webp" alt="Pleureuse, graine 423171"></a><figcaption><b>423171</b>Ogives nettes ; un visage se devine, avec nez et bouche.</figcaption></figure>
+<figure><a href="img/p1_570681.webp"><img src="img/p1_570681.webp" alt="Pleureuse, graine 570681"></a><figcaption><b>570681</b>Visage visible, dôme et grille sous la robe.</figcaption></figure>
+<figure><a href="img/p1_430092.webp"><img src="img/p1_430092.webp" alt="Pleureuse, graine 430092"></a><figcaption><b>430092</b>Presque grise, sans ogives ; les mains cachent le visage.</figcaption></figure>
+<figure><a href="img/p1_478988.webp"><img src="img/p1_478988.webp" alt="Pleureuse, graine 478988"></a><figcaption><b>478988</b>Sans ogives ; larmes en pointe, mains peu lisibles.</figcaption></figure>
+</div>
+<p>À 210 pixels de haut, découpe provisoire, teintées aux bleus de l’abbaye. De gauche à droite : la Ronce livrée, 423171, 374183, 495114.</p>
+<a href="img/pleureuse_tour1.webp"><img src="img/pleureuse_tour1.webp" width="1920" height="1080" style="height:auto" alt="Trois images du tour 1 dans l’arène"></a>
+<h2>La Pleureuse : ce qu’elle tient</h2>
+<div class="cinq"><figure><a href="img/pleureuse_larmes.png"><img class="pix" src="img/pleureuse_larmes.png" alt="La Pleureuse, larmes dans les mains"></a><figcaption><b>Ses larmes (retenu)</b>Elles s’amassent dans ses mains, blanches, et débordent sur la robe.</figcaption></figure>
+<figure><a href="img/pleureuse_chapelet.png"><img class="pix" src="img/pleureuse_chapelet.png" alt="La Pleureuse, chapelet"></a><figcaption><b>Un chapelet</b>Des grains blancs en boucle sous ses mains, la croix pendue.</figcaption></figure></div>
+<p>À sa taille de jeu, 210 pixels de haut : ses larmes à gauche, le chapelet à droite.</p>
+<a href="img/pleureuse_tient.webp"><img src="img/pleureuse_tient.webp" width="1920" height="1080" style="height:auto" alt="Les deux versions dans l’arène"></a>
+<h2>La Pleureuse : la pose et la taille</h2>
+<p>Des ogives sur la robe, un voile rond. Ces esquisses servent à choisir : le sprite se générera au prompt seul.</p>
+<div class="cinq"><figure><a href="img/pleureuse_genoux.png"><img class="pix" src="img/pleureuse_genoux.png" alt="À genoux (retenue)"></a><figcaption><b>À genoux (retenue)</b>Effondrée, la robe étalée autour d’elle, les mains en coupe sous ses larmes.</figcaption></figure>
+<figure><a href="img/pleureuse_coupe.png"><img class="pix" src="img/pleureuse_coupe.png" alt="Debout, mains en coupe"></a><figcaption><b>Debout, mains en coupe</b>Elle recueille ses larmes.</figcaption></figure>
+<figure><a href="img/pleureuse_ballants.png"><img class="pix" src="img/pleureuse_ballants.png" alt="Debout, bras ballants"></a><figcaption><b>Debout, bras ballants</b>De longues mains pendent le long de la robe.</figcaption></figure>
+</div>
+<p>De gauche à droite : la Ronce livrée, mains en coupe, bras ballants, à genoux.</p>
+<a href="img/pleureuse_poses.webp"><img src="img/pleureuse_poses.webp" width="1920" height="1080" style="height:auto" alt="Les trois poses dans l’arène"></a>
+<p>Debout, à 240, 270 et 300 pixels de haut.</p>
+<a href="img/pleureuse_tailles.webp"><img src="img/pleureuse_tailles.webp" width="1920" height="1080" style="height:auto" alt="Trois tailles de la Pleureuse debout"></a>
+<h2>La Ronce : le sprite, validé</h2>
+<p>La 856433, détourée, à sa taille de jeu : 210 pixels de haut. L’ombre peinte est partie, la flaque est posée. À gauche, ses couleurs d’origine, presque grises ; à droite, ramenée aux verts de l’ombre des pins (retenue).</p>
+<div class="cinq"><figure><a href="img/ronce_grise.png"><img class="pix" src="img/ronce_grise.png" alt="La Ronce, couleurs d’origine"></a><figcaption><b>Couleurs d’origine</b></figcaption></figure>
+<figure><a href="img/ronce_teintee.png"><img class="pix" src="img/ronce_teintee.png" alt="La Ronce, teintée en vert"></a><figcaption><b>Teintée (retenue)</b></figcaption></figure></div>
+<a href="img/ronce_couleur.webp"><img src="img/ronce_couleur.webp" width="1920" height="1080" style="height:auto" alt="Les deux couleurs dans l’arène"></a>
+<p>La version teintée, avec les esquisses de la Pleureuse et du Cornu pour l’échelle :</p>
+<a href="img/ronce_controle.webp"><img src="img/ronce_controle.webp" width="1920" height="1080" style="height:auto" alt="La Ronce à trois places de l’arène"></a>
+<h2>La Ronce : tour 2, au prompt seul</h2>
+<p>Six images libres, sans l’esquisse : c’est le workflow de base. Un clic ouvre l’image en grand.</p>
+<div class="cinq"><figure><a href="img/t2_856433.webp"><img src="img/t2_856433.webp" alt="Ronce, graine 856433"></a><figcaption><b>856433</b>Retenue : presque noire, quatre fouets, les épines les plus fortes du tour.</figcaption></figure>
+<figure><a href="img/t2_656985.webp"><img src="img/t2_656985.webp" alt="Ronce, graine 656985"></a><figcaption><b>656985</b>Très sombre et sauvage ; fouets inégaux, aux bouts en plumeau.</figcaption></figure>
+<figure><a href="img/t2_191190.webp"><img src="img/t2_191190.webp" alt="Ronce, graine 191190"></a><figcaption><b>191190</b>Regard net et tronc bien tressé ; épines courtes et régulières.</figcaption></figure>
+<figure><a href="img/t2_56781.webp"><img src="img/t2_56781.webp" alt="Ronce, graine 56781"></a><figcaption><b>56781</b>Fouets et tronc bruns, hors palette.</figcaption></figure>
+<figure><a href="img/t2_941326.webp"><img src="img/t2_941326.webp" alt="Ronce, graine 941326"></a><figcaption><b>941326</b>Fouets en spirales, décoratifs ; vert plus clair en haut.</figcaption></figure>
+<figure><a href="img/t2_106662.webp"><img src="img/t2_106662.webp" alt="Ronce, graine 106662"></a><figcaption><b>106662</b>Deux fouets seulement ; la plus verte.</figcaption></figure>
+</div>
+<p>À la taille du jeu, par une découpe provisoire. De gauche à droite : 191190, 856433, 656985.</p>
+<a href="img/ronce_tour2.webp"><img src="img/ronce_tour2.webp" width="1920" height="1080" style="height:auto" alt="Trois images du tour 2 dans l’arène"></a>
+<h2>La Ronce : tour 1, écarté</h2>
+<p>L’image de départ, repeinte. Un clic ouvre l’image en grand.</p>
+<div class="cinq"><figure><a href="img/t1_06_1203.webp"><img src="img/t1_06_1203.webp" alt="Ronce, graine 1203, force 0,6"></a><figcaption><b>1203, force 0,6</b>Les fouets naissent du tronc, fibres nettes.</figcaption></figure>
+<figure><a href="img/t1_06_1201.webp"><img src="img/t1_06_1201.webp" alt="Ronce, graine 1201, force 0,6"></a><figcaption><b>1201, force 0,6</b>Tronc plus simple, reflets un peu sales.</figcaption></figure>
+<figure><a href="img/t1_05_1201.webp"><img src="img/t1_05_1201.webp" alt="Ronce, graine 1201, force 0,5"></a><figcaption><b>1201, force 0,5</b>La plus propre et la plus proche de l’esquisse, un peu lisse.</figcaption></figure>
+<figure><a href="img/t1_05_1203.webp"><img src="img/t1_05_1203.webp" alt="Ronce, graine 1203, force 0,5"></a><figcaption><b>1203, force 0,5</b>Entre les deux ; quelques traits perdus sur le tronc.</figcaption></figure>
+<figure><a href="img/t1_05_1202.webp"><img src="img/t1_05_1202.webp" alt="Ronce, graine 1202, force 0,5"></a><figcaption><b>1202, force 0,5</b>Tronc semé de points.</figcaption></figure>
+<figure><a href="img/t1_06_1202.webp"><img src="img/t1_06_1202.webp" alt="Ronce, graine 1202, force 0,6"></a><figcaption><b>1202, force 0,6</b>Tronc en points, gribouillis à droite.</figcaption></figure>
+</div>
+<p>À la taille du jeu, par une découpe provisoire et sans la flaque. De gauche à droite : 1201 à 0,5, puis 1201 et 1203 à 0,6.</p>
+<a href="img/ronce_tour1.webp"><img src="img/ronce_tour1.webp" width="1920" height="1080" style="height:auto" alt="Trois images du tour 1 dans l’arène"></a>
+<h2>La Ronce : l’image de départ</h2>
+<p>Tous les choix réunis : tête en pin, corps planté, grosses épines, encre. Elle a servi au tour 1, puis a été écartée comme départ.</p>
+<a href="img/ronce_depart.webp"><img src="img/ronce_depart.webp" width="1280" height="1280" style="height:auto;width:min(100%,640px)" alt="L’esquisse de la Ronce, en grand"></a>
+<h2>La Ronce : les épines</h2>
+<p>À 210 pixels de haut, sa taille en jeu : à gauche, des épines fines et nombreuses ; à droite, grosses et espacées (retenues).</p>
+<a href="img/ronce_epines.webp"><img src="img/ronce_epines.webp" width="1920" height="1080" style="height:auto" alt="Les deux sortes d’épines dans l’arène"></a>
+<h2>La Ronce : le corps et la taille</h2>
+<p>Sa tête est maintenant la cime d’un pin, le signe de sa statue. Trois corps au choix, dessinés par le code :</p>
+<div class="cinq"><figure><a href="img/ronce_plantee_pin.png"><img class="pix" src="img/ronce_plantee_pin.png" alt="La Ronce plantée"></a><figcaption><b>Plantée (retenue)</b>Un tronc de tiges torsadées sort de la flaque. Quatre fouets lui servent de bras.</figcaption></figure>
+<figure><a href="img/ronce_pin.png"><img class="pix" src="img/ronce_pin.png" alt="La Ronce sur pattes"></a><figcaption><b>Sur pattes</b>Cinq tiges la portent. Elle semble avancer, mais rappelle l’Araignée venimeuse.</figcaption></figure>
+<figure><a href="img/ronce_tapie_pin.png"><img class="pix" src="img/ronce_tapie_pin.png" alt="La Ronce tapie"></a><figcaption><b>Tapie</b>La tête au ras du sol, les fouets par-dessus, prêts à s’abattre. Le pin se voit moins.</figcaption></figure></div>
+<p>De gauche à droite : sur pattes, plantée, tapie.</p>
+<a href="img/ronce_corps.webp"><img src="img/ronce_corps.webp" width="1920" height="1080" style="height:auto" alt="Les trois corps dans l’arène"></a>
+<p>Plantée, à 180, 210 et 240 pixels de haut, entre la Pleureuse et le Noyé. Retenue : 210.</p>
+<a href="img/ronce_tailles.webp"><img src="img/ronce_tailles.webp" width="1920" height="1080" style="height:auto" alt="Trois tailles de la Ronce plantée dans l’arène"></a>
+<h2>Une par une, première planche</h2>
+<div class="cinq"><figure><a href="img/ronce_encre.png" data-n="ronce"><img class="pix c" data-n="ronce" src="img/ronce_encre.png" alt="La Ronce"></a><figcaption><b>La Ronce</b><span>tier 1, Forêt · 273 × 212</span>Un nœud d’épines sur cinq pattes de tige. Cinq fouets armés pour cingler, encore et encore.</figcaption></figure><figure><a href="img/pleureuse_encre.png" data-n="pleureuse"><img class="pix c" data-n="pleureuse" src="img/pleureuse_encre.png" alt="La Pleureuse"></a><figcaption><b>La Pleureuse</b><span>tier 2, Cimetière · 228 × 319</span>Un voile en ogive, l’ourlet en arcs d’abbaye. Ses larmes tombent dans ses mains en coupe.</figcaption></figure><figure><a href="img/heaume_vide_encre.png" data-n="heaume_vide"><img class="pix c" data-n="heaume_vide" src="img/heaume_vide_encre.png" alt="Le Heaume vide"></a><figcaption><b>Le Heaume vide</b><span>tier 3, Donjon · 282 × 325</span>Des pièces d’armure sans corps : on voit le jour sous le heaume et à la taille. Le bouclier porte la frise du pilier, le poing sa lanterne.</figcaption></figure><figure><a href="img/cornu_encre.png" data-n="cornu"><img class="pix c" data-n="cornu" src="img/cornu_encre.png" alt="Le Cornu"></a><figcaption><b>Le Cornu</b><span>tier 4, Enfers · 322 × 333</span>Le crâne et les cornes de la statue, sur un corps voûté. Un poing au sol, l’autre levé : il va partir.</figcaption></figure><figure><a href="img/noye_encre.png" data-n="noye"><img class="pix c" data-n="noye" src="img/noye_encre.png" alt="Le Noyé"></a><figcaption><b>Le Noyé</b><span>tier 5, Abysses · 340 × 357</span>Un corps gonflé d’eau. Un bras est devenu le tentacule de la statue, l’autre s’avance pour saisir. Du givre pend de ses bras.</figcaption></figure></div>
+<h2>Ce qu’elles ont en commun</h2>
+<ul><li><b>Le regard</b> est un trou : le blanc du Vide passe au travers. Larmes, lanterne et frise sont percées de même.</li>
+<li><b>Le pied</b> colle encore au sol, dans une flaque déchirée d’où montent des filaments.</li>
+<li><b>Un signe de sa statue</b> relie chacune à son lieu : épines, ogive, losanges et lanterne, cornes à anneaux, ventouses.</li></ul>
+<h2>Se voient-elles sur le blanc ?</h2>
+<p>Écart de clarté entre le bord de la créature et le décor, de 0 à 255. Plus il est grand, mieux on la voit.</p>
+<div class="tab"><table><thead><tr><th>Matière</th><th>Ronce</th><th>Pleureuse</th><th>Heaume vide</th><th>Cornu</th><th>Noyé</th></tr></thead><tbody>
+<tr><th>Encre</th><td>215</td><td>158</td><td>174</td><td>199</td><td>182</td></tr><tr><th>Pleine couleur</th><td>191</td><td>142</td><td>147</td><td>179</td><td>157</td></tr><tr><th>Aplat</th><td>183</td><td>135</td><td>145</td><td>181</td><td>162</td></tr></tbody></table></div>
+<p>La Pleureuse a le plus faible écart, parce qu’elle est posée devant l’ombre bleue de l’abbaye.</p>
+</main><script>
+const mots={encre:"Un corps presque noir, où la couleur du lieu ne vit que sur les arêtes. Il se détache des ombres au sol, qui sont unies et plus claires.",volume:"Toute la couleur du lieu, modelée. Plus vive, mais plus proche d’une créature ordinaire que d’une ombre.",aplat:"L’ombre du sol, telle quelle, mise debout. La plus fidèle à l’idée, mais elle se confond avec celle de sa statue et perd ses détails."};
+function va(m){document.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));document.querySelectorAll(".c").forEach(i=>{i.src=`img/${i.dataset.n}_${m}.png`;i.parentNode.href=i.src});scene.src=gr.href=`img/arene_${m}.webp`;mot.textContent=mots[m]}
+document.querySelectorAll("button").forEach(b=>b.onclick=()=>va(b.dataset.m));va("encre")
+</script></body></html>
