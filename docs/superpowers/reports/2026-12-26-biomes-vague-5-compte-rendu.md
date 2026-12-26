@@ -2,9 +2,11 @@
 
 **Branche** : `feat/v0.7.5-abysses` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M91 à M102 ; M103 à M109, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S3, S5, S6, S7](../../chantiers/chantier_biomes/spec/vague_5_abysses_lourd_spec.md) · **Fiche** : [vague 5](../../chantiers/chantier_biomes/vague_5_abysses.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6), **en continu** (P12), avec des pistes parallèles à l'essai (P16)
 
+**Clôture, le 26/12/2026** : fusionnée, taguée `v0.7.5` et publiée ([journal du chantier](../../chantiers/chantier_biomes/README.md), §4). Tests manuels validés en bloc par le propriétaire. **M103 à M109, les douze points du livret, la force du Reflet et du Passeur et P16 restent à juger.**
+
 ## 0. Pour le propriétaire
 
-**À tester d'abord, par risque** ([tests manuels](2026-12-25-biomes-vague-5-tests-manuels.md)) :
+**Les trois risques de la vague**, tels qu'annoncés avant le test ([tests manuels](2026-12-25-biomes-vague-5-tests-manuels.md)) :
 1. **La force du Reflet et du Passeur.** Au banc, ils prennent 9 % et 5 % des PV à l'acte 5, contre 16 % à 51 % pour les boss des autres lieux. Rien n'a changé : M99 te réserve ces valeurs.
 2. **Les sept décisions prises sans toi**, M103 à M109 (§2.1). M103 contient une exception à M93 : la Stèle ne se couvre pas elle-même.
 3. **Windows, le son et un écran tactile** : seul le build web a été joué, sans l'écouter.

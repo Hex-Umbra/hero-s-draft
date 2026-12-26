@@ -21,7 +21,7 @@
 
 ## Prérequis — avant l'ouverture
 
-1. **La vague 5 close.** Si le propriétaire avance la finale (README §2), la vague 3 close suffit.
+1. ✅ **La vague 5 close**, le 26/12. Si le propriétaire avance la finale (README §2), la vague 3 close suffit.
 2. **Le cadrage du boss final** : son combat, ses phases, son nom, et comment il se renforce à chaque boucle.
 3. **Le cadrage des cinq créatures du Vide** (M8).
 4. **Tous les sprites** : les cinq créatures, le boss final et ses petits, les ombres, sa tête pour la carte.
