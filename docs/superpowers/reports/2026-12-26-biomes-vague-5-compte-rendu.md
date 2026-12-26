@@ -77,7 +77,7 @@ ADR nés de la vague : [ADR-151](../../../.obsidian_vault/_adr/ADR-151-les-carte
 
 ## 3. Les tests manuels
 
-[Le livret](2026-12-25-biomes-vague-5-tests-manuels.md) : vingt tests, douze points à juger. Un agent les a joués sur un build web et a corrigé ceux qui se trompaient. **Jamais essayés** : Windows, le son, un écran tactile. **Joué en partie** : le Passeur à 1000 × 460, un tour sur deux.
+[Le livret](2026-12-25-biomes-vague-5-tests-manuels.md) : vingt tests, douze points à juger. **Validés en bloc par le propriétaire le 26/12**, sans relevé étape par étape ; les douze points restent sans réponse. Un agent les a joués sur un build web et a corrigé ceux qui se trompaient. **Jamais essayés** : Windows, le son, un écran tactile. **Joué en partie** : le Passeur à 1000 × 460, un tour sur deux.
 
 ## 4. Laissé ouvert, et pour la file
 
@@ -88,7 +88,7 @@ ADR nés de la vague : [ADR-151](../../../.obsidian_vault/_adr/ADR-151-les-carte
 - **Une carte refusée ne laisse aucune trace** dans le journal de run.
 - **`entity_writer_test.dart` a échoué deux fois** pendant que d'autres agents chargeaient la machine : Windows verrouillait un fichier temporaire. Il passe au calme.
 - **Le menu DEBUG** lève une exception d'affichage, sans effet, dans son onglet Deck.
-- **`CLAUDE.md` est à corriger, avec ton accord** : il parle encore de `loop.pending`, qui n'existe plus, et ne cite ni la planche animée d'un lieu, ni les images d'un ennemi par classe.
+- **`CLAUDE.md` est corrigé** le 26/12, avec l'accord du propriétaire (`6b41c712`, `c1e36f89`) : `loop.order`, les décors animés, les images par classe et les deux modèles neufs.
 - **Un dossier vide**, `.claude/worktrees/vague-5-creatures`, est tenu ouvert par un programme ; Git ne le connaît plus, tu peux le supprimer.
 
 ## 5. Les leçons, et le verdict sur les pistes parallèles (P16)
