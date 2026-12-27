@@ -3,8 +3,9 @@
     python creature_premier_heros_attaque.py <attaque.webp>
 
 L'epee monte par l'exterieur (creature_premier_heros_montee.py) pendant que les ailes s'ouvrent, puis se tient,
-une etoile a sa pointe ; geante le temps d'une image, elle annonce le coup. La frappe tombe d'un trait : des fils de mouvement aux cinq
-couleurs, un flash d'une image, puis une secousse qui s'eteint, un anneau au sol et des eclats.
+une etoile a sa pointe ; geante le temps d'une image, elle annonce le coup. Cinq lames d'ombre naissent
+autour du heros pendant la montee et flottent. L'image d'impact les efface, des fils de mouvement
+partent de chacune, et au flash elles sont plantees dans le heros ; puis une secousse qui s'eteint, un anneau au sol et des eclats.
 """
 import math
 import multiprocessing
@@ -26,9 +27,21 @@ BASE = os.path.join(fr.DOSSIER, "premier_heros_")
 POSES = {"transforme": ((511, 407), 1497, 1.0), "preparation": (pf.COEUR, pf.PIED, pf.K), "frappe": (ff.COEUR, ff.PIED, ff.K)}
 ENCRE = (22, 24, 38)
 COULEURS = [c for c, _, _ in tr.ECLATS]
+# les cinq lames, de la pointe a la garde, un bord puis l'autre : les ronces de la Foret, la fleche du Cimetiere, le couperet
+# du Donjon, la flamme des Enfers, le crochet des Abysses
+LAMES = [
+    ([(0, 0), (40, 10), (66, 27), (62, 11), (100, 12), (126, 30), (120, 12), (182, 12)], [(0, 0), (24, 8), (48, 24), (46, 10), (84, 11), (108, 28), (104, 12), (182, 12)]),
+    ([(0, 0), (52, 20), (74, 8), (150, 9), (182, 14)], [(0, 0), (52, 20), (74, 8), (150, 9), (182, 14)]),
+    ([(0, 0), (6, 24), (54, 27), (60, 17), (72, 27), (118, 25), (134, 12), (182, 12)], [(0, 0), (50, 9), (182, 11)]),
+    ([(0, 0), (26, 13), (50, 6), (80, 21), (104, 8), (140, 23), (160, 10), (182, 13)], [(0, 0), (40, 4), (62, 17), (90, 5), (118, 22), (146, 8), (182, 13)]),
+    ([(0, 26), (30, 22), (70, 24), (120, 18), (182, 13)], [(0, -26), (34, 2), (58, 20), (60, 6), (92, 22), (94, 9), (182, 13)]),
+]
+# leur place : l'angle autour du heros, la distance de la pointe, l'echelle, et ou elles se plantent
+PLACES = [(-84, 245, 1, (-22, 14)), (-37, 240, 1, (-16, -22)), (0, 200, .8, (0, -40)), (37, 240, 1, (16, -20)), (84, 245, 1, (22, 18))]
+HEROS = (946, 704)                                   # la poitrine du heros, que visent les epees
 CIBLE = 640                                          # la rangee ou le coup touche le heros
 
-# pose, ouverture des ailes, duree, et les effets : arc de l'epee (de, a), lueur a la pointe, fils (de, a), traits de vitesse,
+# pose, ouverture des ailes, duree, et les effets : arc de l'epee (de, a), lueur a la pointe, les cinq epees, fils (de, a), traits de vitesse,
 # flash, age du choc, secousse. Un nombre pour pose : une image de la montee.
 # Le rythme est le « Lourd », choisi par le proprietaire (27/12/2026) : l'epee se tient longtemps, le choc se fige.
 ARCS = {2: (0, 58), 3: (22, 111), 4: (58, 147), 5: (100, 172), 6: (135, 188), 7: (160, 182)}
@@ -39,16 +52,18 @@ GEANTE = 50
 ETOILE = [(1.03, 60, 2.4), (1, 60, 1.9), (1, 80, 1.4)] + [(1 + .01 * i, 90, (1.7, 1.2)[i % 2]) for i in range(6)] + [(1.07, 110, 1.7)]
 FILM = [("transforme", 0, 900)]
 FILM += [(i, m[3], m[4], dict(arc=ARCS[i]) if i in ARCS else {}) for i, m in enumerate(mo.IMAGES)]
+for i in range(4, 9):                                # elles naissent pendant que l'epee du boss monte
+    FILM[i][3]["epees"] = (1.5 * (i - 3),)
 FILM[-1][3]["lueur"] = 1.2                           # l'epee arrive en haut : l'etoile s'allume
-FILM += [("preparation", o, d, dict(lueur=e)) for o, d, e in ETOILE]
+FILM += [("preparation", o, d, dict(lueur=e, epees=(9, i * .9))) for i, (o, d, e) in enumerate(ETOILE)]
 FILM += [("preparation", 1.1, GEANTE, dict(geante=True)),
          ("frappe", -.1, 40, dict(fils=(0, .8), traits=1)),
-         ("frappe", -.45, 50, dict(fils=(0, 1), traits=2, flash=1, choc=0)),
-         ("frappe", -.45, 140, dict(fils=(.1, 1), traits=1, choc=1, secousse=(0, 22))),
-         ("frappe", -.45, 40, dict(fils=(.35, 1), choc=2, secousse=(-11, -16))),
-         ("frappe", -.45, 40, dict(fils=(.6, 1), choc=3, secousse=(9, 12))),
-         ("frappe", -.45, 40, dict(fils=(.8, 1), choc=4, secousse=(-6, -8))),
-         ("frappe", -.45, 40, dict(choc=5, secousse=(4, 5))), ("frappe", -.45, 40, dict(choc=6, secousse=(-2, -3))),
+         ("frappe", -.45, 50, dict(fils=(0, 1), traits=2, flash=1, choc=0, epees=(9, 0, True))),
+         ("frappe", -.45, 140, dict(traits=1, choc=1, secousse=(0, 22), fils=(.1, 1), epees=(9, 0, True))),
+         ("frappe", -.45, 40, dict(choc=2, secousse=(-11, -16), fils=(.35, 1), epees=(9, 0, True, 1))),
+         ("frappe", -.45, 40, dict(choc=3, secousse=(9, 12), fils=(.6, 1), epees=(9, 0, True, 2))),
+         ("frappe", -.45, 40, dict(choc=4, secousse=(-6, -8), fils=(.8, 1), epees=(9, 0, True, 3))),
+         ("frappe", -.45, 40, dict(choc=5, secousse=(4, 5), epees=(9, 0, True, 4))), ("frappe", -.45, 40, dict(choc=6, secousse=(-2, -3))),
          ("frappe", -.45, 40, dict(choc=7, secousse=(0, 2))), ("frappe", -.45, 750), ("transforme", -.2, 80)]
 
 
@@ -59,28 +74,84 @@ def dessus(c, dessin):
     c.alpha_composite(g.resize(c.size, Image.NEAREST))
 
 
-def fils(c, fx, fy, de, a, devant):
-    """Les fils de mouvement : ils partent serres du haut de l'epee levee et s'ouvrent en venant vers le joueur."""
+def fils(c, de, a):
+    """Les fils de mouvement : ils partent de chaque lame, a la place ou elle flottait, et filent se planter dans le heros
+    (demande du proprietaire, 27/12/2026). `de` et `a` disent quelle part du trajet se voit."""
     hasard = random.Random(7)
 
     def dessin(d):
-        for i in range(26):
-            e, y0, y1 = (i - 12.5) / 12.5 + hasard.uniform(-.05, .05), hasard.uniform(20, 170), hasard.uniform(40, 190)
-            gros, retard, trou = hasard.choice((.7, .9, 1.7)), hasard.uniform(0, .3), hasard.uniform(.3, .9)
-            ton = tr.BLANC if i % 6 == 5 else COULEURS[i * 5 // 26]
-            if (i in (3, 8, 18, 23)) != devant:            # peu de fils devant, et aucun sur le corps ni la lame
-                continue
-            n = 44
-            for k in range(round(n * min(1, de + retard)), round(n * a)):
-                if abs(k / n - trou) < .05:
-                    continue
-                q = []
-                for u, cote in ((k / n, -1), ((k + 1) / n, -1), ((k + 1) / n, 1), (k / n, 1)):
-                    x = fx + e * (16 + 250 * u ** 1.9)
-                    y = y0 + (fy + y1 - y0) * u ** 1.25
-                    q.append(((x + cote * gros * (.3 + 1.7 * u)) / 2, y / 2))
-                d.polygon(q, fill=ton + (255,))
+        for i, ton in enumerate(COULEURS):
+            angle, loin, gros, (px, py) = PLACES[i]
+            t = math.radians(angle)
+            u, v = math.sin(t), -math.cos(t)
+            for k in range(7):
+                depart, arrivee = loin + gros * hasard.uniform(10, 270), hasard.uniform(4, 60)
+                ecart, large = gros * (k - 3) * 14 + hasard.uniform(-5, 5), hasard.choice((1.2, 1.8, 3.4))
+                retard, trou = hasard.uniform(0, .2), hasard.uniform(.25, .8)
+                teinte = tr.BLANC if k == 3 else ton
+                n = 30
+                for m in range(round(n * min(1, de + retard)), round(n * a)):
+                    if abs(m / n - trou) < .05:
+                        continue
+                    q = []
+                    for x, cote in ((m / n, -1), ((m + 1) / n, -1), ((m + 1) / n, 1), (m / n, 1)):
+                        l, w = depart + (arrivee - depart) * x, ecart * (1 - .75 * x) + cote * large * (.3 + 1.2 * x)
+                        q.append(((HEROS[0] + px * x + l * u - w * v) / 2, (HEROS[1] + py * x + l * v + w * u) / 2))
+                    d.polygon(q, fill=teinte + (255,))
     dessus(c, dessin)
+
+
+def epees(c, apparues, flotte=0, plantees=False, casse=0):
+    """Cinq lames d'ombre, une par lieu, un oeil dans la garde comme sur les ailes (demande du proprietaire, 27/12/2026).
+    Elles naissent l'une apres l'autre et flottent loin du heros, pointees sur lui ; `plantees`, elles sont deja dans son
+    corps : leur chute ne se voit pas, l'image d'impact et les fils la masquent. `casse` les eparpille."""
+    d = ImageDraw.Draw(c)
+    for i, (ton, lame) in enumerate(zip(COULEURS, LAMES)):
+        age = apparues - i
+        if age <= 0:
+            continue
+        angle, loin, gros, (px, py) = PLACES[i]
+        t = math.radians(angle)
+        u, v = math.sin(t), -math.cos(t)
+        loin = -34 if plantees else loin + 5 * math.sin(flotte + i * 2.1)
+        coupe = 0 if not plantees else 40              # la pointe est dans le corps : elle ne se voit pas
+        hx, hy = HEROS[0] + (px if plantees else 0), HEROS[1] + (py if plantees else 0)
+
+        def pose(points, long=0, travers=0):
+            return [(hx + (loin + max(a, coupe) * gros + long) * u - (b * gros + travers) * v,
+                     hy + (loin + max(a, coupe) * gros + long) * v + (b * gros + travers) * u) for a, b in points]
+
+        def piece(points, fond=ENCRE, bord=3):
+            q = pose(points)
+            d.polygon(q, fill=fond + (255,))
+            d.line(q + q[:2], fill=ton + (255,), width=bord, joint="curve")
+        if casse:                                     # des eclats noirs bordes de lumiere, qui s'ecartent et maigrissent
+            g = max(0, 1 - casse / 5)
+            for k in range(7):
+                a, b = 50 + 34 * k, (-1, 1, .3)[k % 3]
+                q = pose([(a - 24 * g, 3), (a + 4, 11 * g), (a + 20 * g, -2), (a - 2, -9 * g)], casse * (6 + 5 * k), casse * 13 * b)
+                d.polygon(q, fill=(ENCRE if k % 3 else ton) + (255,))
+                d.line(q + q[:1], fill=ton + (255,), width=2)
+            continue
+        if age < 2:                                   # d'abord une fente de lumiere
+            for l, teinte in ((5, ton), (2, tr.BLANC)):
+                d.polygon(pose([(0, 0), (120, l), (270, 0), (120, -l)]), fill=teinte + (255,))
+            continue
+        gauche, droite = lame
+        piece([(196, 5), (244, 4), (244, -4), (196, -5)])
+        piece([(240, 0), (250, 10), (282, 0), (250, -10)])
+        piece(gauche + [(a, -b) for a, b in reversed(droite)])
+        # la fissure de lumiere, au coeur de la lame
+        fente = [(a, (-1) ** k * 3) for k, a in enumerate(range(34, 176, 16))]
+        d.line(pose(fente), fill=ton + (255,), width=5)
+        d.line(pose(fente), fill=tr.BLANC + (255,), width=2)
+        # la garde : deux cornes tournees vers la pointe, puis l'oeil
+        piece([(180, 0), (184, 15), (172, 34), (142, 50), (178, 48), (198, 30), (208, 0), (198, -30), (178, -48), (142, -50), (172, -34), (184, -15)])
+        d.polygon(pose([(193, 21), (184, 0), (193, -21), (202, 0)]), fill=tr.BLANC + (255,))
+        d.polygon(pose([(193, 10), (186, 0), (193, -10), (200, 0)]), fill=ton + (255,))
+        d.line(pose([(187, 0), (199, 0)]), fill=ENCRE + (255,), width=3)
+        for a, b, l in ((262, 20, 5), (228, -24, 6), (292, -9, 4)):
+            d.polygon(pose([(a - 2 * l, b), (a, b + l), (a + l, b), (a, b - l)]), fill=ENCRE + (255,))
 
 
 def arc(c, fx, fy, de, a):
@@ -193,18 +264,18 @@ def vue(plan):
             geante(c, c.width // 2, c.height // 2)
         if effets.get("arc"):
             arc(c, fx, fy, *effets["arc"])
-        if f:
-            fils(c, fx, fy, *f, False)
 
     def devant(c, fx, fy):
         if effets.get("flash"):
             eclair(c)
         if f:
-            fils(c, fx, fy, *f, True)
+            fils(c, *f)
         if choc is not None:
             anneau(c, fx, choc)
             if choc < 6:
                 fr.impact(c, fx, CIBLE, choc)
+        if effets.get("epees"):
+            epees(c, *effets["epees"])
         if effets.get("lueur"):
             lueur(c, fx - (4 if isinstance(pose, int) else 12), 36, effets["lueur"])
     im, _ = pf.arene(sprite, masque, coeur, pied, 330 / 1449 / k, ailes, derriere, devant)
