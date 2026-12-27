@@ -1,7 +1,7 @@
 """La grille fine x1 : une figure generee, detouree par son masque, ramenee a sa taille de sprite.
 
     python creature_grille.py <figure.png> <masque.png> <sprite.aseprite> (--gabarit CODE | [--taille-h N | --hauteur H] [--taille-l N | --largeur L])
-                              [--couleurs 24] [--pieds R] [--sans-ombre | --ombre-corps | --ombre-pied | --ombre-flaque]
+                              [--couleurs 24 | --palette SPRITE] [--pieds R] [--sans-ombre | --ombre-corps | --ombre-pied | --ombre-flaque]
 
 Un pixel d'art vaut un pixel d'ecran en 1080p (decision du proprietaire du 27/11/2026). La figure est
 rognee sur son masque (comfy_masque.py, BiRefNet), puis reduite jusqu'a tenir dans sa boite : une hauteur et une
@@ -17,7 +17,8 @@ Creature. Le canevas tient la creature et son ombre, avec MARGE pixels sous la l
 le sol a MARGE pixels du bas du canevas, le centre au milieu de sa largeur.
 
 Les pieds sont la rangee la plus basse de la silhouette ; --pieds R les donne, en rangee du sprite, quand
-une arme ou une queue descend plus bas qu'eux. Ecrit aussi .work/<nom>_grille.png, le sprite a plat, et
+une arme ou une queue descend plus bas qu'eux. --palette reprend les couleurs d'un sprite deja
+livre, pour les poses d'une meme creature. Ecrit aussi .work/<nom>_grille.png, le sprite a plat, et
 affiche sa taille, ses couleurs et ses traits d'un pixel de large.
 
 --ombre-corps pose l'ombre sous tout le corps, large et transparente, plus dense au milieu (decision du proprietaire
@@ -38,7 +39,7 @@ import re
 
 from PIL import Image, ImageChops
 
-from aseprite_io import work
+from aseprite_io import read_layers, work
 from creature_layers import _lab, own_palette, write
 
 MARGE = 12  # les pixels du canevas sous la ligne de sol : la place de l'ombre
@@ -90,7 +91,13 @@ def fit_height(mask, size, max_h, max_w):
     return by_width, "largeur"
 
 
-def snap(figure, mask, height, colours):
+def sprite_palette(sprite):
+    """Les couleurs du calque de la creature d'un sprite deja livre."""
+    layers = dict(read_layers(sprite, "palette_" + os.path.splitext(os.path.basename(sprite))[0]))
+    return sorted({c[:3] for c in layers[CREATURE].convert("RGBA").get_flattened_data() if c[3]})
+
+
+def snap(figure, mask, height, colours, palette=None):
     """La figure sur la grille fine : (image RGB, alpha, palette)."""
     im = Image.open(figure).convert("RGB")
     m = Image.open(mask).convert("L").resize(im.size).point(lambda a: 255 if a > 128 else 0)
@@ -111,7 +118,7 @@ def snap(figure, mask, height, colours):
     alpha = cover.point(lambda a: 255 if a >= 128 else 0)
     al = alpha.load()
     cells = [(x, y) for y in range(height) for x in range(w) if al[x, y]]
-    palette = own_palette([px[c] for c in cells], final=colours)
+    palette = palette or own_palette([px[c] for c in cells], final=colours)
     labs = [_lab(v) for v in palette]
     memo = {}
     for c in cells:
@@ -208,6 +215,7 @@ def main():
     wide.add_argument("--taille-l", type=int, help="la largeur maximale, en taille de 1 a 10 (index des largeurs)")
     wide.add_argument("--largeur", type=int, help="une largeur maximale hors de l'echelle, en pixels d'art")
     ap.add_argument("--couleurs", type=int, default=24, help="la palette propre, apres la fusion des plus proches (24 par defaut)")
+    ap.add_argument("--palette", help="un sprite .aseprite dont reprendre les couleurs : les poses d'une meme creature les partagent")
     ap.add_argument("--pieds", type=int, help="la rangee des pieds dans la creature, si une arme ou une queue descend plus bas")
     under = ap.add_mutually_exclusive_group()
     under.add_argument("--sans-ombre", action="store_true", help="un calque Ombre vide : pour une creature qui ne touche pas le sol")
@@ -226,7 +234,7 @@ def main():
     max_w = scale_size("largeurs.md", a.taille_l) if a.taille_l is not None else a.largeur
     a.hauteur, decided = fit_height(a.masque, Image.open(a.figure).size, max_h, max_w)
 
-    small, alpha, palette = snap(a.figure, a.masque, a.hauteur, a.couleurs)
+    small, alpha, palette = snap(a.figure, a.masque, a.hauteur, a.couleurs, sprite_palette(a.palette) if a.palette else None)
     feet_row = a.hauteur - 1 if a.pieds is None else a.pieds
     cx, cy, rx, ry = shadow_cells(alpha, feet_row, a.appui)
     puddle = puddle_shadow(alpha, feet_row, a.appui) if a.ombre_flaque else ()
