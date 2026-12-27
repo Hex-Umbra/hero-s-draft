@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les dialogues du Premier Héros</title>
+<meta name="claude:search" content="Maquette jouable des dialogues du boss final de Hero’s Draft, un jeu de cartes roguelike en pixel art. Cinq façons d’afficher le texte dans l’arène : bulle, bandeau avec portrait, cinéma, encre dans la neige, page du livre. Trois scènes, en français et en anglais.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@700&family=IM+Fell+English+SC&family=IM+Fell+English&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2d3244;--deep:#1f2230;--ink:#fbfaf6;--mut:#bfc5ce;--line:#626b84}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}p{margin:0;max-width:68ch}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+header.b{background:var(--deep);padding-top:26px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:5.2em}
+.barre button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.barre button[aria-pressed=true]{background:var(--ink);color:#14161f;border-color:var(--ink)}
+button:focus-visible,#jeu:focus-visible{outline:3px solid #448aff;outline-offset:2px}
+.note{color:var(--mut);font-size:15px}
+dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px 12px;margin:0}dt{font-weight:600}dd{margin:0;max-width:68ch}
+@media(max-width:760px){.barre span{width:100%}dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:12px}}
+/* l'ecran du jeu, en px de 1920 x 1080, mis a l'echelle d'un bloc */
+#jeu{position:relative;aspect-ratio:16/9;overflow:hidden;background:#fbfaf6;cursor:pointer;user-select:none}
+#sc{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#monde{position:absolute;inset:0;transform-origin:960px 330px;transition:transform .9s cubic-bezier(.3,0,.2,1)}
+#monde img{position:absolute;inset:0;width:1920px;height:1080px;image-rendering:pixelated}
+#ui{position:absolute;inset:0;color:#1c1712;font:400 46px/1.22 "IM Fell English",Georgia,serif}
+#ui i{font-style:normal;display:inline-block;white-space:pre}#ui .mot{display:inline-block;white-space:nowrap}
+#ui i.non{visibility:hidden}
+#ui i.vole{transition:transform 1.5s cubic-bezier(.5,0,.8,.6) var(--d),opacity 1.2s linear calc(var(--d) + .3s);transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}
+.bulle,.band,.bar.l,.encre{text-wrap:balance}
+.boite{transition:opacity .8s .7s}.part .boite{opacity:0}
+.fl{position:absolute;width:0;height:0;border:14px solid transparent;border-top:18px solid currentColor;border-bottom:0;animation:fl 1s steps(2) infinite}
+@keyframes fl{50%{transform:translateY(6px)}}
+#passe{position:absolute;right:36px;top:30px;padding:16px 26px;border:0;background:#14162acc;color:#fbfaf6;font:400 34px/1 "IM Fell English SC",Georgia,serif;cursor:pointer;z-index:3}
+/* A la bulle */
+.bulle{position:absolute;right:1066px;bottom:752px;width:max-content;max-width:640px;padding:24px 36px 28px;background:#fbfaf6;box-shadow:0 -6px #14162a,0 6px #14162a,-6px 0 #14162a,6px 0 #14162a}
+.bulle svg{position:absolute;right:24px;top:100%;width:90px;height:60px}
+/* B le bandeau */
+.band{position:absolute;left:210px;right:210px;bottom:44px;height:276px;padding:34px 60px 30px 330px;background:linear-gradient(175deg,#f2e8cf,#e2d1ab);box-shadow:0 0 0 6px #2a0e0a,0 0 0 14px #6b2a1c,0 0 0 18px #2a0e0a,0 18px 40px #14162a66}
+.band .por{position:absolute;left:28px;bottom:0;width:270px;height:270px;image-rendering:pixelated}
+.band b{display:block;font:400 38px/1 "IM Fell English SC",Georgia,serif;color:#6e1a10;margin-bottom:16px}
+.band .fl{right:36px;bottom:28px;color:#6e1a10}
+/* C le cinema */
+.bar{position:absolute;left:0;right:0;height:130px;background:#0b0c13}.bar.h{top:0}.bar.l{bottom:0;height:210px;display:grid;place-content:center;text-align:center;color:#fbfaf6;font-size:50px;padding:0 220px}
+.bar .fl{right:60px;bottom:40px}
+/* D l'encre */
+.encre{position:absolute;top:560px;width:680px;font:400 72px/1.02 "IM Fell English SC",Georgia,serif;color:#14162a}
+.encre.g{left:90px;text-align:right}.encre.d{left:1150px}
+/* F et G : le cinema a l'encre ; le Vide s'efface autour du boss */
+#voile{position:absolute;inset:-400px;background:#f6f5f1;opacity:0;transition:opacity .9s}#monde #seul{opacity:0;transition:opacity .3s .6s}
+.efface #voile{opacity:.93}.efface #monde #seul{opacity:1;transition:opacity .2s}
+.be{position:absolute;left:0;width:1920px;height:160px;image-rendering:pixelated;transition:transform .8s}.be.h{top:0}.be.l{bottom:0;transform:rotate(180deg)}
+.entre .be.h{transform:translateY(-160px)}.entre .be.l{transform:rotate(180deg) translateY(-160px)}
+.part .be{transition:transform 1.2s .8s}.part .be.h{transform:translateY(-160px)}.part .be.l{transform:rotate(180deg) translateY(-160px)}
+.enc2{position:absolute;color:#14162a;font:400 78px/1.04 "IM Fell English SC",Georgia,serif;text-wrap:balance}
+.enc2.g{left:110px;width:620px;text-align:right}.enc2.d{left:1190px;width:620px}
+.enc2.x{left:130px;width:760px;top:200px;height:680px;display:grid;align-content:center;font-size:92px}
+/* H : le boss en haut, le texte dessous ; le bas est tout blanc, le heros du joueur s'y efface */
+.enc2.h{left:190px;width:1540px;text-align:center;font-size:84px}
+.efface.bas #voile{opacity:1;background:linear-gradient(#f6f5f1ed 940px,#f6f5f1 985px)}
+/* E la page */
+.page{position:absolute;left:54px;top:96px;width:650px;height:890px;filter:drop-shadow(0 16px 22px #14162a88);transform:rotate(-1.6deg)}
+.page>div{height:100%;padding:58px 54px;background:linear-gradient(170deg,#f2e8cf,#dcc9a0);clip-path:polygon(0 1%,9% 0,22% 1%,41% 0,63% 1%,82% 0,100% 1%,99% 24%,100% 47%,98.6% 70%,100% 98%,86% 99%,70% 97.8%,52% 100%,33% 98.4%,15% 100%,0 98.6%,1% 66%,0 33%)}
+.page b{display:block;font:400 42px/1 "IM Fell English SC",Georgia,serif;color:#6e1a10;padding-bottom:18px;margin-bottom:22px;border-bottom:3px solid #50321455}
+.page p{margin:0 0 20px;max-width:none;font:700 50px/1.05 Caveat,"Segoe Print",cursive;color:#4a3424}.page p.vieux{opacity:.62}
+@media(prefers-reduced-motion:reduce){#monde{transition:none}.fl{animation:none}}
+</style></head><body>
+<header class="b"><h1>Les dialogues du Premier Héros</h1>
+<p>Huit façons d’afficher ses paroles, avec les vrais textes. Clique dans l’arène pour finir la phrase, puis pour passer à la suivante.</p>
+<div class="barre" id="aff"><span>Affichage</span></div><div class="barre" id="sce"><span>Scène</span></div><div class="barre" id="lan"><span>Langue</span></div>
+<div id="jeu" tabindex="0" role="button" aria-label="L’arène : cliquer pour faire avancer le dialogue"><div id="sc"><div id="monde"><img id="fond" alt=""><div id="voile"></div><img id="seul" alt=""></div><div id="ui"></div></div></div>
+<p class="note">Pendant un dialogue, la main de cartes et les compteurs sont cachés. La touche Espace fait aussi avancer le texte.</p></header>
+<section class="b"><h2>Ce que change chaque affichage</h2><dl>
+<dt>A. La bulle</dt><dd>On voit tout de suite qui parle, et l’arène reste visible. C’est la moins solennelle : elle fait bande dessinée. Une phrase longue prend trois lignes.</dd>
+<dt>B. Le bandeau</dt><dd>Son visage en gros plan, sur le papier et le cuir du livre. Très lisible, et réutilisable pour tout autre personnage. Il cache le bas du héros. À genoux, le portrait ne montre que ses cheveux.</dd>
+<dt>C. Le cinéma</dt><dd>Deux bandes noires, la vue s’approche de lui. La plus dramatique, et le texte ne couvre jamais l’image. La vue doit reculer avant la transformation.</dd>
+<dt>D. L’encre</dt><dd>Aucun cadre : ses mots s’écrivent en grand dans le blanc du Vide, d’un côté puis de l’autre. La plus propre à ce lieu, mais elle ne marcherait pas dans un décor sombre.</dd>
+<dt>E. La page</dt><dd>Ses paroles s’inscrivent dans le livre de la run et y restent, donc on peut les relire. Elle cache deux statues, et l’œil quitte le boss.</dd>
+<dt>F. Cinéma à l’encre, au centre</dt><dd>La vue s’approche entre deux bandes d’encre, et le Vide s’efface autour de lui. Ses mots s’écrivent en grand, d’un côté puis de l’autre. Le plus vivant, mais l’œil doit changer de côté à chaque phrase.</dd>
+<dt>G. Cinéma à l’encre, de côté</dt><dd>La même idée, avec le boss à droite et ses mots toujours à gauche. Le plus lisible des deux, et les lettres sont plus grandes.</dd>
+<dt>H. Cinéma à l’encre, en haut</dt><dd>Le boss en haut, au centre du cadre, et ses mots juste en dessous, sur deux lignes au plus. C’est le plan le plus rapproché : on voit enfin son visage. Le héros du joueur s’efface avec le reste.</dd>
+<dt>Pour F, G et H</dt><dd>Au dernier mot, « Umb… », le Vide revient, la vue recule et la fumée traverse toute l’arène. Les statues restent en traces pâles, donc le même effet peut marcher dans un lieu sombre, avec un voile noir et une encre claire.</dd></dl></section>
+<section class="b"><h2>La dernière phrase</h2><p>Dans la scène « À genoux », la poussière part pendant qu’il dit son nom. Les lettres s’envolent avec lui, vers le haut à droite, dans tous les affichages.</p></section>
+<section class="b"><h2>Historique</h2><dl><dt>27/12/2026</dt><dd>Première maquette : cinq affichages, trois scènes, deux langues.</dd><dt>27/12/2026, tour 2</dt><dd>Deux mélanges du cinéma et de l’encre (demande du propriétaire) : F et G.</dd><dt>27/12/2026, tour 3</dt><dd>Le cinéma à l’encre est retenu. H place le boss en haut au centre et le texte dessous (demande du propriétaire). Validée (M129).</dd></dl></section>
+<script>{
+const $=i=>document.getElementById(i),ui=$('ui'),fond=$('fond'),calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const A=[["bulle","A. La bulle"],["band","B. Le bandeau"],["cine","C. Le cinéma"],["encre","D. L’encre"],["page","E. La page"],["duo","F. Cinéma à l’encre, au centre"],["cote","G. Cinéma à l’encre, de côté"],["haut","H. Cinéma à l’encre, en haut"]];
+const S=[["un","Premier combat"],["retour","Retour après une défaite"],["fin","À genoux"]],G=[["fr","Français"],["en","English"]];
+const T={fr:{nom:"Le Premier Héros",passe:"Passer",
+un:["Je… Je dois t’empêcher de continuer…","Mais pourquoi ?","Mon corps ne m’appartient plus, après plus de mille boucles.","Mais il y a une chose que tu dois savoir.","Me vaincre serait ta fin.","Ah… La voilà, ma raison de continuer."],
+retour:["Ton visage… Tu es déjà tombé ici.","Et tu reviens. Comme je revenais.","C’est ainsi qu’il nous garde. Il nous laisse espérer.","Cette fois, reste à terre."],
+fin:["Les fils… Je ne les sens plus.","Mon nom. Je m’en souviens.","Je m’appelle Umb…"]},
+en:{nom:"The First Hero",passe:"Skip",
+un:["I… I must stop you from going on…","But why?","My body is no longer mine, after more than a thousand loops.","But there is one thing you must know.","Defeating me would be your end.","Ah… There it is, my reason to go on."],
+retour:["Your face… You have fallen here before.","And you come back. As I used to.","That is how it keeps us. It lets us hope.","This time, stay down."],
+fin:["The threads… I cannot feel them anymore.","My name. I remember it.","My name is Umb…"]}};
+const q=new URLSearchParams(location.hash.slice(1)),e={aff:q.get('a')||"haut",sce:q.get('s')||"un",lan:q.get('l')||"fr"};
+let n=+q.get('n')||0,k=0,L=[],minuterie,fini=false,parti=false,gen=0,blob=null,url=null;
+fetch('img/poussiere.webp').then(r=>r.blob()).then(b=>{blob=b}).catch(()=>{});
+const lettres=t=>t.replace(/ ([?!])/g,'\u00a0$1').split(' ').map(m=>`<span class="mot">${[...m].map(c=>`<i class="non">${c}</i>`).join('')}</span>`).join(' ');
+const plein=t=>t.replace(/ ([?!])/g,'\u00a0$1');
+function pose(){
+ clearTimeout(minuterie);gen++;parti=false;fini=false;k=0;ui.classList.remove('part');
+ const t=T[e.lan],l=t[e.sce],x=mele()?l[n].split(/(?<=[.…]) /).map(lettres).join('<br>'):lettres(l[n]),f='<div class="fl" style="visibility:hidden"></div>',por=e.sce==="fin"?"genoux":"assis";
+ fond.src=e.sce==="fin"?"img/genoux.webp":"img/assis.webp";
+ const mix=mele(),neuf=mix&&!$('sc').classList.contains('efface');
+ $('seul').src=`img/${por}_seul.png`;$('sc').classList.toggle('efface',mix);$('sc').classList.toggle('bas',e.aff==="haut");
+ $('monde').style.transform={cine:"translateY(70px) scale(1.55)",duo:"translateY(85px) scale(1.6)",cote:"translate(430px,85px) scale(1.7)",haut:por==="genoux"?"translateY(-135px) scale(1.9)":"translateY(-80px) scale(2.1)"}[e.aff]||"none";
+ const bandes='<img class="be h" src="img/bande_encre.png" alt=""><img class="be l" src="img/bande_encre.png" alt="">';
+ ui.innerHTML={bulle:`<div class="bulle boite">${x}<svg viewBox="0 0 15 10" shape-rendering="crispEdges"><path fill="#14162a" d="M0 0h9v1h-9zM0 1h10v1h-10zM2 2h9v1h-9zM4 3h8v1h-8zM6 4h7v1h-7zM8 5h6v1h-6zM10 6h5v1h-5zM12 7h3v1h-3z"/><path fill="#fbfaf6" d="M1 0h7v1h-7zM2 1h7v1h-7zM4 2h6v1h-6zM6 3h5v1h-5zM8 4h4v1h-4zM10 5h3v1h-3zM12 6h2v1h-2z"/></svg></div>`,
+ band:`<div class="band boite"><img class="por" src="img/portrait_${por}.png" alt=""><b>${t.nom}</b>${x}${f}</div>`,
+ cine:`<div class="bar h"></div><div class="bar l"><div>${x}</div>${f}</div>`,
+ encre:`<div class="encre ${n%2?'d':'g'}">${x}</div>`,
+ duo:`${bandes}<div class="enc2 ${n%2?'d':'g'}" style="top:${por==="genoux"?190:300}px">${x}</div>`,
+ cote:`${bandes}<div class="enc2 x"><div>${x}</div></div>`,
+ haut:`${bandes}<div class="enc2 h" style="top:${por==="genoux"?735:715}px">${x}</div>`,
+ page:`<div class="page boite"><div><b>${t.nom}</b>${l.slice(0,n).map(p=>`<p class="vieux">${plein(p)}</p>`).join('')}<p>${x}</p></div></div>`}[e.aff]+`<button id="passe">${t.passe}</button>`;
+ $('passe').onclick=v=>{v.stopPropagation();n=l.length-1;pose();tout()};
+ if(neuf&&!calme){ui.classList.add('entre');ui.offsetWidth;ui.classList.remove('entre')}
+ L=[...ui.querySelectorAll('i')];
+ for(const[i,s]of[["aff",e.aff],["sce",e.sce],["lan",e.lan]])$(i).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===s));
+ calme?tout():minuterie=setTimeout(ecrit,350)}
+const mele=()=>e.aff==="duo"||e.aff==="cote"||e.aff==="haut";
+const derniere=()=>e.sce==="fin"&&n===T[e.lan].fin.length-1;
+function ecrit(){
+ if(k>=L.length)return fin();
+ const c=L[k++];c.classList.remove('non');
+ if(derniere()&&k===L.length-(mele()?1:3)&&!parti)part();
+ const a=c.textContent;minuterie=setTimeout(ecrit,a==="…"?520:/[.,?!]/.test(a)?300:derniere()&&k>L.length-4?230:42)}
+function tout(){clearTimeout(minuterie);L.forEach(c=>c.classList.remove('non'));k=L.length;fin()}
+function fin(){fini=true;const f=ui.querySelector('.fl');if(f&&n<T[e.lan][e.sce].length-1)f.style.visibility='visible';if(derniere()&&!parti)part()}
+function part(){
+ parti=true;const g=gen;
+ // le Vide revient et la vue recule : la fumee a toute l'arene
+ if($('sc').classList.contains('efface')){$('sc').classList.remove('efface');$('monde').style.transform="none"}
+ if(url)URL.revokeObjectURL(url);url=blob?URL.createObjectURL(blob):null;
+ fond.onerror=()=>{fond.onerror=null;fond.src='img/poussiere.webp'};fond.src=url||'img/poussiere.webp?'+g;
+ setTimeout(()=>{if(g!==gen)return;ui.classList.add('part');const m=L.length;
+  L.forEach((c,i)=>{const s=c.style;s.setProperty('--d',(i/m*1.1).toFixed(2)+'s');s.setProperty('--x',300+(i*97%260)+'px');s.setProperty('--y',-(180+(i*61%200))+'px');s.setProperty('--r',(i*47%90-20)+'deg');c.classList.add('vole')})},mele()?250:1500)}
+function avance(){
+ if(!fini)return tout();const l=T[e.lan][e.sce];
+ if(n<l.length-1)n++;else n=0;pose()}
+for(const[i,o]of[["aff",A],["sce",S],["lan",G]])for(const[v,t]of o){const b=document.createElement('button');b.dataset.k=v;b.textContent=t;b.onclick=()=>{e[i]=v;if(i!=="lan")n=0;pose()};$(i).append(b)}
+$('jeu').onclick=avance;$('jeu').onkeydown=v=>{if(v.target===$('jeu')&&(v.key===' '||v.key==='Enter')){v.preventDefault();avance()}};
+new ResizeObserver(()=>$('sc').style.transform=`scale(${$('jeu').clientWidth/1920})`).observe($('jeu'));
+pose();if(q.has('tout'))tout();
+}</script></body></html>
