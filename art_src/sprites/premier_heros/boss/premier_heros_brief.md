@@ -39,6 +39,7 @@ Validé par le propriétaire le 26/12/2026 :
 | Transformée | coup d'épée (Châtiment, Frappe Téméraire) | l'élan ; la frappe |
 | Transformée | sort (Projectile Magique) | les ailes jointes devant le buste, par le code |
 | Transformée | étourdi pendant deux tours (M117) | à genoux, les fils lâches |
+| Transformée | sous son bouclier (M116) | à genoux ou debout, les ailes refermées en cocon, par le code |
 | Vieil homme | vaincu, donc libéré | à genoux, les fils rompus |
 
 Les esquisses « tiré » et « debout » sont écartées. Les fils, les flashs et la lumière ne sont pas dans les sprites : le jeu les trace.
@@ -186,3 +187,10 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
   - **Les ailes :** effondrées au sol de chaque côté, pâlies, les yeux fermés.
   - **L'effet :** les cinq fils du Recommencement, tendus du dos à la fissure, aspirent ses couleurs pendant qu'il vacille ; ils se relâchent, il plie, ses genoux frappent le sol (poussière et secousse) ; puis il respire à peine, en boucle.
   - **La durée :** 1,2 s de chute, 1,8 s par respiration.
+- **Le bouclier (M116) : validé par le propriétaire le 27/12/2026, le cocon et son ouverture autour des attaques,** par [`creature_premier_heros_bouclier.py`](../../../tools/creature_premier_heros_bouclier.py) :
+  - **L'idée,** du propriétaire (27/12/2026) : ses ailes l'entourent comme un cocon. Aucune image à peindre. Une première esquisse, cinq boucliers en ronde, est écartée.
+  - **Le cocon :** les cinq ailes se croisent devant lui et le cachent en entier, le Donjon au milieu, la Forêt et les Enfers par-dessus, le Cimetière et les Abysses en bas ; leurs yeux restent ouverts au dehors.
+  - **L'effet :** les fils se retendent, noués au sommet ; les ailes s'ouvrent large, puis claquent. Le cocon respire. Un coup l'écrase un instant : éclat, étincelles et onde aux cinq couleurs, secousse. Il se rouvre à la mort du dernier invoqué.
+  - **Deux poses :** à genoux pendant l'étourdissement ; debout si un invoqué vit encore ensuite.
+  - **La durée :** 0,5 s pour se fermer, 0,33 s pour s'ouvrir.
+  - **Ses attaques sous le bouclier** (choix du propriétaire, 27/12/2026) : debout, le cocon s'ouvre le temps de l'attaque et se referme aussitôt, 0,28 s puis 0,19 s ; le boss reste intouchable. L'épée et le sort validés sont repris image pour image.
