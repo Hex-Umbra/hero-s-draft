@@ -40,7 +40,7 @@ Validé par le propriétaire le 26/12/2026 :
 | Transformée | au repos | la pose de départ |
 | Transformée | coup d'épée (Châtiment, Frappe Téméraire) | l'élan ; la frappe |
 | Transformée | sort (Projectile Magique) | les ailes jointes devant le buste, par le code |
-| Transformée | étourdi pendant deux tours (M117) | à genoux, les fils lâches |
+| Transformée | étourdi pendant un tour (M117, M134) | à genoux, les fils lâches |
 | Transformée | sous son bouclier (M116) | à genoux ou debout, les ailes refermées en cocon, par le code |
 | Transformée | vaincue (M127) | à genoux, la pose de l'étourdissement ; les fils rompus et la poussière, par le code |
 
@@ -271,6 +271,15 @@ Le secret, retenu (la première phrase est du propriétaire) :
 | Attends. Ces pas… Je les connais. | Wait. Those steps… I know them. |
 | C'est lui qui te ramène. À chaque fois. | It is the one bringing you back. Every time. |
 | Alors il est déjà trop tard pour nous deux. | Then it is already too late for us both. |
+
+Après un abandon (M138), c'est-à-dire un départ en plein combat puis un retour par « Continuer » ; validé par le propriétaire le 27/12/2026 :
+
+| Français | English |
+|:---|:---|
+| Tu étais là… puis plus rien. | You were here… then nothing. |
+| Tu as fui avant la fin. Moi, je n'ai jamais pu. | You fled before the end. I never could. |
+| Alors pourquoi revenir ? | Then why come back? |
+| Cette fois, personne ne partira. | This time, no one leaves. |
 
 Vaincu, à genoux :
 

@@ -45,14 +45,15 @@
 
 ## Le fichier de lot doit fixer
 
-1. **Quand le choix s'ouvre** : après la récompense du boss, avant la carte suivante ; et ce qu'une reprise de partie retrouve si le joueur quitte devant le choix.
-2. **La carte du Vide** : ce qu'elle garde des règles ordinaires, boutiques et repos compris, et son sommet à un seul nœud.
+1. **Le choix**, après la récompense du boss (M141) : ce qu'une reprise de partie retrouve si le joueur quitte devant le choix.
+2. **La carte du Vide** : une carte ordinaire (M136), avec un sommet à un seul nœud.
 3. **Les statistiques d'une run** : lesquelles se comptent, depuis quand, et où elles se gardent.
-4. **La fin gagnante** : ce qui arrête la run, ce qui efface la sauvegarde, où le joueur revient.
+4. **La fin gagnante** : ce qui arrête la run, ce qui efface la sauvegarde ; le joueur revient à l'accueil (M143).
 5. **Ce que voit une run de debug** qui gagne.
 6. **Ce que le journal de run enregistre** d'une victoire : il ne connaît aujourd'hui que la mort, l'abandon et le rechargement.
-7. **La scène d'introduction du boss** (M125) : quand elle se joue, comment on la passe, ce qu'une reprise de partie retrouve.
-8. **Les textes** en français et en anglais, dialogues du Premier Héros compris (M128) ; la musique et les sons de la fin, s'il y en a.
+7. **La scène d'introduction du boss** (M125) : quand elle se joue, comment on la passe, ce qu'une reprise de partie retrouve. **Un départ en plein combat se note dès l'entrée dans le combat** (M138), alors que la partie ne se sauvegarde jamais pendant un combat ; un plantage du jeu ne s'en distingue pas.
+8. **Les textes** en français et en anglais, dialogues du Premier Héros compris (M128). La musique et les sons viendront plus tard (M140).
+9. **Le réglage des flashs** (M139) : ce que chaque position change, scène par scène.
 
 ## Pièges
 
@@ -67,7 +68,7 @@
 
 - **Battre un boss génère l'acte suivant aussitôt**, puis sauvegarde (`completeCurrentNode`, puis `advanceToNextWorld`, dans `map_progression_manager.dart`). Le choix doit s'intercaler là, et survivre à une fermeture du jeu.
 - **Une sauvegarde effacée trop tard fait renaître la run.** La mort l'efface à l'instant où elle survient (`checkpoint_controller.dart`), justement pour cette raison. La victoire doit faire de même, et une run gagnée ne doit plus se sauvegarder.
-- **Le boss final et le héros peuvent tomber ensemble** : la règle doit dire si c'est une victoire ou une défaite.
+- **Le boss final et le héros peuvent tomber ensemble** : c'est une victoire (M142).
 - **Un nouveau type de nœud s'écrit à quatre endroits**, dont la légende, qui n'est liée à aucun type : rien ne signale un oubli ([ROADMAP](../../ROADMAP.md), P-31).
 - **Le chargeur exige des boss dans chaque lieu** : le Vide n'en a qu'un, et le sommet de la carte en attend trois.
 - **Les statistiques se comptent depuis le premier combat.** Le journal de run en mesure déjà beaucoup, mais c'est un outil de mise au point, que tous les joueurs n'ont pas : le score ne peut pas en dépendre.
@@ -75,18 +76,11 @@
 
 ## À arbitrer
 
-O2, O3 et O4 ont leur réponse avant l'ouverture. L'égalité du boss et du héros, et le retour après les scores, se posent au fichier de lot.
+O2, O3 et O4 ont leur réponse avant l'ouverture. L'égalité du boss et du héros est une victoire (M142), et le joueur revient à l'accueil après les scores (M143).
 
 **En attente du propriétaire**, relevé à la relecture du 27/12 ; rien n'en est décidé :
 
-- **L'étourdissement** : cinq invocations de deux tours (M117) font 10 tours sur les 12 à 15 visés (A15). Le boss n'attaquerait presque jamais.
-- **Les invoqués** (M115) : tirés au hasard parmi les lieux visités, ou choisis d'avance.
-- **La carte du Vide** : boutiques, repos, événements, Autel et Puits.
-- **Le moment du choix** de fin de boucle, et les textes au survol, encore provisoires.
-- **« Passer »** (M129) : le dialogue seul, ou la transformation aussi.
-- **La défaite contre lui** (M128) : la mort seule, ou aussi l'abandon en plein combat.
-- **Un réglage pour réduire les flashs**, que le jeu n'a pas.
-- **La musique et les sons** du boss, des portails et de la victoire.
+- **Les textes au survol des portails**, provisoires : à relire avec les vrais chiffres, après la simulation.
 
 ## Ne pas absorber
 

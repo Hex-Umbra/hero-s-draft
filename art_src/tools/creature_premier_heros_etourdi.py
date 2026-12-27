@@ -1,4 +1,4 @@
-"""Le Premier Heros transforme, etourdi pendant deux tours : a genoux.
+"""Le Premier Heros transforme, etourdi pendant un tour : a genoux.
 
     python creature_premier_heros_etourdi.py <dossier> [--pose]     (etourdi.webp ; --pose, l'esquisse de la pose, etourdi_pose.png)
     python creature_premier_heros_etourdi.py <dossier> --guide      (premier_heros_genou_base.png, a repeindre : sans couleurs)
