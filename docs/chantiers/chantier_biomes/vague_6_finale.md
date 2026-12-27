@@ -1,6 +1,6 @@
 # Vague 6 — `0.7.6` — la finale
 
-> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; **à compléter quand le boss final, les cinq créatures et les maquettes d'O2 et O3 seront validés**. Les constats de code datent de ce jour : à revérifier.
+> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; **à compléter quand le boss final sera dessiné**. Les constats de code datent de ce jour : à revérifier.
 
 **Poids** : lourd — des écrans nouveaux, des règles nouvelles, un état sauvegardé. Un fichier de lot, deux parties proposées.
 
@@ -22,24 +22,24 @@
 ## Prérequis — avant l'ouverture
 
 1. ✅ **La vague 5 close**, le 26/12. Si le propriétaire avance la finale (README §2), la vague 3 close suffit.
-2. **Le cadrage du boss final** : son combat, ses phases, son nom, et comment il se renforce à chaque boucle.
-3. **Le cadrage des cinq créatures du Vide** (M8).
+2. ✅ **Le cadrage du boss final** (M112 à M119, M125, A14 à A16) : son combat, ses phases, son nom, et comment il se renforce à chaque boucle.
+3. ✅ **Le cadrage des cinq créatures du Vide** (M8, M120, M121).
 4. **Tous les sprites** : les cinq créatures, le boss final et ses petits, les ombres, sa tête pour la carte.
 5. **Le décor du Vide** : une arène, validée avant les sprites, et jugée à côté de celle des Abysses, un lieu hors du monde lui aussi (M91) : une mer noire étoilée, un œil à l'horizon. Le Vide doit montrer autre chose. **Son thème est décidé (M110)** : un lieu que le blanc recouvre en entier, où les cinq lieux ne laissent que des ombres. Le décor est choisi (M111) : des statues blanches, leurs ombres en couleur et une fissure, [en maquette](../../presentations/2026-12-26_decor_vide/index.html). ✅ Dessiné et retenu le même jour.
-6. **O2 et O3 répondues sur maquettes.**
+6. ✅ **O2 et O3 répondues sur maquettes** (M122, M123).
 
 | Art du Vide | État |
 |:---|:---|
 | Décor | ✅ [les statues et la fissure](../../../art_src/decors/void/arene/void_arene_statues_brief.md) (M110, M111), dessiné par le code, retenu le 26/12 ; les statues suivent l'ordre des lieux visités (M113) ; reste l'export vers `assets/`, par calques, à la vague |
-| Les cinq créatures (tiers 1 à 5) | choisies le 26/12 (M120) : la Ronce, la Pleureuse, le Heaume vide, le Cornu, le Noyé ; à dessiner |
-| Le boss final | choisi le 26/12 (M112) : le Premier Héros, puis le dernier héros vainqueur ; quatre seuils, des invoqués, un bouclier, un étourdissement et les deux attaques du Recommencement (M115 à M119, A14 à A16) ; valeurs à simuler ; le Premier Héros à dessiner, les corps des classes par le code (M114) |
+| Les cinq créatures (tiers 1 à 5) | choisies le 26/12 (M120) : la Ronce, la Pleureuse, le Heaume vide, le Cornu, le Noyé ; ✅ dessinées et validées le même jour, dans `art_src/sprites/` |
+| Le boss final | choisi le 26/12 (M112) : le Premier Héros, puis le dernier héros vainqueur ; quatre seuils, des invoqués, un bouclier, un étourdissement et les deux attaques du Recommencement (M115 à M119, A14 à A16) ; valeurs à simuler ; une scène d'introduction où il se transforme (M125) ; le Premier Héros assis et transformé dessinés et validés le 27/12, ses autres poses à dessiner ([brief](../../../art_src/sprites/premier_heros/boss/premier_heros_brief.md)) ; les corps des classes par le code (M114) |
 | Le portail | choisi [en maquette](../../presentations/2026-12-26_portail/index.html) le 26/12 (M122, A17) : deux ouvertures dans l'arène ; à dessiner pour chaque lieu |
 
 ## Les questions que la vague tranche
 
 - ✅ **O2 — le score et ses statistiques** : trois temps et un score ligne par ligne, [en maquette](../../presentations/2026-12-26_ecran_scores/index.html) (M123, A18). Ce qui compte au-delà des boucles osées et du boss final vaincu, et ce que l'écran affiche. **Sur maquette**, avec une vraie fin de run et une run très longue.
 - ✅ **O3 — le portail et le choix « continuer »** : dans l'arène du boss vaincu (M122). Sur la carte, dans une fenêtre après la récompense du boss, ou sur un écran à part. **Sur maquette.** Les deux choix doivent donner envie : le cadrage (§5) compte comme un échec un joueur forcé d'entrer, ou jamais tenté.
-- **O4, pour le boss final** : quelle force il a, et comment chaque boucle l'augmente. Sur ce que la [vague 1](vague_1_moteur.md) a décidé pour les boss ordinaires.
+- ✅ **O4, pour le boss final** : la règle des boss (A16), ses valeurs à simuler. Quelle force il a, et comment chaque boucle l'augmente. Sur ce que la [vague 1](vague_1_moteur.md) a décidé pour les boss ordinaires.
 - ✅ **La fusion avec la vague 7** : non, l'historique garde sa vague (M124).
 
 ## Le fichier de lot doit fixer
@@ -50,7 +50,8 @@
 4. **La fin gagnante** : ce qui arrête la run, ce qui efface la sauvegarde, où le joueur revient.
 5. **Ce que voit une run de debug** qui gagne.
 6. **Ce que le journal de run enregistre** d'une victoire : il ne connaît aujourd'hui que la mort, l'abandon et le rechargement.
-7. **Les textes** en français et en anglais ; la musique et les sons de la fin, s'il y en a.
+7. **La scène d'introduction du boss** (M125) : quand elle se joue, comment on la passe, ce qu'une reprise de partie retrouve.
+8. **Les textes** en français et en anglais, dialogues du Premier Héros et du héros vainqueur (M126) compris ; la musique et les sons de la fin, s'il y en a.
 
 ## Pièges
 
