@@ -40,7 +40,7 @@ Validé par le propriétaire le 26/12/2026 :
 | Transformée | sort (Projectile Magique) | les ailes jointes devant le buste, par le code |
 | Transformée | étourdi pendant deux tours (M117) | à genoux, les fils lâches |
 | Transformée | sous son bouclier (M116) | à genoux ou debout, les ailes refermées en cocon, par le code |
-| Vieil homme | vaincu, donc libéré | à genoux, les fils rompus |
+| Transformée | vaincue (M127) | à genoux, la pose de l'étourdissement ; les fils rompus et la poussière, par le code |
 
 Les esquisses « tiré » et « debout » sont écartées. Les fils, les flashs et la lumière ne sont pas dans les sprites : le jeu les trace.
 
@@ -217,3 +217,10 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
   - **Un fil par membre** (demande du propriétaire, 27/12/2026), dans le sens des ailes et des branches de l'étoile du cœur : vert à l'épaule gauche de l'écran, rouge à l'épaule droite, bleu à la jambe gauche, violet à la jambe droite, orange à la tête. Ils se branchent **par l'arrière**, toujours derrière lui, jambes comprises, **fins et tout droits** une fois branchés (demande du propriétaire). Essayés et écartés : enroulés autour des membres, en arc, épais comme des tentacules.
   - **La saisie** (demande du propriétaire), validée le 27/12/2026, par [`creature_premier_heros_fils.py`](../../../tools/creature_premier_heros_fils.py), 6,6 s : il est assis ; les cinq fils sortent du trou à 0,5 s et ondulent comme des tentacules, par leur seul mouvement ; à partir de 2,3 s, un toutes les 0,62 s, chacun recule, frappe et se branche : vert, rouge, bleu, violet, orange. À chaque choc, une étoile courte derrière lui, la couleur sur le membre, le buste tiré, une petite secousse. Puis la lumière descend par les cinq.
   - **La suite de la scène**, validée par le propriétaire le 27/12/2026, par [`creature_premier_heros_transformation.py`](../../../tools/creature_premier_heros_transformation.py), 10,1 s après la saisie : il relève la tête, ses yeux blanchissent ; les fils l'arrachent à ses pierres, qui s'éboulent ; cinq décharges, dans l'ordre de la saisie, ouvrent chacune la fissure de leur couleur, la première le cambre ; les cinq fils se déchargent ensemble ; l'image d'impact de l'attaque le transforme et pulvérise les pierres ; suspendu puis reposé comme au réveil. Les rochers cachés sous lui sont dessinés par le code.
+
+**La fin du combat (M127), validée par le propriétaire le 27/12/2026,** par [`creature_premier_heros_fin.py`](../../../tools/creature_premier_heros_fin.py), 12,4 s. Demande du propriétaire, 27/12/2026 : c'est la forme transformée qui finit à genoux, elle parle, puis elle disparaît en fumée vers la diagonale haut droite de l'écran, comme le claquement de doigts de Thanos.
+
+- **La chute :** le dernier coup, puis la pose à genoux de l'étourdissement ; aucun sprite nouveau. Les fils cassent un par un, violet, rouge, orange, bleu, vert, et chaque lieu s'éteint avec le sien.
+- **Le dialogue :** la bulle n'est qu'un emplacement ; le texte reste à écrire. Dans le jeu, la poussière attend la fin du texte.
+- **La poussière :** il devient cendre et se détache des bords vers le cœur ; les grains gardent quelques éclats des cinq couleurs ; la fumée est faite de volutes à trois paliers francs. L'étoile du cœur part la dernière.
+- **Écarté :** le vieil homme libéré, assis sur ses talons, resté à l'esquisse.
