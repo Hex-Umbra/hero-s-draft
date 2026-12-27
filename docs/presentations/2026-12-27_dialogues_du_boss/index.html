@@ -82,17 +82,21 @@ dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px 12px;margin:0}d
 <dt>H. Cinéma à l’encre, en haut</dt><dd>Le boss en haut, au centre du cadre, et ses mots juste en dessous, sur deux lignes au plus. C’est le plan le plus rapproché : on voit enfin son visage. Le héros du joueur s’efface avec le reste.</dd>
 <dt>Pour F, G et H</dt><dd>Au dernier mot, « Umb… », le Vide revient, la vue recule et la fumée traverse toute l’arène. Les statues restent en traces pâles, donc le même effet peut marcher dans un lieu sombre, avec un voile noir et une encre claire.</dd></dl></section>
 <section class="b"><h2>La dernière phrase</h2><p>Dans la scène « À genoux », la poussière part pendant qu’il dit son nom. Les lettres s’envolent avec lui, vers le haut à droite, dans tous les affichages.</p></section>
-<section class="b"><h2>Historique</h2><dl><dt>27/12/2026</dt><dd>Première maquette : cinq affichages, trois scènes, deux langues.</dd><dt>27/12/2026, tour 2</dt><dd>Deux mélanges du cinéma et de l’encre (demande du propriétaire) : F et G.</dd><dt>27/12/2026, tour 3</dt><dd>Le cinéma à l’encre est retenu. H place le boss en haut au centre et le texte dessous (demande du propriétaire). Validée (M129).</dd></dl></section>
+<section class="b"><h2>Historique</h2><dl><dt>27/12/2026</dt><dd>Première maquette : cinq affichages, trois scènes, deux langues.</dd><dt>27/12/2026, tour 2</dt><dd>Deux mélanges du cinéma et de l’encre (demande du propriétaire) : F et G.</dd><dt>27/12/2026, tour 3</dt><dd>Le cinéma à l’encre est retenu. H place le boss en haut au centre et le texte dessous (demande du propriétaire). Validée (M129).</dd><dt>27/12/2026, textes</dt><dd>Premier combat corrigé par le propriétaire. Deux retours ajoutés, « Le gardien » et « Le secret ». Le propriétaire garde « Le secret » ; « Le gardien » reste en réserve.</dd></dl></section>
 <script>{
 const $=i=>document.getElementById(i),ui=$('ui'),fond=$('fond'),calme=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const A=[["bulle","A. La bulle"],["band","B. Le bandeau"],["cine","C. Le cinéma"],["encre","D. L’encre"],["page","E. La page"],["duo","F. Cinéma à l’encre, au centre"],["cote","G. Cinéma à l’encre, de côté"],["haut","H. Cinéma à l’encre, en haut"]];
-const S=[["un","Premier combat"],["retour","Retour après une défaite"],["fin","À genoux"]],G=[["fr","Français"],["en","English"]];
+const S=[["un","Premier combat"],["retour","Premier retour"],["secret","Retours suivants : le secret"],["gardien","En réserve : le gardien"],["fin","À genoux"]],G=[["fr","Français"],["en","English"]];
 const T={fr:{nom:"Le Premier Héros",passe:"Passer",
-un:["Je… Je dois t’empêcher de continuer…","Mais pourquoi ?","Mon corps ne m’appartient plus, après plus de mille boucles.","Mais il y a une chose que tu dois savoir.","Me vaincre serait ta fin.","Ah… La voilà, ma raison de continuer."],
+un:["N’avance plus… Je dois t’arrêter…","Mais… qu’est-ce que je défends ?","Après plus de mille boucles, il ne reste rien de moi.","Il m’a tout pris : mes souvenirs, ma voix… mon corps…","Écoute-moi bien.","Ma défaite sera ta perte.","Oui… Voilà pourquoi je dois t’arrêter."],
+gardien:["Encore toi.","J’ai vaincu tout ce que tu as vaincu. Mille fois.","Il n’y a rien derrière moi. Seulement lui.","Si tu dois tomber, que ce soit de ma main, pas de la sienne."],
+secret:["Non… Personne d’autre n’aurait dû trouver cet endroit.","Attends. Ces pas… Je les connais.","C’est lui qui te ramène. À chaque fois.","Alors il est déjà trop tard pour nous deux."],
 retour:["Ton visage… Tu es déjà tombé ici.","Et tu reviens. Comme je revenais.","C’est ainsi qu’il nous garde. Il nous laisse espérer.","Cette fois, reste à terre."],
 fin:["Les fils… Je ne les sens plus.","Mon nom. Je m’en souviens.","Je m’appelle Umb…"]},
 en:{nom:"The First Hero",passe:"Skip",
-un:["I… I must stop you from going on…","But why?","My body is no longer mine, after more than a thousand loops.","But there is one thing you must know.","Defeating me would be your end.","Ah… There it is, my reason to go on."],
+un:["Come no further… I must stop you…","But… what am I defending?","After more than a thousand loops, nothing is left of me.","It took everything: my memories, my voice… my body…","Listen to me well.","My defeat will be your undoing.","Yes… That is why I must stop you."],
+gardien:["You again.","I have beaten all that you have beaten. A thousand times.","There is nothing behind me. Only it.","If you must fall, let it be by my hand, not by its own."],
+secret:["No… No one else should have found this place.","Wait. Those steps… I know them.","It is the one bringing you back. Every time.","Then it is already too late for us both."],
 retour:["Your face… You have fallen here before.","And you come back. As I used to.","That is how it keeps us. It lets us hope.","This time, stay down."],
 fin:["The threads… I cannot feel them anymore.","My name. I remember it.","My name is Umb…"]}};
 const q=new URLSearchParams(location.hash.slice(1)),e={aff:q.get('a')||"haut",sce:q.get('s')||"un",lan:q.get('l')||"fr"};
@@ -102,7 +106,7 @@ const lettres=t=>t.replace(/ ([?!])/g,'\u00a0$1').split(' ').map(m=>`<span class
 const plein=t=>t.replace(/ ([?!])/g,'\u00a0$1');
 function pose(){
  clearTimeout(minuterie);gen++;parti=false;fini=false;k=0;ui.classList.remove('part');
- const t=T[e.lan],l=t[e.sce],x=mele()?l[n].split(/(?<=[.…]) /).map(lettres).join('<br>'):lettres(l[n]),f='<div class="fl" style="visibility:hidden"></div>',por=e.sce==="fin"?"genoux":"assis";
+ const t=T[e.lan],l=t[e.sce],ph=l[n].split(/(?<=[.…]) /),x=mele()&&(e.aff!=="haut"||ph.length===2&&ph.every(y=>y.length<41))?ph.map(lettres).join('<br>'):lettres(l[n]),f='<div class="fl" style="visibility:hidden"></div>',por=e.sce==="fin"?"genoux":"assis";
  fond.src=e.sce==="fin"?"img/genoux.webp":"img/assis.webp";
  const mix=mele(),neuf=mix&&!$('sc').classList.contains('efface');
  $('seul').src=`img/${por}_seul.png`;$('sc').classList.toggle('efface',mix);$('sc').classList.toggle('bas',e.aff==="haut");

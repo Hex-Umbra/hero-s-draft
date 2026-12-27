@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La tête du Premier Héros</title>
+<meta name="description" content="Trois têtes pour le nœud du boss final, sur la carte du Vide.">
+<style>
+:root{color-scheme:dark;--bg:#2d3244;--deep:#1f2230;--ink:#fbfaf6;--mut:#bfc5ce;--line:#626b84}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:22px}
+p{margin:0;max-width:68ch}img{display:block;image-rendering:pixelated}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+header.b,.fonce{background:var(--deep)}header.b{padding-top:26px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:8em}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#14161f;border-color:var(--ink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{color:var(--mut);font-size:15px}
+dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}.barre span{width:100%}}
+.cadre{container-type:inline-size;width:100%}
+.carte{--u:calc(100cqw/1920);position:relative;aspect-ratio:1920/760;overflow:hidden;background:radial-gradient(circle,#f5deb3,#e8d5b5 55%,#d2b48c);color:#4a3728}
+.carte svg{position:absolute;inset:0;width:100%;height:100%}.carte line{stroke:#4a3728;stroke-opacity:.4;stroke-width:2.4;stroke-dasharray:9.6 6.4}
+.carte b{position:absolute;left:0;right:0;top:calc(var(--u)*24);text-align:center;font-size:max(12px,calc(var(--u)*24))}
+.n{position:absolute;translate:-50% -50%;border-radius:50%;background:#1a1a2e;border:calc(var(--u)*2) solid var(--c);width:calc(var(--u)*56);height:calc(var(--u)*56);overflow:hidden}
+.n.t{width:calc(var(--u)*67);height:calc(var(--u)*67)}.carte.gros .n.t{width:calc(var(--u)*201);height:calc(var(--u)*201)}.n img{width:100%;height:100%}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.trois article>*+*{margin-top:12px}.trois img{width:100%;max-width:320px;background:#1a1a2e}
+@media(max-width:760px){.trois{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="b"><h1>La tête du Premier Héros</h1>
+<p>Au sommet de la carte du Vide, un seul nœud : le boss final. Sa tête vient d’un sprite déjà validé, sans retouche.</p>
+<div class="barre" id="choix"><span>Tête</span></div><div class="barre"><span>Taille</span><button id="loupe" aria-pressed="false">Trois fois plus grand</button></div>
+<div class="cadre"><div class="carte" id="carte"><svg viewBox="0 0 1920 760" aria-hidden="true"><line x1="960" y1="260" x2="690" y2="480"/><line x1="960" y1="260" x2="960" y2="480"/><line x1="960" y1="260" x2="1230" y2="480"/><line x1="690" y1="480" x2="760" y2="690"/><line x1="960" y1="480" x2="960" y2="690"/><line x1="1230" y1="480" x2="1160" y2="690"/></svg><b>Le Vide</b><div class="n t" style="left:50%;top:34.2%;--c:#ffab40"><img id="tete" alt=""></div></div></div>
+<p class="note">Le nœud est à sa taille du jeu, 67 pixels sur un écran de 1920. Les autres nœuds sont vides.</p></header>
+<section class="b"><h2>Les trois têtes</h2><div class="trois">
+<article><img src="img/vieil_homme.png" alt="Le vieil homme"><h3>Le vieil homme</h3><p>C’est lui que le joueur trouve assis en entrant. La carte ne dit rien de sa transformation.</p></article>
+<article><img src="img/forme_divine.png" alt="La forme divine, de près"><h3>La forme divine, de près</h3><p>Les cheveux blancs ressortent le mieux en petit. Elle montre d’avance ce qu’il devient.</p></article>
+<article><img src="img/forme_divine_ailes.png" alt="La forme divine et ses ailes"><h3>La forme divine, avec ses ailes</h3><p>L’étoile et les cinq couleurs se voient. Le visage devient petit.</p></article></div></section>
+<section class="b fonce"><h2>À côté des autres boss</h2><div class="trois"><article><img src="img/passeur.png" alt="Le Passeur"><h3>Le Passeur</h3></article><article><img src="img/tentatrice.png" alt="La Tentatrice"><h3>La Tentatrice</h3></article></div></section>
+<section class="b"><h2>Historique</h2><dl><dt>27/12</dt><dd>Trois cadrages tirés des sprites validés. Le propriétaire retient le vieil homme (M131).</dd></dl></section>
+<script>{const $=i=>document.getElementById(i),N=[["vieil_homme","Le vieil homme"],["forme_divine","La forme divine, de près"],["forme_divine_ailes","La forme divine, avec ses ailes"]];
+const h=location.hash.slice(1).split('-');let k=N.some(n=>n[0]===h[0])?h[0]:N[0][0];
+$('choix').insertAdjacentHTML('beforeend',N.map(n=>`<button data-k="${n[0]}">${n[1]}</button>`).join(''));
+const f=()=>{$('tete').src=`img/${k}.png`;$('tete').alt=N.find(n=>n[0]===k)[1];$('choix').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))};
+$('choix').onclick=e=>{if(e.target.dataset.k){k=e.target.dataset.k;f()}};
+const g=()=>$('loupe').setAttribute('aria-pressed',$('carte').classList.toggle('gros'));$('loupe').onclick=g;if(h[1])g();f()}</script>
+</body></html>
