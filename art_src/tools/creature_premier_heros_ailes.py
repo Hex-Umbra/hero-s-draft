@@ -60,10 +60,10 @@ def mele(a, b, k):
     return tuple(round(x + (y - x) * k) for x, y in zip(a, b))
 
 
-def aile(couleur, p0, p1, p2, p3, large, cote, yeux, graine, temps=None):
+def aile(couleur, p0, p1, p2, p3, large, cote, yeux, graine, temps=None, ferme=False):
     """Une langue d'ombre : le long d'une courbe, un bord lisse et tendu, un bord dechire en lanieres.
 
-    `temps`, de 0 a 1, est la place dans la boucle ; sans lui, l'aile est au repos."""
+    `temps`, de 0 a 1, est la place dans la boucle ; sans lui, l'aile est au repos. `ferme` clot ses yeux."""
     im = Image.new("RGBA", (L, H), (0, 0, 0, 0))
     px, hasard = im.load(), random.Random(graine)
     tour = 2 * math.pi * (temps or 0)
@@ -142,8 +142,8 @@ def aile(couleur, p0, p1, p2, p3, large, cote, yeux, graine, temps=None):
                 px[a, b] = mele(ENCRES[0], couleur, .05 + .3 * k) + (255,)
     # les yeux : une amande en travers de l'aile, l'iris de la couleur, la pupille fendue
     for j, (t, v, r) in enumerate(yeux):
-        ouvert = 1
-        if temps is not None:                        # un clignement par boucle, a un moment propre a chaque oeil
+        ouvert = 0 if ferme else 1
+        if temps is not None and not ferme:                        # un clignement par boucle, a un moment propre a chaque oeil
             ecart = abs((temps - (graine * .37 + j * .29)) % 1 - .5)
             ouvert = 0 if ecart < .018 else .5 if ecart < .042 else 1
         x, y, nx, ny = courbe(t)
