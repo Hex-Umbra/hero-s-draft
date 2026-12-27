@@ -213,6 +213,7 @@ Toutes prises par le propriétaire le 18/12/2026, sauf M37 à M63, des 19, 20 et
 | **M130** | *Amende M112 et M114, complète M126.* **Un héros vainqueur devenu boss n'a que deux sprites à lui** (27/12) : **à genoux**, pendant qu'il parle, puis **en l'air**, soulevé par les fils. Il se transforme ensuite dans la même forme divine que le Premier Héros, avec le même sprite et le même combat. Il n'y a donc plus un corps de combat par classe. Ses deux sprites se feront plus tard. |
 | **M131** | *Complète M125.* **Sur la carte du Vide, le boss final montre la tête du vieil homme** (27/12) : la carte ne dévoile pas sa transformation. Choisie sur [trois têtes](../presentations/2026-12-27_tete_du_premier_heros/index.html). |
 | **M132** | *Précise M122 et A17.* **L'aspect des deux ouvertures de fin de boucle est validé** (27/12), [maquette](../presentations/2026-12-27_portails_des_lieux/index.html) : une fente blanche monte, le décor éclate, et chaque lieu donne sa couleur au bord, à la lumière du sol et aux éclats. **Les bords ondulent, calculés en direct**, pour ne jamais se répéter, à la force « forte » de la maquette. Écartées : aucune ondulation, et la légère. |
+| **M133** | *Précise M112, amende M124.* **La finale se livre en deux vagues** (27/12) : la 6 (`0.7.6`) apporte le portail, le Vide, le Premier Héros et les scores ; **la 7 (`0.7.7`), le héros vainqueur devenu boss**, dont les sprites restent à faire (M130). L'historique devient la vague 8 (`0.7.8`). Entre les deux, le Premier Héros revient à chaque run, et l'écran des scores n'annonce pas de successeur. |
 
 ## 4. Les choix de l'agent, à relire
 
@@ -276,6 +277,7 @@ Pris pour que le cadrage tienne. Le propriétaire a relu A1 à A12 le 18/12 et a
 2. **Le Cimetière**, puis 3. **le Donjon** : leurs décors existent déjà ; il leur faut leurs boss et leurs créatures. Chacun prend sa place dans la boucle.
 4. **Les Enfers**, puis 5. **les Abysses** : décor, créatures et boss à produire.
 6. **La finale** : le portail, le Vide et ses cinq créatures, le boss final, l'écran des scores.
-7. **L'historique des runs** (M24, A13) : l'archive, et son écran depuis l'accueil. Il vient après la finale, parce qu'il garde l'écran des scores ; il garde sa propre vague (M124).
+7. **Le héros vainqueur** devenu boss final (M112, M130, M133).
+8. **L'historique des runs** (M24, A13) : l'archive, et son écran depuis l'accueil. Il vient après la finale, parce qu'il garde l'écran des scores ; il garde sa propre vague (M124).
 
 La finale vient après les biomes parce que la boucle qu'elle conclut n'est complète qu'avec ses cinq biomes. Si le propriétaire veut une fin plus tôt, elle peut passer avant les Enfers et les Abysses : la Forêt tient leurs places (A9) tant qu'ils n'existent pas.

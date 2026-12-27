@@ -1,6 +1,6 @@
 # Vague 6 — `0.7.6` — la finale
 
-> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; **à compléter quand le boss final sera dessiné**. Les constats de code datent de ce jour : à revérifier.
+> Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026 ; le boss final est dessiné depuis le 27/12. **Le héros vainqueur devenu boss a sa propre vague, la [7](vague_7_heros_vainqueur.md)** (M133). Les constats de code datent de ce jour : à revérifier.
 
 **Poids** : lourd — des écrans nouveaux, des règles nouvelles, un état sauvegardé. Un fichier de lot, deux parties proposées.
 
@@ -17,7 +17,8 @@
 ### Partie 2 — le boss final et les scores
 
 - **Le boss final**, toujours le même, plus fort à chaque boucle accomplie (M7), sans récompense (M23).
-- **L'écran des scores** (M9), en cas de victoire seulement. La mort arrête la run comme aujourd'hui.
+- **Ici, le boss final est toujours le Premier Héros**, même après une victoire (M133).
+- **L'écran des scores** (M9), en cas de victoire seulement, sans annoncer de successeur (M133). La mort arrête la run comme aujourd'hui.
 
 ## Prérequis — avant l'ouverture
 
@@ -32,15 +33,15 @@
 |:---|:---|
 | Décor | ✅ [les statues et la fissure](../../../art_src/decors/void/arene/void_arene_statues_brief.md) (M110, M111), dessiné par le code, retenu le 26/12 ; les statues suivent l'ordre des lieux visités (M113) ; reste l'export vers `assets/`, par calques, à la vague |
 | Les cinq créatures (tiers 1 à 5) | choisies le 26/12 (M120) : la Ronce, la Pleureuse, le Heaume vide, le Cornu, le Noyé ; ✅ dessinées et validées le même jour, dans `art_src/sprites/` |
-| Le boss final | choisi le 26/12 (M112) : le Premier Héros, puis le dernier héros vainqueur ; quatre seuils, des invoqués, un bouclier, un étourdissement et les deux attaques du Recommencement (M115 à M119, A14 à A16) ; valeurs à simuler ; une scène d'introduction où il se transforme (M125) ; le Premier Héros assis et transformé dessinés et validés le 27/12, ses autres poses à dessiner ([brief](../../../art_src/sprites/premier_heros/boss/premier_heros_brief.md)) ; les corps des classes par le code (M114) |
-| Le portail | choisi [en maquette](../../presentations/2026-12-26_portail/index.html) le 26/12 (M122, A17) : deux ouvertures dans l'arène ; à dessiner pour chaque lieu |
+| Le boss final | choisi le 26/12 (M112) : le Premier Héros ; quatre seuils, des invoqués, un bouclier, un étourdissement et les deux attaques du Recommencement (M115 à M119, A14 à A16) ; valeurs à simuler ; une scène d'introduction où il se transforme (M125) ; ✅ ses poses, ses scènes, ses dialogues et sa tête pour la carte validés le 27/12 (M127 à M131, [brief](../../../art_src/sprites/premier_heros/boss/premier_heros_brief.md)) |
+| Le portail | choisi [en maquette](../../presentations/2026-12-26_portail/index.html) le 26/12 (M122, A17) : deux ouvertures dans l'arène ; ✅ dessinées pour chaque lieu, [bords ondulants](../../presentations/2026-12-27_portails_des_lieux/index.html), validées le 27/12 (M132) |
 
 ## Les questions que la vague tranche
 
 - ✅ **O2 — le score et ses statistiques** : trois temps et un score ligne par ligne, [en maquette](../../presentations/2026-12-26_ecran_scores/index.html) (M123, A18). Ce qui compte au-delà des boucles osées et du boss final vaincu, et ce que l'écran affiche. **Sur maquette**, avec une vraie fin de run et une run très longue.
 - ✅ **O3 — le portail et le choix « continuer »** : dans l'arène du boss vaincu (M122). Sur la carte, dans une fenêtre après la récompense du boss, ou sur un écran à part. **Sur maquette.** Les deux choix doivent donner envie : le cadrage (§5) compte comme un échec un joueur forcé d'entrer, ou jamais tenté.
 - ✅ **O4, pour le boss final** : la règle des boss (A16), ses valeurs à simuler. Quelle force il a, et comment chaque boucle l'augmente. Sur ce que la [vague 1](vague_1_moteur.md) a décidé pour les boss ordinaires.
-- ✅ **La fusion avec la vague 7** : non, l'historique garde sa vague (M124).
+- ✅ **La fusion avec la vague 7** : non, l'historique garde sa vague (M124), la 8 depuis M133.
 
 ## Le fichier de lot doit fixer
 
@@ -51,7 +52,7 @@
 5. **Ce que voit une run de debug** qui gagne.
 6. **Ce que le journal de run enregistre** d'une victoire : il ne connaît aujourd'hui que la mort, l'abandon et le rechargement.
 7. **La scène d'introduction du boss** (M125) : quand elle se joue, comment on la passe, ce qu'une reprise de partie retrouve.
-8. **Les textes** en français et en anglais, dialogues du Premier Héros et du héros vainqueur (M126) compris ; la musique et les sons de la fin, s'il y en a.
+8. **Les textes** en français et en anglais, dialogues du Premier Héros compris (M128) ; la musique et les sons de la fin, s'il y en a.
 
 ## Pièges
 
@@ -76,9 +77,20 @@
 
 O2, O3 et O4 ont leur réponse avant l'ouverture. L'égalité du boss et du héros, et le retour après les scores, se posent au fichier de lot.
 
+**En attente du propriétaire**, relevé à la relecture du 27/12 ; rien n'en est décidé :
+
+- **L'étourdissement** : cinq invocations de deux tours (M117) font 10 tours sur les 12 à 15 visés (A15). Le boss n'attaquerait presque jamais.
+- **Les invoqués** (M115) : tirés au hasard parmi les lieux visités, ou choisis d'avance.
+- **La carte du Vide** : boutiques, repos, événements, Autel et Puits.
+- **Le moment du choix** de fin de boucle, et les textes au survol, encore provisoires.
+- **« Passer »** (M129) : le dialogue seul, ou la transformation aussi.
+- **La défaite contre lui** (M128) : la mort seule, ou aussi l'abandon en plein combat.
+- **Un réglage pour réduire les flashs**, que le jeu n'a pas.
+- **La musique et les sons** du boss, des portails et de la victoire.
+
 ## Ne pas absorber
 
-Un second boss final, l'Astral, la monnaie de méta-progression (P-13), la refonte de la carte en livre ou de l'accueil : seule la double page des scores se construit ici (M123) ; l'historique (M124).
+Un second boss final, l'Astral, la monnaie de méta-progression (P-13), la refonte de la carte en livre ou de l'accueil : seule la double page des scores se construit ici (M123) ; l'historique (M124) ; le héros vainqueur (M133).
 
 ## Tâches à risque
 
@@ -87,7 +99,7 @@ Un second boss final, l'Astral, la monnaie de méta-progression (P-13), la refon
 
 ## Pour `memory-bank-sync`
 
-Un ADR pour la forme de la run et sa fin, un pour le boss final ; les fiches de la carte, des boss et de la sauvegarde ; **la ligne P-10 de la ROADMAP se clôt ici**.
+Un ADR pour la forme de la run et sa fin, un pour le boss final ; les fiches de la carte, des boss et de la sauvegarde ; la ligne P-10 de la ROADMAP se clôt à la vague 7 (M133).
 
 ## Ce que le joueur voit
 

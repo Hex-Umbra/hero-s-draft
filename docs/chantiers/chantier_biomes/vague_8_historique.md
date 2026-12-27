@@ -1,8 +1,8 @@
-# Vague 7 — `0.7.7` — l'historique des runs
+# Vague 8 — `0.7.8` — l'historique des runs
 
 > Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 18/12/2026. Les constats de code datent de ce jour : à revérifier.
 
-**Poids** : moyen, à confirmer au triage. **Elle reste à part de la [vague 6](vague_6_finale.md)** (M124, 26/12).
+**Poids** : moyen, à confirmer au triage. **Elle reste à part de la [vague 6](vague_6_finale.md)** (M124, 26/12), et passe après [le héros vainqueur](vague_7_heros_vainqueur.md) (M133).
 
 ## Ce qu'elle livre
 

@@ -172,8 +172,8 @@ Ouvert le 2026-12-18, **petit chantier à part, avant le remaniement des cartes*
 
 | ID | Chantier | Effort | Difficulté | Apport |
 |:---|:---|:---:|:---:|:---:|
-| **P-10** | **La finale** — le portail, le Vide et son boss final, l'écran des scores : la première condition de victoire du jeu · livrée par le [chantier des biomes](chantiers/chantier_biomes/README.md), vague 6 — §4, P-10 | *par vagues* *(+ sprites et décor)* | ★★★☆☆ | 🔥🔥🔥 |
-| **P-11** | **L'historique des runs** — l'archive des runs terminées et son écran · livré par le [chantier des biomes](chantiers/chantier_biomes/README.md), vague 7 — §4, P-11 | *par vagues* | ★★☆☆☆ | 🔥🔥 |
+| **P-10** | **La finale** — le portail, le Vide et son boss final, l'écran des scores : la première condition de victoire du jeu · livrée par le [chantier des biomes](chantiers/chantier_biomes/README.md), vagues 6 et 7 — §4, P-10 | *par vagues* *(+ sprites et décor)* | ★★★☆☆ | 🔥🔥🔥 |
+| **P-11** | **L'historique des runs** — l'archive des runs terminées et son écran · livré par le [chantier des biomes](chantiers/chantier_biomes/README.md), vague 8 — §4, P-11 | *par vagues* | ★★☆☆☆ | 🔥🔥 |
 | **P-12** | **Les biomes** — cinq lieux par boucle, leurs créatures, leurs boss, et la difficulté par niveau · **cadrés le 2026-12-18** ([cadrage](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md)), **les cinq lieux sont faits**, le dernier sur branche ; l'avancement se lit au [journal du chantier](chantiers/chantier_biomes/README.md), pas ici | *par vagues* *(+ sprites et décors)* | ★★★☆☆ | 🔥🔥🔥 |
 | **P-13** | **Méta-progression** : monnaie persistante inter-runs + boutique de méta-upgrades | **3-5 j** | ★★★☆☆ | 🔥🔥 |
 | **P-14** | **Variantes d'Élite adaptatives** (5 affixes, triggers côté ennemi) | **5-8 j** | ★★★★★ | 🔥🔥🔥 |
@@ -187,10 +187,10 @@ Ouvert le 2026-12-18, **petit chantier à part, avant le remaniement des cartes*
 | ~~**P-48**~~ | ~~**Réorganisation des données**~~ ✅ **livré le 2026-09-05** — §4, P-48 | — | — | — |
 
 ### P-10 — La finale
-**Le jeu n'a aujourd'hui aucune condition de victoire** : les actes continuent indéfiniment et seule la mort termine une run. La finale lui donne une sortie, sans supprimer le jeu sans fin. Livrée par la vague 6 du [chantier des biomes](chantiers/chantier_biomes/README.md), après les biomes ; décisions au [cadrage](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3.2.
+**Le jeu n'a aujourd'hui aucune condition de victoire** : les actes continuent indéfiniment et seule la mort termine une run. La finale lui donne une sortie, sans supprimer le jeu sans fin. Livrée par les vagues 6 et 7 du [chantier des biomes](chantiers/chantier_biomes/README.md), après les biomes ; décisions au [cadrage](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3.2.
 
 ### P-11 — L'historique des runs
-Livré par la vague 7 du [chantier des biomes](chantiers/chantier_biomes/README.md) ; décisions au même cadrage (M24, M124, A13). Il dépend de P-10, dont il garde l'écran des scores, et prépare P-13.
+Livré par la vague 8 du [chantier des biomes](chantiers/chantier_biomes/README.md) ; décisions au même cadrage (M24, M124, M133, A13). Il dépend de P-10, dont il garde l'écran des scores, et prépare P-13.
 
 ### P-12 — Les biomes
 Cadrés le 2026-12-18, **livrés par les vagues 1 à 5 du [chantier des biomes](chantiers/chantier_biomes/README.md)** : le moteur (✅ `0.7.1`), le Cimetière (✅ `0.7.2`), le Donjon (✅ `0.7.3`), les Enfers (✅ `0.7.4`), les Abysses (✅ `0.7.5` ; [ADR-151](../.obsidian_vault/_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md) à [ADR-153](../.obsidian_vault/_adr/ADR-153-chaque-biome-a-son-lieu.md)). Ce répertoire fait foi pour l'ordre, les versions et l'état de chaque vague ; le [cadrage](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3 et §4 pour les décisions, qui remplacent le brainstorm du 27/07. **Le goulot est artistique** : une vague de biome ne s'ouvre qu'avec son décor, ses sprites et le cadrage de ses trois boss.
