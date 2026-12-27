@@ -1,0 +1,150 @@
+# Brief — Le Premier Héros (premier_heros, boss final du Vide)
+
+**État :** en cours ; brief complet, deux formes, validé par le propriétaire le 26/12/2026 ; **le vieil homme assis est validé par le propriétaire le 27/12/2026**, retouches comprises, à 240 pixels (`H5`) ; forme transformée : la 906028 retenue le 27/12/2026, retouchée et montée, **retouches validées par le propriétaire le 27/12/2026** à 330 pixels (`H8`), taille à rejuger avec les ailes ; ailes : **le manteau, choix du propriétaire**, matière et mouvement validés le 27/12/2026 ; **l'animation au repos** (corps, cheveux, épée) validée le 27/12/2026 ; restent le vieil homme soulevé et les images d'animation
+
+## 1. Identité
+
+Déjà décidé, au [cadrage](../../../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) :
+
+- **L'idée** (M112) : le premier à avoir tenté de sortir de la boucle, sans y parvenir. Le Recommencement, une entité absente du plateau (M115), le tient. Le vaincre fait sortir de la boucle. Pour mémoire, ce brief ne décrit que le sprite.
+- **Sans classe** (M119) : il joue à tour de rôle les signatures des trois héros, Châtiment, Projectile Magique et Frappe Téméraire.
+- **Il est le premier d'une suite** (M112, M114) : après lui, le boss prend le corps du dernier héros vainqueur, tiré de son portrait par le code. Lui seul est à dessiner.
+- **Deux formes** (M125) : le vieil homme, puis l'être que le Recommencement fait de lui. « L'usé » décrit le premier.
+- **Le lieu :** le Vide seul, sur [son décor](../../../decors/void/arene/void_arene_statues_brief.md), très clair.
+
+Validé par le propriétaire le 26/12/2026 :
+
+- **Famille :** `premier_heros`, dossier `boss/` ; créature nouvelle, sans autre forme.
+- **La richesse :** celle du tier 5.
+- **Le ton :** tragique plutôt que monstrueux.
+- **À ne pas confondre avec :** le Chevalier déchu, le Chevalier spectral, le Roi exhumé, le Reflet et le Paladin.
+- **Ce qui le raconte : l'usé.** Il a refait la boucle mille fois ; son équipement est rapiécé avec des restes des cinq lieux. Écartés : l'ancêtre, qui mêle les trois classes ; le presque statue, blanc sur blanc.
+- **Le signe du Recommencement :** les fils de couleur de la fissure, qui le tiennent comme une marionnette ; le même signe sur les corps des classes qui lui succèdent.
+
+## 2. Corps et pose
+
+**Deux formes, décidées par le propriétaire le 26/12/2026** (M125). Une scène ouvre le combat : le vieil homme parle, les fils le soulèvent, la puissance passe par les fils, et il se transforme dans un flash. Trois poses de départ :
+
+1. **Le vieux héros, assis.** L'homme usé du bloc 1. Il ne combat pas.
+2. **Le vieux héros, soulevé par les fils.** Le même, les pieds dans le vide ; l'esquisse « suspendu » de la [page](../../../../docs/presentations/2026-12-26_premier_heros/index.html) en est proche.
+3. **La forme transformée.** Le boss que le joueur combat.
+
+**Ce boss est animé** (le propriétaire, 26/12/2026) : d'autres images s'ajoutent aux trois poses de départ. Liste proposée par l'agent, non contestée ; le reste (respiration, cheveux, ailes, fils, flashs) serait animé par le code :
+
+| Forme | Moment | Images dessinées |
+|:---|:---|:---|
+| Vieil homme | assis, il parle | assis tête basse ; assis tête levée |
+| Vieil homme | soulevé, chargé par les fils | soulevé ; cambré par la puissance |
+| Transformée | au repos | la pose de départ |
+| Transformée | coup d'épée (Châtiment, Frappe Téméraire) | l'élan ; la frappe |
+| Transformée | sort (Projectile Magique) | la main tendue |
+| Transformée | étourdi pendant deux tours (M117) | à genoux, les fils lâches |
+| Vieil homme | vaincu, donc libéré | à genoux, les fils rompus |
+
+Les esquisses « tiré » et « debout » sont écartées. Les fils, les flashs et la lumière ne sont pas dans les sprites : le jeu les trace.
+
+**Les références de la forme transformée,** deux illustrations montrées par le propriétaire le 26/12/2026 ; elles ne sont pas versées au dépôt. Elles donnent le style, pas le dessin à copier :
+
+- **La première, l'être de lumière :** de face, il avance d'un pas ; un corps d'homme musclé, noir, parcouru de fissures d'or lumineuses, un éclat ouvert sur la poitrine ; de très longs cheveux blancs qui flottent ; un signe au front, des yeux de lumière sans pupille ; une tenue noire en lambeaux autour de la taille ; une grande épée de lumière, basse, dans la main droite ; derrière lui, des ailes en flammes d'or, pleines d'un ciel étoilé.
+- **La seconde, l'être double :** le corps partagé en deux, une moitié blanche craquelée, une moitié noire écorchée aux griffes ; des cheveux noirs dressés, une mèche blanche ; un troisième œil ; deux ailes de plumes, l'une noire, l'autre blanche, semées d'yeux ; une main tendue ; un pagne noir et blanc en lambeaux.
+- **Ce qu'elles ont en commun :** un humain au visage calme, le torse nu, un corps noir et blanc fendu de lumière, des ailes, des cheveux immenses, une tenue qui se déchire.
+
+**L'adaptation au Vide,** proposée par l'agent ; le propriétaire choisit la lumière le 26/12/2026 et ne conteste pas le reste :
+
+- **Le corps** de la première référence : noir, pour se détacher du décor blanc, fendu de lumière.
+- **La lumière dans les cinq couleurs des lieux** (choix du propriétaire), pas en or, qui se perd sur le blanc : c'est la puissance que les fils viennent de lui donner.
+- **Les ailes :** cinq grandes langues d'ombre déchirées, une par lieu, semées d'yeux comme sur la seconde référence : le Recommencement regarde à travers lui.
+- **Ce qui reste du vieil homme :** ses longs cheveux blancs, et son épée rapiécée, devenue lumière.
+- **La pose :** de face, il avance d'un pas, l'épée basse, le visage calme.
+- **La taille :** un corps de 330 pixels, celle des héros, plus les ailes.
+
+## 3. Équipement
+
+Validé par le propriétaire le 26/12/2026, pour les deux formes.
+
+**Le vieil homme,** une pièce par lieu, cousue ou ficelée sur une vieille cotte de cuir et une plaque de fer cabossée :
+
+- **Forêt :** une épaulière d'écorce, à l'épaule droite.
+- **Cimetière :** une cape taillée dans un linceul, en lambeaux.
+- **Donjon :** un bout de chaîne en ceinture, et l'agrafe qui tient son épée.
+- **Enfers :** une épaulière faite d'une corne, à l'épaule gauche.
+- **Abysses :** une lanière de tentacule, enroulée sur l'avant-bras gauche.
+- **L'arme :** une longue épée brisée, reforgée par l'agrafe. Assis, il la tient plantée devant lui, les deux mains sur la garde.
+
+**La forme transformée :**
+
+- **Plus d'armure :** les cinq pièces ont éclaté, et chaque aile a la couleur de l'une d'elles.
+- **L'arme :** la même épée, brisée, dont les morceaux flottent, tenus par la lumière ; basse, dans la main droite.
+- **Le signe au front :** une petite fissure verticale, celle du décor.
+- **Ni bouclier, ni casque, ni bijou.**
+- **Les ailes sur leur propre calque :** elles s'animent à part, et resservent aux trois classes quand elles deviennent le boss.
+
+## 4. Tenue, couleurs, style
+
+Validé par le propriétaire le 26/12/2026, pour les deux formes.
+
+**Le vieil homme :**
+
+- **Le visage :** creusé, marqué de cicatrices ; cheveux et barbe gris, longs, emmêlés. **Des yeux d'homme, gris et fatigués ;** ils ne deviennent blancs qu'à la transformation.
+- **La tenue :** cotte de cuir craquelée, plaque de fer cabossée et rouillée, chausses rapiécées, bandes de toile aux mains, coutures et ficelles visibles.
+- **Les couleurs :** brun, fer et gris sombres ; les cinq pièces gardent la couleur de leur lieu, mais ternie.
+
+**La forme transformée :**
+
+- **Le corps :** noir d'encre, lisse comme de la pierre polie, muscles nets ; des fissures en partent de la poitrine, chacune dans la couleur d'un lieu, et se rejoignent en un éclat blanc sur le cœur.
+- **La tête :** le même homme, rajeuni, sans barbe, le visage calme ; des yeux blancs sans pupille ; de très longs cheveux blancs qui flottent, toujours devant les ailes sombres, pour ne pas se perdre sur le décor.
+- **La tenue :** le reste du linceul, noir, en longs lambeaux autour de la taille ; les jambes noires, les pieds nus.
+- **Les ailes :** presque noires, leur couleur seulement sur les bords et dans les yeux, comme l'encre des cinq créatures.
+- **L'épée :** des éclats blancs, bordés des cinq couleurs.
+- **Les couleurs des lieux** sont celles des ombres du décor ([`decor_vide.py`](../../../tools/decor_vide.py)), plus vives dans les fissures.
+
+**À éviter :** l'or, le dessin animé japonais, l'ange, le démon à cornes, l'armure, le ciel étoilé dans les ailes, un halo peint autour du corps.
+
+## Les prompts en cours
+
+Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La recette de toutes les créatures : génération libre, Z-Image et elusarca à 0.8, `--libre --creature --modele zimage --lora-z elusarca-pixel-art.safetensors --lora 0.8 --graines 6`. Un fond gris moyen, à cause des cheveux blancs.
+
+**La forme transformée,** en 1024 × 1536 :
+
+> dark fantasy pixel art of a grim, menacing transfigured warrior, a tall lean muscular man in his thirties whose whole body is smooth polished black stone, clean readable silhouette, highly detailed, intricate ornate details, rich shading, seen straight from the front, facing the viewer, walking slowly toward the viewer with one bare foot forward, upright and calm, five thin branching cracks spreading from the middle of his bare chest to his arms, his neck and his legs, meeting in a small jagged star-shaped split over his heart, pale white light only inside the thin cracks, the body itself dark and unlit, a calm beautiful beardless face, blank white eyes without pupils, a short thin vertical crack on his forehead, very long loose white hair floating outward on both sides of his head and shoulders, his right hand holding a long broken sword low at his side, its blade pointing down to the ground, the blade snapped into several pale white shards held in line, his left hand open and empty, long torn black burial cloth hanging in ragged strips around his waist, bare black legs and bare feet, polished obsidian texture, chiselled cracks, frayed cloth, full body, isolated on a solid flat uniform medium grey background, no texture, ink black body with cold slate grey highlights, 16-bit, crisp pixels
+
+- **Sans les ailes :** elles se font à part, puisqu'elles ont leur calque.
+- **Les fissures sortent blanches,** le code leur donne ensuite les cinq couleurs : citées ensemble dans le prompt, elles se mêleraient et déteindraient sur le corps.
+- **L'épée en éclats** est le point le plus incertain ; si elle sort entière, le code la brise.
+
+**Le vieil homme assis, en premier,** en 1152 × 1408 :
+
+> dark fantasy pixel art of a weary old wandering hero, a tall gaunt old man, clean readable silhouette, highly detailed, intricate ornate details, rich shading, seen straight from the front, facing the viewer, sitting on a low broken block of grey stone, his back bent, his head bowed, both feet flat on the ground, both hands resting on the hilt of a long sword planted upright on the ground between his knees, the blade broken in the middle and mended with a rusty iron clamp, a hollow scarred face, tired grey human eyes looking up at the viewer, long tangled grey hair and a long tangled grey beard, a shoulder guard of rough dark green bark on his right shoulder, a shoulder guard made of a curved dark red horn on his left shoulder, a torn cape cut from a dark blue burial shroud, a rusty orange iron chain worn as a belt, a strip of purple tentacle hide with round suckers wrapped around his left forearm, a cracked brown leather coat under a dented iron breastplate, patched trousers, cloth strips around his hands, visible crude stitches and twine, cracked leather texture, rusted dented iron texture, frayed cloth, full body, isolated on a solid flat uniform medium grey background, no texture, muted dark browns and cold iron greys, 16-bit, crisp pixels
+
+- **Il est assis sur un bloc de pierre brisée,** ajouté par l'agent : il reste au sol quand les fils le soulèvent.
+- **Ses mains, son épée et ses cinq pièces** font beaucoup de choses pour un seul prompt : une ou deux manqueront sans doute au premier tour.
+- **Pas de « grim, menacing » :** il ne menace pas.
+
+**Exclusions,** pour mémoire (elles ne jouent pas sous Z-Image) : gold, halo, aura, anime, angel, demon, horns on head, armour (forme transformée), shield, helmet, starry sky, scenery.
+
+## Le journal des tours
+
+| Tour | Variantes | Ce qui change | Graine retenue | Pourquoi |
+|:---|:---|:---|:---|:---|
+| Vieil homme, 1 (26/12) | six graines neuves : 804703, 831369, 627598, 202747, 615688, 251352 | l'étalonnage, le prompt du brief | **202747**, le choix du propriétaire | Six sur six assis de face, l'épée plantée, les mains justes, sans membre en trop. **Partout :** la corne monte derrière l'épaule de l'écorce au lieu de couvrir l'autre ; la chaîne barre la poitrine au lieu de ceindre la taille ; la cape est entière, pas en lambeaux ; l'homme est robuste, pas décharné ; l'épée est tachée ou fendue, jamais réparée par une agrafe. 251352 : les yeux las, l'écorce la plus vraie |
+| Forme transformée, 1 (27/12) | six graines neuves : 233802, 593132, 173971, 906028, 493720, 25524 | l'étalonnage, le prompt du brief, en 1024 × 1536 | **906028**, le choix du propriétaire | Six sur six debout de face, en marche, corps de pierre noire, cheveux blancs, éclat au cœur, pieds nus, deux bras et deux jambes. **Partout :** l'épée est entière ou seulement entaillée, jamais en éclats flottants (593132 s'en approche). Le pommeau se détache du poignet sur 233802, 173971 et 25524 ; le manche dépasse trop de la main sur 593132 ; la poignée est juste sur 906028 et 493720 |
+
+## Après la génération
+
+**Le vieil homme assis,** fichiers `premier_heros_assis*` :
+
+- **L'anatomie :** juste, rien à corriger ; deux mains, l'une sur l'autre, sur la poignée.
+- **Les retouches,** par [`creature_premier_heros_assis.py`](../../../tools/creature_premier_heros_assis.py), validées par le propriétaire le 27/12/2026 : une cassure et une agrafe rouillée sur la lame ; l'écorce, le tentacule et les cornes ravivés, parce que la réduction leur ôtait leur couleur, même à 48 couleurs demandées. Essayé et écarté : déchirer la cape par le code, qui la découpait comme aux ciseaux.
+- **Le masque :** celui de BiRefNet, tel quel ; les pierres en font partie.
+- **La grille, taille validée :** `creature_grille.py premier_heros_assis_figure.png premier_heros_assis_masque.png premier_heros_assis.aseprite --taille-h 5 --couleurs 32` : 228 × 240. Essayé aussi à `H6` : 256 × 270.
+- **Les écarts au brief, acceptés :** deux cornes au lieu d'une ; la chaîne en travers de la poitrine ; une lanière de tentacule à chaque bras ; la cape entière ; un homme moins maigre que voulu ; plusieurs pierres au lieu d'un bloc.
+- **Reste à faire pour la scène :** séparer les pierres du corps, puisqu'elles restent au sol quand il est soulevé.
+
+**La forme transformée,** fichiers `premier_heros_transforme*` :
+
+- **L'anatomie :** juste, rien à corriger.
+- **Les retouches,** par [`creature_premier_heros_transforme.py`](../../../tools/creature_premier_heros_transforme.py), validées par le propriétaire le 27/12/2026 : les fissures redessinées sur leur tracé, plus larges et effilées, en cinq couleurs qui se rejoignent en un éclat blanc ; la petite fissure du front, blanche ; la lame remplacée par cinq éclats, un par lieu ; la garde et la poignée sans leur bronze ni leur violet ; l'arrière des cheveux éclairci, parce que le modèle y avait mis le gris du fond. Essayé et écarté : des fissures de largeur égale (des tubes), des traits isolés au bras et aux tibias (des autocollants), des éclats plus écartés (l'épée ne se lisait plus).
+- **Le masque :** celui de BiRefNet (`_masque_brut.png`), puis sans les mèches trop fines, qui sortaient en pointillés, et avec les éclats (`_masque.png`).
+- **La grille :** `creature_grille.py premier_heros_transforme_figure.png premier_heros_transforme_masque.png premier_heros_transforme.aseprite --taille-h 8 --couleurs 32 --ombre-corps` : 159 × 330.
+- **Les ailes,** par [`creature_premier_heros_ailes.py`](../../../tools/creature_premier_heros_ailes.py), dessinées à la taille du jeu : trois esquisses (éventail, manteau, brisées) ; **le manteau au repos, choix du propriétaire (27/12/2026)**. L'image au repos est `premier_heros_ailes.png`, une toile de 680 × 560 dont le point (340, 280) se pose sur le dos, au point (78, 80) du sprite. `--boucle` écrit le mouvement : quarante images d'un dixième de seconde, un balancement de 2 à 5 degrés, la pointe en retard, un clignement par œil. À décider : la forme des ailes quand il est étourdi.
+- **L'animation au repos,** par [`creature_premier_heros_repos.py`](../../../tools/creature_premier_heros_repos.py), validée par le propriétaire le 27/12/2026 : le sprite se sépare en ombre, cheveux, éclats et corps, déplacés par cases entières. La poitrine se soulève de deux pixels, les cheveux ondulent de cinq au plus, chaque éclat flotte de deux, et deux ondes par boucle suivent les fissures. Le pagne et les jambes ne bougent pas.
