@@ -8,9 +8,11 @@ Déjà décidé, au [cadrage](../../../../docs/possible_upgrades/18-12-2026_cadr
 
 - **L'idée** (M112) : le premier à avoir tenté de sortir de la boucle, sans y parvenir. Le Recommencement, une entité absente du plateau (M115), le tient. Le vaincre fait sortir de la boucle. Pour mémoire, ce brief ne décrit que le sprite.
 - **Sans classe** (M119) : il joue à tour de rôle les signatures des trois héros, Châtiment, Projectile Magique et Frappe Téméraire.
-- **Il est le premier d'une suite** (M112, M114) : après lui, le boss prend le corps du dernier héros vainqueur, tiré de son portrait par le code. Lui seul est à dessiner.
+- **Il est le premier d'une suite** (M112, M114) : après lui, le boss est le dernier héros vainqueur. **M130 :** chaque classe n'a que deux sprites à elle, à genoux puis en l'air, à faire plus tard ; elle se transforme ensuite dans la même forme divine, au même combat.
 - **Deux formes** (M125) : le vieil homme, puis l'être que le Recommencement fait de lui. « L'usé » décrit le premier.
 - **Le lieu :** le Vide seul, sur [son décor](../../../decors/void/arene/void_arene_statues_brief.md), très clair.
+
+- **Sa tête sur la carte** (M131) : le vieil homme, `premier_heros_tete.png`, tirée du sprite assis sans retouche.
 
 Validé par le propriétaire le 26/12/2026 :
 
@@ -229,18 +231,19 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
 
 **Les dialogues (M128),** une ligne par bulle. Le premier combat reprend le texte du propriétaire, orthographe relue.
 
-Premier combat : l'oubli :
+Premier combat : l'oubli (texte corrigé par le propriétaire, 27/12/2026) :
 
 | Français | English |
 |:---|:---|
-| Je… Je dois t'empêcher de continuer… | I… I must stop you from going on… |
-| Mais pourquoi ? | But why? |
-| Mon corps ne m'appartient plus, après plus de mille boucles. | My body is no longer mine, after more than a thousand loops. |
-| Mais il y a une chose que tu dois savoir. | But there is one thing you must know. |
-| Me vaincre serait ta fin. | Defeating me would be your end. |
-| Ah… La voilà, ma raison de continuer. | Ah… There it is, my reason to go on. |
+| N'avance plus… Je dois t'arrêter… | Come no further… I must stop you… |
+| Mais… qu'est-ce que je défends ? | But… what am I defending? |
+| Après plus de mille boucles, il ne reste rien de moi. | After more than a thousand loops, nothing is left of me. |
+| Il m'a tout pris : mes souvenirs, ma voix… mon corps… | It took everything: my memories, my voice… my body… |
+| Écoute-moi bien. | Listen to me well. |
+| Ma défaite sera ta perte. | My defeat will be your undoing. |
+| Oui… Voilà pourquoi je dois t'arrêter. | Yes… That is why I must stop you. |
 
-Retour après une défaite contre lui :
+Premier retour, après une défaite contre lui :
 
 | Français | English |
 |:---|:---|
@@ -248,6 +251,26 @@ Retour après une défaite contre lui :
 | Et tu reviens. Comme je revenais. | And you come back. As I used to. |
 | C'est ainsi qu'il nous garde. Il nous laisse espérer. | That is how it keeps us. It lets us hope. |
 | Cette fois, reste à terre. | This time, stay down. |
+
+Retours suivants : « Le secret », seul retenu pour l'instant par le propriétaire (27/12/2026). « Le gardien » reste en réserve.
+
+Le gardien, en réserve :
+
+| Français | English |
+|:---|:---|
+| Encore toi. | You again. |
+| J'ai vaincu tout ce que tu as vaincu. Mille fois. | I have beaten all that you have beaten. A thousand times. |
+| Il n'y a rien derrière moi. Seulement lui. | There is nothing behind me. Only it. |
+| Si tu dois tomber, que ce soit de ma main, pas de la sienne. | If you must fall, let it be by my hand, not by its own. |
+
+Le secret, retenu (la première phrase est du propriétaire) :
+
+| Français | English |
+|:---|:---|
+| Non… Personne d'autre n'aurait dû trouver cet endroit. | No… No one else should have found this place. |
+| Attends. Ces pas… Je les connais. | Wait. Those steps… I know them. |
+| C'est lui qui te ramène. À chaque fois. | It is the one bringing you back. Every time. |
+| Alors il est déjà trop tard pour nous deux. | Then it is already too late for us both. |
 
 Vaincu, à genoux :
 

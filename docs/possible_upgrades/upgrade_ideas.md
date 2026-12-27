@@ -198,6 +198,11 @@
 	- [ ] Au nœud, il propose des Contrats comme en combat : un avantage contre une dette. Les Contrats, leurs valeurs et la durée de la dette restent à définir. Proposition : une dette qui court sur plusieurs combats, par exemple jusqu'au prochain boss, pour que ce nœud ne ressemble pas aux événements, qui font déjà payer un échange sur le moment.
 	- [ ] Réutiliser son sprite de boss, déjà fait, et son combat ne change pas (M78, M79, M82 du cadrage des biomes).
 	- [ ] Voir comment il cohabite avec les autres nœuds spéciaux, l'Autel d'échange de reliques (à partir de l'acte 5) et le Puits d'échange (tous les 3 actes), pour qu'ils ne prennent pas la place l'un de l'autre sur la même carte.
+- [ ] **Refaire la carte, ou le passage d'un nœud à l'autre, avec des portails.** *(idée du 27/12/2026, en voyant les [portails des lieux](../presentations/2026-12-27_portails_des_lieux/index.html) ; à cadrer à part, à ne PAS traiter dans la vague 6)* — Les portails de fin de boucle déchirent le décor et montrent le lieu où ils mènent. La même image pourrait servir pendant toute la run.
+	- [ ] Soit tout l'aspect de la carte change : les chemins deviennent des portails.
+	- [ ] Soit la carte reste, et seul le passage d'un nœud au suivant se fait par un portail.
+	- [ ] Voir comment cela s'accorde avec la carte en livre déjà retenue pour la refonte de l'interface (I13, I14).
+	- [ ] Voir si la fin de boucle reste un moment à part quand les portails sont partout.
 - [ ] Modifier comment les runes d'améliorations des cartes fonctionne. Actuellement le joueur peut juste piocher entre 3 runes aléatoires a chaque fois qu'il fusionne les 3 mêmes cartes. Cependant, ce système commence a montrer ses limites .
 	- [ ] La nouvelle idée serait: 
 		- [ ] Plutôt que de faire apparaître le menu de sélection des runes quand le joueur fusionne 3 cartes, ici tout ce que qu'une fusion vas faire c'est ouvrir un "slot" sur la carte, chaque niveau de rareté supplémentaire ouvre un slot supplémentaire.
