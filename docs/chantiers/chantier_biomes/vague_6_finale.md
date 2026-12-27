@@ -32,15 +32,15 @@
 | Art du Vide | État |
 |:---|:---|
 | Décor | ✅ [les statues et la fissure](../../../art_src/decors/void/arene/void_arene_statues_brief.md) (M110, M111), dessiné par le code, retenu le 26/12 ; les statues suivent l'ordre des lieux visités (M113) ; reste l'export vers `assets/`, par calques, à la vague |
-| Les cinq créatures (tiers 1 à 5) | choisies le 26/12 (M120) : la Ronce, la Pleureuse, le Heaume vide, le Cornu, le Noyé ; ✅ dessinées et validées le même jour, dans `art_src/sprites/` |
-| Le boss final | choisi le 26/12 (M112) : le Premier Héros ; quatre seuils, des invoqués, un bouclier, un étourdissement et les deux attaques du Recommencement (M115 à M119, A14 à A16) ; valeurs à simuler ; une scène d'introduction où il se transforme (M125) ; ✅ ses poses, ses scènes, ses dialogues et sa tête pour la carte validés le 27/12 (M127 à M131, [brief](../../../art_src/sprites/premier_heros/boss/premier_heros_brief.md)) |
+| Les cinq créatures (tiers 1 à 5) | choisies le 26/12 (M120) : la Ronce, la Pleureuse, le Heaume vide, le Cornu, le Noyé ; ✅ dessinées et validées le même jour, dans `art_src/sprites/` ; ✅ valeurs et noms anglais (M145) |
+| Le boss final | choisi le 26/12 (M112) : le Premier Héros ; quatre seuils, des invoqués, un bouclier, un étourdissement et les deux attaques du Recommencement (M115 à M119, A14 à A16) ; ✅ valeurs simulées (M144) ; une scène d'introduction où il se transforme (M125) ; ✅ ses poses, ses scènes, ses dialogues et sa tête pour la carte validés le 27/12 (M127 à M131, [brief](../../../art_src/sprites/premier_heros/boss/premier_heros_brief.md)) |
 | Le portail | choisi [en maquette](../../presentations/2026-12-26_portail/index.html) le 26/12 (M122, A17) : deux ouvertures dans l'arène ; ✅ dessinées pour chaque lieu, [bords ondulants](../../presentations/2026-12-27_portails_des_lieux/index.html), validées le 27/12 (M132) |
 
 ## Les questions que la vague tranche
 
 - ✅ **O2 — le score et ses statistiques** : trois temps et un score ligne par ligne, [en maquette](../../presentations/2026-12-26_ecran_scores/index.html) (M123, A18). Ce qui compte au-delà des boucles osées et du boss final vaincu, et ce que l'écran affiche. **Sur maquette**, avec une vraie fin de run et une run très longue.
 - ✅ **O3 — le portail et le choix « continuer »** : dans l'arène du boss vaincu (M122). Sur la carte, dans une fenêtre après la récompense du boss, ou sur un écran à part. **Sur maquette.** Les deux choix doivent donner envie : le cadrage (§5) compte comme un échec un joueur forcé d'entrer, ou jamais tenté.
-- ✅ **O4, pour le boss final** : la règle des boss (A16), ses valeurs à simuler. Quelle force il a, et comment chaque boucle l'augmente. Sur ce que la [vague 1](vague_1_moteur.md) a décidé pour les boss ordinaires.
+- ✅ **O4, pour le boss final** : la règle des boss (A16), ses valeurs de départ (M144). Quelle force il a, et comment chaque boucle l'augmente. Sur ce que la [vague 1](vague_1_moteur.md) a décidé pour les boss ordinaires.
 - ✅ **La fusion avec la vague 7** : non, l'historique garde sa vague (M124), la 8 depuis M133.
 
 ## Le fichier de lot doit fixer
@@ -78,9 +78,7 @@
 
 O2, O3 et O4 ont leur réponse avant l'ouverture. L'égalité du boss et du héros est une victoire (M142), et le joueur revient à l'accueil après les scores (M143).
 
-**En attente du propriétaire**, relevé à la relecture du 27/12 ; rien n'en est décidé :
-
-- **Les textes au survol des portails**, provisoires : à relire avec les vrais chiffres, après la simulation.
+✅ **Plus rien n'attend le propriétaire avant le fichier de lot** : les points relevés à la relecture du 27/12 ont leur réponse (M134 à M146).
 
 ## Ne pas absorber
 
