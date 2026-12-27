@@ -98,6 +98,7 @@ Toutes se lancent depuis ce dossier.
 | `python creature_premier_heros_frappe_figure.py …` | Sa frappe : les mêmes arguments. |
 | `python creature_premier_heros_attaque.py <attaque.webp>` | Son attaque à l'épée, avec ses trois sprites et la montée de l'épée. |
 | `python creature_premier_heros_montee.py <dossier>` | Les images de la montée, entre le repos et la préparation : le bras peint tourne à l'épaule. |
+| `python creature_premier_heros_sort.py <dossier>` | Son sort animé : les ailes se rejoignent devant le buste et forment une boule de flammes. |
 | `python creature_heaume_vide_decoupe.py <figure brute> <masque> <figure éclatée> <masque éclaté>` | L'armure entière du Heaume vide, découpée en neuf pièces écartées, le col creusé, les mouchetures du fer effacées ; à lancer avant la teinte. |
 | `python creature_noye_decoupe.py <figure brute> <masque> <figure portée> <masque porté>` | Le Noyé de la graine 694391 : deux tentacules en trop retirés, les deux porteurs allongés sous la hanche, les restes de fond et les pupilles effacés ; à lancer avant la teinte. |
 | `python creature_boss.py <fossoyeur\|sonneur\|roi> <prefixe>_base.png --esquisse` | Un boss du Cimetière dessiné en volume par le code, en grand sur fond uni (`--taille` LARGEURxHAUTEUR) : l'image de départ de sa repeinte. Sans `--esquisse`, le boss à la taille du jeu, sans ombre. |

@@ -37,7 +37,7 @@ Validé par le propriétaire le 26/12/2026 :
 | Vieil homme | soulevé, chargé par les fils | soulevé ; cambré par la puissance |
 | Transformée | au repos | la pose de départ |
 | Transformée | coup d'épée (Châtiment, Frappe Téméraire) | l'élan ; la frappe |
-| Transformée | sort (Projectile Magique) | la main tendue |
+| Transformée | sort (Projectile Magique) | les ailes jointes devant le buste, par le code |
 | Transformée | étourdi pendant deux tours (M117) | à genoux, les fils lâches |
 | Vieil homme | vaincu, donc libéré | à genoux, les fils rompus |
 
@@ -173,3 +173,8 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
     | Suspendu | 1020 ms | 910 ms | immobile 550 ms après l'éclat, juste avant le coup |
 
   - **La montée de l'épée,** demandée puis validée par le propriétaire (27/12/2026), par [`creature_premier_heros_montee.py`](../../../tools/creature_premier_heros_montee.py) : huit images entre le repos et la préparation, 245 ms (430 ms d'abord, trop lent pour le propriétaire). Le bras peint tourne d'un bloc autour de l'épaule, celui du repos jusqu'à mi-course, puis celui de la préparation : aucune main n'est redessinée. Le corps se tasse avant, l'épée dépasse sa place puis y revient, et cinq fils suivent la lame. L'attaque dure alors 1,15 s de préparation et 1,22 s de frappe.
+- **Le sort (Projectile Magique), validé par le propriétaire le 27/12/2026,** par [`creature_premier_heros_sort.py`](../../../tools/creature_premier_heros_sort.py) :
+  - **La pose :** le corps garde celle du repos ; ce sont les ailes qui préparent le sort (demande du propriétaire, 27/12/2026). Aucune image à peindre. Une première esquisse, main tendue, est écartée.
+  - **Les ailes :** elles s'ouvrent, puis se replient, leur bord déchiré tourné vers l'extérieur ; leurs pointes passent devant le corps et se rejoignent devant le buste.
+  - **L'effet,** bâti comme l'attaque à l'épée : une boule de flammes aux cinq couleurs grossit entre les pointes, un trou d'encre fendu de lumière au cœur ; elle file vers le héros, cinq brins enroulés derrière elle ; un seul instant ensuite (demande du propriétaire) : elle le touche, elle explose et un œil immense s'ouvre derrière l'explosion, deux images de 45 ms, à la place du flash blanc ; puis les flammes se déchirent en couronne et s'éteignent. La boule est validée par le propriétaire le 27/12/2026.
+  - **La durée :** 1,06 s de charge, 0,64 s de coup.
