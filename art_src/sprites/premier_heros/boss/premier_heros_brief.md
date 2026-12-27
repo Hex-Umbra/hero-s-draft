@@ -221,7 +221,7 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
 **La fin du combat (M127), validée par le propriétaire le 27/12/2026,** par [`creature_premier_heros_fin.py`](../../../tools/creature_premier_heros_fin.py), 12,4 s. Demande du propriétaire, 27/12/2026 : c'est la forme transformée qui finit à genoux, elle parle, puis elle disparaît en fumée vers la diagonale haut droite de l'écran, comme le claquement de doigts de Thanos.
 
 - **La chute :** le dernier coup, puis la pose à genoux de l'étourdissement ; aucun sprite nouveau. Les fils cassent un par un, violet, rouge, orange, bleu, vert, et chaque lieu s'éteint avec le sien.
-- **Le dialogue :** la bulle n'est qu'un emplacement ; le texte est plus bas. Dans le jeu, la poussière attend la fin du texte.
+- **Le dialogue :** la bulle du film n'est qu'un emplacement ; le texte est plus bas, et son affichage est fixé par M129 ([maquette](../../../../docs/presentations/2026-12-27_dialogues_du_boss/index.html)). Dans le jeu, la poussière attend la fin du texte.
 - **La poussière :** il devient cendre et se détache des bords vers le cœur ; les grains gardent quelques éclats des cinq couleurs ; la fumée est faite de volutes à trois paliers francs. L'étoile du cœur part la dernière.
 - **Écarté :** le vieil homme libéré, assis sur ses talons, resté à l'esquisse.
 
