@@ -174,7 +174,7 @@ def vue(plan):
         pose(c, ombre, fx - ombre.width // 2, fy - (ombre.height - ai.MARGE - 1))
     pose(c, ailes(k, lieux, divin), fx - 5 + bx - ai.RX, dos - ai.RY)
     if "fils" in e:
-        et.fils(c, fx + bx, dos - 14, *e["fils"], -i)     # la lumiere redescend vers lui
+        et.fils(c, et.noeuds(nom, x, y, haut if nom == "genou" else 0), *e["fils"], -i)     # la lumiere redescend vers lui
     pose(c, p, x, y)
     if "poussiere" in e:
         et.poussiere(c, fx, fy, e["poussiere"])
@@ -208,7 +208,7 @@ def vue_cocon(plan):
     ImageDraw.Draw(o).ellipse([120 - 88 * r, 20 - 14 * r, 120 + 88 * r, 20 + 14 * r], fill=(10, 11, 18, 110))
     pose(c, o, fx - 125, fy - 18)
     pose(c, bo.ailes("reveil", 1, temps, souffle, eclat), fx - 5 + bx - ai.RX, dos - ai.RY)
-    et.fils(c, fx - 5 + bx, round(dos + cy - h * 1.04), *e["fils"], -i)
+    et.fils(c, et.faisceau(fx - 5 + bx, round(dos + cy - h * 1.04)), *e["fils"], -i)
     if "poussiere" in e:
         et.poussiere(c, fx, fy, e["poussiere"])
     return fini(c, e, True)

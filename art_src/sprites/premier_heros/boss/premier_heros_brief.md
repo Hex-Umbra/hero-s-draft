@@ -187,7 +187,7 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
   - **Le sprite,** fichiers `premier_heros_genou*` : anatomie juste, rien à corriger. Retouches par [`creature_premier_heros_genou_figure.py`](../../../tools/creature_premier_heros_genou_figure.py) : l'épée en cinq éclats, plantée ; les fissures éteintes ; les cheveux neutres ; la pierre assombrie, trop grise. Grille : `--hauteur 214 --couleurs 32 --ombre-corps`, 164 × 214, **avec sa propre palette** : celle du repos ravivait les fissures.
   - **Éteint :** les fissures et les éclats de l'épée perdent leur éclat, le cœur ne brûle plus.
   - **Les ailes :** effondrées au sol de chaque côté, pâlies, les yeux fermés.
-  - **L'effet :** les cinq fils du Recommencement, tendus du dos à la fissure, aspirent ses couleurs pendant qu'il vacille ; ils se relâchent, il plie, ses genoux frappent le sol (poussière et secousse) ; puis il respire à peine, en boucle.
+  - **L'effet :** les cinq fils du Recommencement, tendus de ses membres à la fissure, aspirent ses couleurs pendant qu'il vacille ; ils se relâchent, il plie, ses genoux frappent le sol (poussière et secousse) ; puis il respire à peine, en boucle.
   - **La durée :** 1,2 s de chute, 1,8 s par respiration.
 - **Le bouclier (M116) : validé par le propriétaire le 27/12/2026, le cocon et son ouverture autour des attaques,** par [`creature_premier_heros_bouclier.py`](../../../tools/creature_premier_heros_bouclier.py) :
   - **L'idée,** du propriétaire (27/12/2026) : ses ailes l'entourent comme un cocon. Aucune image à peindre. Une première esquisse, cinq boucliers en ronde, est écartée.
@@ -224,6 +224,8 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
 - **Le dialogue :** la bulle du film n'est qu'un emplacement ; le texte est plus bas, et son affichage est fixé par M129 ([maquette](../../../../docs/presentations/2026-12-27_dialogues_du_boss/index.html)). Dans le jeu, la poussière attend la fin du texte.
 - **La poussière :** il devient cendre et se détache des bords vers le cœur ; les grains gardent quelques éclats des cinq couleurs ; la fumée est faite de volutes à trois paliers francs. L'étoile du cœur part la dernière.
 - **Écarté :** le vieil homme libéré, assis sur ses talons, resté à l'esquisse.
+
+**Les fils, dans toutes les scènes, validés par le propriétaire le 27/12/2026 :** ils tiennent la forme transformée comme le vieil homme, le vert et le rouge aux épaules, le bleu et le violet aux jambes, l'orange à la tête, derrière lui. Leurs attaches sont dans `ATTACHES`, de [`creature_premier_heros_etourdi.py`](../../../tools/creature_premier_heros_etourdi.py), pour l'étourdissement, le bouclier, le réveil, la transformation et la fin. Seul le cocon fermé les rassemble, à son sommet.
 
 **Les dialogues (M128),** une ligne par bulle. Le premier combat reprend le texte du propriétaire, orthographe relue.
 

@@ -284,7 +284,7 @@ def arene(im, haut, force):
     ImageDraw.Draw(o).ellipse([36, 9, 164, 31], fill=(10, 11, 18, 100))
     c.alpha_composite(o, (fx - 100, fy - 20))
     x, y = round(fx - (556 + OX) * ECHELLE), fy - haut - p.getbbox()[3]
-    et.fils(c, fx, round(y + (360 + OY) * ECHELLE), 0, force, 3)
+    et.fils(c, et.faisceau(fx, round(y + (360 + OY) * ECHELLE)), 0, force, 3)
     c.alpha_composite(p, (x, max(0, y)), (0, max(0, -y)))
     arc.hero(c, ph.HEROS)
     return c.convert("RGB")

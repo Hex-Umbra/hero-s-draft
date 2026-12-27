@@ -121,10 +121,10 @@ def poussiere(c, t):
     c.alpha_composite(vol.resize(c.size, Image.NEAREST))
 
 
-def fil(d, i, x, y, age, t):
+def fil(d, i, a, age, t):
     """Un fil : tendu (age None), ou casse depuis `age` ms : un bout claque et rentre dans le trou, l'autre tombe et palit."""
     ton = at.COULEURS[i]
-    a, b = (x + (i - 2) * 13, y + abs(i - 2) * 5), (et.FISSURE[0] + (i - 2) * 9, et.FISSURE[1])
+    b = et.trou(i)
     if age is None:
         d.line([(a[0] / 2, a[1] / 2), (b[0] / 2, b[1] / 2)], fill=ton + (255,), width=1)
         return
@@ -152,11 +152,11 @@ def fil(d, i, x, y, age, t):
         d.line(pts[:max(2, round(41 * reste))], fill=gris + (255,), width=1)
 
 
-def rupture(c, i, x, y, age):
+def rupture(c, i, a, age):
     """L'eclat au point de rupture."""
-    ax, ay = x + (i - 2) * 13, y + abs(i - 2) * 5
+    (ax, ay), (bx, by) = a, et.trou(i)
     rup = .52 + .06 * (i % 3)
-    px, py = ax + (et.FISSURE[0] + (i - 2) * 9 - ax) * rup, ay + (et.FISSURE[1] - ay) * rup
+    px, py = ax + (bx - ax) * rup, ay + (by - ay) * rup
     at.lueur(c, px, py, (2.6, 1.8, .9)[age])
 
 
@@ -217,8 +217,9 @@ def vue(plan):
         rv.pose(c, o, x, y)
     fils = Image.new("RGBA", (960, 540), (0, 0, 0, 0))
     d = ImageDraw.Draw(fils)
+    noeuds = et.noeuds(nom, ix, iy)
     for i in range(5):
-        fil(d, i, fx, dos - 14, casses[i], t)
+        fil(d, i, noeuds[i], casses[i], t)
     c.alpha_composite(fils.resize(c.size, Image.NEAREST))
     if part < 0:
         rv.pose(c, rv.ailes(k, lieux), fx - 5 - ai.RX, dos - ai.RY)
@@ -240,7 +241,7 @@ def vue(plan):
         et.poussiere(c, fx, fy, chute // PAS - 2)
     for i, a in enumerate(casses):
         if a is not None and a < 3 * PAS:
-            rupture(c, i, fx, dos - 14, a // PAS)
+            rupture(c, i, noeuds[i], a // PAS)
     if 420 <= t < 720:
         fr.impact(c, fx, dos + 10, (t - 420) // PAS)
     arc.hero(c, ph.HEROS)

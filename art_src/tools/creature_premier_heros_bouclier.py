@@ -69,10 +69,10 @@ def ailes(pose, k, temps, souffle=0.0, eclat=0.0):
     return im
 
 
-def fils(c, x, y, tire):
-    """Les cinq fils du Recommencement, noues au sommet du cocon."""
+def fils(c, ancres, tire):
+    """Les cinq fils du Recommencement, de son corps jusqu'au sommet du cocon."""
     for i, ton in enumerate(at.COULEURS):
-        a, b = (et.FISSURE[0] + (i - 2) * 9, et.FISSURE[1]), (x + (i - 2) * 9, y + 2 * (i - 2) ** 2)
+        a, b = et.trou(i), ancres[i]
         m = (a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 8 + 9 * i + 150 * (1 - tire)
         pts = [tuple(((1 - t) ** 2 * a[n] + 2 * t * (1 - t) * m[n] + t * t * b[n]) / 2 for n in (0, 1)) for t in (k / 40 for k in range(41))]
         at.dessus(c, lambda d: d.line(pts, fill=ton + (255,), width=1))
@@ -153,12 +153,14 @@ def vue(plan):
     elif k >= .5:
         corps()
     c.alpha_composite(a, (fx - 5 - ai.RX, max(0, dos - ai.RY)), (0, max(0, ai.RY - dos)))
-    if k < .5:
-        corps()
+    noeuds = et.noeuds(pose, x, y)                   # en se fermant, le cocon rassemble les fils a son sommet
     if k > 0:
-        fils(c, fx - 5, dos + (cy - h * 1.04) * k - 14 * (1 - k), min(1, 2 * k))
+        sommet = [(fx - 5 + (n - 2) * 9, dos + cy - h * 1.04 + 2 * (n - 2) ** 2) for n in range(5)]
+        fils(c, [mele(a, b, k) for a, b in zip(noeuds, sommet)], min(1, 2 * k))
     elif pose == "genou":
-        et.fils(c, fx, dos - 14, 1, 0, i)
+        et.fils(c, noeuds, 1, 0, i)
+    if k < .5:                                       # tant qu'il est ouvert, ils passent derriere lui
+        corps()
     ph.invoque(c, "gobelin", 1)
     ph.invoque(c, "squelette", 3)
     arc.hero(c, ph.HEROS)

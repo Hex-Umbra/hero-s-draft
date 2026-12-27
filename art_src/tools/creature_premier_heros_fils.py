@@ -42,7 +42,7 @@ def doux(t):
 def libre(i, t, part):
     """Un tentacule qui ondule hors du trou ; `part`, ce qui en est sorti."""
     sens, long = LIBRES[i]
-    x, y = et.FISSURE[0] + (i - 2) * 7, et.FISSURE[1] + (i % 2) * 14
+    x, y = et.trou(i)
     pts = [(x, y)]
     for k in range(N):
         s = k / N
@@ -54,7 +54,7 @@ def libre(i, t, part):
 
 def branche(i, a, onde=0.0, t=0):
     """Tout droit du trou a son attache, derriere lui ; `onde`, la corde qui vibre un instant apres le choc."""
-    x, y = et.FISSURE[0] + (i - 2) * 7, et.FISSURE[1] + (i % 2) * 14
+    x, y = et.trou(i)
     return [(x + (a[0] - x) * k / N, y + (a[1] - y) * k / N + onde * math.sin(math.tau * 2 * k / N) * math.cos(t * .05)) for k in range(N + 1)]
 
 

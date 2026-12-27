@@ -158,6 +158,25 @@ def pose(souffle=0):
 TERRE = [((0, -10), (44, -84), (118, -40), (126, 96)), ((-12, -8), (-104, -92), (-130, 128), (-262, 132)), ((12, -8), (96, -78), (150, 138), (270, 146)),
          ((-10, 10), (-66, 20), (-78, 168), (-196, 172)), ((10, 10), (62, 26), (92, 176), (206, 178))]
 FISSURE = (1306, 150)                                # d'ou pendent les fils du Recommencement
+# ou ils le tiennent, dans chaque sprite (demande du proprietaire, 27/12/2026), dans l'ordre de at.COULEURS : le vert et le
+# rouge aux epaules, le bleu et le violet aux jambes, l'orange a la tete
+ATTACHES = dict(genou=((50, 50), (66, 180), (88, 14), (130, 50), (120, 180)), debout=((44, 64), (62, 215), (76, 14), (112, 64), (96, 215)),
+                plie=((212, 258), (224, 400), (248, 208), (276, 258), (258, 400)))
+
+
+def trou(i):
+    """Le point du trou d'ou sort le fil `i`."""
+    return FISSURE[0] + (i - 2) * 7, FISSURE[1] + (i % 2) * 14
+
+
+def noeuds(nom, x, y, souffle=0):
+    """Les cinq attaches a l'ecran, le sprite `nom` pose en (x, y) ; le souffle ne leve pas les jambes."""
+    return [(x + a, y + b - (0 if i in (1, 4) else souffle)) for i, (a, b) in enumerate(ATTACHES[nom])]
+
+
+def faisceau(x, y):
+    """Les cinq fils noues au meme endroit : le sommet du cocon."""
+    return [(x + (i - 2) * 13, y + abs(i - 2) * 5) for i in range(5)]
 
 
 @functools.lru_cache(4)
@@ -199,11 +218,11 @@ def plie(vif=False):
     return p
 
 
-def fils(c, x, y, mou, force, temps):
-    """Les cinq fils du Recommencement, du dos a la fissure : tendus, des eclats y remontent ; mous, ils tombent au sol."""
+def fils(c, ancres, mou, force, temps):
+    """Les cinq fils du Recommencement, de leurs attaches a la fissure : tendus, des eclats y remontent ; mous, ils tombent au sol."""
     def dessin(d):
         for i, ton in enumerate(at.COULEURS):
-            a, b = (x + (i - 2) * 13, y + abs(i - 2) * 5), (FISSURE[0] + (i - 2) * 9, FISSURE[1])
+            a, b = ancres[i], trou(i)
             m = (a[0] + b[0]) / 2 + (i - 2) * 26 * mou, (a[1] + b[1]) / 2 + mou * (330 + 34 * i)
             pts = []
             for k in range(61):
@@ -257,7 +276,7 @@ def vue(plan):
     yo = dos - ai.RY
     c.alpha_composite(ailes(k, None), (fx - 5 - ai.RX, max(0, yo)), (0, max(0, -yo)))
     if "fils" in e:
-        fils(c, fx, dos - 14, *e["fils"], i)
+        fils(c, noeuds("genou" if nom == "genou" else "plie" if nom == "plie" else "debout", x, y, souffle), *e["fils"], i)
     c.alpha_composite(p, (x, max(0, y)), (0, max(0, -y)))
     if "poussiere" in e:
         poussiere(c, fx, fy, e["poussiere"])
