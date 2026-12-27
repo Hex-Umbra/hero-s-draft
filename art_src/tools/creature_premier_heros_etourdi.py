@@ -188,9 +188,10 @@ def respire(im, n):
 
 
 @functools.lru_cache(2)
-def plie():
-    """L'image de la chute, par la figure articulee, a la taille du jeu."""
-    f = eteint(fr.figure(dict(fr.REPOS, bas=170, my=915, buste=5, cheveux=6)))
+def plie(vif=False):
+    """L'image de la chute, par la figure articulee, a la taille du jeu ; `vif`, avec ses couleurs, pour le reveil."""
+    f = fr.figure(dict(fr.REPOS, bas=170, my=915, buste=5, cheveux=6))
+    f = f if vif else eteint(f)
     p = Image.new("RGBA", f.size, (0, 0, 0, 0))
     p.paste(f, (0, 0), f)
     p = p.convert("RGBa").resize((round(fr.L * fr.ECHELLE), round(fr.H * fr.ECHELLE)), Image.BOX).convert("RGBA")

@@ -180,7 +180,7 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
   - **Les ailes :** elles s'ouvrent, puis se replient, leur bord déchiré tourné vers l'extérieur ; leurs pointes passent devant le corps et se rejoignent devant le buste.
   - **L'effet,** bâti comme l'attaque à l'épée : une boule de flammes aux cinq couleurs grossit entre les pointes, un trou d'encre fendu de lumière au cœur ; elle file vers le héros, cinq brins enroulés derrière elle ; un seul instant ensuite (demande du propriétaire) : elle le touche, elle explose et un œil immense s'ouvre derrière l'explosion, deux images de 45 ms, à la place du flash blanc ; puis les flammes se déchirent en couronne et s'éteignent. La boule est validée par le propriétaire le 27/12/2026.
   - **La durée :** 1,06 s de charge, 0,64 s de coup.
-- **L'étourdissement (M117) : validé par le propriétaire le 27/12/2026, sprite et animation ; reste le réveil,** par [`creature_premier_heros_etourdi.py`](../../../tools/creature_premier_heros_etourdi.py) :
+- **L'étourdissement (M117) : validé par le propriétaire le 27/12/2026, sprite et animation,** par [`creature_premier_heros_etourdi.py`](../../../tools/creature_premier_heros_etourdi.py) :
   - **La pose :** à genoux, face au joueur, la tête basse et les cheveux devant le visage, une main sur la garde de l'épée plantée, l'autre bras pendant. Le buste, les bras et l'épée viennent de la figure du repos ; la tête, les cuisses et les genoux étaient dessinés par le code, puis l'ensemble a été repeint.
   - **Le sprite,** fichiers `premier_heros_genou*` : anatomie juste, rien à corriger. Retouches par [`creature_premier_heros_genou_figure.py`](../../../tools/creature_premier_heros_genou_figure.py) : l'épée en cinq éclats, plantée ; les fissures éteintes ; les cheveux neutres ; la pierre assombrie, trop grise. Grille : `--hauteur 214 --couleurs 32 --ombre-corps`, 164 × 214, **avec sa propre palette** : celle du repos ravivait les fissures.
   - **Éteint :** les fissures et les éclats de l'épée perdent leur éclat, le cœur ne brûle plus.
@@ -194,3 +194,10 @@ Validés par le propriétaire le 26/12/2026, qui veut le vieil homme d'abord. La
   - **Deux poses :** à genoux pendant l'étourdissement ; debout si un invoqué vit encore ensuite.
   - **La durée :** 0,5 s pour se fermer, 0,33 s pour s'ouvrir.
   - **Ses attaques sous le bouclier** (choix du propriétaire, 27/12/2026) : debout, le cocon s'ouvre le temps de l'attaque et se referme aussitôt, 0,28 s puis 0,19 s ; le boss reste intouchable. L'épée et le sort validés sont repris image pour image.
+- **Le réveil, fin de l'étourdissement (M117) : validé par le propriétaire le 27/12/2026,** par [`creature_premier_heros_reveil.py`](../../../tools/creature_premier_heros_reveil.py) :
+  - **L'idée :** ce n'est pas lui qui se relève, c'est le Recommencement qui le remet debout. Aucune image à peindre.
+  - **La lumière :** elle redescend par les fils ; Forêt, Cimetière, Donjon, Enfers, Abysses rallument chacun leurs fissures, leur éclat d'épée et leur aile, puis le cœur s'embrase.
+  - **Le geste :** tiré en l'air comme une marionnette, suspendu 0,8 s (allongé à la demande du propriétaire), il se balance ; puis les fils le reposent lentement, en 0,8 s (demande du propriétaire), les ailes et la lumière s'abaissant avec lui ; onde aux cinq couleurs et un peu de poussière quand ses pieds touchent le sol, sans secousse.
+  - **Le côté divin** (demande du propriétaire, 27/12/2026) : pendant la suspension, les ailes se tendent vers le haut et les côtés, comme celles d'un séraphin ; l'arène s'assombrit, des rayons pâles tournent lentement, un nimbe aux cinq couleurs s'ouvre derrière la tête. Seulement à découvert : sous le cocon, les ailes restent fermées.
+  - **Deux cas :** à découvert si ses invoqués sont morts ; sinon le cocon se dresse tout entier, sans s'ouvrir.
+  - **La durée :** 3,3 s à découvert, de la tension des fils à l'arrêt ; 2,9 s sous le cocon.
