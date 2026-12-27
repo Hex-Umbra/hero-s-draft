@@ -88,6 +88,10 @@ Toutes se lancent depuis ce dossier.
 | `python creature_code.py <main\|ame\|crane> <prefixe>_base.png --esquisse` | Une créature dessinée en volume par le code, en grand sur fond uni : l'image de départ d'une repeinte par ComfyUI (`--guide base`), dont elle donne la pose. Sans `--esquisse`, la créature à la taille du jeu, et son `.aseprite` avec `--aseprite`. |
 | `python creature_vide.py planche <dossier>` | Les cinq créatures du Vide en esquisse, dans chaque matière, à la taille du jeu : pour choisir avec le propriétaire, pas pour générer. |
 | `python creature_vide.py teinte <nom> <figure> <sortie> [--force 1.0]` | Une figure générée, ramenée à l'encre et à la rampe de son lieu par sa clarté ; le blanc du regard reste blanc. `--force`, sous 1, noircit une figure aux grands aplats clairs. |
+| `python creature_premier_heros_assis.py <figure brute> <sortie>` | Le vieux Premier Héros : l'épée cassée et son agrafe, les couleurs des lieux ravivées. |
+| `python creature_premier_heros_transforme.py <figure brute> <masque> <sortie> <masque de sortie>` | Le Premier Héros transformé : les fissures en cinq couleurs, l'épée en éclats, les cheveux éclaircis. |
+| `python creature_premier_heros_ailes.py <dossier> [--variante manteau] [--boucle]` | Ses ailes d'ombre, dessinées par le code ; `--boucle` écrit leur mouvement. |
+| `python creature_premier_heros_repos.py <dossier> [--image N]` | Sa boucle au repos, tirée du sprite sans le redessiner ; `--image` n'en écrit qu'une image. |
 | `python creature_heaume_vide_decoupe.py <figure brute> <masque> <figure éclatée> <masque éclaté>` | L'armure entière du Heaume vide, découpée en neuf pièces écartées, le col creusé, les mouchetures du fer effacées ; à lancer avant la teinte. |
 | `python creature_noye_decoupe.py <figure brute> <masque> <figure portée> <masque porté>` | Le Noyé de la graine 694391 : deux tentacules en trop retirés, les deux porteurs allongés sous la hanche, les restes de fond et les pupilles effacés ; à lancer avant la teinte. |
 | `python creature_boss.py <fossoyeur\|sonneur\|roi> <prefixe>_base.png --esquisse` | Un boss du Cimetière dessiné en volume par le code, en grand sur fond uni (`--taille` LARGEURxHAUTEUR) : l'image de départ de sa repeinte. Sans `--esquisse`, le boss à la taille du jeu, sans ombre. |
@@ -172,6 +176,7 @@ Toutes se lancent depuis ce dossier.
 | `creature_code.py` | Les trois créatures du Cimetière dessinées par le code : leurs formes, le rendu au pixel et l'esquisse à repeindre. |
 | `creature_boss.py` | Les trois boss du Cimetière dessinés par le code (M40), sur le rendu de `creature_code.py`. |
 | `creature_vide.py` | Les cinq créatures du Vide : leurs esquisses, et la teinte des figures générées, sur les rampes de `decor_vide.py`. |
+| `creature_premier_heros*.py` | Le boss final du Vide : ses premières esquisses, les retouches de ses deux formes, ses ailes et son animation au repos. |
 | `creature_heaume_vide_decoupe.py` | Le Heaume vide : la découpe de son armure en pièces flottantes. |
 | `creature_noye_decoupe.py` | Le Noyé : la découpe qui le ramène à quatre tentacules, dont deux le soulèvent. |
 | `creature_boss_sprite.py` | Les sprites de ces trois boss, de la figure repeinte au `.aseprite`. |
