@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Le Premier Héros</title>
+<meta name="claude:search" content="Le Premier Héros, boss final du Vide dans Hero’s Draft, un jeu de cartes roguelike en pixel art. Six images d’un vieux héros assis, puis trois poses esquissées du même homme à l’équipement rapiécé, tenu par des fils de couleur qui sortent d’une fissure, puis trois tailles comparées dans l’arène. En français.">
+<meta name="description" content="Trois poses et trois tailles pour le Premier Héros, boss final du Vide.">
+<style>
+:root{color-scheme:light;--bg:#f3f3ef;--ink:#171925;--mut:#525a6e;--line:#a5acb9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Segoe UI",system-ui,sans-serif}
+main{max-width:1440px;margin:auto;padding:28px 16px 60px}main>*+*{margin-top:18px}
+h1,h2{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0}h1{font-size:clamp(30px,4vw,46px)}h2{font-size:28px;padding-top:22px}
+p{margin:0;max-width:68ch}img{display:block;max-width:100%}.pix{image-rendering:pixelated}
+.barre{display:flex;flex-wrap:wrap;gap:8px;position:sticky;top:env(safe-area-inset-top,0);background:var(--bg);padding:8px 0;z-index:2}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:none;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg)}button:focus-visible,a:focus-visible{outline:3px solid #2f4f82;outline-offset:2px}
+.cinq{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:26px 16px}figure{margin:0;display:flex;flex-direction:column}
+.cinq a{height:360px;display:flex;align-items:flex-end;justify-content:center}.cinq img{max-height:360px}
+figcaption{padding-top:10px;border-top:1px solid var(--line);font-size:16px}figcaption b,figcaption span{display:block}figcaption span{color:var(--mut);font-size:15px}
+.tab{overflow-x:auto}table{border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{padding:8px 14px;border-bottom:1px solid var(--line);text-align:right}th:first-child{text-align:left}
+li{max-width:68ch}
+.trois{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px 16px}.trois a{height:400px;display:flex;align-items:flex-end;justify-content:center}.trois img{max-height:400px}figcaption span{padding-top:4px}
+</style></head><body><main>
+<h1>Le Premier Héros</h1>
+<p>Le boss final du Vide. Il a refait la boucle mille fois, et son équipement est rapiécé avec des restes des cinq lieux. Assis, il parle au joueur ; puis les fils du Recommencement le soulèvent et le transforment.</p>
+<h2>La forme transformée au repos, animée et validée</h2>
+<p>Il respire, ses cheveux ondulent, chaque éclat de l’épée flotte à son rythme, et une onde claire quitte le cœur en suivant les fissures. Tout vient du sprite validé, déplacé pixel par pixel, sans rien redessiner. Boucle de quatre secondes.</p>
+<a href="img/repos_gros_plan.webp"><img class="pix" src="img/repos_gros_plan.webp" width="1040" height="1080" style="height:auto" alt="La forme transformée au repos, animée, en gros plan"></a>
+<h3>Dans l’arène</h3>
+<a href="img/repos_arene.webp"><img src="img/repos_arene.webp" width="1920" height="1080" style="height:auto" alt="La forme transformée au repos, animée, dans l’arène"></a>
+<h2>Les ailes en manteau, validées</h2>
+<p>Elles se balancent lentement, la pointe en retard sur le dos, et chaque œil cligne à son tour. Les nervures et les accrocs sont nouveaux. Boucle de quatre secondes ; le corps ne bouge pas encore.</p>
+<a href="img/ailes_manteau_gros_plan_boucle.webp"><img class="pix" src="img/ailes_manteau_gros_plan_boucle.webp" width="1040" height="1080" style="height:auto" alt="Les ailes en manteau, animées, en gros plan"></a>
+<h3>Dans l’arène</h3>
+<a href="img/ailes_manteau_arene_boucle.webp"><img src="img/ailes_manteau_arene_boucle.webp" width="1920" height="1080" style="height:auto" alt="Les ailes en manteau, animées, dans l’arène"></a>
+<h2>Les ailes d’ombre : trois esquisses</h2>
+<p>Une aile par lieu, dans le prolongement de la fissure de sa couleur. L’encre est presque noire ; la couleur vit sur les bords et dans les yeux. Dessinées par le code, à la taille du jeu, sur leur propre calque.</p>
+<div class="trois"><figure><a href="img/ailes_eventail.png"><img class="pix" src="img/ailes_eventail.png" alt="Ailes : Éventail"></a><figcaption><b>Éventail</b><span>Cinq ailes ouvertes, presque symétriques. La silhouette la plus nette, celle d’un maître du lieu.</span></figcaption></figure><figure><a href="img/ailes_manteau.png"><img class="pix" src="img/ailes_manteau.png" alt="Ailes : Manteau"></a><figcaption><b>Manteau (retenu)</b><span>Les ailes retombent autour de lui comme une cape. Plus calme, plus lourd.</span></figcaption></figure><figure><a href="img/ailes_brisees.png"><img class="pix" src="img/ailes_brisees.png" alt="Ailes : Brisées"></a><figcaption><b>Brisées</b><span>Chaque aile part de son côté, comme cassée. Plus inquiétant, moins lisible.</span></figcaption></figure></div>
+<h3>Éventail</h3><a href="img/ailes_eventail_arene.webp"><img src="img/ailes_eventail_arene.webp" width="1920" height="1080" style="height:auto" alt="Éventail, dans l’arène, entre un Gobelin et un Squelette"></a><h3>Manteau</h3><a href="img/ailes_manteau_arene.webp"><img src="img/ailes_manteau_arene.webp" width="1920" height="1080" style="height:auto" alt="Manteau, dans l’arène, entre un Gobelin et un Squelette"></a><h3>Brisées</h3><a href="img/ailes_brisees_arene.webp"><img src="img/ailes_brisees_arene.webp" width="1920" height="1080" style="height:auto" alt="Brisées, dans l’arène, entre un Gobelin et un Squelette"></a>
+<h2>La forme transformée : le sprite, retouches validées</h2>
+<p>La 906028, à 330 pixels de haut, agrandie deux fois. Les ailes viendront sur leur propre calque.</p>
+<a href="img/transforme_gros_plan.png"><img class="pix" src="img/transforme_gros_plan.png" alt="Le sprite de la forme transformée, agrandi"></a>
+<h3>Les retouches</h3>
+<p>À gauche, l’image d’origine. À droite, les fissures prennent les couleurs des cinq lieux, la lame se brise en cinq éclats, les cheveux s’éclaircissent et perdent leurs mèches les plus fines.</p>
+<a href="img/transforme_retouche.webp"><img src="img/transforme_retouche.webp" width="2048" height="1536" style="height:auto" alt="Avant et après les retouches de la forme transformée"></a>
+<h3>Dans l’arène</h3>
+<a href="img/transforme_arene.webp"><img src="img/transforme_arene.webp" width="1920" height="1080" style="height:auto" alt="La forme transformée dans l’arène du Vide, face au Paladin"></a>
+<h2>La forme transformée : tour 1</h2>
+<p>Six images, tirées des mots du brief. Les ailes, les cinq couleurs des fissures et les éclats de l’épée viendront ensuite. Un clic ouvre l’image en grand.</p>
+<div class="trois"><figure><a href="img/f1_906028.webp"><img src="img/f1_906028.webp" alt="Forme transformée, graine 906028"></a><figcaption><b>906028 (retenue)</b><span>Le visage le plus calme. Une vraie fissure au front, des fissures ramifiées, une lame entaillée, et une poignée bien tenue.</span></figcaption></figure><figure><a href="img/f1_593132.webp"><img src="img/f1_593132.webp" alt="Forme transformée, graine 593132"></a><figcaption><b>593132</b><span>L’épée la plus brisée : la lame est en morceaux. L’étoile du cœur est dorée, et le manche dépasse trop haut au-dessus de la main.</span></figcaption></figure><figure><a href="img/f1_493720.webp"><img src="img/f1_493720.webp" alt="Forme transformée, graine 493720"></a><figcaption><b>493720</b><span>Le plus massif, l’air dur. L’épée est bien tenue ; les fissures du front partent en branches.</span></figcaption></figure><figure><a href="img/f1_25524.webp"><img src="img/f1_25524.webp" alt="Forme transformée, graine 25524"></a><figcaption><b>25524</b><span>Les fissures descendent jusque dans les bras. Le pommeau ressort derrière l’avant-bras, détaché de la poignée.</span></figcaption></figure><figure><a href="img/f1_233802.webp"><img src="img/f1_233802.webp" alt="Forme transformée, graine 233802"></a><figcaption><b>233802</b><span>Les cheveux les plus vivants. Le pommeau flotte au niveau du poignet.</span></figcaption></figure><figure><a href="img/f1_173971.webp"><img src="img/f1_173971.webp" alt="Forme transformée, graine 173971"></a><figcaption><b>173971</b><span>Le plus élancé, les fissures les plus fines. Les cheveux tirent sur le vert, et le pommeau flotte au poignet.</span></figcaption></figure></div>
+<h2>Le vieil homme assis : le sprite, validé</h2>
+<p>La 202747, à 240 pixels de haut, agrandie deux fois.</p>
+<a href="img/assis_gros_plan.png"><img class="pix" src="img/assis_gros_plan.png" alt="Le sprite du vieil homme assis, agrandi"></a>
+<h3>Les retouches</h3>
+<p>À gauche, l’image d’origine. À droite, l’épée est cassée puis tenue par une agrafe, et l’écorce, le tentacule et les cornes ont une couleur plus franche.</p>
+<a href="img/assis_retouche.webp"><img src="img/assis_retouche.webp" width="1430" height="1130" style="height:auto" alt="Avant et après les retouches"></a>
+<h3>À 240 pixels (retenue)</h3>
+<a href="img/assis_arene_h5.webp"><img src="img/assis_arene_h5.webp" width="1920" height="1080" style="height:auto" alt="Le vieil homme assis dans l’arène, 240 pixels"></a>
+<h3>À 270 pixels</h3>
+<a href="img/assis_arene_h6.webp"><img src="img/assis_arene_h6.webp" width="1920" height="1080" style="height:auto" alt="Le vieil homme assis dans l’arène, 270 pixels"></a>
+<h2>Le vieil homme assis : tour 1</h2>
+<p>Six images, tirées des mots du brief. Un clic ouvre l’image en grand.</p>
+<div class="trois"><figure><a href="img/v1_251352.webp"><img src="img/v1_251352.webp" alt="Vieil homme assis, graine 251352"></a><figcaption><b>251352</b><span>Les yeux mi-clos, las ; une vraie épaulière d’écorce ; une main sur l’épée, l’autre sur le genou ; l’étoffe déchirée.</span></figcaption></figure><figure><a href="img/v1_202747.webp"><img src="img/v1_202747.webp" alt="Vieil homme assis, graine 202747"></a><figcaption><b>202747 (retenue)</b><span>Le regard triste et calme, l’étoffe effilochée ; deux cornes, une par épaule.</span></figcaption></figure><figure><a href="img/v1_615688.webp"><img src="img/v1_615688.webp" alt="Vieil homme assis, graine 615688"></a><figcaption><b>615688</b><span>Les cicatrices et l’épée tachée de rouille les plus visibles ; le regard est dur, l’écorce ressemble à un casque.</span></figcaption></figure><figure><a href="img/v1_627598.webp"><img src="img/v1_627598.webp" alt="Vieil homme assis, graine 627598"></a><figcaption><b>627598</b><span>La chaîne orange et la peau violette se lisent bien ; le regard est sévère, l’écorce est devenue du métal.</span></figcaption></figure><figure><a href="img/v1_831369.webp"><img src="img/v1_831369.webp" alt="Vieil homme assis, graine 831369"></a><figcaption><b>831369</b><span>La lanière de tentacule la plus nette ; les ornements dorés n’étaient pas demandés.</span></figcaption></figure><figure><a href="img/v1_804703.webp"><img src="img/v1_804703.webp" alt="Vieil homme assis, graine 804703"></a><figcaption><b>804703</b><span>Plus jeune et robuste ; une chaîne rouge vif au lieu de la rouille.</span></figcaption></figure></div>
+<h2>Trois poses, premières esquisses</h2>
+<p>Dessinées avant que le boss ait deux formes. « Suspendu » servira de base au moment où les fils soulèvent le vieil homme ; les deux autres sont écartées.</p>
+<div class="trois"><figure><a href="img/tire.png"><img class="pix" src="img/tire.png" alt="Pose : Tiré (conseillée)"></a><figcaption><b>Tiré</b><span>Les fils lèvent son bras armé ; le reste du corps s’affaisse, la tête penche.</span></figcaption></figure><figure><a href="img/suspendu.png"><img class="pix" src="img/suspendu.png" alt="Pose : Suspendu"></a><figcaption><b>Suspendu</b><span>Pendu par les deux poignets, la pointe des pieds au sol. Son épée est plantée à côté.</span></figcaption></figure><figure><a href="img/debout.png"><img class="pix" src="img/debout.png" alt="Pose : Debout"></a><figcaption><b>Debout</b><span>Droit, l’épée basse. Les fils pendent, lâches : il a cessé de lutter.</span></figcaption></figure></div>
+<h2>Dans l’arène</h2>
+<p>À la taille du jeu, au début du combat : deux ennemis invoqués l’entourent, et cinq fils, un par lieu, le relient à la fissure.</p>
+<h3>Tiré</h3><a href="img/tire_arene.webp"><img src="img/tire_arene.webp" width="1920" height="1080" style="height:auto" alt="Tiré (conseillée), dans l’arène du Vide, entre un Gobelin et un Squelette"></a><h3>Suspendu</h3><a href="img/suspendu_arene.webp"><img src="img/suspendu_arene.webp" width="1920" height="1080" style="height:auto" alt="Suspendu, dans l’arène du Vide, entre un Gobelin et un Squelette"></a><h3>Debout</h3><a href="img/debout_arene.webp"><img src="img/debout_arene.webp" width="1920" height="1080" style="height:auto" alt="Debout, dans l’arène du Vide, entre un Gobelin et un Squelette"></a>
+<h2>La taille</h2>
+<p>La même pose à trois tailles de corps : 330 pixels (celle des héros, conseillée), 400, puis 460. Dès 400, l’épée levée passe sous la barre du haut de l’écran.</p>
+<a href="img/tailles.webp"><img src="img/tailles.webp" width="1920" height="1080" style="height:auto" alt="La pose tirée à trois tailles, face au Paladin"></a>
+<h2>Historique</h2>
+<ul><li>26/12/2026 : « l’usé » choisi, contre l’ancêtre des trois classes et le presque statue.</li><li>26/12/2026 : trois poses et trois tailles proposées.</li><li>26/12/2026 : deux formes, le vieil homme assis puis l’être transformé, avec une scène, des dialogues et des animations.</li><li>26/12/2026 : tour 1 du vieil homme assis, six images.</li><li>27/12/2026 : la 202747 retenue ; épée réparée, couleurs des lieux ravivées, deux tailles proposées, puis le sprite validé à 240 pixels.</li><li>27/12/2026 : tour 1 de la forme transformée, six images.</li><li>27/12/2026 : la 906028 retenue ; fissures en cinq couleurs, épée en éclats, sprite proposé à 330 pixels, retouches validées ; trois esquisses des ailes.</li><li>27/12/2026 : le manteau retenu ; matière soignée, première animation, validées.</li><li>27/12/2026 : le corps, les cheveux et l’épée animés, validés.</li></ul>
+</main></body></html>
