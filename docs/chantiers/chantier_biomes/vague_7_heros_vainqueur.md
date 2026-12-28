@@ -12,7 +12,7 @@
 
 ## Prérequis — avant l'ouverture
 
-1. **La vague 6 livrée.**
+1. ✅ **La vague 6 livrée**, close le 28/12.
 2. **Deux sprites par classe** (M130) : à genoux, et en l'air. Paladin, Mage et Berserker, soit six sprites. Aucun n'est commencé.
 3. **Les questions ci-dessous**, répondues par le propriétaire.
 

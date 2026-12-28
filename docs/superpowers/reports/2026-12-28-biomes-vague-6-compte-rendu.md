@@ -2,6 +2,8 @@
 
 **Branche** : `feat/v0.7.6-finale` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M110 à M146 ; M147 à M164, nées de cette vague) · **Fichier de lot** : [lourd — S1 à S7](../../chantiers/chantier_biomes/spec/vague_6_finale_lourd_spec.md) · **Fiche** : [vague 6](../../chantiers/chantier_biomes/vague_6_finale.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6), **en continu** (P12), en pistes parallèles (P16)
 
+**Clôture** : close le 28/12/2026, à l'[historique des releases](../../../.obsidian_vault/_memory_bank/progress.md#4-historique-des-releases-10-dernières) ; tests manuels validés en bloc ; M147 à M164 restent à juger, sauf M155.
+
 ## 0. Pour le propriétaire
 
 **Les trois risques de la vague**, à tester d'abord ([tests manuels](2026-12-28-biomes-vague-6-tests-manuels.md)) :

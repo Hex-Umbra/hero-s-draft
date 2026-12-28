@@ -14,7 +14,9 @@ par le propriétaire** ; M155, tranchée par lui
 ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md)). Vague 6 du
 [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md),
 [fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_lourd_spec.md), W1 à W13, W24 à W30,
-W37 et W38. **Implémentée sur `feat/v0.7.6-finale`.** Livrée avec [ADR-155](ADR-155-le-boss-final-en-donnee.md).
+W37 et W38. Dans `main` depuis le 2026-12-28 ; sa clôture est à
+l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
+Livrée avec [ADR-155](ADR-155-le-boss-final-en-donnee.md).
 
 **Amende [ADR-144](ADR-144-le-biome-donnee-de-la-run.md) et [ADR-153](ADR-153-chaque-biome-a-son-lieu.md)** :
 un lieu peut être hors de l'ordre de la boucle, s'il est celui de la finale. **Amende
