@@ -48,6 +48,12 @@ class EntityStats {
   /// sauvegarde : ni `toJson` ni `fromJson`.
   final int hitLosses;
   final int biggestHit;
+
+  /// Les PV sous lesquels aucun dégât ne le fait descendre (biomes, vague 6,
+  /// W16), 0 sans plancher : un champ calculé, que `GuardRules.settle` écrit à
+  /// chaque écriture de l'état du combat. Hors sauvegarde : ni `toJson` ni
+  /// `fromJson`.
+  final int hpFloor;
   final bool lastActionWasCrit;
 
   EntityStats({
@@ -71,6 +77,7 @@ class EntityStats {
     this.shelteredHits = 0,
     this.hitLosses = 0,
     this.biggestHit = 0,
+    this.hpFloor = 0,
     this.lastActionWasCrit = false,
   })  : statuses = List.unmodifiable(statuses),
         charges = Map.unmodifiable(charges),
@@ -98,6 +105,7 @@ class EntityStats {
     int? shelteredHits,
     int? hitLosses,
     int? biggestHit,
+    int? hpFloor,
     bool? lastActionWasCrit,
   }) {
     return EntityStats(
@@ -121,6 +129,7 @@ class EntityStats {
       shelteredHits: shelteredHits ?? this.shelteredHits,
       hitLosses: hitLosses ?? this.hitLosses,
       biggestHit: biggestHit ?? this.biggestHit,
+      hpFloor: hpFloor ?? this.hpFloor,
       lastActionWasCrit: lastActionWasCrit ?? this.lastActionWasCrit,
     );
   }
@@ -261,7 +270,8 @@ class EntityStats {
   /// [armorPierceFloor], jamais plus que l'Armure présente — est ignoré : cette
   /// part ne protège pas et n'est pas consommée (spec §4.6, A16). [sheltered],
   /// le porteur est à l'abri : ni Armure ni PV perdus, le coup seul se note
-  /// (biomes, vague 3, M64).
+  /// (biomes, vague 3, M64). Ce qui passerait sous [hpFloor] est perdu (vague 6,
+  /// W16).
   EntityStats takeDamage(
     int amount, {
     bool isCrit = false,
@@ -292,7 +302,7 @@ class EntityStats {
       newArmor -= amount;
     }
 
-    if (newPv < 0) newPv = 0;
+    newPv = max(newPv, min(hpFloor, currentPv));
 
     final lost = (armure - newArmor) + (currentPv - newPv);
     return copyWith(

@@ -11,7 +11,7 @@ import 'enemy_intent.dart';
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
 /// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1 ; les Contrats, vague
 /// 4, F1 ; le miroir, le vol, la Séduction et la traversée, vague 5, V1, V9,
-/// V14, V18).
+/// V14, V18 ; la garde, vague 6, W14).
 enum TraitKind {
   dodge,
   riposte,
@@ -24,6 +24,7 @@ enum TraitKind {
   theft,
   seduction,
   crossing,
+  guarded,
 }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
@@ -195,6 +196,7 @@ sealed class EnemyTrait {
     TraitKind.theft: _theftKeys,
     TraitKind.seduction: _seductionKeys,
     TraitKind.crossing: _crossingKeys,
+    TraitKind.guarded: [],
   };
 
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
@@ -249,8 +251,8 @@ sealed class EnemyTrait {
       if (own != null) {
         if (own.contains(key)) continue;
         throw FormatException(
-          'clé `$key` refusée sur `${kind.name}` — admises : `type`, '
-          '${own.map((k) => '`$k`').join(', ')}',
+          'clé `$key` refusée sur `${kind.name}` — admises : '
+          '${['type', ...own].map((k) => '`$k`').join(', ')}',
         );
       }
       final owners = [
@@ -296,6 +298,8 @@ sealed class EnemyTrait {
         return _readSeduction(json);
       case TraitKind.crossing:
         return _readCrossing(json);
+      case TraitKind.guarded:
+        return const GuardedTrait();
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -818,6 +822,18 @@ final class CrossingTrait extends EnemyTrait {
         'fare': fare,
         'landing': landing.toJson(),
       };
+}
+
+/// La garde (biomes, vague 6, W15) : rien ne blesse le porteur tant qu'un autre
+/// ennemi est au combat, et aucun autre ennemi ne l'aide (W15 bis).
+final class GuardedTrait extends EnemyTrait {
+  const GuardedTrait();
+
+  @override
+  TraitKind get kind => TraitKind.guarded;
+
+  @override
+  Map<String, dynamic> toJson() => {'type': 'guarded'};
 }
 
 /// L'esquive : chaque coup du héros a [chance] % de manquer (spec P-05 vague

@@ -33,6 +33,7 @@ import '../systems/collapse_rules.dart';
 import '../systems/contract_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/fault_rules.dart';
+import '../systems/guard_rules.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/mirror_rules.dart';
 import '../systems/pack_rules.dart';
@@ -70,8 +71,9 @@ class CombatController extends Notifier<CombatState> {
   /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
   /// soutien se redésigne (vague 8, A10), où un coup s'annule (vague 10, A28) :
   /// toute écriture de l'état, d'ici, des managers, des effets ou du debug,
-  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par le
-  /// remplacement de l'intention de qui reste seul (biomes, vague 4, F7), puis
+  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par la
+  /// garde et le plancher de PV des porteurs qui en ont (biomes, vague 6, W15,
+  /// W16), puis par le remplacement de l'intention de qui reste seul (vague 4, F7), puis
   /// par la fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
   /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
   /// seul, par celui des coups annulés. Une phase ne coupe l'intention annoncée
@@ -90,7 +92,10 @@ class CombatController extends Notifier<CombatState> {
     final entered = identical(passed, value.enemies)
         ? value
         : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
-    final counted = PitRules.settle(super.state, _withoutLostOthers(entered));
+    final counted = PitRules.settle(
+      super.state,
+      _withoutLostOthers(GuardRules.settle(entered)),
+    );
     final aimed = SupportRules.settle(counted.enemies);
     final enemies = counted.turnPhase == TurnPhase.player
         ? CancelRules.settle(aimed)
@@ -150,23 +155,26 @@ class CombatController extends Notifier<CombatState> {
     );
   }
 
-  /// [next], l'intention `has_others` de qui vient de rester seul remplacée par
-  /// celle que son cycle annonce sans elle, le pas avec (biomes, vague 4, F7,
-  /// exception à B171) : tant que les ennemis n'ont pas commencé à agir, jamais
+  /// [next], l'intention `has_others` de qui vient de rester seul, ou seul avec un
+  /// porteur de `guarded`, que rien n'aide (vague 6, W15 bis), remplacée par celle
+  /// que son cycle annonce sans elle, le pas avec (biomes, vague 4, F7, exception
+  /// à B171) : tant que les ennemis n'ont pas commencé à agir, jamais
   /// pendant la fermeture de leur phase, que suit un tirage. Un mort encore sur
   /// le plateau fait attendre son nettoyage : ses pièces ou la réserve peuvent
   /// prendre sa place.
   CombatState _withoutLostOthers(CombatState next) {
-    if (next.phaseActorIds != null ||
-        next.phaseClosing != null ||
-        next.enemies.length != 1) {
-      return next;
-    }
-    final alone = next.enemies.single;
-    if (alone.currentIntent?.skipUnless != IntentCondition.hasOthers) {
-      return next;
-    }
-    return next.copyWith(enemies: [rollIntent(alone, board: next.enemies)]);
+    if (next.phaseActorIds != null || next.phaseClosing != null) return next;
+    final board = next.enemies;
+    bool isLost(EnemyInstance enemy) =>
+        enemy.currentIntent?.skipUnless == IntentCondition.hasOthers &&
+        board.every((e) => e.id == enemy.id || e.data.bearsGuard);
+    if (!board.any(isLost)) return next;
+    return next.copyWith(
+      enemies: [
+        for (final enemy in board)
+          isLost(enemy) ? rollIntent(enemy, board: board) : enemy,
+      ],
+    );
   }
 
   /// [species], le trait de meute de [summoner] en plus des siens.
@@ -615,7 +623,8 @@ class CombatController extends Notifier<CombatState> {
   /// élevés à [hpExponent] et [attackExponent], 1 hors d'un boss et de ses
   /// petits (B307), et haussés de [promotion] (biomes, M26), dans le même
   /// arrondi ; sa marque de champion, son nœud d'élite, k, l'XP et l'or posés
-  /// tels quels. Sans intention : c'est l'entrée sur le plateau qui la tire.
+  /// tels quels. Étourdi des tours que son fichier écrit à la racine (vague 6,
+  /// W14). Sans intention : c'est l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
     required EffectFamilyTable families,
@@ -654,6 +663,7 @@ class CombatController extends Notifier<CombatState> {
         might: EnemyInstance.mightOf(data.baseDamage, attack),
         critChance: data.critChance,
       ),
+      stunTurns: data.stun,
       isBoss: isBoss,
       coefficient: coefficient,
       attackRatio: attackRatio,

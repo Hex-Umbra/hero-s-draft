@@ -28,12 +28,14 @@ abstract final class SupportRules {
 
   /// Les autres ennemis de [enemy] sur [board], à PV > 0, soutiens compris,
   /// dans l'ordre du plateau : ceux que vise la cible `allies` (biomes, vague
-  /// 4, F6), et qu'attend `has_others`.
+  /// 4, F6), et qu'attend `has_others`. Un porteur de `guarded` n'en est jamais :
+  /// aucun autre ne l'aide, gardé ou non (vague 6, W15 bis).
   static Iterable<EnemyInstance> othersOf(
     EnemyInstance enemy,
     Iterable<EnemyInstance> board,
   ) =>
-      board.where((e) => e.id != enemy.id && e.stats.currentPv > 0);
+      board.where((e) =>
+          e.id != enemy.id && e.stats.currentPv > 0 && !e.data.bearsGuard);
 
   /// Les alliés de [support] sur [board], dans l'ordre du plateau (A3) : les
   /// autres ennemis, à PV > 0, qui ne sont pas des soutiens. Un soutien ne

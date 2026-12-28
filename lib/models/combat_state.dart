@@ -107,7 +107,8 @@ class CombatState {
   final CombatScale scale;
 
   /// Les acteurs de la phase ennemie, figés à son premier pas (A21) : seuls
-  /// eux tirent leur intention à sa fin. Nulle hors d'une phase jouée : alors
+  /// eux tirent leur intention à sa fin ; qui y a passé son tour étourdi n'en est
+  /// plus (biomes, vague 6, W17). Nulle hors d'une phase jouée : alors
   /// tous tirent.
   final List<String>? phaseActorIds;
 

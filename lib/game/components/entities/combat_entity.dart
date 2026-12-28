@@ -698,6 +698,7 @@ abstract class CombatEntity extends PositionComponent
           case TraitKind.theft:
           case TraitKind.seduction:
           case TraitKind.crossing:
+          case TraitKind.guarded:
             // Ceux-là n'écrivent jamais dans le journal des traits.
             break;
         }

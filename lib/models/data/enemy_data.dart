@@ -105,6 +105,10 @@ class EnemyData implements AudioSource {
   /// vague 5, V3) : 100 sans la clé `share`. Chaque phase écrit la sienne.
   final int share;
 
+  /// Les tours qu'il passe étourdi en entrant (biomes, vague 6, W14) ; 0 sans la
+  /// clé `stun`. Chaque phase écrit les siens.
+  final int stun;
+
   /// Ses phases après la première, dans l'ordre de leurs seuils décroissants
   /// (bestiaire, vague 6, A1) : la phase 0 est la racine [intents], la phase
   /// `i` est `phases[i - 1]`. Vide pour l'ennemi d'aujourd'hui. Deux phases
@@ -170,6 +174,7 @@ class EnemyData implements AudioSource {
     this.place = 1.0,
     this.intents = const [],
     this.share = 100,
+    this.stun = 0,
     this.phases = const [],
     this.hatching,
     this.collapse,
@@ -212,6 +217,7 @@ class EnemyData implements AudioSource {
         place = source.place,
         intents = source.intents,
         share = source.share,
+        stun = source.stun,
         phases = source.phases,
         hatching = source.hatching,
         collapse = source.collapse,
@@ -366,6 +372,9 @@ class EnemyData implements AudioSource {
   SeductionTrait? get seduction =>
       traits.whereType<SeductionTrait>().firstOrNull;
 
+  /// Vrai s'il porte le trait `guarded`.
+  bool get bearsGuard => traits.any((trait) => trait is GuardedTrait);
+
   /// Sa traversée ; nulle sans trait `crossing`.
   CrossingTrait? get crossing => traits.whereType<CrossingTrait>().firstOrNull;
 
@@ -440,7 +449,7 @@ class EnemyData implements AudioSource {
   /// pluriels, ou un pluriel vide.
   /// Refuse encore des allures par classe fautives (`_readLooks`,
   /// `_checkLooks`).
-  /// Refuse enfin un `share` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
+  /// Refuse enfin un `share` ou un `stun` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
   /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
   /// `_checkContracts`), un miroir, un vol ou une traversée incomplets
   /// (`_checkMirror`, `_checkTheft`, `_checkCrossing`), des `pieces` fautives (`_readPieces`), un `toll` dont
@@ -622,7 +631,9 @@ class EnemyData implements AudioSource {
     }
     final SpriteFacing facing;
     final int share;
+    final int stun;
     try {
+      stun = EnemyPhaseData.readStun(json);
       share = EnemyPhaseData.readShare(json);
       facing = SpriteFacing.read(json);
     } on FormatException catch (e) {
@@ -692,6 +703,7 @@ class EnemyData implements AudioSource {
       place: rawPlace.toDouble(),
       intents: intents,
       share: share,
+      stun: stun,
       phases: phases,
       hatching: hatching,
       collapse: collapse,
@@ -771,6 +783,7 @@ class EnemyData implements AudioSource {
     'maxHp',
     'baseDamage',
     'share',
+    'stun',
     'phases',
     'traits',
     'collapse',
@@ -1117,7 +1130,8 @@ class EnemyData implements AudioSource {
   /// depuis 0. Refuse aussi des seuils qui ne décroissent pas strictement, hors
   /// de deux phases sœurs, `has_minion` puis `no_minion`, au même seuil (vague
   /// 10, A16), une sœur seule, un mélange des modes dans la liste d'une phase,
-  /// et, sur un boss, une phase muette (A37). La dernière peut porter
+  /// et, sur un boss, une phase muette (A37), sauf si elle l'étourdit : c'est
+  /// alors l'étourdissement qui dit le passage (biomes, vague 6, W17). La dernière peut porter
   /// `afterTurns` au lieu de `below` (A11) : c'est l'éclosion, rendue à part,
   /// une part écrite par phase à quitter ; muette, elle est refusée sur un boss.
   /// [root], la liste de la racine, se compare à celle d'une phase `keepStep`
@@ -1187,7 +1201,7 @@ class EnemyData implements AudioSource {
           'décroissent strictement',
         );
       }
-      if (isBoss && phase.isMute) {
+      if (isBoss && phase.isMute && phase.stun == 0) {
         throw FormatException(
           '$where : `icon`, son nom, son état et son cri sont exigés sur un '
           'boss',

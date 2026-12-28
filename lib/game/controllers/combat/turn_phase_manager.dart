@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
+import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/status_effect.dart';
@@ -379,15 +380,37 @@ class TurnPhaseManager {
   /// F19) ; un coup annulé ne l'en empêche pas, le gel éteint l'offre. Sa barque
   /// avance de même, ni gelé ni annulé ([CrossingRules.rowed] ; vague 5, V19). Sa
   /// Trahison jouée, gelée ou annulée, il rend la carte volée (vague 5, V13).
+  /// Étourdi, il ne résout rien, ne dépense que son étourdissement, et garde
+  /// l'intention qu'il annonçait (vague 6, W17).
   void resolveEnemyIntent(String enemyId) {
-    final betrays = controller.currentState.enemies
-            .where((e) => e.id == enemyId)
-            .firstOrNull
-            ?.currentIntent
-            ?.betrays ??
-        false;
+    final actor = controller.currentState.enemies
+        .where((e) => e.id == enemyId)
+        .firstOrNull;
+    if (actor != null && actor.isStunned) {
+      _spendStun(actor);
+      return;
+    }
+    final betrays = actor?.currentIntent?.betrays ?? false;
     _playIntent(enemyId);
     if (betrays) controller.returnStolenCards({enemyId});
+  }
+
+  /// [enemy] passe un tour étourdi : il sort des acteurs de la phase, dont
+  /// [endEnemyTurn] tire l'intention, si bien que la sienne reste annoncée.
+  void _spendStun(EnemyInstance enemy) {
+    controller.updateEnemy(
+      ContractRules.lapsed(enemy.copyWith(stunTurns: enemy.stunTurns - 1)),
+    );
+    final actors = controller.currentState.phaseActorIds;
+    if (actors == null) return;
+    controller.updateState(
+      controller.currentState.copyWith(
+        phaseActorIds: [
+          for (final id in actors)
+            if (id != enemy.id) id,
+        ],
+      ),
+    );
   }
 
   void _playIntent(String enemyId) {

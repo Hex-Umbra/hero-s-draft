@@ -116,6 +116,18 @@ class EnemyInstance {
   /// que la phase ennemie s'ouvre ; faux à chaque tirage.
   final bool isCancelled;
 
+  /// Vrai si un autre ennemi le garde (biomes, vague 6, W15) : un champ calculé,
+  /// que `GuardRules.settle` écrit à chaque écriture de l'état ; faux à jamais
+  /// sans trait `guarded`.
+  final bool isGuarded;
+
+  /// Les tours qu'il lui reste à passer étourdi (biomes, vague 6, W17) : il n'y
+  /// résout rien, chacun se dépense à sa phase, et l'intention annoncée attend
+  /// son réveil.
+  final int stunTurns;
+
+  bool get isStunned => stunTurns > 0;
+
   /// L'indice de sa phase (bestiaire, vague 6, A4) : 0 pour la racine
   /// `intents`, `i` pour `data.phases[i - 1]`.
   final int phaseIndex;
@@ -305,14 +317,14 @@ class EnemyInstance {
 
   bool get skipsAction => skippingCharge != null;
 
-  /// Vrai s'il ne fera rien ce tour, quelle qu'en soit la raison : gelé, ou son
-  /// coup annulé. Sa pastille en prend le gris et la barre.
-  bool get losesAction => skipsAction || isCancelled;
+  /// Vrai s'il ne fera rien ce tour, quelle qu'en soit la raison : étourdi, gelé,
+  /// ou son coup annulé. Sa pastille en prend le gris et la barre.
+  bool get losesAction => isStunned || skipsAction || isCancelled;
 
-  /// Vrai si rien ne peut le blesser : son intention annoncée le met à l'abri
-  /// (biomes, vague 3, M56). Gelée ou annulée, elle l'y met encore ; c'est le
-  /// tirage suivant qui l'en sort.
-  bool get isSheltered => currentIntent?.shelter ?? false;
+  /// Vrai si rien ne peut le blesser : un autre le garde, ou son intention
+  /// annoncée le met à l'abri (biomes, vague 3, M56). Gelée ou annulée, elle l'y
+  /// met encore ; c'est le tirage suivant qui l'en sort.
+  bool get isSheltered => isGuarded || (currentIntent?.shelter ?? false);
 
   /// Sa loi : le type de cartes et de signatures que son intention annoncée
   /// interdit (biomes, vague 4, F10), gelé ou annulé compris ; nul s'il
@@ -733,6 +745,8 @@ class EnemyInstance {
     this.bell = const TollBell(),
     this.ledger = const ContractLedger(),
     this.isCancelled = false,
+    this.isGuarded = false,
+    this.stunTurns = 0,
     this.phaseIndex = 0,
     this.turnsPlayed = 0,
     this.isBoss = false,
@@ -779,6 +793,8 @@ class EnemyInstance {
     TollBell? bell,
     ContractLedger? ledger,
     bool? isCancelled,
+    bool? isGuarded,
+    int? stunTurns,
     int? phaseIndex,
     int? turnsPlayed,
     bool? isBoss,
@@ -830,6 +846,8 @@ class EnemyInstance {
       bell: bell ?? this.bell,
       ledger: ledger ?? this.ledger,
       isCancelled: isCancelled ?? this.isCancelled,
+      isGuarded: isGuarded ?? this.isGuarded,
+      stunTurns: stunTurns ?? this.stunTurns,
       phaseIndex: phaseIndex ?? this.phaseIndex,
       turnsPlayed: turnsPlayed ?? this.turnsPlayed,
       isBoss: isBoss ?? this.isBoss,

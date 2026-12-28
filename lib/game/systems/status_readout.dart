@@ -237,7 +237,9 @@ class StatusReadout {
   ) =>
       [
         for (final trait in enemy.data.traits)
-          switch (trait) {
+          ?switch (trait) {
+            // Son bouclier se dit quand il tient ([ofShelter]).
+            GuardedTrait() => null,
             DodgeTrait() => StatusReadout(
                 key: 'trait:${trait.kind.name}',
                 emoji: '💨',
@@ -518,7 +520,8 @@ class StatusReadout {
           ),
       ];
 
-  /// L'abri où son intention annoncée met [enemy] (biomes, vague 3, M64) ; nul
+  /// L'abri où est [enemy], par son intention annoncée ou par ceux qui le gardent
+  /// (biomes, vague 3, M64 ; vague 6, W15) ; nul
   /// hors de l'abri.
   static StatusReadout? ofShelter(EnemyInstance enemy, AppLocalizations l10n) =>
       enemy.isSheltered

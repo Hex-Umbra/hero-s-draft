@@ -1639,7 +1639,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayFrozenShakeMs));
       } else if (!action.cue.isSilent) {
         // Un coup annulé ne montre rien : ni élan, ni son (bestiaire, vague 10,
-        // A38) ; un reflet sans geste non plus (biomes, vague 5, V8).
+        // A38) ; un reflet sans geste non plus (biomes, vague 5, V8), ni un ennemi
+        // étourdi (vague 6, W17).
         var delay = GameConstants.combatDelayEnemyDashMs;
         switch (action.cue) {
           case EnemyActionCue.strike when enemy != null:

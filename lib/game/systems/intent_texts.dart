@@ -115,12 +115,15 @@ abstract final class IntentPips {
   /// A20) : une par soutien vivant qui le vise, et par lanceur vivant qui aide
   /// tous les autres (biomes, vague 4, F6), dans l'ordre du plateau, à l'icône
   /// et à la couleur de la pastille de cet effet — grise si le lanceur ne jouera
-  /// pas. Aucune sur une cible à 0 PV.
+  /// pas. Aucune sur une cible à 0 PV, ni sur un porteur de `guarded`, que rien
+  /// n'aide (vague 6, W15 bis).
   static List<SupportMark> supportMarks(
     EnemyInstance target,
     Iterable<EnemyInstance> board,
   ) {
-    if (target.stats.currentPv <= 0) return const [];
+    if (target.stats.currentPv <= 0 || target.data.bearsGuard) {
+      return const [];
+    }
     return [
       for (final support in board)
         if (support.id != target.id && support.stats.currentPv > 0)

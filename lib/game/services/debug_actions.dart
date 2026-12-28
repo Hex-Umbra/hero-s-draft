@@ -263,8 +263,10 @@ class DebugActions {
   static int? thresholdHp(EnemyInstance enemy) {
     final next = PhaseRules.ahead(enemy).firstOrNull;
     if (next == null) return null;
-    final below = enemy.data.phases[next - 1].below;
-    final hp = (below * enemy.stats.maxPv - 1) ~/ 100;
+    final hp = PhaseRules.highestUnder(
+      enemy.data.phases[next - 1].below,
+      enemy.stats.maxPv,
+    );
     return hp >= 1 ? hp : null;
   }
 
