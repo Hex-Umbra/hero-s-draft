@@ -47,10 +47,13 @@ contrôleur. Le jeton « ♥ 10 % » se pose sur chaque carte et chaque médaill
 
 `DecorAnimationSprite` est un enfant du décor : il repeint le cadre de la planche par-dessus lui, au même
 pixel, sous les mêmes couches. Sa boucle vient de `location.json`
-([`_patterns/17-00`](17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8).
+([`_patterns/17-00`](17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8). `closing`, à côté de `loop`,
+est une fermeture jouée une fois, à la mort du boss : l'œil des Abysses. Le décor par calques du Vide :
+[`_patterns/05-18`](05-18-les-scenes-en-images-le-portail-et-le-livre.md).
 
 > [!IMPORTANT]
-> **`HerosDraftGame.reducesAnimations` est la seule lecture du réglage de l'appareil en combat.** Ce qui bouge
+> **`reducesAnimationsIn(context)` (`lib/game/systems/reduced_motion.dart`) est la seule lecture du réglage de
+> l'appareil** ; en combat, elle se lit par `HerosDraftGame.reducesAnimations`. Ce qui bouge
 > pour le décor s'arrête, l'information reste. Un effet neuf la lit ; ceux d'avant la vague 5 ne la lisent pas.
 
 #### L'allure par classe

@@ -10,7 +10,9 @@ l'abri, le sac, `cutsIntent`, la riposte par phase et `fixed` :
 [`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md) ; les têtes (`parts`), l'aide à tous les
 autres (`allies`, `has_others`), la loi et les Contrats :
 [`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md) ; la part d'un palier (`share`), le miroir, le vol,
-la Séduction et la traversée : [`_rules/02-5-6`](02-5-6-les-mecanismes-des-boss-des-abysses.md).
+la Séduction et la traversée : [`_rules/02-5-6`](02-5-6-les-mecanismes-des-boss-des-abysses.md) ; le bouclier
+(`guarded`), `stopsBlow`, `stun`, `call` et le Recommencement (`rewind`) :
+[`_rules/02-5-7`](02-5-7-la-finale-ses-ombres-et-son-boss.md).
 
 > [!IMPORTANT]
 > **Le langage des intentions** (vague 3 du bestiaire, B1 — fusionnée dans `main` le 2026-11-30 par

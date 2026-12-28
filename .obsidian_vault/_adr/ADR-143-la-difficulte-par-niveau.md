@@ -25,6 +25,8 @@ cibles de l'acte 2 du journal, B221), **[ADR-140](ADR-140-les-boss.md)** (la for
 exposant de PV, B307) **et [ADR-135](ADR-135-la-selection-du-champion-d-elite.md)** (la vue d'escorte garde
 la promotion). Tous quatre ne changent que de Statut.
 
+**Amendé le 2026-12-28 par [ADR-154](ADR-154-la-forme-de-la-run-et-sa-fin.md)** (vague 6 du chantier des biomes) : le niveau se lit d'une étape, `ActStage`, et non plus de l'acte seul ; la finale a le sien.
+
 ### Contexte
 
 La difficulté d'ADR-136 montait d'un pas régulier, l'acte seul en facteur, et un tier s'ouvrait tous les

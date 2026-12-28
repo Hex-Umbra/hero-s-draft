@@ -30,27 +30,29 @@ The codebase strictly separates three layers — never mix them:
   - Flame components are visual/reactive only: they read Riverpod state and render it, they never own game logic.
 
 - **State & business logic (Riverpod)** — `lib/game/controllers/`
-  - `RunController` — run-wide state (health, mana, armor, buffs, map position, relics); split into focused managers under `run/`: `player_stats_manager.dart`, `map_progression_manager.dart`, `gold_manager.dart`; `run/run_location_providers.dart` derives the current location and its bosses from the run's biome, the only place they are read from.
+  - `RunController` — run-wide state (health, mana, armor, buffs, map position, relics, the end-of-loop choice, the run's statistics, its victory and score); split into focused managers under `run/`: `player_stats_manager.dart`, `map_progression_manager.dart`, `gold_manager.dart`; `run/run_location_providers.dart` derives the current location and its bosses from the run's biome, the only place they are read from.
   - `DeckNotifier` (`deck_controller.dart`) — hand/draw/discard/exhaust pile management.
   - `CombatController` — turn flow, enemy intents, damage resolution; split into `combat/status_effect_processor.dart` and `combat/turn_phase_manager.dart`.
   - `RewardController` — post-combat rewards and relic choices.
   - `ShopController` — shop inventory/purchases.
   - `EventController` — random narrative event resolution.
   - `InventoryController` — relic inventory.
-  - `CheckpointNotifier` (`checkpoint_controller.dart`) — `checkpointProvider` / `autosaveOrchestratorProvider`: triggers the autosave when a map node is resolved.
+  - `CheckpointNotifier` (`checkpoint_controller.dart`) — `checkpointProvider` / `autosaveOrchestratorProvider`: triggers the autosave when a map node is resolved, and erases the save at the hero's death and at the victory, both judged once the card or action is fully resolved.
+  - `FinalBossMemoryNotifier` (`final_boss_memory_controller.dart`) — what the final boss remembers from one run to the next. `FlashSettingNotifier` (`flash_setting_controller.dart`) — the player's flash setting; `flashPlayOf` (`lib/game/systems/flash_rules.dart`) is the only place that translates it.
   - All shared/business state lives in Riverpod 2.x `Notifier`s here (`extends Notifier<T>`, exposed via `NotifierProvider`; for state that lives only as long as one screen, `extends AutoDisposeNotifier<T>`, exposed via `NotifierProvider.autoDispose` — the first is `heroSelectionProvider`, `hero_selection_controller.dart`, which the screen must `ref.watch`) — never in UI widgets or Flame components, and never as global variables/singletons. The migration off `StateNotifier` is complete for the controllers; the only remaining `StateNotifier` is the UI-local toast queue in `lib/ui/widgets/notification_overlay.dart`, which holds no business state. Do not add new ones.
 
-- **Data layer** — `lib/models/data/` holds models mapping 1:1 to the JSON assets (`card_data.dart`, `enemy_data.dart`, `hero_data.dart`, `relic_data.dart`, `passive_data.dart`, `signature_data.dart`, `event_data.dart`, `forge_upgrade_data.dart`, `level_up_reward_data.dart`, `charge_data.dart`, `audio_data.dart`, `xp_curve_data.dart`, `encounter_rules_data.dart` (the encounter rules of `encounters.json`: the loop of biomes, levels, tier table, strength, promotion, boss curve, reward, effect families, champion), `effect_icon_table.dart`, `tier_mark_data.dart`, `location_data.dart`), aggregated via `game_data_registry.dart`. Two of them read images from the asset manifest: `location_data.dart` pairs each location's `location.json` (its names and its backdrops' animations) with its images, and `tier_mark_data.dart` reads the tier marks without any JSON. The other files of the folder are no entity of their own: the blocks nested in an enemy's file (`enemy_phase_data.dart`, `enemy_hatching.dart`, `enemy_collapse.dart`, `enemy_parts.dart`, `enemy_piece.dart`, `enemy_innocence.dart`, `contract_data.dart`, `fault_price.dart`, `target_selector.dart`, `sprite_facing.dart`, `enemy_look.dart`, `gesture_table.dart`) and an enemy's own values (`enemy_values.dart`); those of cards, signatures and passives (`card_delta.dart`, `signature_evolution_data.dart`, `passive_feeds.dart`, `stat_rule.dart`, `lot_rules.dart`); and shared helpers (`bilingual_pair.dart`, `effect_kind.dart`, `hero_skills_link.dart`, `model_extensions.dart`). `lib/models/` (top level) holds runtime instances/state (`card_instance.dart`, `signature_instance.dart`, `enemy_instance.dart`, `combat_state.dart`, `status_effect.dart`, etc.).
+- **Data layer** — `lib/models/data/` holds models mapping 1:1 to the JSON assets (`card_data.dart`, `enemy_data.dart`, `hero_data.dart`, `relic_data.dart`, `passive_data.dart`, `signature_data.dart`, `event_data.dart`, `forge_upgrade_data.dart`, `level_up_reward_data.dart`, `charge_data.dart`, `audio_data.dart`, `xp_curve_data.dart`, `encounter_rules_data.dart` (the encounter rules of `encounters.json`: the loop of biomes, levels, tier table, strength, promotion, boss curve, reward, effect families, champion, and the optional finale), `enemy_scenes.dart` (an enemy's `scenes.json`), `effect_icon_table.dart`, `tier_mark_data.dart`, `location_data.dart`), aggregated via `game_data_registry.dart`. Two of them read images from the asset manifest: `location_data.dart` pairs each location's `location.json` (its names, its portal, its backdrops' animations and layers) with its images, and `tier_mark_data.dart` reads the tier marks without any JSON. The other files of the folder are no entity of their own: the blocks nested in an enemy's file (`enemy_phase_data.dart`, `enemy_hatching.dart`, `enemy_collapse.dart`, `enemy_parts.dart`, `enemy_piece.dart`, `enemy_innocence.dart`, `contract_data.dart`, `fault_price.dart`, `target_selector.dart`, `sprite_facing.dart`, `enemy_look.dart`, `gesture_table.dart`, `enemy_call.dart`, `enemy_dialogues.dart`) and an enemy's own values (`enemy_values.dart`); those of cards, signatures and passives (`card_delta.dart`, `signature_evolution_data.dart`, `passive_feeds.dart`, `stat_rule.dart`, `lot_rules.dart`); those of a location (`portal_look.dart`, `decor_layers.dart`, `decor_frame.dart`); and shared helpers (`bilingual_pair.dart`, `effect_kind.dart`, `hero_skills_link.dart`, `model_extensions.dart`). `lib/models/` (top level) holds runtime instances/state (`card_instance.dart`, `signature_instance.dart`, `enemy_instance.dart`, `combat_state.dart`, `status_effect.dart`, `act_stage.dart` (the one computation of an act's loop, place and level), `run_stats.dart`, `run_score.dart`, `rewind_state.dart`, `final_boss_memory.dart`, `flash_setting.dart`, etc.).
 
 - **Services** — `lib/services/`
   - `gameDataLoaderProvider` (`game_data_service.dart`) — a `FutureProvider<GameDataRegistry>` that async-loads and caches all JSON asset data at startup. There is no `GameDataService` class; the provider *is* the entry point. `loadGameDataRegistry(bundle)` is the **single declaration of the game's entity sources**; production and the tutorial test registry both go through it.
   - `GameDataLoader` / `EntitySource` (`game_data_loader.dart`) — the generic loader. An `EntitySource` is an asset **path pattern** plus a `fromJson`: the pattern both selects the files and injects the fields the directory imposes, from the segments it captures (`*` matches exactly one segment, so segment count alone separates `classes/*/class.json` from `classes/*/skills/*.json`). Errors are accumulated across every category and raised once by `throwIfFailed()`. Two public helpers serve the sources that are not JSON entities: `assetsMatching(pattern)` returns the manifest keys a pattern matches and the segments it captures, without reading any file, and `fault(message)` adds a fault that `throwIfFailed()` raises with the others. The `bundle` is a parameter rather than a hardcoded `rootBundle` — that is the seam that makes the loader testable on a chosen asset tree.
   - `MapGeneratorService` plus `lib/services/map/` (`map_node_generator.dart`, `map_connection_builder.dart`, `map_content_placer.dart`, `map_validator.dart`) — procedural world-map generation, decomposed into generate → connect → place-content → validate stages.
-  - `SaveService` (`lib/services/save_service.dart`) — serialises `RunState`/`DeckState`/`InventoryState`, three keys, into a single versioned JSON blob under one `shared_preferences` key. Never called mid-combat.
+  - `SaveService` (`lib/services/save_service.dart`) — serialises `RunState`/`DeckState`/`InventoryState`, three keys, into a single versioned JSON blob under one `shared_preferences` key. Never called mid-combat; refuses a finished run.
+  - `FinalBossMemoryService` (`final_boss_memory_service.dart`) — the final boss's memory, under its own key, outside the run's save. `RunClock` (`lib/game/services/run_clock.dart`) measures the run's play time.
 
 - **UI (Flutter)** — `lib/ui/`
-  - `lib/ui/screens/` — Home, Splash, HeroSelection, Map, Game, Draft, BossCardDraft, Deck (`deck_screen.dart`), Shop, Event, Rest/RestCardSelection, RelicExchange, PatchNotes, CardDictionary, ForgeFusion.
-  - `lib/ui/widgets/` — reusable widgets, grouped by feature (`draft/`, `forge/`, `hud/` incl. `hud/dialogs/`, `map/` incl. `map/dialogs/`, `relic_carousel/`, `ui_card/`).
+  - `lib/ui/screens/` — Home, Splash, HeroSelection, Map, Game, Draft, BossCardDraft, Deck (`deck_screen.dart`), Shop, Event, Rest/RestCardSelection, RelicExchange, PatchNotes, CardDictionary, ForgeFusion, Portal (the end-of-loop choice, mounted by the Map screen in place of the map), Scores.
+  - `lib/ui/widgets/` — reusable widgets, grouped by feature (`draft/`, `forge/`, `hud/` incl. `hud/dialogs/`, `map/` incl. `map/dialogs/`, `portal/`, `relic_carousel/`, `scores/`, `speech/`, `ui_card/`).
   - `lib/ui/theme/` — app-wide theme/design tokens (`app_theme.dart`).
   - UI widgets and Flame components must stay decoupled: no Flame references inside UI code, no Flutter widget trees inside Flame components.
 
@@ -65,7 +67,7 @@ The codebase strictly separates three layers — never mix them:
   - All game *content* (card/enemy/relic/event/passive text) is localized inline in the JSON data as bilingual key pairs, not via ARB. **Every JSON entry with user-facing text must include both `_fr` and `_en` variants**, and the corresponding Dart model in `lib/models/data/` must be updated whenever a JSON schema changes.
   - Supported locales: French and English.
 
-- **Persistence** — `shared_preferences` for run state and settings (see `SaveService`, `lib/services/save_service.dart`).
+- **Persistence** — `shared_preferences` for run state, settings and the final boss's memory (see `SaveService`, `lib/services/save_service.dart`).
 
 ## Data-Driven Content Workflow
 
@@ -74,7 +76,7 @@ The codebase strictly separates three layers — never mix them:
 ```
 assets/data/
 ├── audio.json, patch_notes.json,   # flat: single configuration documents, not catalogues
-│   xp_curve.json, effect_icons.json, encounters.json
+│   xp_curve.json, effect_icons.json, encounters.json   # its optional "finale" names the finale's location, outside loop.order
 ├── cards/<id>.json                 # neutral cards; likewise relics/, events/,
 │                                   #   forge_upgrades/, passives/, level_up_rewards/, charges/
 ├── cards/<passive>/<id>.json       # lot cards: the folder is the passive
@@ -82,7 +84,10 @@ assets/data/
 ├── locations/<id>/{location.json, combat.png}   # one location (biome): its names and its combat backdrop;
 │                                   #   any other non-PNG file fails the load, and so does a location without a boss.
 │                                   #   An animated backdrop adds its sheet of poses, combat_anim.png, and its loop,
-│                                   #   "animations": {"combat": {"at", "size", "loop"}} in location.json: one without the other fails the load
+│                                   #   "animations": {"combat": {"at", "size", "loop"}} in location.json: one without the other fails the load;
+│                                   #   an optional "closing" next to "loop" plays once when the boss falls.
+│                                   #   "portal" (the colours of its opening) is required in every location.json.
+│                                   #   A backdrop made of "layers" adds a pieces/ folder: one shadow and one statue per biome of the loop and per place
 ├── classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}
 └── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}   # an ordinary enemy lists its biomes in "locations"; a boss ("boss": "<location>") adds head.png instead
                                     #   any other image is named by its path in enemy.json: a phase's own sprite and its shadow,
@@ -92,7 +97,11 @@ assets/data/
                                     #   is an enemy folder of its own, "summonedOnly": true, without "locations".
                                     #   An enemy that changes with the hero's class ("byHeroClass") names its images there, one block
                                     #   per class, every class required: "spritePath", "shadowPath", a boss's "headPath"; none of them at the
-                                    #   root. An optional shared "vortexPath" at the root needs its place, "vortex": [x, y], in every block
+                                    #   root. An optional shared "vortexPath" at the root needs its place, "vortex": [x, y], in every block.
+                                    #   An enemy played in image sequences adds a scenes/ folder: scenes.json and its .webp sheets, never described
+                                    #   in enemy.json; an intent names its own scene ("scene"); not with "facing".
+                                    #   "dialogues": what a boss says, by situation. The final boss's keys (traits "guarded" and "rewind", "stun",
+                                    #   "call", "stopsBlow") are open to any enemy
 ```
 
 To add or modify a card, signature (a file under `classes/<id>/skills/`), enemy, hero, relic, passive, event, forge upgrade, level-up reward or elemental charge:
@@ -100,7 +109,7 @@ To add or modify a card, signature (a file under `classes/<id>/skills/`), enemy,
 1. **Create a file** in the right directory, shaped like a neighbouring entry. The filename **is** the `id` (`relics/iron_talisman.json` → `"id": "iron_talisman"`), in lowercase ASCII `snake_case` — enforced by `test/unit/entity_id_convention_test.dart`. For a class or an enemy it is a **folder** you create, image included, and the `id` comes from the folder name.
 2. **Run `dart run tool/sync_assets.dart`** to regenerate `pubspec.yaml`'s `assets:` section — a new class or enemy folder needs its own line, and an undeclared one fails silently at build time.
 
-A **location** (biome) is a folder too: `location.json` and `combat.png`, at least one enemy whose `boss` names it, and its id added to `loop.order` in `encounters.json`, with its level at the same rank in `levels.places`: a folder missing from the order fails the load, and so does an id without a folder.
+A **location** (biome) is a folder too: `location.json` and `combat.png`, its `portal` block, at least one enemy whose `boss` names it, its pieces in the Void's backdrop (`locations/void/pieces/` depicts every biome of the loop, no more, no less), and its id added to `loop.order` in `encounters.json`, with its level at the same rank in `levels.places`: a folder that neither the order nor `finale.location` names fails the load, and so does an id without a folder. The finale's location stays out of the order, with exactly one boss.
 
 No business-logic code needs to change for pure content additions. Never write a field the directory imposes: `heroClass` in a signature file fails the load, and so do `heroClass`, `category` and `passive` in any card file. Only `id` may be restated, and only identically — it makes the file readable out of context.
 

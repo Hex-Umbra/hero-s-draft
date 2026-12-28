@@ -19,6 +19,8 @@ plus du seul nœud résolu) **et [ADR-073](ADR-073-reactivite-du-bouton-continue
 [ADR-144](ADR-144-le-biome-donnee-de-la-run.md)** (son point 8 : le nom du lieu s'affiche). Les trois ne
 changent que de Statut.
 
+**Complété le 2026-12-28 par [ADR-154](ADR-154-la-forme-de-la-run-et-sa-fin.md)** (vague 6 du chantier des biomes) : la partie se sauve aussi avec le choix de fin de boucle, puis à la réponse.
+
 ### Contexte
 
 Avec un deuxième lieu, le joueur doit savoir où il est. M45 demande un titre et une annonce brève, jouée

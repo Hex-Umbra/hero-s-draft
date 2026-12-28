@@ -58,6 +58,11 @@ restent les places, la récompense, le nœud et les familles d'effets. Les boss 
    | M, du plus bas tier | 1 | 1,67 | 2 | 3 | 3,33 | 3 | 5,67 | 5,33 | 7,67 | 10,33 | 12,67 |
    | M, du plus haut | 1 | 2 | 2,33 | 3,33 | 3,67 | 3,67 | 6,33 | 6 | 8,33 | 11 | 13,33 |
 
+   **3 bis. Dans le Vide** ([ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), M121, M159 ; bloc `finale`). Le niveau est celui de la dernière place de la
+   boucle finie, **+ 2** : 5 à l'acte 6, 6 à l'acte 11. Les parts de tiers sont celles de l'acte. Seules ses cinq
+   ombres sortent, chacune à tous les tiers : promue jusqu'au tier voulu, **le tier 5 au plus** ; voulue sous son
+   tier d'origine, elle garde ses valeurs écrites et prend la force du tier voulu. La force, elle, ne plafonne pas.
+
 6. **Le m d'un ennemi** = M × le **nœud** (**×1** combat, **×1,5** élite ; `nodeMultipliers`) × **1,5**
    pour le champion d'élite (`champion.weight`).
    - PV = arrondi(valeur du fichier × m × **hausse de PV**), au moins 1 (`hpBonus.ratio` 1) ; Puissance de

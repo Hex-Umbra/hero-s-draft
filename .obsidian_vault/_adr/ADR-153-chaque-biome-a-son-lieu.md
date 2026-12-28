@@ -17,6 +17,8 @@ l'[historique des releases](../_memory_bank/progress.md#4-historique-des-release
 **Amende [ADR-144](ADR-144-le-biome-donnee-de-la-run.md)** : ses points 2, 3, 5 et 7, pour ce qui touche au
 biome en attente et à son remplaçant. Il ne change que de Statut.
 
+**Amendé le 2026-12-28 par [ADR-154](ADR-154-la-forme-de-la-run-et-sa-fin.md)** (vague 6 du chantier des biomes) : le lieu de la finale est hors de l'ordre de la boucle.
+
 ### Contexte
 
 Tant que des biomes manquaient, `loop.pending` les déclarait et `loop.standIn`, la Forêt, les jouait. La

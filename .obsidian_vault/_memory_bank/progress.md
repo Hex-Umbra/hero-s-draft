@@ -5,32 +5,28 @@
 
 ## Métriques
 
-**Vérifié le 2026-12-26**
+**Vérifié le 2026-12-28**
 
 | Métrique | Valeur | Commande |
 |:---|:---|:---|
-| Tests automatisés (jeu) | 3036 au vert | `flutter test` |
-| Fichiers de test | 250 | `find test -name "*.dart" \| wc -l` |
+| Tests automatisés (jeu) | 3274 au vert | `flutter test` |
+| Fichiers de test | 272 | `find test -name "*.dart" \| wc -l` |
 | Analyse statique | 0 erreur (`No issues found!`) | `dart analyze` |
-| Fichiers Dart (`lib/`) | 440 | `find lib -name "*.dart" \| wc -l` |
-| Lignes de code (`lib/`) | 98 473 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
-| Fichiers de données | 226 | `find assets/data -name '*.json' \| wc -l` |
-| Ennemis livrés | 77, dont quinze boss, en cinq lieux | `ls assets/data/enemies/*/enemy.json \| wc -l` |
+| Fichiers Dart (`lib/`) | 491 | `find lib -name "*.dart" \| wc -l` |
+| Lignes de code (`lib/`) | 107 669 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
+| Fichiers de données | 234 | `find assets/data -name '*.json' \| wc -l` |
+| Ennemis livrés | 83, dont seize boss, en six lieux | `ls assets/data/enemies/*/enemy.json \| wc -l` |
 | Tests de la logique du site | 20 au vert | `cd site && node --test` |
 | Assertions du harnais CI | 57 au vert | `bash .github/scripts/test_scripts.sh` |
 | Fichiers suivis sous `site/` | 16 | `git ls-files site/ \| wc -l` |
 
 > [!NOTE]
-> **Métriques re-mesurées le 2026-12-26 à `b606041e`**, à la livraison de la vague 5 des biomes, code et données inchangés à sa fusion ; les tests du jeu, à `8a285473`, dernier commit de code.
+> **Métriques re-mesurées le 2026-12-28 à `f464146c`**, sur la branche `feat/v0.7.6-finale` : la vague 6 des biomes, implémentée.
 > Une métrique n'a qu'une valeur, la dernière mesurée : ses valeurs intermédiaires ne s'écrivent pas ici.
 > L'état de chaque livraison (fusion, tag, CI, validation) est au §4.
 
 > [!NOTE]
-> **La version ne vit pas ici.** La version de référence se lit dans `pubspec.yaml`
-> (champ `version:`) et dans la 1ʳᵉ entrée de `assets/data/patch_notes.json` — les deux
-> sont écrits ensemble par le skill `patch-notes-writer`, seul propriétaire du numéro.
-> La recopier dans ce fichier lui donnerait un second domicile et la ferait diverger
-> au prochain patch note.
+> **La version ne vit pas ici** : elle se lit dans `pubspec.yaml` et la 1ʳᵉ entrée d'`assets/data/patch_notes.json`.
 
 ## 1. Fonctionnalités opérationnelles
 
@@ -47,7 +43,8 @@
 | Sauvegarde corrompue = échec total | `SaveService.load()` | JSON illisible ou `schemaVersion` absente/invalide → échec propre, pas de récupération partielle |
 | Sauvegarde d'un build plus récent | `SaveFromNewerBuildException`, `SaveLoadResult.savedByNewerBuild` | Jamais effacée : conservée pour le build qui sait la lire, message dédié à l'accueil — [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puissances-et.md) |
 | Run debug sans persistance | `SaveService._isDebugRun`, `debugRunProvider` | `save` et `clear` inopérants pendant une run debug, mode rabaissé au chargement — [ADR-087](../_adr/ADR-087-run-debug-declaree-au-lancement-et-verrou-de-persis.md) |
-| Fin de run | `autosaveOrchestratorProvider` (`lib/game/controllers/checkpoint_controller.dart`) | Sauvegarde effacée au moment de la mort du héros, avant tout clic sur `DeathOverlay` ; `SaveService.save` refuse un héros mort — *corrections de fin de vague 8*, ADR-119 — vérifié le 2026-11-19, `grep -rn 'SaveService.clear' lib/` |
+| Fin de run | `autosaveOrchestratorProvider` (`lib/game/controllers/checkpoint_controller.dart`) | Sauvegarde effacée à la mort du héros et à la victoire, avant tout clic, jugées à la fin de la résolution ; `SaveService.save` refuse une run finie — [ADR-119](../_adr/ADR-119-les-corrections-de-fin-de-vague-8.md), [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) |
+| Mémoire du boss final | `FinalBossMemory`, `FinalBossMemoryService`, `finalBossMemoryProvider` | *Biomes, vague 6*, sur sa branche : d'une run à l'autre, sous sa propre clé — [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) |
 
 Design complet — [ADR-069](../_adr/ADR-069-systeme-de-sauvegarde-de-run-checkpoint-carte-refr.md),
 amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puissances-et.md).
@@ -64,6 +61,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Rencontre d'Échange de Reliques | `MapGeneratorService`, `InventoryController`, `RelicExchangeScreen` | Nœud `relicExchange` (Acte 5+), offre déterministe par seeded random, échange 3 reliques R-1 → 1 rareté R |
 | Nœud Puits d'échange | `MapContentPlacer`, `MapNodeWidget`, `ForgeFusionScreen` | Nœud `forgeFusion` — il garde le nom de la Forge de Fusion qu'il remplace —, **garanti tous les trois actes** sur un combat ou un événement des étages 3 à 7 ; une rune d'une carte contre une autre,… — [ADR-106](../_adr/ADR-106-fusion-egale-forge.md), [ADR-074](../_adr/ADR-074-introduction-de-la-forge-de-fusion-procedurale-et.md) |
 | Boucle des biomes | `BiomeRules` (`lib/game/systems/biome_rules.dart`), `RunState.biomeOrder`/`.biome`, `MapProgressionManager.openAct`, `run_location_providers.dart` | Un biome par acte, cinq par boucle, l'ordre fixe puis tiré au hasard, gardé avec la run ; les cinq sont faits, chacun a son lieu — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md), [ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md), [_rules/02-1](../_rules/02-1-generation-procedurale-de-carte.md) |
+| Fin de boucle, Vide et victoire | `RunState.nextLoopOrder`, `MapProgressionManager`, `ActStage`, `PortalScreen`, `ScoreRules`, `RunStats`, `ScoresScreen` | *Biomes, vague 6*, sur sa branche : après le cinquième boss, une boucle de plus ou le Vide ; son boss vaincu, la run est gagnée et comptée — [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), [_rules/02-1](../_rules/02-1-generation-procedurale-de-carte.md), [_patterns/05-18](../_patterns/05-18-les-scenes-en-images-le-portail-et-le-livre.md) |
 | Nom et annonce du lieu | `MapScreen`, `PlaceAnnouncement`, `RunState.actAnnounced`, `RunController.announceAct` | *Biomes, vague 2* : la carte se titre par le lieu joué et l'acte, et l'annonce une fois par acte — [ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md) |
 | Navigation et rendu | `RunController.travelToNode()`, `MapScreen` | Validation d'accessibilité, caméra centrée, widgets dédiés par type, barre d'XP HUD |
 
@@ -89,7 +87,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Auto-Merge (3→1) | `DeckNotifier.mergeCards()`, `ForgeRuneRules`, `ForgeUpgradeDialog` | 3 copies même ID + rareté → 1 copie de la rareté suivante (`CardRarity.next`) — [ADR-106](../_adr/ADR-106-fusion-egale-forge.md) |
 | Foil Unique Progressif | `PolychromaticBorder`, `UiCard` | Bordure polychromatique au survol, nombre de couleurs croissant avec les runes |
 | Rareté Dynamique | `CardRarity.scaleValue`, `EffectiveCard` | Progression par rareté (common → legendary), ×1,2 à ×2,0 — [_rules/02-4](../_rules/02-4-progression-de-rarete-dynamique-et-fusion-int.md) |
-| Catalogue de cartes | `assets/data/cards/`, `cards/<passif>/` | **58 cartes** — 9 neutres et 49 cartes de lot : six par passif de la tranche 1 (Rempart, Sang, Arcaniste), cinq par passif de la tranche 2 (Croisé, Vampire, Voile), 5, 5 et 6 pour la tranche 3… — [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md), [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md), [ADR-117](../_adr/ADR-117-les-charges-elementaires.md), [_rules/02-3](../_rules/02-3-catalogue-de-cartes.md), [ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md), [ADR-109](../_adr/ADR-109-signatures-hors-du-deck.md) |
+| Catalogue de cartes | `assets/data/cards/`, `cards/<passif>/` | **58 cartes** — 9 neutres et 49 cartes de lot : six par passif de la tranche 1 (Rempart, Sang, Arcaniste), cinq par passif de la tranche 2 (Croisé, Vampire, Voile), 5, 5 et 6 pour la tranche 3… — [_rules/02-3](../_rules/02-3-catalogue-de-cartes.md), [ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md) |
 | Éligibilité d'une carte proposée | `CardData.isOfferable(activePassiveId)` | **Prédicat unique** (ADR-101) : boutique, trouvaille, draft de départ et pool du tutoriel — [ADR-109](../_adr/ADR-109-signatures-hors-du-deck.md), [ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md) |
 | Effets et exhaust | `EffectResolver`, `CardEffect`, `CardInstance.exhaustsOnPlay` | damage/heal/armor/draw/gain_mana/apply_status |
 | Coûts combinés, croissance, multi-coups | `CostRules.canPay`, `consumeResource`, `ScaleWith`, `EffectResolver.scaleTerm`, `DamageEffectStrategy` | Vague 5 (P-44 lot 1) : une carte de lot peut coûter des PV ou de l'Armure — [_rules/03-14](../_rules/03-14-couts-combines-croissance-et-multi-coups.md), [ADR-111](../_adr/ADR-111-profondeur-lot-1-couts-croissance-multi-coups-statuts-proportionnels.md) |
@@ -98,7 +96,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Évolutions de signature | `SignatureEvolutionData`, `SignatureEvolutionRules`, `RunController.chooseSignatureEvolution`, `SignatureEvolutionScreen` | Vague 5 : tous les 5 niveaux du héros, chaque signature gagne une évolution de son pool (3 mineures, 4 majeures, 42 en tout), choisie parmi tout ce que le palier admet, sans tirage — [_rules/02-8](../_rules/02-8-evolutions-de-signature.md), [ADR-114](../_adr/ADR-114-les-evolutions-de-signature.md), [ADR-115](../_adr/ADR-115-le-choix-libre-des-evolutions-et-les-rideaux-de-la-carte.md) |
 | Règle de tour joueur | `TurnPhaseManager.startPlayerCombat()`/`.startPlayerTurn()` | Moitié joueur du cycle, symétrique de `startEnemyTurn`/`endEnemyTurn` ; tour 1 et tour N+1 sur le même chemin ; nombre de cartes piochées piloté par `RunState.cardsPerTurn` (défaut 5) |
 | Runes : fusion, affûtage, Puits | `DeckNotifier.addForgeUpgrade()`, `ForgeUpgradeDialog`, `SharpenRuneDialog`, `ForgeFusionScreen` | Onze runes sous `assets/data/forge_upgrades/` — [_rules/03-8](../_rules/03-8-systeme-de-forge-forge-de-fusion.md), [ADR-106](../_adr/ADR-106-fusion-egale-forge.md) |
-| Moteur de runes en donnée | `CardDelta`, `EffectiveCard`, `ForgeRuneRules.isEligible`, `ForgeUpgradeData.boundLevel` | Une rune déclare son effet (`deltas`), son éligibilité (prédicat unique, exclusions symétriques) et son plafond (`maxLevel`, borné aux quatre endroits qui écrivent un niveau) — [ADR-105](../_adr/ADR-105-moteur-de-runes-data-driven.md), [ADR-106](../_adr/ADR-106-fusion-egale-forge.md), [ADR-107](../_adr/ADR-107-trouvaille-et-progression.md), [ADR-111](../_adr/ADR-111-profondeur-lot-1-couts-croissance-multi-coups-statuts-proportionnels.md), [ADR-117](../_adr/ADR-117-les-charges-elementaires.md), [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md) |
+| Moteur de runes en donnée | `CardDelta`, `EffectiveCard`, `ForgeRuneRules.isEligible`, `ForgeUpgradeData.boundLevel` | Une rune déclare son effet (`deltas`), son éligibilité (prédicat unique, exclusions symétriques) et son plafond (`maxLevel`, borné aux quatre endroits qui écrivent un niveau) — [ADR-105](../_adr/ADR-105-moteur-de-runes-data-driven.md), [ADR-106](../_adr/ADR-106-fusion-egale-forge.md) |
 | Draft (départ, montée de niveau) et suppression | `DraftScreen`, `HeroSelectionScreen` (`StarterDeckDraftScreen` avant la vague 4 bis), `StarterDraft`, `DeckNotifier.removeCardById()` | 3 choix à la montée de niveau, oubli au feu de camp — [ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md), [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md) |
 
 ### ⚔️ Combat
@@ -122,6 +120,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Boss | `EnemyData.boss`/`.hatching`, `BossCurve`, `EnemyValues`, `PhaseRules`, `CancelRules`, `DevourStrategy`, `CombatController.hatched`, `BossCard`, `BossCrest`, `BossBarLayout`, `placeAroundBoss` | *Bestiaire, vague 10* : une réserve de boss par lieu, une courbe de force à eux (amendée par [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)), des phases qui agissent quand elles commencent, l'éclosion, le Festin, le coup annulé, la barre en haut de l'écran — [ADR-140](../_adr/ADR-140-les-boss.md), [_rules/02-5-2](../_rules/02-5-2-les-boss.md) |
 | L'enterrement, le glas et la chute | `PitRules`, `GravePit`, `TollBell`, `CollapseRules`, `FallenEnemy`, `GravePitBoard`, `TollCounter`, `BoneCard`, `VictoryHold` | *Biomes, vague 2* : les boss du Cimetière volent des cartes, frappent pendant le tour du joueur, tombent en pièces et se relèvent ; tout est donnée — [ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md), [_rules/02-5-3](../_rules/02-5-3-les-mecanismes-des-boss-du-cimetiere.md), [_patterns/05-14](../_patterns/05-14-la-fosse-la-cloche-et-la-chute.md) |
 | Le miroir, le vol, la Séduction et la traversée | `MirrorRules`, `TheftRules`, `SeductionRules`, `CrossingRules`, `GestureTable`, `EnemyInstance.announcing`, `MechanismBoard` | *Biomes, vague 5*, dans `main` depuis le 2026-12-26 : les boss des Abysses se servent des cartes et du mana du héros, en trois paliers (`share`) ; tout est donnée — [ADR-151](../_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md), [_rules/02-5-6](../_rules/02-5-6-les-mecanismes-des-boss-des-abysses.md), [_patterns/05-17](../_patterns/05-17-les-tableaux-des-mecanismes-et-le-decor-anime.md) |
+| Boss final | `GuardRules`, `CallRules`, `RewindRules`, `EntityStats.hpFloor`, `EnemyInstance.stunTurns`, `EnemyDialogues` | *Biomes, vague 6*, sur sa branche : le Premier Héros, bouclier, coup arrêté au seuil, étourdissement, renforts tirés, Encore et Déjà-vu ; tout est donnée — [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md), [_rules/02-5-7](../_rules/02-5-7-la-finale-ses-ombres-et-son-boss.md) |
 | Fin du tour du héros en une fonction | `TurnPhaseManager.endPlayerTurn` | *Même vague* : l'obole, les passifs, les reliques, la défausse, dans cet ordre, hors de l'écran — [ADR-151](../_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md) |
 | Allure d'un ennemi par classe | `EnemyLook`, `EnemyData.lookFor`, `byHeroClass` | *Même vague* : le Reflet a la silhouette du héros, ses images exigées pour chaque classe — [ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md) |
 | Coup refusé sur une cible partie | `CombatController.canPlay` | *Même vague* : une carte ou une signature vers un ennemi qui n'est plus au combat n'est ni jouée, ni payée — [_patterns/02-2](../_patterns/02-2-combatcontroller-pilote-de-combat.md) |
@@ -141,7 +140,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 
 | Fonctionnalité | Implémentation | Détails |
 |:---|:---|:---|
-| Passifs data-driven | `assets/data/passives/` → `TraitSystem` | **9 passifs, 3 par classe**, liés à leurs héros par leur propre champ `classes` (absent = toutes), lus par le point d'accès unique `availablePassivesFor()`… — [ADR-096](../_adr/ADR-096-passifs-partages-eligibilite-et-maitrise-hybride.md), [ADR-097](../_adr/ADR-097-puissance-unique-orientee-par-la-classe.md), [ADR-099](../_adr/ADR-099-choix-du-passif-et-conditionnement-des-recompenses.md), [_rules/02-2](../_rules/02-2-systeme-de-heros.md), [ADR-112](../_adr/ADR-112-forme-c-un-lot-de-cartes-par-passif.md), [ADR-116](../_adr/ADR-116-canalisation-une-banque-de-mana.md), [ADR-118](../_adr/ADR-118-la-tranche-3-carte-de-degats-marque-et-source-de-vie.md), [ADR-128](../_adr/ADR-128-l-ecran-de-selection-du-heros.md) |
+| Passifs data-driven | `assets/data/passives/` → `TraitSystem` | **9 passifs, 3 par classe**, liés à leurs héros par leur propre champ `classes` (absent = toutes), lus par le point d'accès unique `availablePassivesFor()`… — [ADR-096](../_adr/ADR-096-passifs-partages-eligibilite-et-maitrise-hybride.md), [_rules/02-2](../_rules/02-2-systeme-de-heros.md) |
 | Répartiteur de passifs | `TraitSystem.dispatch()`, `PassiveStrategies.byEffectType` | Vérifie le `trigger` déclaré, applique la Maîtrise au passif (`PassiveData.withMastery`, sur `value`, `duration` ou `threshold`), puis délègue à la stratégie de l'`effectType` — [ADR-061](../_adr/ADR-061-strategy-pattern-pour-la-resolution-des-effets-de.md), [_patterns/03-3](../_patterns/03-3-traitsystem-passifs-de-heros.md) |
 | Règle de stat de classe et `ratio` | `StatRule`, `StatGains._convert`, `StatRuleLabel.describe` | La conversion d'Armure du Berserker vit dans son `class.json`. `ratio` borné à ]0, 1] (défaut 1), arrondi supérieur par gain (`convertedAmount`) — [_rules/02-2](../_rules/02-2-systeme-de-heros.md), [ADR-104](../_adr/ADR-104-un-statut-par-source-et-ratio-de-conversion.md) |
 | Reliques à triggers | `RunController.applyRelics(trigger)` | 9 types de triggers (startOfRun → onEnemyKilled). *Vague 3* : 28 reliques (25 avant) — le *Registre des primes*, la *Sacoche du glaneur*, la *Meule*, trois règles de run symétriques ([`_rules/03-5`](../_rules/03-5-systeme-de-reliques.md)) |
@@ -166,7 +165,8 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Décomposition des god classes UI | `UiCard`, `CardComponent`, `MapScreen`, `GameScreen` | Refactoring Phases 2-3 achevé — historique dans `.obsidian_vault/_archive/2026-08-03-progress-historique.md` |
 | Jus visuel de dégâts et impacts | `CardComponent`, `EnemyCard` | Secousses, rebond élastique, flashes de sprite, particules radiales |
 | Système de mort et de stats synchronisé (Z-Sync) | `isPendingDeath`, `resolvePendingDeaths()`, `landCard()` | Diffère morts et stats jusqu'à l'impact de la carte animée ; plusieurs cartes peuvent voler à la fois — [ADR-013](../_adr/ADR-013-systeme-de-mort-et-de-stats-synchronise-z-sync.md) |
-| Décor de lieu | `LocationCatalog`, `decorFitFor`, `LocationBackdrop`, `currentLocationProvider`, `DecorAnimationSprite` | Un décor de combat par lieu, les cinq, en 640 × 360, qui couvre l'écran centré et rogné, jamais lissé, celui du lieu de l'acte ; celui des Abysses est animé, sauf animations réduites — [ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md) |
+| Scènes en images et flashs | `EnemyScenes`, `SceneStage`, `SceneFilms`, `FinaleView`, `SpeechOverlay`, `FlashSetting`, `flashPlayOf` | *Biomes, vague 6*, sur sa branche : les gestes du boss final, son ouverture et sa fin ; un réglage des flashs à trois positions — [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md), [_patterns/05-18](../_patterns/05-18-les-scenes-en-images-le-portail-et-le-livre.md) |
+| Décor de lieu | `LocationCatalog`, `decorFitFor`, `LocationBackdrop`, `currentLocationProvider`, `DecorAnimationSprite` | Un décor de combat par lieu, en 640 × 360, qui couvre l'écran centré et rogné, jamais lissé ; celui des Abysses est animé, sauf animations réduites ; celui du Vide se compose par calques — [ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md), [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md) |
 | Texte flottant et HUD | `FloatingText`, `CombatHealthBar`, `CombatHud`, `ManaIndicator` | Textes néon thématiques, jauge HP dual-bar du héros — [ADR-121](../_adr/ADR-121-l-interface-des-ennemis-en-combat.md), [ADR-125](../_adr/ADR-125-la-mise-en-scene-le-plateau-sans-fond-ni-cadre.md) |
 | Carrousel de reliques et Draft Reels | `RelicRewardCarouselOverlay`, `DraftCardReel` | Machine à sous PageView, célébration légendaire, masquage anti-spoil |
 | Optimisations de rendu | `FloatingText`, `EffectIcon`, `CardComponent` | Suppression des `saveLayer` redondants, caching des layouts de texte |
@@ -237,7 +237,7 @@ Chaîne de repli — [`_rules/09-00`](../_rules/09-00-systeme-audio.md), catalog
 
 | Fonctionnalité | Implémentation | Détails |
 |:---|:---|:---|
-| Une entité, un fichier | `assets/data/` | **221 entités**, lieux compris, re-comptées le 2026-12-26 (`find assets/data/<catégorie> -name '*.json'`) |
+| Une entité, un fichier | `assets/data/` | **228 entités**, lieux compris, re-comptées le 2026-12-28 (`find assets/data/<catégorie> -name '*.json'`) |
 | Marques de tier et lieux | `TierMarkCatalog` (`tier_marks/`), `LocationCatalog` (`locations/<id>/`, `location.json` et ses images), `GameDataLoader.assetsMatching`/`fault` | Un tier d'ennemi sans marque, un lieu sans boss, un biome sans lieu ou l'inverse, une planche de décor mal découpée : refusés au chargement — [_patterns/17-00](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md), [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md) |
 | Documents plats chargés | `GameDataLoader.loadDocument`, `XpCurveData`, `EffectIconTable` | La courbe d'XP passe par le chargeur — [_patterns/17-00](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) |
 | Dossiers auto-suffisants | `classes/<id>/`, `enemies/<id>/` | JSON + image dans le même dossier ; ajouter un ennemi = créer un dossier. *Branche de la vague 4* : une classe range ses signatures sous `skills/`, plus ses cartes sous `cards/` |
@@ -280,19 +280,8 @@ pas les cartes de lot de la vague 5 — accepté.
 
 ### ⚠️ Sérialisation Partielle des Modèles
 
-**Re-vérifié fichier par fichier le 2026-08-04** — `grep -c "operator ==" <fichier>` et
-`grep -n "fromJson\|toJson" <fichier>` sur chacun des 13 modèles. Les colonnes
-`CardInstance` et `ShopState` étaient fausses avant cette date (leurs `fromJson`/`toJson`
-existent depuis le commit `3b2365c` du 2026-06-24). Seul `EventState` est réellement
-dépourvu de sérialisation.
-
-**2026-09-05** — le tableau ne compte plus que **12 modèles** : `SkillState` a été supprimé
-avec son système ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)).
-Les 12 lignes restantes n'ont pas été re-vérifiées à cette date.
-
-**2026-12-10** — `CombatState` et `EnemyInstance` re-vérifiés (`grep -n "fromJson\|toJson"`) : leur
-sérialisation, qu'aucun code n'appelait, est retirée ([ADR-137](../_adr/ADR-137-ce-qu-un-test-garde.md)) ;
-un combat n'est jamais sauvegardé.
+**Re-vérifié le 2026-12-28** (`grep -c "fromJson"`, `"toJson"`, `"operator =="`, fichier par fichier). Un combat
+n'est jamais sauvegardé ([ADR-137](../_adr/ADR-137-ce-qu-un-test-garde.md)).
 
 | Modèle | `fromJson` | `toJson` | `copyWith` | `==`/`hashCode` |
 |:---|:---:|:---:|:---:|:---:|
