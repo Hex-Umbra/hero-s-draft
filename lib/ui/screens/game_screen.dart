@@ -44,6 +44,7 @@ import '../widgets/hud/hero_sheet_panel.dart';
 import '../widgets/hud/intent_tooltip.dart';
 import '../widgets/hud/signature_detail.dart';
 import '../widgets/notification_overlay.dart';
+import '../widgets/portal/portal_scene.dart';
 import '../widgets/relic_carousel/relic_carousel_screen.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
@@ -300,10 +301,20 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     );
   }
 
-  void _completeAndExitCombat() {
+  Future<void> _completeAndExitCombat() async {
     final runController = ref.read(runProvider.notifier);
     runController.nextLevel();
     runController.completeCurrentNode();
+
+    // Le choix de fin de boucle prend le relais dans la même arène (biomes,
+    // vague 6, W10) : l'écran attend que le portail, monté sous lui à la place
+    // de la carte, ait toutes ses images.
+    final opensPortal = ref.read(runProvider).awaitsLoopChoice;
+    if (opensPortal) {
+      ref.listenManual(portalSceneProvider, (_, _) {});
+      await ref.read(portalSceneProvider.future);
+      if (!mounted) return;
+    }
 
     // La victoire peut survenir alors que d'autres routes sont empilées
     // au-dessus du combat : le menu de pause, le menu de debug. Un `pop()` nu
@@ -314,6 +325,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final combatRoute = ModalRoute.of(context);
     if (combatRoute != null) {
       navigator.popUntil((route) => route == combatRoute);
+      // Retiré sans transition : rien ne se voit entre l'arène et le portail.
+      if (opensPortal) {
+        navigator.removeRoute(combatRoute);
+        return;
+      }
     }
     navigator.pop();
   }
