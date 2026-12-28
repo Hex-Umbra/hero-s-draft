@@ -1,0 +1,37 @@
+{
+  "id": "heaume_vide",
+  "name_en": "Hollow Helm",
+  "name_fr": "Heaume vide",
+  "maxHp": 42,
+  "baseDamage": 10,
+  "spritePath": "assets/data/enemies/heaume_vide/sprite.png",
+  "shadowPath": "assets/data/enemies/heaume_vide/sprite_shadow.png",
+  "tier": 3,
+  "locations": ["void"],
+  "critChance": 15,
+  "intents": [
+    {
+      "name_fr": "Pavois",
+      "name_en": "Pavise",
+      "skipUnless": "has_others",
+      "effects": [
+        {
+          "type": "armor",
+          "value": 8,
+          "target": "allies"
+        }
+      ]
+    },
+    {
+      "name_fr": "Choc",
+      "name_en": "Slam",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 10,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

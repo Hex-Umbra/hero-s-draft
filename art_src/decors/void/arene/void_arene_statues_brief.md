@@ -1,6 +1,6 @@
 # Brief — Le Vide, les statues et la fissure, arène de combat
 
-**État :** **retenu par le propriétaire le 26/12/2026** : le décor (tour 1), puis les statues dans l'ordre des lieux visités (tour 2). Dessiné entièrement par le code (`art_src/tools/decor_vide.py`) ; pas encore exporté dans le jeu
+**État :** **retenu par le propriétaire le 26/12/2026** : le décor (tour 1), puis les statues dans l'ordre des lieux visités (tour 2). Dessiné entièrement par le code (`art_src/tools/decor_vide.py`) ; en jeu depuis la vague 6 des biomes (`0.7.6`) : `assets/data/locations/void/`
 
 Le décor de combat du Vide, le lieu final, en 640 × 360 (B74), dessiné entièrement par le code selon le [workflow des décors](../../../docs/workflow_decor.md). La composition a été validée en maquette le 26/12/2026 (M110, M111).
 

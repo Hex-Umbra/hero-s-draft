@@ -1,0 +1,41 @@
+{
+  "id": "cornu",
+  "name_en": "Horned One",
+  "name_fr": "Cornu",
+  "maxHp": 56,
+  "baseDamage": 20,
+  "spritePath": "assets/data/enemies/cornu/sprite.png",
+  "shadowPath": "assets/data/enemies/cornu/sprite_shadow.png",
+  "tier": 4,
+  "locations": ["void"],
+  "critChance": 15,
+  "intents": [
+    {
+      "name_fr": "Élan",
+      "name_en": "Run-Up",
+      "effects": [
+        {
+          "type": "wind_up",
+          "target": "self"
+        }
+      ]
+    },
+    {
+      "name_fr": "Ruée ardente",
+      "name_en": "Burning Rush",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 20,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "burn",
+          "value": 3,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}

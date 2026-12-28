@@ -2218,6 +2218,11 @@ void main() {
             reason: enemy.id,
           );
         }
+        // La garde se dit quand elle tient, l'acte du Recommencement à côté de
+        // l'intention (vague 6) : ni l'un ni l'autre parmi les traits.
+        final said = enemy.traits
+            .where((trait) => trait is! GuardedTrait && trait is! RewindTrait)
+            .length;
         for (final l10n in locales) {
           expect(
             StatusReadout.ofTraits(
@@ -2226,7 +2231,7 @@ void main() {
               l10n,
               l10n.localeName,
             ),
-            hasLength(enemy.traits.length),
+            hasLength(said),
             reason: enemy.id,
           );
           final sheet = EnemySheetView.of(
@@ -2239,7 +2244,7 @@ void main() {
           // La fiche ajoute la chute de qui tombe en pièces (C43).
           expect(
             sheet.traits,
-            hasLength(enemy.traits.length + (enemy.collapse == null ? 0 : 1)),
+            hasLength(said + (enemy.collapse == null ? 0 : 1)),
             reason: enemy.id,
           );
         }
@@ -2271,8 +2276,10 @@ void main() {
           'marchand_ames',
           'murene_etoiles',
           'passeur',
+          'premier_heros',
           'rat_alpha',
           'reflet',
+          'ronce',
           'slime_braise',
           'slime_givre',
           'slime_orage',
@@ -2289,6 +2296,7 @@ void main() {
           'araignee_venimeuse',
           'chien_enfers',
           'corbeau_charognard',
+          'cornu',
           'elementaire_feu',
           'elementaire_foudre',
           'elementaire_givre',
@@ -2300,7 +2308,9 @@ void main() {
           'hobgobelin_pillard',
           'main_rampante',
           'mere_araignees',
+          'noye',
           'oeil_errant',
+          'pleureuse',
           'roi_slimes',
           'roue_yeux',
           'seigneur_cornu',

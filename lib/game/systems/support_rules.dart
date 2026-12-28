@@ -26,16 +26,20 @@ abstract final class SupportRules {
           ? PackRules.minionsOf(caster, board)
           : alliesOf(caster, board);
 
+  /// Vrai si un autre ennemi peut aider [enemy] : jamais un porteur de
+  /// `guarded`, gardé ou non (biomes, vague 6, W15 bis).
+  static bool canBeHelped(EnemyInstance enemy) => !enemy.data.bearsGuard;
+
   /// Les autres ennemis de [enemy] sur [board], à PV > 0, soutiens compris,
   /// dans l'ordre du plateau : ceux que vise la cible `allies` (biomes, vague
-  /// 4, F6), et qu'attend `has_others`. Un porteur de `guarded` n'en est jamais :
-  /// aucun autre ne l'aide, gardé ou non (vague 6, W15 bis).
+  /// 4, F6), et qu'attend `has_others`. Celui que rien n'aide ([canBeHelped])
+  /// n'en est jamais.
   static Iterable<EnemyInstance> othersOf(
     EnemyInstance enemy,
     Iterable<EnemyInstance> board,
   ) =>
       board.where((e) =>
-          e.id != enemy.id && e.stats.currentPv > 0 && !e.data.bearsGuard);
+          e.id != enemy.id && e.stats.currentPv > 0 && canBeHelped(e));
 
   /// Les alliés de [support] sur [board], dans l'ordre du plateau (A3) : les
   /// autres ennemis, à PV > 0, qui ne sont pas des soutiens. Un soutien ne
