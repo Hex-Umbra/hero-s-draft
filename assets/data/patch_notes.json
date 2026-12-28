@@ -29,7 +29,7 @@
         "category": "Corrections",
         "emoji": "🐛",
         "entries": [
-          "Tomber en même temps que le dernier ennemi est bien une défaite : ni récompense, ni « VICTOIRE ! » sur l'écran de mort.",
+          "Sauf face au boss final, tomber en même temps que le dernier ennemi est bien une défaite : ni récompense, ni « VICTOIRE ! ».",
           "Un héros tombé puis relevé par le Vol de Vie de la même carte garde sa sauvegarde."
         ]
       }
