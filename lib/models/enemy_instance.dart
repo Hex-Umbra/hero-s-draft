@@ -686,8 +686,8 @@ class EnemyInstance {
   }
 
   /// [intent], chaque effet à sa valeur effective, son poids, ses conditions,
-  /// son besoin, ses textes, son abri, sa loi, son innocence et son offre
-  /// gardés. Un élan prend la valeur effective et les coups du premier effet de
+  /// son besoin, ses textes, son abri, sa loi, son innocence, son offre et sa
+  /// scène gardés. Un élan prend la valeur effective et les coups du premier effet de
   /// [next], l'intention qui le suit dans sa liste (vague 9, A5) : recalculé à
   /// chaque lecture, jamais figé. Le chargement garantit à tout élan un
   /// coup derrière lui ; sans [next], il reste tel quel. [share] est la part
@@ -723,6 +723,7 @@ class EnemyInstance {
         forbids: intent.forbids,
         innocent: intent.innocent,
         offers: intent.offers,
+        scene: intent.scene,
         isDeployed: deploys,
       );
 

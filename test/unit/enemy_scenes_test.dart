@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_scenes.dart';
+import 'package:roguelike_card_game/models/enemy_instance.dart';
+import 'package:roguelike_card_game/models/entity_stats.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 /// Les scènes en images d'un ennemi (biomes, vague 6, W32) : leur lecture, et
@@ -129,6 +131,19 @@ void main() {
         throwsFormatException,
       );
     });
+  });
+
+  test('l\'intention à ses valeurs effectives garde sa scène', () {
+    final data = _enemy({'scene': 'spell'});
+    expect(
+      EnemyInstance(
+        data: data,
+        stats: EntityStats(maxPv: 10, currentPv: 10, armure: 0, might: 0),
+      )
+          .effectiveIntentOf(data.intents.single)
+          .scene,
+      SceneMoment.spell,
+    );
   });
 
   group('à un instant', () {
