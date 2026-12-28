@@ -84,14 +84,15 @@ class PortalPainter extends CustomPainter {
     final sheet = stage.scene.sheet;
     final animation = stage.scene.animation;
     // Sans fermeture, qui réduit les animations voit le décor fixe, comme en
-    // combat.
+    // combat. Une fermeture s'est jouée là-bas, à la chute du boss (A17).
     if (sheet == null ||
         animation == null ||
         (stage.still && animation.closing.isEmpty)) {
       return;
     }
     final (left, top) = animation.cornerOf(
-      animation.closedPoseAt(stage.ms.toDouble()),
+      animation.closing.lastOrNull?.pose ??
+          animation.poseAt(stage.ms.toDouble()),
       sheetWidth: sheet.width,
     );
     final size = Size(

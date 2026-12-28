@@ -554,6 +554,9 @@ class RunController extends Notifier<RunState> {
   /// sans choix en attente.
   void enterFinale() => _mapProgressionManager.enterFinale();
 
+  /// Vrai si le boss de l'acte en cours, vaincu, ouvre le choix de fin de boucle.
+  bool get closesLoop => _mapProgressionManager.closesLoop;
+
   /// L'annonce de l'acte part : elle ne se rejouera plus, et la partie se
   /// sauve aussitôt, pour que fermer le jeu pendant le fondu n'y change rien
   /// (biomes, vague 2, C35).

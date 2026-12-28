@@ -27,6 +27,7 @@ class DebugRunTab extends ConsumerWidget {
     (DialogueSituation.firstReturn, 'Premier retour'),
     (DialogueSituation.secret, 'Le secret'),
     (DialogueSituation.abandoned, 'Abandon'),
+    (DialogueSituation.defeated, 'Vaincu (gagne aussitot)'),
   ];
 
   @override
@@ -186,7 +187,7 @@ class DebugRunTab extends ConsumerWidget {
               ),
             ],
           ),
-          const Text('Dialogue d\'ouverture du boss final'),
+          const Text('Dialogue du boss final'),
           Wrap(
             spacing: 4,
             children: [

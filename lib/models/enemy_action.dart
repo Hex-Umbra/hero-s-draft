@@ -54,10 +54,8 @@ enum EnemyActionCue {
 }
 
 /// Une action de la phase ennemie : qui agit, et ce que le rendu en montre.
-/// [isReplay] : il rejoue l'attaque qui vient de partir (biomes, vague 6, W21).
 class EnemyAction {
   final String enemyId;
   final EnemyActionCue cue;
-  final bool isReplay;
-  const EnemyAction(this.enemyId, this.cue, {this.isReplay = false});
+  const EnemyAction(this.enemyId, this.cue);
 }

@@ -116,7 +116,7 @@ void main() {
     runEnemyPhaseStart(combat);
     final replays = <bool>[];
     for (final action in combat.enemyActions()) {
-      replays.add(action.isReplay);
+      replays.add(bearer().rewind.isReplaying);
       combat.resolveEnemyIntent(action.enemyId);
     }
     combat.endEnemyTurn();

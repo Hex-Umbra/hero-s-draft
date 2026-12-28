@@ -55,7 +55,8 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
       _applyState(nextState!);
       nextState = null;
     }
-    if (nextDeckState != null && game.hasLayout) {
+    // Pendant une scène de la finale, la main attend (biomes, vague 6, W34).
+    if (nextDeckState != null && game.hasLayout && !game.isStaged) {
       _applyDeckState(nextDeckState!);
       nextDeckState = null;
     }
@@ -447,12 +448,14 @@ class StateSyncSystem extends Component with HasGameReference<HerosDraftGame> {
 
   /// Fait naître la carte de chaque ennemi de [state] qui n'en a pas encore et
   /// rend les nées ; l'entrant d'un passage de phase attend que l'ennemi qui
-  /// l'a fait entrer ait montré le sien ([showEntrants]).
+  /// l'a fait entrer ait montré le sien ([showEntrants]). Pendant une scène de la
+  /// finale, le boss paraît seul (vague 6, W34).
   List<EnemyCard> _showNewcomers(CombatState state) {
     final cards = {for (final card in game.enemyCards) card.id: card};
     final born = <EnemyCard>[];
     for (final enemy in state.enemies) {
       if (cards.containsKey(enemy.id)) continue;
+      if (game.isStaged && !enemy.isBoss) continue;
       if (cards[enemy.summonerId]?.awaitsImpact ?? false) continue;
       final card = (_boneFor(enemy, state) ??
           _partFor(enemy, state) ??

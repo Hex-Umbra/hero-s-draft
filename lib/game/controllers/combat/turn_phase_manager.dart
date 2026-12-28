@@ -537,7 +537,7 @@ class TurnPhaseManager {
       if (controller.isCombatOver) return;
       final replays = controller.currentState.enemies
           .any((e) => e.id == id && e.rewind.isReplaying);
-      if (replays) yield EnemyAction(id, cue, isReplay: true);
+      if (replays) yield EnemyAction(id, cue);
     }
   }
 }

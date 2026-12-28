@@ -411,13 +411,28 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   void _mountScenes() {
     final scenes = data.scenes;
     if (scenes == null) return;
-    final stage = _stage = SceneStage(scenes, owner: this)
-      ..rest(SceneRules.restOf(instance));
+    final stage = _stage = SceneStage(scenes, owner: this);
+    // La scène d'ouverture le trouve à l'image où il va être saisi (W34).
+    if (game.isStaged && stage.has(SceneMoment.seize)) {
+      stage.rest(SceneMoment.seize, isStill: true);
+    } else {
+      stage.rest(SceneRules.restOf(instance));
+    }
     silhouette.backdrop = () => stage.backdrop;
     game
       ..sceneStage = stage
       ..add(stage);
   }
+
+  /// Joue ce qui le mène, debout et à découvert, à la pose de son état.
+  void takeStance() => _stage
+    ?..react(
+      SceneRules.between(
+        instance.copyWith(isGuarded: false, stunTurns: 0),
+        instance,
+      ),
+    )
+    ..rest(SceneRules.restOf(instance));
 
   /// Joue ce que l'état [next] change à sa pose, et décode d'avance le coup
   /// qu'il annonce.

@@ -26,6 +26,8 @@ class GameConstants {
   static const int priorityBurstSack = -1;
   /// Ce qu'une scène en images fait passer devant le héros, à 0.
   static const int prioritySceneFront = 1;
+  /// Ce qui efface le lieu autour d'un boss qui parle, héros compris.
+  static const int prioritySpeech = 2;
   /// La fosse (biomes, vague 2, C30) : au-dessus des entités, sous la barre du
   /// boss.
   static const int priorityGravePit = 3;

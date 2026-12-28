@@ -53,7 +53,7 @@ class MapProgressionManager {
     }
 
     if (completedNode != null && completedNode!.type == MapNodeType.boss) {
-      if (_closesLoop) {
+      if (closesLoop) {
         _openLoopChoice();
       } else {
         advanceToNextWorld();
@@ -65,7 +65,7 @@ class MapProgressionManager {
 
   /// Vrai si l'acte en cours est le dernier de sa boucle et qu'une finale
   /// l'attend.
-  bool get _closesLoop {
+  bool get closesLoop {
     final rules = ref.read(gameDataLoaderProvider).valueOrNull?.encounterRules;
     if (rules == null || rules.finale == null) return false;
     final run = controller.currentState;

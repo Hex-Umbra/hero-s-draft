@@ -1,9 +1,12 @@
 import 'package:flame/game.dart';
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show kPrimaryButton;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
+import '../../game/components/visual_effects/finale_view.dart';
 import '../../game/heros_draft_game.dart';
 import '../../game/controllers/champion_reveal_guard_controller.dart';
 import '../../game/controllers/debug_run_controller.dart';
@@ -15,6 +18,7 @@ import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/combat_controller.dart';
 import '../../game/controllers/reward_controller.dart';
 import '../../game/systems/crossing_rules.dart';
+import '../../game/systems/finale_script.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
 import '../../game/systems/pit_rules.dart';
@@ -23,9 +27,13 @@ import '../../game/systems/score_rules.dart';
 import '../../game/systems/theft_rules.dart';
 import '../../game/systems/victory_hold.dart';
 import '../../models/combat_state.dart';
+import '../../models/data/enemy_data.dart';
+import '../../models/data/enemy_dialogues.dart';
+import '../../models/data/location_data.dart';
 import '../../models/map_node.dart';
 import '../../models/seduced_play.dart';
 import '../../models/signature_instance.dart';
+import '../../game/services/debug_actions.dart';
 import '../../game/services/effect_resolver.dart';
 import 'boss_card_draft_screen.dart';
 import 'scores_screen.dart';
@@ -50,6 +58,7 @@ import '../widgets/hud/signature_detail.dart';
 import '../widgets/notification_overlay.dart';
 import '../widgets/portal/portal_scene.dart';
 import '../widgets/relic_carousel/relic_carousel_screen.dart';
+import '../widgets/speech/speech_overlay.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
   const GameScreen({super.key});
@@ -99,11 +108,39 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   /// Le détail d'une signature à poser à côté de son médaillon, ou nul.
   SignatureDetailRequest? _signatureDetail;
 
+  /// Le boss de la finale, une fois son combat ouvert.
+  EnemyData? _finalBoss;
+
+  /// Ce qu'il est en train de dire ; nul quand il se tait.
+  SpeechOverlay? _speech;
+
+  /// S'achève quand ses mots ont quitté l'écran.
+  Future<void> _wordsGone = Future.value();
+
+  /// Les deux scènes de son combat (biomes, vague 6, W34).
+  late final FinaleScript _finale = FinaleScript(
+    boardReady: () => _game.finale.bossReady(),
+    speak: _speak,
+    transform: () => _game.finale.transform(),
+    handOver: () {
+      setState(() => _game.isStaged = false);
+      _game.finale.takeStance();
+    },
+    bossDown: () => _game.finale.boardCleared(),
+    depart: () => Future.wait([_game.finale.depart(), _wordsGone]),
+    openScores: () => Navigator.of(context)
+        .pushReplacement(ScoresScreen.route(ref.read(runProvider))),
+    isOnScreen: _isOnScreen,
+  );
+
+  bool _isOnScreen() =>
+      mounted && (ModalRoute.of(context)?.isActive ?? true);
+
   /// L'attente de la récompense derrière la fin d'un ennemi à `collapse` (C47)
-  /// ou à `parts` (biomes, vague 4).
+  /// ou à `parts` (biomes, vague 4), ou derrière un décor qui se ferme (vague 6).
   late final VictoryHold _victoryHold = VictoryHold(
     isCardInFlight: () => _game.isCardAnimating,
-    isOnScreen: () => mounted && (ModalRoute.of(context)?.isActive ?? true),
+    isOnScreen: _isOnScreen,
     onOpen: _handleCombatVictory,
   );
 
@@ -115,12 +152,12 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   /// Le combat est gagné : la récompense s'ouvre aussitôt, sauf derrière un
   /// ennemi tombé en pièces, dont le cri se lit d'abord (C47), ou fait de
-  /// parties, dont la dernière tombe d'abord. La run gagnée n'a pas de
-  /// récompense (biomes, vague 6, W27).
+  /// parties, dont la dernière tombe d'abord, ou dans un lieu que sa chute
+  /// referme (biomes, vague 6, A17). La run gagnée n'a pas de récompense (W27).
   void _onCombatWon() {
     final run = ref.read(runProvider);
     if (run.isWon) {
-      _endWonRun(run);
+      _endWonRun();
       return;
     }
     // Tombé avec le dernier ennemi hors de la finale, le héros a perdu : ni
@@ -131,7 +168,17 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         .defeatedEnemies
         .any((enemy) =>
             enemy.data.collapse != null || enemy.data.parts != null);
-    if (hasLongEnd) {
+    final closesDecor = run.currentNodeType == MapNodeType.boss &&
+        ref.read(runProvider.notifier).closesLoop &&
+        (_game.location?.animationFor(DecorScreen.combat)?.animation.closing
+                .isNotEmpty ??
+            false);
+    if (closesDecor) {
+      _game.finale.boardCleared().then((_) {
+        _game.closeDecor();
+        _victoryHold.won();
+      });
+    } else if (hasLongEnd) {
       _victoryHold.won();
     } else {
       _handleCombatVictory();
@@ -139,20 +186,74 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   }
 
   /// Le combat du boss de la finale s'ouvre, l'état composé : il se note avant
-  /// toute scène (biomes, vague 6, W30). La scène d'ouverture part d'ici.
+  /// toute scène (biomes, vague 6, W30). La scène d'ouverture part d'ici ; le
+  /// menu de debug peut mener droit à celle de fin.
   void _openFinaleFight() {
-    if (!ScoreRules.endsRun(ref.read(combatProvider))) return;
-    ref.read(finalBossMemoryProvider.notifier).enterFight();
+    final combat = ref.read(combatProvider);
+    if (!ScoreRules.endsRun(combat)) return;
+    _finalBoss =
+        combat.enemies.where((enemy) => enemy.isBoss).firstOrNull?.data;
+    final situation = ref.read(finalBossMemoryProvider.notifier).enterFight();
+    if (situation == DialogueSituation.defeated) {
+      unawaited(_game.finale.bossReady().then((_) {
+        if (_isOnScreen()) DebugActions.winCombat(ref.read);
+      }));
+      return;
+    }
+    setState(() => _game.isStaged = true);
+    unawaited(_finale.open(situation));
   }
 
-  /// La run [won] est gagnée : le livre des scores prend la place du combat et de
-  /// ce qui s'est ouvert au-dessus de lui. La scène de fin part d'ici, avant lui.
-  void _endWonRun(RunState won) {
-    final navigator = Navigator.of(context);
+  /// La run est gagnée : ce qui s'est ouvert au-dessus du combat se ferme, le
+  /// boss tombe, parle et s'en va ; puis le livre des scores prend la place du
+  /// combat.
+  void _endWonRun() {
     final combatRoute = ModalRoute.of(context);
-    navigator
-      ..popUntil((route) => route == combatRoute || route.isFirst)
-      ..pushReplacement(ScoresScreen.route(won));
+    Navigator.of(context)
+        .popUntil((route) => route == combatRoute || route.isFirst);
+    if (_armedSignature != null) _disarmSignature();
+    setState(() {
+      _showTooltip = false;
+      _game.isStaged = true;
+    });
+    unawaited(_finale.end());
+  }
+
+  /// Le boss de la finale dit ses phrases de [situation] ; le futur s'achève la
+  /// vue revenue à sa place, ou, vaincu, au milieu de son dernier mot. Sans
+  /// phrase, tout de suite.
+  Future<void> _speak(DialogueSituation situation) {
+    final lines = _finalBoss?.dialogues?.linesOf(situation) ?? const [];
+    if (lines.isEmpty) return Future.value();
+    final locale = Localizations.localeOf(context).languageCode;
+    final heroClass = ref.read(runProvider).heroClassId;
+    final isFarewell = situation == DialogueSituation.defeated;
+    final shot = isFarewell ? SpeechShot.kneeling : SpeechShot.seated;
+    final said = Completer<void>();
+    final gone = Completer<void>();
+    late final Future<void> withdrawn;
+    _wordsGone = gone.future;
+    _game.finale.approach(shot);
+    setState(() {
+      _speech = SpeechOverlay(
+        lines: [
+          for (final line in lines) line.textOf(locale, heroClass: heroClass),
+        ],
+        top: shot.wordsTop,
+        isFarewell: isFarewell,
+        onSaid: () {
+          withdrawn = _game.finale.withdraw();
+          said.complete();
+        },
+        onGone: () {
+          setState(() => _speech = null);
+          gone.complete();
+        },
+      );
+    });
+    return isFarewell
+        ? said.future
+        : gone.future.then((_) => withdrawn);
   }
 
   void _handleCombatVictory() {
@@ -772,7 +873,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final bool isPlayerActionable = canPlayerAct(
           turnPhase: combatState.turnPhase,
           combatEnded: combatState.isCombatEnded,
-          revealGuarded: revealGuarded,
+          revealGuarded: revealGuarded || _game.isStaged,
           heroDead: runState.isDead,
         ) &&
         _game.playerCanAct &&
@@ -833,7 +934,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
               // Le HUD se mesure sur l'écran, comme le canevas de Flame : hors
               // de la SafeArea, qui le décalerait du plateau (D15). Au-dessus
               // du plateau, sous la bannière, l'infobulle et l'écran de mort.
-              if (!isDeathShown && !_showDraft)
+              // Une scène de la finale n'en montre rien (biomes, vague 6, W34).
+              if (!isDeathShown && !_showDraft && !_game.isStaged)
                 CombatHud(
                   act: runState.act,
                   level: runState.currentLevel,
@@ -866,14 +968,17 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
                     // Phase Banner Overlay (Centre). Une marque peut tuer sous
                     // elle (bestiaire, vague 9) : elle cède à l'écran de mort.
-                    if (_showPhaseBanner && !isDeathShown)
+                    if (_showPhaseBanner && !isDeathShown && !_game.isStaged)
                       CombatPhaseBanner(text: _phaseBannerText ?? ''),
 
                     // Tiroir de debug, ancre au bord gauche et pose en dernier
                     // pour passer au-dessus des signatures et des panneaux.
                     // `kDebugMode` etant une constante de compilation, il
                     // disparait du build release avec tout ce qu'il atteint.
-                    if (kDebugMode && !isDeathShown && !_showDraft)
+                    if (kDebugMode &&
+                        !isDeathShown &&
+                        !_showDraft &&
+                        !_game.isStaged)
                       DebugDrawer(
                         inCombat: true,
                         debugRun: ref.watch(debugRunProvider).isDebugRun,
@@ -940,6 +1045,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         card: inspection.rect,
                         armorVeil: inspection.armorVeil,
                       ),
+              if (_speech case final speech?) Positioned.fill(child: speech),
             ],
           ),
         ),

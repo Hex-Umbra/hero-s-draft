@@ -25,8 +25,13 @@ import '../visual_effects/silhouette_fx.dart';
 
 /// Le calque des ornements d'une entité (D7) : posé sur sa couronne, une unité
 /// y vaut un px réf ; il suit les sursauts de l'entité.
-class OrnamentLayer extends PositionComponent with HasVisibility {
+class OrnamentLayer extends PositionComponent
+    with HasVisibility, HasGameReference<HerosDraftGame> {
   OrnamentLayer({super.position}) : super(priority: 1);
+
+  /// Jamais pendant une scène de la finale (biomes, vague 6, W34).
+  @override
+  bool get isVisible => super.isVisible && !(isMounted && game.isStaged);
 }
 
 /// Une entité de combat au sol (spec P-05 vague 3 bis, §6.1) : sa taille est
