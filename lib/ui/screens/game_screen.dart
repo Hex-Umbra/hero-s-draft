@@ -7,6 +7,7 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../game/heros_draft_game.dart';
 import '../../game/controllers/champion_reveal_guard_controller.dart';
 import '../../game/controllers/debug_run_controller.dart';
+import '../../game/controllers/flash_setting_controller.dart';
 import '../../game/controllers/run_controller.dart';
 import '../../game/controllers/run_location_providers.dart';
 import '../../game/controllers/deck_controller.dart';
@@ -360,6 +361,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       location: ref.read(currentLocationProvider),
       visitedBiomes: ref.read(runProvider).biomeOrder,
       isCombatEnded: () => ref.read(combatProvider).isCombatEnded,
+      flashSetting: () => ref.read(flashSettingProvider),
       onEnemiesDead: _onCombatWon,
       onPhaseChanged: (phase) {
         final l10n = AppLocalizations.of(context)!;

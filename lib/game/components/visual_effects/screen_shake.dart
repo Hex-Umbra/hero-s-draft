@@ -16,9 +16,13 @@ class ScreenShake extends Component {
   /// Une secousse de [force] pixels logiques au plus fort.
   void jolt(double force) => _jolts.add((force: force, start: _time));
 
+  /// Le décalage qu'une scène en images écrit elle-même (biomes, vague 6, W32),
+  /// en pixels logiques.
+  Offset scripted = Offset.zero;
+
   /// Le décalage du dessin à cet instant.
   Offset get offset {
-    var total = Offset.zero;
+    var total = scripted;
     for (final (:force, :start) in _jolts) {
       final age = _time - start;
       final reach = force * pow(max(0, 1 - age / _seconds), 1.5);

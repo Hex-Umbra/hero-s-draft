@@ -149,6 +149,7 @@ class EnemyIntent {
     'forbids',
     'innocent',
     'offers',
+    'scene',
   ];
 
   /// Les types qu'une loi interdit : ni les Pouvoirs, ni les Statuts (M77).
@@ -172,6 +173,7 @@ class EnemyIntent {
   /// un `innocent` fautif ou sans coup à `perFault` (vague 4, F10, F14). Un
   /// `offers` ne s'écrit, lui aussi, que `true`, et un complément ne suit pas un
   /// coup à `perContract`, que les Contrats multiplient (vague 4, F17, F20).
+  /// Une `scene` inconnue, enfin (vague 6, W33).
   factory EnemyIntent.fromJson(Map<String, dynamic> json) {
     if (json.containsKey('type') || json.containsKey('value')) {
       throw const FormatException(

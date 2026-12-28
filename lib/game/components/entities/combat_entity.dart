@@ -307,6 +307,9 @@ abstract class CombatEntity extends PositionComponent
   double? _returning;
   bool _returnAboveVeil = false;
 
+  /// Vrai tant que sa fiche l'agrandit, retour compris.
+  bool get isEnlarged => _isInspected || _returning != null;
+
   /// Sa priorité parmi les entités : le héros, le plus proche, à 0 (A6) ; la
   /// fiche ouverte, au-dessus du voile.
   int get layerPriority =>
