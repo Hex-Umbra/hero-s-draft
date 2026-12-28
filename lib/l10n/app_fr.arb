@@ -611,7 +611,7 @@
   "portalEnterRisks": "{floors, select, 10{Dix} other{{floors}}} étages, un boss de {hp} PV, aucun retour. Si tu meurs, tu n'auras pas de score.",
   "scoresTitle": "Tu sors de la boucle",
   "scoresFreed": "Le {boss} est libre.",
-  "scoresHero": "Le {hero}",
+  "scoresHero": "{hero}",
   "scoresLevel": "niveau {level}",
   "scoresPlayTime": "Durée",
   "scoresPlayTimeValue": "{hours} h {minutes}",

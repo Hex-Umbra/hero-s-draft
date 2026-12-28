@@ -2410,7 +2410,7 @@
   "scoresHero": "The {hero}",
   "@scoresHero": {
     "placeholders": {
-      "hero": { "type": "String" }
+      "hero": { "type": "String", "description": "The class name as its file writes it: « Le Mage » in French, « Mage » in English." }
     }
   },
   "scoresLevel": "level {level}",

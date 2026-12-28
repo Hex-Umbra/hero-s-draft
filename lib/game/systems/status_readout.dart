@@ -15,6 +15,7 @@ import 'charge_rules.dart';
 import 'intent_texts.dart';
 import 'mark_rules.dart';
 import 'pack_rules.dart';
+import 'rewind_pips.dart';
 
 /// Le côté d'une carte où se tient une languette : les bonus à gauche, les
 /// altérations et les charges à droite.
@@ -240,7 +241,7 @@ class StatusReadout {
           ?switch (trait) {
             // Son bouclier se dit quand il tient ([ofShelter]).
             GuardedTrait() => null,
-            // Son acte se dit à côté de son intention.
+            // Son acte se dit à côté de son intention ([ofRewind]).
             RewindTrait() => null,
             DodgeTrait() => StatusReadout(
                 key: 'trait:${trait.kind.name}',
@@ -523,8 +524,8 @@ class StatusReadout {
       ];
 
   /// L'abri où est [enemy], par son intention annoncée ou par ceux qui le gardent
-  /// (biomes, vague 3, M64 ; vague 6, W15) ; nul
-  /// hors de l'abri.
+  /// (biomes, vague 3, M64 ; vague 6, W15), chacun ses mots : la garde ne tombe
+  /// pas à la fin de son tour. Nul hors de l'abri.
   static StatusReadout? ofShelter(EnemyInstance enemy, AppLocalizations l10n) =>
       enemy.isSheltered
           ? StatusReadout(
@@ -532,10 +533,26 @@ class StatusReadout {
               emoji: '🔒',
               restValue: '',
               tone: ReadoutTone.buff,
-              title: l10n.sheltered,
-              hint: l10n.shelteredHint,
+              title: enemy.isGuarded ? l10n.guarded : l10n.sheltered,
+              hint: enemy.isGuarded ? l10n.guardedHint : l10n.shelteredHint,
             )
           : null;
+
+  /// L'acte annoncé du Recommencement de [enemy] (biomes, vague 6, W21) ; nul
+  /// sans acte.
+  static StatusReadout? ofRewind(EnemyInstance enemy, AppLocalizations l10n) {
+    final act = enemy.rewind.act;
+    if (act == null) return null;
+    final (:title, :hint) = RewindPips.textsOf(act, l10n);
+    return StatusReadout(
+      key: 'rewind',
+      emoji: '⏪',
+      restValue: '',
+      tone: ReadoutTone.buff,
+      title: title,
+      hint: hint,
+    );
+  }
 
   /// L'Armure d'un boss, que sa barre range parmi ses statuts (vague 10, A33,
   /// B309) ; nulle à 0.

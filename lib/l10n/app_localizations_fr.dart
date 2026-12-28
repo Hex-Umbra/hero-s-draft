@@ -2858,7 +2858,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String scoresHero(String hero) {
-    return 'Le $hero';
+    return '$hero';
   }
 
   @override

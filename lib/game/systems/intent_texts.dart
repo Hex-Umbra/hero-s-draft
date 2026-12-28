@@ -78,13 +78,26 @@ abstract final class IntentPips {
   /// les deux premières seulement ; au-delà, une pastille de compte « +N »,
   /// N = effets − 2 (A22). Sans intention, la pastille d'attente. [burial] : ce que dit
   /// l'annonce d'un enterrement, dont la pastille grise si rien ne partira
-  /// (biomes, vague 2, C8).
+  /// (biomes, vague 2, C8). [stunned] : l'ennemi est étourdi, et son intention,
+  /// qui attend son réveil, laisse la place à ce seul mot (vague 6, M148).
   static List<IntentPip> of(
     EnemyIntent? intent, {
     required bool skipped,
     required AppLocalizations l10n,
     Burial burial = Burial.marked,
+    bool stunned = false,
   }) {
+    if (stunned) {
+      return [
+        IntentPip(
+          icon: Icons.cyclone_rounded,
+          color: countColor,
+          value: l10n.stunned,
+          struck: false,
+          waiting: false,
+        ),
+      ];
+    }
     if (intent == null) {
       return [
         IntentPip(
@@ -141,11 +154,11 @@ abstract final class IntentPips {
   }
 
   /// La couleur du cadre de l'infobulle et du survol des pastilles [pips] de
-  /// [enemy] : celle du Gel s'il est gelé, un gris clair si son coup est annulé,
+  /// [enemy] : la leur s'il est étourdi, celle du Gel s'il est gelé, un gris clair si son coup est annulé,
   /// sinon celle de la première pastille.
   static Color frameColorOf(EnemyInstance enemy, List<IntentPip> pips) =>
       switch (enemy) {
-        _ when pips.first.waiting => pips.first.color,
+        _ when pips.first.waiting || enemy.isStunned => pips.first.color,
         _ when enemy.skipsAction => Colors.lightBlueAccent,
         _ when enemy.isCancelled => countColor,
         _ => pips.first.color,

@@ -6,6 +6,7 @@ import '../enemy_trait.dart';
 import 'contract_data.dart';
 import 'enemy_call.dart';
 import 'enemy_collapse.dart';
+import 'enemy_dialogues.dart';
 import 'enemy_hatching.dart';
 import 'enemy_look.dart';
 import 'enemy_parts.dart';
@@ -133,6 +134,10 @@ class EnemyData implements AudioSource {
   /// s'il se bat lui-même.
   final EnemyParts? parts;
 
+  /// Ce qu'il dit à l'ouverture et à la fin du combat (biomes, vague 6, W35), le
+  /// bloc `dialogues` de son fichier ; nul, il se tait.
+  final EnemyDialogues? dialogues;
+
   /// Ses traits : des effets permanents qu'il porte dès le début du combat, au
   /// plus un par genre (spec P-05 vague 4, §4.3).
   final List<EnemyTrait> traits;
@@ -185,6 +190,7 @@ class EnemyData implements AudioSource {
     this.hatching,
     this.collapse,
     this.parts,
+    this.dialogues,
     this.traits = const [],
     this.sfx,
   })  : summon = null,
@@ -229,6 +235,7 @@ class EnemyData implements AudioSource {
         hatching = source.hatching,
         collapse = source.collapse,
         parts = source.parts,
+        dialogues = source.dialogues,
         traits = traits ?? source.traits,
         summon = summon ?? source.summon,
         entrants = entrants ?? source.entrants,
@@ -467,7 +474,7 @@ class EnemyData implements AudioSource {
   /// `every`, une traversée dont `turns`, une riposte ou une Séduction dont
   /// `perPhase`, ou un coup dont `perFault`, écrit en
   /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
-  /// fautif. Un `summonedOnly` peut ne pas écrire `intents` : le
+  /// ou des `dialogues` fautifs. Un `summonedOnly` peut ne pas écrire `intents` : le
   /// registre juge s'il est la pièce d'un `collapse` (biomes, vague 2, C2). Un
   /// porteur de `parts` n'écrit rien de [_ofMembers] (vague 4, F3) ; tout autre
   /// ennemi écrit `maxHp` et `baseDamage`.
@@ -722,9 +729,21 @@ class EnemyData implements AudioSource {
       hatching: hatching,
       collapse: collapse,
       parts: parts,
+      dialogues: _readDialogues(id, json),
       traits: traits,
       sfx: json['sfx'] as String?,
     );
+  }
+
+  /// Les dialogues de [json] : aucun sans la clé `dialogues`. Refuse un bloc
+  /// fautif.
+  static EnemyDialogues? _readDialogues(String id, Map<String, dynamic> json) {
+    if (!json.containsKey('dialogues')) return null;
+    try {
+      return EnemyDialogues.fromJson(json['dialogues']);
+    } on FormatException catch (e) {
+      throw FormatException('`$id`, `dialogues` : ${e.message}');
+    }
   }
 
   /// Les allures par classe de [json] (biomes, vague 5, V22) : aucune sans la clé

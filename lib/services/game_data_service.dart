@@ -247,6 +247,7 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   }
 
   heroClassLookFaults(enemies: enemies, heroes: heroes).forEach(loader.fault);
+  dialogueClassFaults(enemies: enemies, heroes: heroes).forEach(loader.fault);
 
   // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
   // sans marque est une faute.
@@ -403,6 +404,22 @@ List<String> heroClassLookFaults({
             'assets/data/enemies/${enemy.id}/enemy.json : `$id`, dans '
                 '`byHeroClass`, est une classe inconnue',
       ],
+  ];
+}
+
+/// Les fautes des dialogues (biomes, vague 6, W35) : une phrase écrite pour une
+/// classe inconnue.
+List<String> dialogueClassFaults({
+  required List<EnemyData> enemies,
+  required List<HeroData> heroes,
+}) {
+  final known = {for (final hero in heroes) hero.id};
+  return [
+    for (final enemy in enemies)
+      for (final id in enemy.dialogues?.heroClasses ?? const <String>{})
+        if (!known.contains(id))
+          'assets/data/enemies/${enemy.id}/enemy.json : `$id`, dans '
+              '`dialogues`, est une classe inconnue',
   ];
 }
 

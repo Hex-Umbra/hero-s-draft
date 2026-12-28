@@ -7,6 +7,7 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import '../../game/heros_draft_game.dart';
 import '../../game/controllers/champion_reveal_guard_controller.dart';
 import '../../game/controllers/debug_run_controller.dart';
+import '../../game/controllers/final_boss_memory_controller.dart';
 import '../../game/controllers/run_controller.dart';
 import '../../game/controllers/run_location_providers.dart';
 import '../../game/controllers/deck_controller.dart';
@@ -17,6 +18,7 @@ import '../../game/systems/hud_layout.dart';
 import '../../game/systems/mana_reserve.dart';
 import '../../game/systems/pit_rules.dart';
 import '../../game/systems/player_agency.dart';
+import '../../game/systems/score_rules.dart';
 import '../../game/systems/theft_rules.dart';
 import '../../game/systems/victory_hold.dart';
 import '../../models/combat_state.dart';
@@ -25,6 +27,7 @@ import '../../models/seduced_play.dart';
 import '../../models/signature_instance.dart';
 import '../../game/services/effect_resolver.dart';
 import 'boss_card_draft_screen.dart';
+import 'scores_screen.dart';
 import '../../services/game_data_service.dart';
 import '../../services/audio/audio_providers.dart';
 import '../../services/audio/game_moment.dart';
@@ -112,11 +115,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   /// Le combat est gagné : la récompense s'ouvre aussitôt, sauf derrière un
   /// ennemi tombé en pièces, dont le cri se lit d'abord (C47), ou fait de
   /// parties, dont la dernière tombe d'abord. La run gagnée n'a pas de
-  /// récompense : elle ramène à l'accueil (biomes, vague 6, W27, M143).
+  /// récompense (biomes, vague 6, W27).
   void _onCombatWon() {
     final run = ref.read(runProvider);
     if (run.isWon) {
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      _endWonRun(run);
       return;
     }
     // Tombé avec le dernier ennemi hors de la finale, le héros a perdu : ni
@@ -132,6 +135,23 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     } else {
       _handleCombatVictory();
     }
+  }
+
+  /// Le combat du boss de la finale s'ouvre, l'état composé : il se note avant
+  /// toute scène (biomes, vague 6, W30). La scène d'ouverture part d'ici.
+  void _openFinaleFight() {
+    if (!ScoreRules.endsRun(ref.read(combatProvider))) return;
+    ref.read(finalBossMemoryProvider.notifier).enterFight();
+  }
+
+  /// La run [won] est gagnée : le livre des scores prend la place du combat et de
+  /// ce qui s'est ouvert au-dessus de lui. La scène de fin part d'ici, avant lui.
+  void _endWonRun(RunState won) {
+    final navigator = Navigator.of(context);
+    final combatRoute = ModalRoute.of(context);
+    navigator
+      ..popUntil((route) => route == combatRoute || route.isFirst)
+      ..pushReplacement(ScoresScreen.route(won));
   }
 
   void _handleCombatVictory() {
@@ -367,6 +387,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
             bossId: runState.currentNodeBossId,
             location: ref.read(currentLocationProvider)?.id,
           );
+      _openFinaleFight();
     });
 
     _game = HerosDraftGame(
