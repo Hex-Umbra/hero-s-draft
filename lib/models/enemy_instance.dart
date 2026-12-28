@@ -214,6 +214,11 @@ class EnemyInstance {
   static int mightOf(int baseDamage, double attack) =>
       baseDamage <= 0 ? 0 : max(1, (baseDamage * attack).round());
 
+  /// Les PV d'une espèce de [maxHp] au coefficient de PV [vitality] : arrondis,
+  /// au moins 1.
+  static int maxPvOf(int maxHp, double vitality) =>
+      max(1, (maxHp * vitality).round());
+
   /// La part du bonus de PV qu'il prend de m (B228), 1 par défaut ; un invoqué prend celle de son invocateur.
   final double hpBonusRatio;
 

@@ -22,9 +22,13 @@ class MapProgressionManager {
     );
   }
 
-  /// Marque le nœud actuel comme complété
+  /// Marque le nœud actuel comme complété. Un boss ouvre l'acte suivant ; celui
+  /// de la dernière place, le choix de fin de boucle s'il y a une finale (biomes,
+  /// vague 6, W8). Tant que ce choix attend, le nœud est déjà résolu : rien ne
+  /// se refait.
   void completeCurrentNode() {
     if (controller.currentState.currentNodeId == null) return;
+    if (controller.currentState.awaitsLoopChoice) return;
 
     MapNode? completedNode;
     final updatedNodes = controller.currentState.mapNodes.map((node) {
@@ -48,9 +52,81 @@ class MapProgressionManager {
     }
 
     if (completedNode != null && completedNode!.type == MapNodeType.boss) {
-      advanceToNextWorld();
+      if (_closesLoop) {
+        _openLoopChoice();
+      } else {
+        advanceToNextWorld();
+      }
     }
 
+    ref.read(checkpointProvider.notifier).bump();
+  }
+
+  /// Vrai si l'acte en cours est le dernier de sa boucle et qu'une finale
+  /// l'attend.
+  bool get _closesLoop {
+    final rules = ref.read(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    if (rules == null || rules.finale == null) return false;
+    final run = controller.currentState;
+    return BiomeRules.stageOf(rules, run.act, location: run.biome).place ==
+        rules.loop.order.length;
+  }
+
+  /// Clôt l'acte et écrit le choix de fin de boucle : l'ordre de la suivante, au
+  /// tirage que l'acte suivant aurait eu. L'acte se clôt au journal ici, et non
+  /// à l'ouverture : le jeu peut se fermer entre les deux.
+  void _openLoopChoice() {
+    if (ref.read(runJournalProvider.notifier).isActive) ref.read(runJournalProvider.notifier).actEnded();
+    final run = controller.currentState;
+    final rules = ref.read(gameDataLoaderProvider).requireValue.encounterRules!;
+    final next = BiomeRules.openAct(
+      run.act + 1,
+      rules.loop,
+      fromLoop: _currentLoop,
+      order: run.biomeOrder,
+      random: ref.read(biomeRandomProvider),
+    );
+    controller.updateState(run.copyWith(nextLoopOrder: next.order));
+  }
+
+  /// Le joueur repart : l'acte suivant, à l'ordre annoncé (biomes, vague 6, W9).
+  void continueLoop() => _answerLoopChoice(
+        (next, _) => (order: next, biome: next.first),
+      );
+
+  /// Le joueur entre dans la finale : l'acte suivant s'y joue, et l'ordre reste
+  /// celui de la boucle accomplie (biomes, vague 6, W7, W9).
+  void enterFinale() => _answerLoopChoice(
+        (_, finale) => (
+          order: controller.currentState.biomeOrder,
+          biome: finale.location,
+        ),
+      );
+
+  /// Ouvre l'acte suivant à ce que rend [opening], de l'ordre annoncé et de la
+  /// finale, en une écriture qui efface le choix, puis sauve. Rien sans choix en
+  /// attente : un second appui n'ouvre pas un second acte.
+  void _answerLoopChoice(
+    ({List<String> order, String biome}) Function(
+      List<String> next,
+      FinaleRules finale,
+    ) opening,
+  ) {
+    final run = controller.currentState;
+    final next = run.nextLoopOrder;
+    final registry = ref.read(gameDataLoaderProvider).valueOrNull;
+    final rules = registry?.encounterRules;
+    final finale = rules?.finale;
+    if (next == null || registry == null || rules == null || finale == null) {
+      return;
+    }
+
+    final act = run.act + 1;
+    final (:order, :biome) = opening(next, finale);
+    _writeAct(
+      act,
+      (order: order, biome: biome, map: _mapOf(act, biome, registry, rules)),
+    );
     ref.read(checkpointProvider.notifier).bump();
   }
 
@@ -66,12 +142,16 @@ class MapProgressionManager {
   void reopenAct(List<String> order) =>
       _enterAct(controller.currentState.act, order);
 
-  void _enterAct(int act, List<String> order) {
-    final opened = openAct(
-      act,
-      fromLoop: _currentLoop,
-      order: order,
-    );
+  void _enterAct(int act, List<String> order) => _writeAct(
+        act,
+        openAct(act, fromLoop: _currentLoop, order: order),
+      );
+
+  /// Écrit l'acte [act] et ce qu'il ouvre, en une fois.
+  void _writeAct(
+    int act,
+    ({List<String> order, String? biome, List<MapNode> map}) opened,
+  ) {
     controller.updateState(
       controller.currentState.copyWith(
         mapNodes: opened.map,
@@ -79,6 +159,7 @@ class MapProgressionManager {
         biomeOrder: opened.order,
         biome: opened.biome,
         clearBiome: opened.biome == null,
+        clearNextLoopOrder: true,
         actAnnounced: false,
         resetCurrentNode: true, // Reset la position pour le nouveau monde
       ),

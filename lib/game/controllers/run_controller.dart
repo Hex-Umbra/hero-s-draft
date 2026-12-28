@@ -42,6 +42,12 @@ class RunState {
   final List<String> biomeOrder;
   final String? biome;
 
+  /// Le choix de fin de boucle en attente (biomes, vague 6, W8) : l'ordre de la
+  /// boucle suivante, tiré quand le boss de la dernière place tombe, et dont le
+  /// premier biome est le lieu annoncé. Nul hors de ce choix. Il se sauvegarde
+  /// avec la récompense du boss et sert tel quel, jamais retiré.
+  final List<String>? nextLoopOrder;
+
   /// Vrai dès que l'annonce de l'acte est partie (biomes, vague 2, C35) : elle
   /// ne passe qu'une fois par acte, partie rechargée comprise. Chaque
   /// ouverture d'acte le remet à faux.
@@ -119,6 +125,10 @@ class RunState {
   /// condition du rideau de la carte et des gardes de nœud.
   bool get hasPendingChoice => pendingDrafts > 0 || pendingEvolutions.isNotEmpty;
 
+  /// Vrai tant que le joueur n'a pas choisi de continuer ou d'entrer dans la
+  /// finale : l'acte est fini, sa carte ne se joue plus.
+  bool get awaitsLoopChoice => nextLoopOrder != null;
+
   bool get isBossLevel => currentLevel > 0 && currentLevel % 10 == 0;
   bool get isDead => heroStats.currentPv <= 0;
 
@@ -146,6 +156,7 @@ class RunState {
     this.act = 1,
     this.biomeOrder = const [],
     this.biome,
+    this.nextLoopOrder,
     this.actAnnounced = false,
     required this.heroStats,
     required this.heroClassId,
@@ -170,6 +181,8 @@ class RunState {
     List<String>? biomeOrder,
     String? biome,
     bool clearBiome = false,
+    List<String>? nextLoopOrder,
+    bool clearNextLoopOrder = false,
     bool? actAnnounced,
     EntityStats? heroStats,
     String? heroClassId,
@@ -193,6 +206,8 @@ class RunState {
       act: act ?? this.act,
       biomeOrder: biomeOrder ?? this.biomeOrder,
       biome: clearBiome ? null : (biome ?? this.biome),
+      nextLoopOrder:
+          clearNextLoopOrder ? null : (nextLoopOrder ?? this.nextLoopOrder),
       actAnnounced: actAnnounced ?? this.actAnnounced,
       heroStats: heroStats ?? this.heroStats,
       heroClassId: heroClassId ?? this.heroClassId,
@@ -220,6 +235,7 @@ class RunState {
         'act': act,
         'biomeOrder': biomeOrder,
         'biome': biome,
+        'nextLoopOrder': nextLoopOrder,
         'actAnnounced': actAnnounced,
         'heroStats': heroStats.toJson(),
         'heroClassId': heroClassId,
@@ -273,6 +289,8 @@ class RunState {
           id as String,
       ],
       biome: json['biome'] as String?,
+      nextLoopOrder:
+          (json['nextLoopOrder'] as List<dynamic>?)?.cast<String>().toList(),
       actAnnounced: json['actAnnounced'] as bool? ?? false,
       heroStats: EntityStats.fromJson(json['heroStats'] as Map<String, dynamic>),
       heroClassId: json['heroClassId'] as String,
@@ -454,6 +472,15 @@ class RunController extends Notifier<RunState> {
 
   /// Rouvre l'acte en cours, sa boucle suivant désormais [order].
   void reopenAct(List<String> order) => _mapProgressionManager.reopenAct(order);
+
+  /// Le joueur repart (biomes, vague 6, W9) : l'acte suivant s'ouvre, à l'ordre
+  /// de boucle annoncé, et la partie se sauve. Rien sans choix en attente.
+  void continueLoop() => _mapProgressionManager.continueLoop();
+
+  /// Le joueur entre dans la finale (biomes, vague 6, W9) : l'acte suivant s'y
+  /// ouvre, l'ordre de la boucle accomplie gardé, et la partie se sauve. Rien
+  /// sans choix en attente.
+  void enterFinale() => _mapProgressionManager.enterFinale();
 
   /// L'annonce de l'acte part : elle ne se rejouera plus, et la partie se
   /// sauve aussitôt, pour que fermer le jeu pendant le fondu n'y change rien

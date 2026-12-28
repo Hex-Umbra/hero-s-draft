@@ -1,4 +1,4 @@
-import 'dart:math' show Random, max, min;
+import 'dart:math' show Random, min;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -609,7 +609,7 @@ class CombatController extends Notifier<CombatState> {
       hpExponent,
       promotion,
     );
-    final int maxPv = max(1, (data.maxHp * vitality).round());
+    final int maxPv = EnemyInstance.maxPvOf(data.maxHp, vitality);
     return EnemyInstance(
       data: data,
       stats: EntityStats(
