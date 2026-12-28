@@ -15,6 +15,7 @@ import '../../services/audio/audio_providers.dart';
 import '../../services/audio/game_moment.dart';
 import '../../services/game_data_service.dart';
 import '../widgets/debug/debug_drawer.dart';
+import '../widgets/hud/hud_text.dart';
 import '../widgets/map/dialogs/relics_dialog.dart';
 import '../widgets/portal/portal_choice.dart';
 import '../widgets/portal/portal_painter.dart';
@@ -205,7 +206,12 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
                 width: 2 * hudTopIconHalfTarget,
                 height: 2 * hudTopIconHalfTarget,
               ),
-              icon: Icon(icon, color: color, size: 26 * layout.u),
+              icon: Icon(
+                icon,
+                color: color,
+                size: 26 * layout.u,
+                shadows: hudIconEdge,
+              ),
               tooltip: tooltip,
               onPressed: onPressed,
             ),

@@ -147,7 +147,7 @@ class ScoreHeroPage extends StatelessWidget {
           const SizedBox(height: 0.4 * bookUnit),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text(location.getName(locale), style: BookText.hand(1.3)),
+            child: Text(location.getName(locale), style: BookText.hand(1.1)),
           ),
         ],
       );

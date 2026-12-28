@@ -418,7 +418,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     } else {
       stage.rest(SceneRules.restOf(instance));
     }
-    silhouette.backdrop = () => stage.backdrop;
+    silhouette
+      ..backdrop = (() => stage.backdrop)
+      ..isRingable = (() => stage.isPosing);
     game
       ..sceneStage = stage
       ..add(stage);

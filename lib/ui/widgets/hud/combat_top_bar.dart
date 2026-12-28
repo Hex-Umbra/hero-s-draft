@@ -71,7 +71,12 @@ class CombatTopBar extends StatelessWidget {
                   width: 2 * hudTopIconHalfTarget,
                   height: 2 * hudTopIconHalfTarget,
                 ),
-                icon: Icon(icons[k].$1, color: icons[k].$2, size: 26 * u),
+                icon: Icon(
+                  icons[k].$1,
+                  color: icons[k].$2,
+                  size: 26 * u,
+                  shadows: hudIconEdge,
+                ),
                 tooltip: icons[k].$3,
                 onPressed: icons[k].$4,
               ),

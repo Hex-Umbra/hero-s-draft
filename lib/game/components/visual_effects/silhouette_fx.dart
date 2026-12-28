@@ -162,6 +162,10 @@ class SilhouetteFx extends SpriteComponent
   /// halos, teintes et voile les suivent.
   List<ScenePicture>? Function()? backdrop;
 
+  /// Faux le temps d'une image où rien ne se cerne : ni contour ni halo, qui
+  /// prendraient aussi les éclats d'une scène.
+  bool Function()? isRingable;
+
   /// Vrai : tout se dessine en gris, teintes des coups comprises ; la force de
   /// l'ombre, rapportée à l'opacité de la créature (biomes, vague 2, C32).
   bool isGrey = false;
@@ -257,11 +261,12 @@ class SilhouetteFx extends SpriteComponent
     final scale = absoluteScale.x;
     double radius(double ref) =>
         silhouetteRadius(refPixels: ref, boardUnit: s, entityScale: scale);
+    final rings = isRingable?.call() ?? true;
     final layers = silhouetteLayers(
-      chargeHalo: chargeHalo,
-      amberHalo: amberHalo,
-      outline: outline != SilhouetteOutline.none,
-      flash: _flash > 0,
+      chargeHalo: rings && chargeHalo,
+      amberHalo: rings && amberHalo,
+      outline: rings && outline != SilhouetteOutline.none,
+      flash: rings && _flash > 0,
       frost: _frost != null,
     );
     _paintPieces(canvas, PieceLayer.behind);

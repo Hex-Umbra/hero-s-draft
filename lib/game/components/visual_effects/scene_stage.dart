@@ -57,6 +57,10 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
   /// Vrai si la pose demandée est à l'écran, ou s'il n'y en a plus à montrer.
   bool get isSettled => !_reel.isActing && _reel.next == null;
 
+  /// Vrai sur une pose, tenue ou bouclée : ses images ne montrent que l'ennemi,
+  /// quand celles d'une scène qui se joue portent aussi ses éclats.
+  bool get isPosing => _reel.current?.isRest ?? true;
+
   /// La pose que l'ennemi prend, tout de suite ou après les scènes en cours ;
   /// [isStill], tenue sur son premier instant. Nulle, la dernière image de la
   /// scène qui finit reste à l'écran.
