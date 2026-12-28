@@ -13,7 +13,9 @@ M127 à M129, M131, M134, M135, M137, M139, M144 et M165** au
 propriétaire** ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md)).
 Vague 6 du [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md),
 [fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_lourd_spec.md), W14 à W23 et W31 à
-W36. **Implémentée sur `feat/v0.7.6-finale`.** Livrée avec
+W36. Dans `main` depuis le 2026-12-28 ; sa clôture est à
+l'[historique des releases](../_memory_bank/progress.md#4-historique-des-releases-10-dernières).
+Livrée avec
 [ADR-154](ADR-154-la-forme-de-la-run-et-sa-fin.md).
 
 **Complète [ADR-131](ADR-131-les-phases-d-un-ennemi.md)** (une phase arrête le coup, étourdit et appelle),

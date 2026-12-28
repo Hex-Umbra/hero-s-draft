@@ -11,7 +11,7 @@
 
 ## Prérequis — avant l'ouverture
 
-1. **La vague 6 livrée** : les champs de l'archive suivent ceux de l'écran des scores (O2, A13).
+1. ✅ **La vague 6 livrée**, close le 28/12 : les champs de l'archive suivent ceux de l'écran des scores (O2, A13).
 2. **L'écran validé sur maquette** par le propriétaire : la liste, le détail, une archive vide, une archive de cent runs. L'écran des scores est une double page du livre (M123) : la maquette dira si le détail d'une run la reprend.
 3. **Aucun art.**
 

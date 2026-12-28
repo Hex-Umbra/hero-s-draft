@@ -1,6 +1,6 @@
 # Vague 6 — la finale : les décisions prises en continu
 
-> La vague 6 se fait en continu (P12, [README](../README.md) §6.3), au choix du propriétaire le 28/12/2026. Chaque question qui lui revenait a reçu la recommandation de l'agent, appliquée au [fichier de lot](vague_6_finale_lourd_spec.md). Il les juge à la fin et renverse celles qu'il ne veut pas. Toutes portent la mention **« prise en continu, sur recommandation »**. Écrites le 28/12/2026 ; à reporter au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3.
+> La vague 6 se fait en continu (P12, [README](../README.md) §6.3), au choix du propriétaire le 28/12/2026. Chaque question qui lui revenait a reçu la recommandation de l'agent, appliquée au [fichier de lot](vague_6_finale_lourd_spec.md). Il les juge à la fin et renverse celles qu'il ne veut pas : **à la clôture, le 28/12, M147 à M164 restent à juger**, sauf M155, de lui. Toutes portent la mention **« prise en continu, sur recommandation »**. Écrites le 28/12/2026 ; à reporter au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3.
 
 ## M147 — Le Recommencement commence par Déjà-vu
 
