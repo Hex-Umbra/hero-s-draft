@@ -230,5 +230,5 @@
 *Amende M117. **Du propriétaire**, en testant la vague, le 28/12 : à ne pas juger.*
 
 - **Constat.** Le boss était étourdi dès le premier tour : le jeu suivait M117, où chaque invocation l'étourdit, celle de l'ouverture comprise.
-- **Retenu.** Seul un seuil franchi l'étourdit. À l'ouverture, ses deux invoqués arrivent et le protègent, et il joue dès le premier tour : son premier coup, avec Déjà-vu (M147).
+- **Retenu.** Seul un seuil franchi l'étourdit, un tour à chacun des quatre (confirmé par lui). À l'ouverture, ses deux invoqués arrivent et le protègent, et il joue dès le premier tour : son premier coup, avec Déjà-vu (M147).
 - **Renverser.** Une ligne à la racine de son fichier, `"stun": 1`.

@@ -1,7 +1,7 @@
 # Vague 6 — `0.7.6` — la finale — tests manuels
 
 **Branche** : `feat/v0.7.6-finale` · **Fichier de lot** : [lourd](../../chantiers/chantier_biomes/spec/vague_6_finale_lourd_spec.md) · **Décisions prises sans toi** : [M147 à M164](../../chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md)
-**Testé le** : à remplir · **Résultat** : à remplir
+**Testé le** : 28/12/2026 · **Résultat** : ✅ les vingt-cinq tests validés en bloc par le propriétaire, sans relevé étape par étape ni plateforme précisée ; un défaut trouvé et corrigé pendant le test, M165. Les chiffres du test 15 et les points « À juger » restent sans réponse
 
 **Ce que la vague change.** Après le boss de l'acte 5, le décor s'ouvre en deux : repartir pour une boucle plus dure, ou entrer dans le Vide. Au bout du Vide attend le Premier Héros. Le battre finit la run, pour la première fois, et ouvre le livre des scores.
 
@@ -47,36 +47,36 @@ Avec le Paladin, flashs « Normaux ».
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **1a** | **Le vrai enchaînement.** Onglet « Run » : 5 dans « Aller a l'acte (regenere la carte) », puis clique « Reflet ». Onglet « Heros » : 1139 dans « XP (seuil 1140) ». Entre chez le Reflet, puis « Tous les ennemis a 0 PV » | Le Reflet tombe, puis l'œil des Abysses se ferme, en une demi-seconde environ. La récompense vient ensuite | ☐ |
-| **1b** | Prends la récompense et ne touche plus à rien | Aucune coupure : même décor, œil **déjà fermé**, ton héros au centre. L'ouverture de gauche naît, puis celle du Vide une seconde après. Rien ne se choisit avant qu'elles soient faites, environ 2 s | ☐ |
-| **1c** | Survole la gauche, puis la droite, sans cliquer | L'une s'éclaire, l'autre s'assombrit. Gauche, « Continuer » : le prochain lieu, jamais les Abysses ; « Cinq lieux », « 1 000 points de plus », « de 645 à 1 239 PV », « 24 % plus fort ». Droite, « Entrer dans le Vide » : « Dix étages, un boss de 645 PV, aucun retour » | ☐ |
-| **1d** | Clique à droite | L'ouverture grandit, remplit l'écran en une seconde environ, puis fond vers la carte. Le choix du niveau gagné ne s'ouvre qu'**ici**, sur « Le Vide — Acte 6 » | ☐ |
-| **2** | **Le Vide.** Monte en haut de la carte et survole la tête. Puis entre dans un combat ordinaire | Un seul boss au sommet : « Premier Héros », « Le dernier combat. Bats-le, et tu sors de la boucle. », sans récompense. En combat : fond blanc, cinq statues, leurs cinq ombres au sol, **devant** elles, une fissure. Les ennemis ne sont que des ombres du Vide | ☐ |
-| **3a** | **L'ouverture du combat.** Sors du combat par « Tous les ennemis a 0 PV » (deux fois si d'autres arrivent), en notant combien tu en as vaincu. Allume « Premier combat », puis « Devant le boss final », et entre | Un vieil homme assis, sans main ni compteurs. La vue s'approche, deux bandes d'encre se ferment, les mots s'écrivent lettre à lettre | ☐ |
-| **3b** | Clique pendant une phrase, puis encore une fois | Le premier appui finit la phrase, le second passe à la suivante. Sept phrases, la première : « N'avance plus… Je dois t'arrêter… » | ☐ |
-| **3c** | Après la dernière, clique partout pendant la transformation | Les cinq fils le saisissent, puis il change de forme : 16 s environ, qui **ne se passent pas**. Le passage à sa pose de combat est net, sans saut ni image vide. Puis ses deux invoqués, tes cartes et tes compteurs paraissent | ☐ |
+| **1a** | **Le vrai enchaînement.** Onglet « Run » : 5 dans « Aller a l'acte (regenere la carte) », puis clique « Reflet ». Onglet « Heros » : 1139 dans « XP (seuil 1140) ». Entre chez le Reflet, puis « Tous les ennemis a 0 PV » | Le Reflet tombe, puis l'œil des Abysses se ferme, en une demi-seconde environ. La récompense vient ensuite | ✅ |
+| **1b** | Prends la récompense et ne touche plus à rien | Aucune coupure : même décor, œil **déjà fermé**, ton héros au centre. L'ouverture de gauche naît, puis celle du Vide une seconde après. Rien ne se choisit avant qu'elles soient faites, environ 2 s | ✅ |
+| **1c** | Survole la gauche, puis la droite, sans cliquer | L'une s'éclaire, l'autre s'assombrit. Gauche, « Continuer » : le prochain lieu, jamais les Abysses ; « Cinq lieux », « 1 000 points de plus », « de 645 à 1 239 PV », « 24 % plus fort ». Droite, « Entrer dans le Vide » : « Dix étages, un boss de 645 PV, aucun retour » | ✅ |
+| **1d** | Clique à droite | L'ouverture grandit, remplit l'écran en une seconde environ, puis fond vers la carte. Le choix du niveau gagné ne s'ouvre qu'**ici**, sur « Le Vide — Acte 6 » | ✅ |
+| **2** | **Le Vide.** Monte en haut de la carte et survole la tête. Puis entre dans un combat ordinaire | Un seul boss au sommet : « Premier Héros », « Le dernier combat. Bats-le, et tu sors de la boucle. », sans récompense. En combat : fond blanc, cinq statues, leurs cinq ombres au sol, **devant** elles, une fissure. Les ennemis ne sont que des ombres du Vide | ✅ |
+| **3a** | **L'ouverture du combat.** Sors du combat par « Tous les ennemis a 0 PV » (deux fois si d'autres arrivent), en notant combien tu en as vaincu. Allume « Premier combat », puis « Devant le boss final », et entre | Un vieil homme assis, sans main ni compteurs. La vue s'approche, deux bandes d'encre se ferment, les mots s'écrivent lettre à lettre | ✅ |
+| **3b** | Clique pendant une phrase, puis encore une fois | Le premier appui finit la phrase, le second passe à la suivante. Sept phrases, la première : « N'avance plus… Je dois t'arrêter… » | ✅ |
+| **3c** | Après la dernière, clique partout pendant la transformation | Les cinq fils le saisissent, puis il change de forme : 16 s environ, qui **ne se passent pas**. Le passage à sa pose de combat est net, sans saut ni image vide. Puis ses deux invoqués, tes cartes et tes compteurs paraissent | ✅ |
 
 **Test 4 — Le combat, tour par tour.** « Soin complet » d'abord. Regarde aussi les secousses et la fluidité.
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **4a** | Retiens ta main. Attaque le boss, puis passe la souris sur ses pastilles et ouvre sa fiche | Un cocon arrête le coup, il ne perd rien. Il est **debout, pas étourdi** (M165) : il annonce 14 et « Déjà-vu ». La fiche dit « Protégé » et ses phrases | ☐ |
-| **4b** | « 0 PV » sur les deux invoqués | Le cocon s'ouvre au second. Il annonce toujours 14 et « Déjà-vu » | ☐ |
-| **4c** | Joue tes cartes (Concentration si tu l'as), finis ton tour | 14 dégâts **dès ce premier tour**, à l'instant où la lame touche. La **main du début** revient ; une carte pioche la place de Concentration, partie pour le combat | ☐ |
-| **4d** | Il annonce 12 et « Encore ». Finis ton tour | Le sort se joue **en entier, deux fois de suite** : 12, puis 12. Aucun temps mort bizarre entre les deux | ☐ |
-| **4e** | Il annonce 35 et « Déjà-vu ». « +1 Gel » six fois sur lui, finis ton tour | Il ne frappe pas, mais ta main revient quand même | ☐ |
-| **4f** | Il annonce 14 et « Encore ». « +1 Gel » sept fois, regarde ses pastilles, sa fiche, puis finis ton tour | « Encore » devient gris et barré. Il ne joue rien. Il annonce ensuite 12 et « Déjà-vu » : Encore est perdu | ☐ |
-| **4g** | Écris 516 dans son champ de PV, puis joue Fléau béni (deux coups) sur lui | Il s'arrête à **515** : le second coup tombe sur le cocon. Il tombe à genoux, « Étourdi », et deux nouveaux ennemis entrent | ☐ |
-| **4h** | Laisse les deux ennemis en vie et finis ton tour, deux fois | La main ne revient pas : l'étourdissement a annulé Déjà-vu. Puis il se réveille **sous son cocon** et reprend son attaque à 12. Il sort du cocon pour frapper et le referme | ☐ |
-| **4i** | Écris 500 dans son champ, « + Chaman orc (tier 4) », et finis deux tours | Le boss reste à 500 : le Chaman ne le soigne pas, ne lui donne ni Armure ni Puissance | ☐ |
-| **4j** | « 0 PV » sur tous les autres, écris 387 dans son champ et frappe-le. Puis « 0 PV » sur les deux nouveaux, et finis ton tour | Il s'arrête à 386, à genoux, « Étourdi ». Il ne frappe pas, puis se réveille à découvert : arène assombrie, rayons, 3 s environ. **Tu as déjà la main** : joue une carte pendant ce temps, rien ne doit se figer ni sauter | ☐ |
+| **4a** | Retiens ta main. Attaque le boss, puis passe la souris sur ses pastilles et ouvre sa fiche | Un cocon arrête le coup, il ne perd rien. Il est **debout, pas étourdi** (M165) : il annonce 14 et « Déjà-vu ». La fiche dit « Protégé » et ses phrases | ✅ |
+| **4b** | « 0 PV » sur les deux invoqués | Le cocon s'ouvre au second. Il annonce toujours 14 et « Déjà-vu » | ✅ |
+| **4c** | Joue tes cartes (Concentration si tu l'as), finis ton tour | 14 dégâts **dès ce premier tour**, à l'instant où la lame touche. La **main du début** revient ; une carte pioche la place de Concentration, partie pour le combat | ✅ |
+| **4d** | Il annonce 12 et « Encore ». Finis ton tour | Le sort se joue **en entier, deux fois de suite** : 12, puis 12. Aucun temps mort bizarre entre les deux | ✅ |
+| **4e** | Il annonce 35 et « Déjà-vu ». « +1 Gel » six fois sur lui, finis ton tour | Il ne frappe pas, mais ta main revient quand même | ✅ |
+| **4f** | Il annonce 14 et « Encore ». « +1 Gel » sept fois, regarde ses pastilles, sa fiche, puis finis ton tour | « Encore » devient gris et barré. Il ne joue rien. Il annonce ensuite 12 et « Déjà-vu » : Encore est perdu | ✅ |
+| **4g** | Écris 516 dans son champ de PV, puis joue Fléau béni (deux coups) sur lui | Il s'arrête à **515** : le second coup tombe sur le cocon. Il tombe à genoux, « Étourdi », et deux nouveaux ennemis entrent | ✅ |
+| **4h** | Laisse les deux ennemis en vie et finis ton tour, deux fois | La main ne revient pas : l'étourdissement a annulé Déjà-vu. Puis il se réveille **sous son cocon** et reprend son attaque à 12. Il sort du cocon pour frapper et le referme | ✅ |
+| **4i** | Écris 500 dans son champ, « + Chaman orc (tier 4) », et finis deux tours | Le boss reste à 500 : le Chaman ne le soigne pas, ne lui donne ni Armure ni Puissance | ✅ |
+| **4j** | « 0 PV » sur tous les autres, écris 387 dans son champ et frappe-le. Puis « 0 PV » sur les deux nouveaux, et finis ton tour | Il s'arrête à 386, à genoux, « Étourdi ». Il ne frappe pas, puis se réveille à découvert : arène assombrie, rayons, 3 s environ. **Tu as déjà la main** : joue une carte pendant ce temps, rien ne doit se figer ni sauter | ✅ |
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **5a** | **Gagner par une carte.** Amène le boss à 1 PV, puis frappe-le | Il tombe à genoux, la vue s'approche. Trois phrases, la dernière : « Je m'appelle Umb… ». Elle se lit bien, **même devant ton héros** | ☐ |
-| **5b** | Laisse la dernière phrase s'écrire | Il part en poussière au milieu de son nom, lettres comprises, en 5 s environ. **Le livre ne s'ouvre qu'après** | ☐ |
-| **6** | **Le livre.** Ne touche à rien, puis vérifie les comptes | La couverture tourne, cinq lignes s'écrivent. Boss final 1 000 ; boucles « aucune » ; boss 1 × 100 ; élites 0 ; ennemis : ton compte du test 3a × 5. Le total est leur somme. À gauche, ton héros, ses chiffres et **six** lieux. « Run de debug » en bas | ☐ |
-| **7** | « Fermer le livre » | L'accueil. Si tu avais une vraie partie en cours, « Continuer » est toujours là | ☐ |
+| **5a** | **Gagner par une carte.** Amène le boss à 1 PV, puis frappe-le | Il tombe à genoux, la vue s'approche. Trois phrases, la dernière : « Je m'appelle Umb… ». Elle se lit bien, **même devant ton héros** | ✅ |
+| **5b** | Laisse la dernière phrase s'écrire | Il part en poussière au milieu de son nom, lettres comprises, en 5 s environ. **Le livre ne s'ouvre qu'après** | ✅ |
+| **6** | **Le livre.** Ne touche à rien, puis vérifie les comptes | La couverture tourne, cinq lignes s'écrivent. Boss final 1 000 ; boucles « aucune » ; boss 1 × 100 ; élites 0 ; ennemis : ton compte du test 3a × 5. Le total est leur somme. À gauche, ton héros, ses chiffres et **six** lieux. « Run de debug » en bas | ✅ |
+| **7** | « Fermer le livre » | L'accueil. Si tu avais une vraie partie en cours, « Continuer » est toujours là | ✅ |
 
 ## Partie 2 — la victoire pendant le tour ennemi
 
@@ -84,9 +84,9 @@ Avec le Berserker, flashs « Réduits ». Allume « Premier retour », puis « D
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **8** | Écoute les quatre phrases | « Tu es déjà **tombé** ici. » Pas de renversement noir et blanc ; les éclats sont faibles. À une attaque : un voile blanc léger, et les secousses restent | ☐ |
-| **9** | **Par le Feu, la pause ouverte.** Boss à 1 PV, « +1 Feu » sur lui. Finis ton tour et ouvre **aussitôt** la pause : tu as une demi-seconde environ | La pause se ferme seule, puis la scène de fin se joue en entier, une fois, jusqu'au livre | ☐ |
-| **10** | **Vous deux au bord de la mort.** Relance une partie, reviens au boss. Boss à 1 PV, « +1 Feu » sur lui ; ton héros à 1 PV, « +1 Feu » sur lui aussi. Finis ton tour | Le boss brûle d'abord : c'est une victoire. Jamais « VOUS ÊTES MORT » | ☐ |
+| **8** | Écoute les quatre phrases | « Tu es déjà **tombé** ici. » Pas de renversement noir et blanc ; les éclats sont faibles. À une attaque : un voile blanc léger, et les secousses restent | ✅ |
+| **9** | **Par le Feu, la pause ouverte.** Boss à 1 PV, « +1 Feu » sur lui. Finis ton tour et ouvre **aussitôt** la pause : tu as une demi-seconde environ | La pause se ferme seule, puis la scène de fin se joue en entier, une fois, jusqu'au livre | ✅ |
+| **10** | **Vous deux au bord de la mort.** Relance une partie, reviens au boss. Boss à 1 PV, « +1 Feu » sur lui ; ton héros à 1 PV, « +1 Feu » sur lui aussi. Finis ton tour | Le boss brûle d'abord : c'est une victoire. Jamais « VOUS ÊTES MORT » | ✅ |
 
 ## Partie 3 — le poison, les flashs coupés
 
@@ -94,17 +94,17 @@ Avec le Mage, flashs « Désactivés ». Allume « Premier retour ».
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **11** | Écoute la première phrase, puis « Passer » | « Tu es déjà **tombée** ici. » « Passer » saute les mots, **pas** la transformation. Aucun saut de lumière, ni là, ni aux attaques, ni au réveil | ☐ |
-| **12** | **Par le Poison.** Boss à 100 PV et seul, joue Coup Empoisonné, puis écris 1 dans son champ. Finis ton tour | La scène de fin se joue une seule fois, sans contour jaune autour du boss, puis le livre | ☐ |
-| **13** | **Le portail sans flash.** Nouvelle partie, « Portail » | Les ouvertures apparaissent en fondu, sans fente blanche | ☐ |
+| **11** | Écoute la première phrase, puis « Passer » | « Tu es déjà **tombée** ici. » « Passer » saute les mots, **pas** la transformation. Aucun saut de lumière, ni là, ni aux attaques, ni au réveil | ✅ |
+| **12** | **Par le Poison.** Boss à 100 PV et seul, joue Coup Empoisonné, puis écris 1 dans son champ. Finis ton tour | La scène de fin se joue une seule fois, sans contour jaune autour du boss, puis le livre | ✅ |
+| **13** | **Le portail sans flash.** Nouvelle partie, « Portail » | Les ouvertures apparaissent en fondu, sans fente blanche | ✅ |
 
 **Test 14 — Les autres dialogues.** Pour chacun, allume la puce, « Devant le boss final », entre. Quitte par la pause et relance une partie, ou « Gagner le combat ».
 
 | Puce | Tu dois lire d'abord | |
 |:---|:---|:--:|
-| **« Le secret »** | « Non… Personne d'autre n'aurait dû trouver cet endroit. » Quatre phrases | ☐ |
-| **« Abandon »** | « Tu étais là… puis plus rien. » Quatre phrases | ☐ |
-| **« Vaincu (gagne aussitot) »** | Droit à la fin : « Les fils… Je ne les sens plus. » Trois phrases, puis le livre | ☐ |
+| **« Le secret »** | « Non… Personne d'autre n'aurait dû trouver cet endroit. » Quatre phrases | ✅ |
+| **« Abandon »** | « Tu étais là… puis plus rien. » Quatre phrases | ✅ |
+| **« Vaincu (gagne aussitot) »** | Droit à la fin : « Les fils… Je ne les sens plus. » Trois phrases, puis le livre | ✅ |
 
 ## La difficulté du boss
 
@@ -112,31 +112,31 @@ Avec le Mage, flashs « Désactivés ». Allume « Premier retour ».
 
 | Classe | Gagné ? | Tours | PV restants | Trop dur, trop facile, trop long ? | |
 |:---|:---:|:---:|:---:|:---|:--:|
-| **Le Paladin** | | | | | ☐ |
-| **Le Berserker** | | | | | ☐ |
-| **Le Mage** | | | | | ☐ |
+| **Le Paladin** | | | | | ✅ |
+| **Le Berserker** | | | | | ✅ |
+| **Le Mage** | | | | | ✅ |
 
 ## L'écran, la langue, la vitesse
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **16** | **Au doigt.** Dans Chrome : F12, puis Ctrl+Maj+M. « Portail ». Touche la gauche, puis la droite, puis encore la droite | Le premier appui montre la plaque ; changer d'ouverture montre l'autre, **sans entrer** ; le second appui sur la même fait entrer | ☐ |
-| **17** | **Fenêtre étroite.** Au même endroit, 1000 × 460, puis 500 × 900 : le portail, un dialogue, un tour du boss, le livre | Tout se lit. Les pastilles « Étourdi », « Encore » et « Déjà-vu » ne débordent pas et ne se couvrent pas. Le livre passe une page sur l'autre en hauteur | ☐ |
-| **18** | **Écran très large**, 2560 × 1080, ou ton écran 21:9 : la transformation, une attaque, la fin | Les images s'arrêtent aux bords de l'arène, les fils s'écartent un peu de la fissure : c'est connu (M163). Note si cela gêne | ☐ |
-| **19** | **La fluidité**, sur Windows puis Chrome : l'ouverture, le réveil, Encore, la fin | Aucun arrêt, aucune image vide, le coup tombe avec la lame. Le mode debug est plus lent que le vrai jeu : note où cela accroche et sur quoi | ☐ |
-| **20** | **L'anglais.** Mets Windows ou le navigateur en anglais, puis relance : portail, dialogue, infobulles, livre | « The Void », « First Hero », « Stunned », « Shielded », « Again », « Déjà vu », « Skip », « Close the book », « My name is Umb… ». Du portail au livre, aucun mot français hors du menu DEBUG. (À l'accueil, « JOUER », « TUTORIEL » et « DICTIONNAIRE » restent en français : ce n'est pas cette vague.) | ☐ |
-| **21** | **La police.** Partout où tu es passé | Celle du reste du jeu, dialogues et livre compris (M155) | ☐ |
-| **22** | **La deuxième boucle.** 10 dans « Aller a l'acte », puis « Portail » ; ensuite « Devant le boss final » | « De 1 239 à 1 950 PV », « 16 % plus fort ». Le boss a 1 239 PV et frappe à 17, 15 et 44. Au livre, boucles osées : 1 × 1 000 | ☐ |
+| **16** | **Au doigt.** Dans Chrome : F12, puis Ctrl+Maj+M. « Portail ». Touche la gauche, puis la droite, puis encore la droite | Le premier appui montre la plaque ; changer d'ouverture montre l'autre, **sans entrer** ; le second appui sur la même fait entrer | ✅ |
+| **17** | **Fenêtre étroite.** Au même endroit, 1000 × 460, puis 500 × 900 : le portail, un dialogue, un tour du boss, le livre | Tout se lit. Les pastilles « Étourdi », « Encore » et « Déjà-vu » ne débordent pas et ne se couvrent pas. Le livre passe une page sur l'autre en hauteur | ✅ |
+| **18** | **Écran très large**, 2560 × 1080, ou ton écran 21:9 : la transformation, une attaque, la fin | Les images s'arrêtent aux bords de l'arène, les fils s'écartent un peu de la fissure : c'est connu (M163). Note si cela gêne | ✅ |
+| **19** | **La fluidité**, sur Windows puis Chrome : l'ouverture, le réveil, Encore, la fin | Aucun arrêt, aucune image vide, le coup tombe avec la lame. Le mode debug est plus lent que le vrai jeu : note où cela accroche et sur quoi | ✅ |
+| **20** | **L'anglais.** Mets Windows ou le navigateur en anglais, puis relance : portail, dialogue, infobulles, livre | « The Void », « First Hero », « Stunned », « Shielded », « Again », « Déjà vu », « Skip », « Close the book », « My name is Umb… ». Du portail au livre, aucun mot français hors du menu DEBUG. (À l'accueil, « JOUER », « TUTORIEL » et « DICTIONNAIRE » restent en français : ce n'est pas cette vague.) | ✅ |
+| **21** | **La police.** Partout où tu es passé | Celle du reste du jeu, dialogues et livre compris (M155) | ✅ |
+| **22** | **La deuxième boucle.** 10 dans « Aller a l'acte », puis « Portail » ; ensuite « Devant le boss final » | « De 1 239 à 1 950 PV », « 16 % plus fort ». Le boss a 1 239 PV et frappe à 17, 15 et 44. Au livre, boucles osées : 1 × 1 000 | ✅ |
 
 **Test 23 — Les cinq ombres.** Dans un combat ordinaire du Vide, « Faire apparaitre », clique « + » et son nom, puis « 0 PV » sur les autres. *Elles font aussi des coups critiques : une fois et demie le nombre annoncé.*
 
 | Ombre | PV | Tu dois voir | |
 |:---|:---:|:---|:--:|
-| **Ronce** | 264 | 30 × 2. La frapper t'empoisonne parfois (20 %) | ☐ |
-| **Pleureuse** | 203 | 53 et 1 Faiblesse, puis 74 | ☐ |
-| **Heaume vide** | 273 | Seul, 73 à chaque tour. Avec un autre : 52 d'Armure pour l'autre, puis 73 | ☐ |
-| **Cornu** | 280 | Il prend son élan, puis 100 et du Feu | ☐ |
-| **Noyé** | 352 | 75 et 5 Gel, puis 85 ; il se soigne de la moitié | ☐ |
+| **Ronce** | 264 | 30 × 2. La frapper t'empoisonne parfois (20 %) | ✅ |
+| **Pleureuse** | 203 | 53 et 1 Faiblesse, puis 74 | ✅ |
+| **Heaume vide** | 273 | Seul, 73 à chaque tour. Avec un autre : 52 d'Armure pour l'autre, puis 73 | ✅ |
+| **Cornu** | 280 | Il prend son élan, puis 100 et du Feu | ✅ |
+| **Noyé** | 352 | 75 et 5 Gel, puis 85 ; il se soigne de la moitié | ✅ |
 
 ## Une vraie partie, si tu en as le temps
 
@@ -144,10 +144,10 @@ Le menu DEBUG n'enregistre rien : ces deux tests demandent une partie ordinaire 
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **24a** | Devant le portail, retiens le lieu de gauche. Ferme le jeu, relance, « Continuer » | Le portail s'ouvre aussitôt, œil fermé, ouvertures déjà là, **même lieu**, récompense gardée | ☐ |
-| **24b** | Entre chez le boss et ferme le jeu pendant l'ouverture. Relance, « Continuer », rentre | La carte, juste avant lui. Il dit « Tu étais là… puis plus rien. », et toute la scène rejoue | ☐ |
-| **24c** | Ferme de nouveau en plein combat, puis reviens | Encore le dialogue de l'abandon ; le combat repart du début | ☐ |
-| **25** | Bats-le et ferme le jeu pendant qu'il parle. Relance | Plus de « Continuer » : la victoire est acquise, la partie finie | ☐ |
+| **24a** | Devant le portail, retiens le lieu de gauche. Ferme le jeu, relance, « Continuer » | Le portail s'ouvre aussitôt, œil fermé, ouvertures déjà là, **même lieu**, récompense gardée | ✅ |
+| **24b** | Entre chez le boss et ferme le jeu pendant l'ouverture. Relance, « Continuer », rentre | La carte, juste avant lui. Il dit « Tu étais là… puis plus rien. », et toute la scène rejoue | ✅ |
+| **24c** | Ferme de nouveau en plein combat, puis reviens | Encore le dialogue de l'abandon ; le combat repart du début | ✅ |
+| **25** | Bats-le et ferme le jeu pendant qu'il parle. Relance | Plus de « Continuer » : la victoire est acquise, la partie finie | ✅ |
 
 ## À juger
 
