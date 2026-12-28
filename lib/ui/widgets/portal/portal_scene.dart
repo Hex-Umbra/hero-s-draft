@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../game/controllers/run_controller.dart';
@@ -166,9 +167,9 @@ final portalSceneProvider = FutureProvider.autoDispose<PortalScene>((ref) async 
 });
 
 Future<ui.Image> _readImage(String path) async {
-  final codec = await ui.instantiateImageCodecFromBuffer(
-    await ui.ImmutableBuffer.fromAsset(path),
-  );
+  // Par les octets : `ImmutableBuffer.fromAsset` n'existe pas sur le web.
+  final data = await rootBundle.load(path);
+  final codec = await ui.instantiateImageCodec(Uint8List.sublistView(data));
   final frame = await codec.getNextFrame();
   codec.dispose();
   return frame.image;
