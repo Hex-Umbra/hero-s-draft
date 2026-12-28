@@ -29,6 +29,7 @@ import '../systems/trait_system.dart';
 import '../systems/stat_gains.dart';
 import 'checkpoint_controller.dart';
 import 'debug_run_controller.dart';
+import 'final_boss_memory_controller.dart';
 import 'inventory_controller.dart';
 import 'run_journal_controller.dart';
 import 'run/player_stats_manager.dart';
@@ -520,6 +521,8 @@ class RunController extends Notifier<RunState> {
     if (kDebugMode) {
       ref.read(debugRunProvider.notifier).applyRequestedMode();
     }
+    // Après le mode : une run de debug n'y écrit rien.
+    ref.read(finalBossMemoryProvider.notifier).newRun();
   }
 
   /// Sélectionne un nœud sur la carte et déplace le joueur

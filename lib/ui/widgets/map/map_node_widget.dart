@@ -89,7 +89,11 @@ class _MapNodeWidgetState extends State<MapNodeWidget> {
             l10n.tooltipBossDesc,
           );
         }
-        return (name ?? l10n.tooltipBossTitle, l10n.tooltipBossDesc);
+        // Un boss nommé sans récompense est celui de la finale (biomes, vague 6,
+        // W5).
+        return name == null
+            ? (l10n.tooltipBossTitle, l10n.tooltipBossDesc)
+            : (name, l10n.tooltipFinalBossDesc);
     }
   }
 
