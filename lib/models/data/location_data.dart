@@ -30,13 +30,18 @@ typedef DecorPose = ({int pose, int ms});
 /// lieu, sous `animations.<écran>` : `at`, le coin haut gauche du cadre, et
 /// `size`, la taille d'une pose, en pixels de décor ; `loop`, des paires
 /// `[pose, durée en ms]`. Une pose est son rang dans la planche, depuis 0, de
-/// gauche à droite puis rangée après rangée.
+/// gauche à droite puis rangée après rangée. `closing`, facultatif et de même
+/// forme, se joue une fois, le boss du lieu vaincu, et tient sa dernière pose
+/// (vague 6, A17).
 class DecorAnimation {
   final int left;
   final int top;
   final int poseWidth;
   final int poseHeight;
   final List<DecorPose> loop;
+
+  /// Ce que joue le décor une fois son boss vaincu ; vide, il garde sa boucle.
+  final List<DecorPose> closing;
 
   /// La durée de la boucle entière.
   final int durationMs;
@@ -47,9 +52,14 @@ class DecorAnimation {
     required this.poseWidth,
     required this.poseHeight,
     required this.loop,
+    required this.closing,
   }) : durationMs = loop.fold(0, (sum, step) => sum + step.ms);
 
-  static const Set<String> _allowedKeys = {...DecorFrame.keys, 'loop'};
+  static const Set<String> _allowedKeys = {
+    ...DecorFrame.keys,
+    'loop',
+    'closing',
+  };
 
   /// Refuse toute autre clé, une clé absente, un cadre qui sort du décor, une
   /// boucle vide, une pose négative et une durée nulle.
@@ -63,28 +73,34 @@ class DecorAnimation {
       }
     }
     final frame = DecorFrame.fromJson(json);
-    final loop = json['loop'];
-    if (loop is! List || loop.isEmpty) {
-      throw FormatException(
-        '`loop` est une liste non vide de paires [pose, ms] — reçu `$loop`',
-      );
-    }
     return DecorAnimation._(
       left: frame.left,
       top: frame.top,
       poseWidth: frame.width,
       poseHeight: frame.height,
-      loop: List.unmodifiable([
-        for (final step in loop)
-          switch (intPair(step, least: (0, 1))) {
-            (final pose, final ms) => (pose: pose, ms: ms),
-            null => throw FormatException(
-                'un pas de `loop` est [pose, ms], une pose depuis 0 et une '
-                'durée d\'au moins 1 — reçu `$step`',
-              ),
-          },
-      ]),
+      loop: _readPoses(json, 'loop'),
+      closing:
+          json.containsKey('closing') ? _readPoses(json, 'closing') : const [],
     );
+  }
+
+  static List<DecorPose> _readPoses(Map<String, dynamic> json, String key) {
+    final steps = json[key];
+    if (steps is! List || steps.isEmpty) {
+      throw FormatException(
+        '`$key` est une liste non vide de paires [pose, ms] — reçu `$steps`',
+      );
+    }
+    return List.unmodifiable([
+      for (final step in steps)
+        switch (intPair(step, least: (0, 1))) {
+          (final pose, final ms) => (pose: pose, ms: ms),
+          null => throw FormatException(
+              'un pas de `$key` est [pose, ms], une pose depuis 0 et une '
+              'durée d\'au moins 1 — reçu `$step`',
+            ),
+        },
+    ]);
   }
 
   /// La pose à montrer, [elapsedMs] après le début de la première boucle.
@@ -95,6 +111,18 @@ class DecorAnimation {
       left -= step.ms;
     }
     return loop.last.pose;
+  }
+
+  /// La pose à montrer, [elapsedMs] après la chute du boss : celles de
+  /// [closing], dont la dernière tient ; sans elles, la boucle continue.
+  int closedPoseAt(double elapsedMs) {
+    if (closing.isEmpty) return poseAt(elapsedMs);
+    var left = elapsedMs;
+    for (final step in closing) {
+      if (left < step.ms) return step.pose;
+      left -= step.ms;
+    }
+    return closing.last.pose;
   }
 
   /// Le coin haut gauche de [pose] dans une planche large de [sheetWidth].
@@ -114,9 +142,9 @@ class DecorAnimation {
           '$poseWidth × $poseHeight';
     }
     final count = (width ~/ poseWidth) * (height ~/ poseHeight);
-    for (final step in loop) {
+    for (final step in [...loop, ...closing]) {
       if (step.pose >= count) {
-        return 'la boucle demande la pose ${step.pose}, la planche en a $count, '
+        return 'l\'animation demande la pose ${step.pose}, la planche en a $count, '
             'comptées depuis 0';
       }
     }

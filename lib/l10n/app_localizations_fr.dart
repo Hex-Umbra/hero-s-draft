@@ -2737,4 +2737,220 @@ class AppLocalizationsFr extends AppLocalizations {
   String cardScaleTargetMissingHpPer(int per) {
     return '+1 par tranche de $per PV manquants de la cible';
   }
+
+  @override
+  String get guarded => 'Protégé';
+
+  @override
+  String get guardedHint =>
+      'Rien ne le blesse tant qu\'un autre ennemi est debout.';
+
+  @override
+  String get stunned => 'Étourdi';
+
+  @override
+  String get stunnedHint => 'Il ne fait rien ce tour-ci.';
+
+  @override
+  String get rewindAgain => 'Encore';
+
+  @override
+  String get rewindAgainHint =>
+      'Il jouera son attaque deux fois. S\'il est gelé, il ne joue rien.';
+
+  @override
+  String get rewindDejaVu => 'Déjà-vu';
+
+  @override
+  String get rewindDejaVuHint =>
+      'Au prochain tour, tu reprends la main de ce tour. Les cartes épuisées sont remplacées. S\'il est étourdi d\'ici là, rien ne revient.';
+
+  @override
+  String get tooltipFinalBossDesc =>
+      'Le dernier combat. Bats-le, et tu sors de la boucle.';
+
+  @override
+  String get flashesLabel => 'Flashs';
+
+  @override
+  String get flashesOff => 'Désactivés';
+
+  @override
+  String get flashesReduced => 'Réduits';
+
+  @override
+  String get flashesNormal => 'Normaux';
+
+  @override
+  String get dialogueSkip => 'Passer';
+
+  @override
+  String get portalGains => 'Gains';
+
+  @override
+  String get portalRisks => 'Risques';
+
+  @override
+  String get portalContinue => 'Continuer';
+
+  @override
+  String portalContinueHint(String place) {
+    return 'Une boucle de plus, par $place';
+  }
+
+  @override
+  String portalContinueGains(String places, int points) {
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    String _temp0 = intl.Intl.selectLogic(places, {
+      '5': 'Cinq',
+      'other': '$places',
+    });
+    return '$_temp0 lieux pour te renforcer. $pointsString points de plus si tu bats le boss final.';
+  }
+
+  @override
+  String portalContinueRisks(int hp, int nextHp, int percent) {
+    final intl.NumberFormat hpNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String hpString = hpNumberFormat.format(hp);
+    final intl.NumberFormat nextHpNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String nextHpString = nextHpNumberFormat.format(nextHp);
+
+    return 'Le boss final passera de $hpString à $nextHpString PV et frappera $percent % plus fort.';
+  }
+
+  @override
+  String get portalEnter => 'Entrer dans le Vide';
+
+  @override
+  String get portalEnterHint => 'Affronter ce qui tient la boucle';
+
+  @override
+  String get portalEnterGains =>
+      'Bats le boss final, et tu sors de la boucle avec ton score.';
+
+  @override
+  String portalEnterRisks(String floors, int hp) {
+    final intl.NumberFormat hpNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String hpString = hpNumberFormat.format(hp);
+
+    String _temp0 = intl.Intl.selectLogic(floors, {
+      '10': 'Dix',
+      'other': '$floors',
+    });
+    return '$_temp0 étages, un boss de $hpString PV, aucun retour. Si tu meurs, tu n\'auras pas de score.';
+  }
+
+  @override
+  String get scoresTitle => 'Tu sors de la boucle';
+
+  @override
+  String scoresFreed(String boss) {
+    return 'Le $boss est libre.';
+  }
+
+  @override
+  String scoresHero(String hero) {
+    return 'Le $hero';
+  }
+
+  @override
+  String scoresLevel(int level) {
+    return 'niveau $level';
+  }
+
+  @override
+  String get scoresPlayTime => 'Durée';
+
+  @override
+  String scoresPlayTimeValue(int hours, String minutes) {
+    return '$hours h $minutes';
+  }
+
+  @override
+  String scoresPlayTimeMinutes(int minutes) {
+    return '$minutes min';
+  }
+
+  @override
+  String get scoresTurns => 'Tours joués';
+
+  @override
+  String get scoresCardsPlayed => 'Cartes jouées';
+
+  @override
+  String get scoresDamageDealt => 'Dégâts infligés';
+
+  @override
+  String get scoresDamageTaken => 'Dégâts subis';
+
+  @override
+  String get scoresBiggestHit => 'Plus gros coup';
+
+  @override
+  String get scoresGoldGained => 'Or gagné';
+
+  @override
+  String get scoresRelics => 'Reliques';
+
+  @override
+  String get scoresDeckSize => 'Cartes du deck';
+
+  @override
+  String get scoresPlaces => 'Les lieux de la dernière boucle';
+
+  @override
+  String get scoresFinalBoss => 'Boss final vaincu';
+
+  @override
+  String get scoresLoops => 'Boucles osées en plus';
+
+  @override
+  String get scoresNoLoop => 'aucune';
+
+  @override
+  String get scoresBosses => 'Boss vaincus';
+
+  @override
+  String get scoresElites => 'Élites vaincues';
+
+  @override
+  String get scoresEnemies => 'Ennemis vaincus';
+
+  @override
+  String scoresCount(int count, int points) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+    final intl.NumberFormat pointsNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String pointsString = pointsNumberFormat.format(points);
+
+    return '$countString × $pointsString';
+  }
+
+  @override
+  String scoresNumber(int value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString';
+  }
+
+  @override
+  String get scoresTotal => 'Score';
+
+  @override
+  String get scoresDebugRun => 'Run de debug';
+
+  @override
+  String get scoresClose => 'Fermer le livre';
 }

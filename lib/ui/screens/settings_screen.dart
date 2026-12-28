@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../game/controllers/flash_setting_controller.dart';
 import '../../game/controllers/journal_recording_controller.dart';
 import '../../game/services/journal/journal_export.dart';
 import '../../l10n/app_localizations.dart';
+import '../../models/flash_setting.dart';
 import '../../services/audio/audio_providers.dart';
 
-/// Ecran de reglages, accessible depuis l'accueil. Deux sections : l'audio
+/// Ecran de reglages, accessible depuis l'accueil. Trois sections : l'audio
 /// (volumes + coupure globale), qui s'applique aussi bien en dehors qu'au sein
-/// d'un combat, et le journal de partie (absent sans dossier de journal).
+/// d'un combat, les flashs, et le journal de partie (absent sans dossier de journal).
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -62,9 +64,49 @@ class SettingsScreen extends ConsumerWidget {
               conductor.refreshVolume();
             },
           ),
+          const _FlashSection(),
           const _JournalSection(),
         ],
       ),
+    );
+  }
+}
+
+/// Le reglage des flashs, a trois positions (biomes, vague 6, M139).
+class _FlashSection extends ConsumerWidget {
+  const _FlashSection();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 24),
+        Text(
+          l10n.flashesLabel,
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        const SizedBox(height: 16),
+        SegmentedButton<FlashSetting>(
+          segments: [
+            for (final setting in FlashSetting.values)
+              ButtonSegment(
+                value: setting,
+                label: Text(
+                  switch (setting) {
+                    FlashSetting.off => l10n.flashesOff,
+                    FlashSetting.reduced => l10n.flashesReduced,
+                    FlashSetting.normal => l10n.flashesNormal,
+                  },
+                ),
+              ),
+          ],
+          selected: {ref.watch(flashSettingProvider)},
+          onSelectionChanged: (chosen) =>
+              ref.read(flashSettingProvider.notifier).choose(chosen.single),
+        ),
+      ],
     );
   }
 }

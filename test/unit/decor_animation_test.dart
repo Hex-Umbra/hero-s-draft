@@ -156,6 +156,25 @@ void main() {
     }
   });
 
+  test('le boss vaincu, la fermeture se joue une fois et tient sa fin', () {
+    final animation = DecorAnimation.fromJson(_animation({
+      'closing': [
+        [1, 90],
+        [2, 90],
+      ],
+    }));
+
+    for (final (ms, pose) in [(0.0, 1), (89.9, 1), (90.0, 2), (60450.0, 2)]) {
+      expect(animation.closedPoseAt(ms), pose, reason: '$ms ms');
+    }
+  });
+
+  test('sans fermeture, la boucle continue', () {
+    final animation = DecorAnimation.fromJson(_animation());
+
+    expect(animation.closedPoseAt(1450), animation.poseAt(1450));
+  });
+
   test('les poses se comptent de gauche à droite, puis rang après rang', () {
     final animation = DecorAnimation.fromJson(_animation());
 
@@ -208,6 +227,22 @@ void main() {
     }
   });
 
+  test('une fermeture qui demande une pose absente est refusée', () async {
+    final message = await _refusalOf(_bundle(
+      animations: {
+        'combat': _animation({
+          'closing': [
+            [3, 90],
+          ],
+        }),
+      },
+      sheets: {_sheet: _png(30, 5)},
+    ));
+
+    expect(message, contains('1 erreur(s)'));
+    expect(message, contains('pose 3'));
+  });
+
   test('un bloc fautif est refusé, sa clé nommée', () async {
     for (final (animations, fragment) in <(Object, String)>[
       ('oeil', 'animations'),
@@ -227,6 +262,8 @@ void main() {
       ({'combat': _animation({'loop': [[-1, 100]]})}, '`loop`'),
       ({'combat': _animation({'loop': [[0, 0]]})}, '`loop`'),
       ({'combat': _animation({'loop': [[0, 1.5]]})}, '`loop`'),
+      ({'combat': _animation({'closing': <Object>[]})}, '`closing`'),
+      ({'combat': _animation({'closing': [[-1, 90]]})}, '`closing`'),
     ]) {
       final message = await _refusalOf(_bundle(
         animations: animations,
