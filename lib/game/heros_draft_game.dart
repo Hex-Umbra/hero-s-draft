@@ -1654,7 +1654,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         continue;
       }
 
-      if (action.cue == EnemyActionCue.frozen) {
+      // Un ennemi à scènes frappe en images (biomes, vague 6, W33).
+      final scene =
+          action.cue == EnemyActionCue.strike ? enemy?.strikeScene() : null;
+      if (scene != null) {
+        await scene.hit;
+      } else if (action.cue == EnemyActionCue.frozen) {
         // Un ennemi gelé ne fonce pas : son action est perdue, et le contrôleur
         // consomme le gel même sans intention (spec P-53, A13).
         enemy?.frozenTurnAnimation();
@@ -1684,6 +1689,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       onResolveEnemyIntent(action.enemyId);
 
       await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterIntentResolveMs));
+      await scene?.end;
     }
 
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnEndMs));
