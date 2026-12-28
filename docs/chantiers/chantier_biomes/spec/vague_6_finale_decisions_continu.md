@@ -155,3 +155,13 @@
 - **Raison.** Aucun ne touche à la structure du lot. Réécrire une spec et un plan ferait relire les mêmes décisions sans en changer une.
 - **Autres options.** Basculer sur l'ancien cycle ; un second tour de vérification.
 - **Renverser.** Possible tant que l'implémentation n'est pas avancée : le lot se découpe alors en spec et plan.
+
+## M159 — Une ombre tirée sous son tier naturel
+
+*Précise M121 et M145. Rendue par l'implémentation (T2).*
+
+- **Question.** Toutes les ombres répondent à chaque tier voulu. Que vaut le Noyé, de tier 5, quand la rencontre en demande un de tier 4 ?
+- **Retenu.** Ses valeurs écrites, sans promotion ni affaiblissement, et la force du tier voulu : environ 6 % de moins qu'à son propre tier.
+- **Raison.** Le budget de la rencontre reste celui du tier demandé, et une ombre n'est jamais une version diminuée d'elle-même.
+- **Autres options.** La compter à son tier naturel : la rencontre serait un peu plus dure que ses voisines du même étage.
+- **Renverser.** Une ligne au calcul de la force.
