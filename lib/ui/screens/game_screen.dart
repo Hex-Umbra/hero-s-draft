@@ -113,10 +113,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   /// parties, dont la dernière tombe d'abord. La run gagnée n'a pas de
   /// récompense : elle ramène à l'accueil (biomes, vague 6, W27, M143).
   void _onCombatWon() {
-    if (ref.read(runProvider).isWon) {
+    final run = ref.read(runProvider);
+    if (run.isWon) {
       Navigator.of(context).popUntil((route) => route.isFirst);
       return;
     }
+    // Tombé avec le dernier ennemi hors de la finale, le héros a perdu : ni
+    // récompense, ni victoire annoncée (biomes, vague 6, W26).
+    if (run.isDead) return;
     final hasLongEnd = ref
         .read(combatProvider)
         .defeatedEnemies

@@ -50,6 +50,7 @@ import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
 import '../services/effects/effect_strategy.dart';
 import 'champion_reveal_guard_controller.dart';
+import 'checkpoint_controller.dart';
 import 'inventory_controller.dart';
 import 'run_controller.dart';
 import 'deck_controller.dart';
@@ -305,8 +306,8 @@ class CombatController extends Notifier<CombatState> {
   bool _isResolving = false;
 
   /// Joue [resolution], puis fait juger le combat, morts comprises des deux
-  /// côtés (biomes, vague 6, W26). Une résolution dans une autre n'est pas jugée
-  /// à part.
+  /// côtés (biomes, vague 6, W26) : le journal et la sauvegarde l'apprennent là.
+  /// Une résolution dans une autre n'est pas jugée à part.
   T _judgedAfter<T>(T Function() resolution) {
     if (_isResolving) return resolution();
     _isResolving = true;
@@ -317,6 +318,7 @@ class CombatController extends Notifier<CombatState> {
       _isResolving = false;
     }
     ref.read(runJournalProvider.notifier).combatJudged();
+    ref.read(combatVerdictProvider.notifier).judged();
     return result;
   }
 
