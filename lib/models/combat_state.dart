@@ -7,6 +7,7 @@ import 'enemy_instance.dart';
 import 'fallen_enemy.dart';
 import 'fire_wave_report.dart';
 import 'grave_pit.dart';
+import 'rewind_state.dart';
 import 'seduced_play.dart';
 
 enum TurnPhase { player, enemy }
@@ -126,6 +127,14 @@ class CombatState {
   /// (biomes, vague 2, C7).
   final GravePit pit;
 
+  /// Les espèces que les `call` de ce combat ont déjà tirées (biomes, vague 6,
+  /// W18) : aucune ne revient. Les petits d'un invoqué n'y comptent pas.
+  final Set<String> calledSpecies;
+
+  /// La main que Déjà-vu rendra au tour suivant ; nulle sans lui (biomes, vague
+  /// 6, W21).
+  final NotedHand? notedHand;
+
   CombatState({
     List<EnemyInstance> enemies = const [],
     List<EnemyInstance> pendingEnemies = const [],
@@ -150,6 +159,8 @@ class CombatState {
     Set<String> phaseEntrantIds = const {},
     this.phaseClosing,
     GravePit? pit,
+    Set<String> calledSpecies = const {},
+    this.notedHand,
   })  : enemies = List.unmodifiable(enemies),
         pendingEnemies = List.unmodifiable(pendingEnemies),
         defeatedEnemies = List.unmodifiable(defeatedEnemies),
@@ -159,6 +170,7 @@ class CombatState {
         phaseActorIds =
             phaseActorIds == null ? null : List.unmodifiable(phaseActorIds),
         phaseEntrantIds = Set.unmodifiable(phaseEntrantIds),
+        calledSpecies = Set.unmodifiable(calledSpecies),
         pit = pit ?? GravePit();
 
   CombatState copyWith({
@@ -185,6 +197,9 @@ class CombatState {
     Set<String>? phaseEntrantIds,
     PhaseClosing? phaseClosing,
     GravePit? pit,
+    Set<String>? calledSpecies,
+    NotedHand? notedHand,
+    bool clearNotedHand = false,
     bool clearSelectedEnemy = false,
     bool clearSeducedPlay = false,
     bool clearFireWaveReport = false,
@@ -224,6 +239,8 @@ class CombatState {
       phaseClosing:
           clearPhaseClosing ? null : (phaseClosing ?? this.phaseClosing),
       pit: pit ?? this.pit,
+      calledSpecies: calledSpecies ?? this.calledSpecies,
+      notedHand: clearNotedHand ? null : (notedHand ?? this.notedHand),
     );
   }
 

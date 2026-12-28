@@ -1,0 +1,251 @@
+{
+  "id": "premier_heros",
+  "name_en": "First Hero",
+  "name_fr": "Premier Héros",
+  "boss": "void",
+  "maxHp": 50,
+  "baseDamage": 5,
+  "critChance": 0,
+  "spritePath": "assets/data/enemies/premier_heros/sprite.png",
+  "shadowPath": "assets/data/enemies/premier_heros/sprite_shadow.png",
+  "headPath": "assets/data/enemies/premier_heros/head.png",
+  "traits": [
+    {
+      "type": "guarded"
+    },
+    {
+      "type": "rewind",
+      "acts": [
+        "deja_vu",
+        "again"
+      ]
+    }
+  ],
+  "stun": 1,
+  "call": {
+    "tier": 1,
+    "count": 2,
+    "share": 25
+  },
+  "intents": [
+    {
+      "name_fr": "Châtiment",
+      "name_en": "Smite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Projectile Magique",
+      "name_en": "Magic Missile",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Frappe Téméraire",
+      "name_en": "Reckless Strike",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 15,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 80,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 2,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Châtiment",
+          "name_en": "Smite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe Téméraire",
+          "name_en": "Reckless Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 60,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 3,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Châtiment",
+          "name_en": "Smite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe Téméraire",
+          "name_en": "Reckless Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 40,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 4,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Châtiment",
+          "name_en": "Smite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe Téméraire",
+          "name_en": "Reckless Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 20,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 5,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Châtiment",
+          "name_en": "Smite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe Téméraire",
+          "name_en": "Reckless Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
