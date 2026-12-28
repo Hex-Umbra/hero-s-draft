@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../../game/controllers/debug_run_controller.dart';
 import '../../../../game/controllers/inventory_controller.dart';
 import '../../../../game/controllers/run_controller.dart';
 import '../../../../game/controllers/run_location_providers.dart';
 import '../../../../game/services/debug_actions.dart';
 import '../../../../game/systems/biome_rules.dart';
+import '../../../../models/data/enemy_dialogues.dart';
 import '../../../../services/game_data_service.dart';
+import '../../../screens/scores_screen.dart';
 import '../../notification_overlay.dart';
 import '../debug_number_field.dart';
 
@@ -17,6 +20,14 @@ import '../debug_number_field.dart';
 /// une run en combat sans noeud courant.
 class DebugRunTab extends ConsumerWidget {
   const DebugRunTab({super.key});
+
+  static const List<(DialogueSituation?, String)> _dialogues = [
+    (null, 'Selon le passe'),
+    (DialogueSituation.firstFight, 'Premier combat'),
+    (DialogueSituation.firstReturn, 'Premier retour'),
+    (DialogueSituation.secret, 'Le secret'),
+    (DialogueSituation.abandoned, 'Abandon'),
+  ];
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -143,6 +154,48 @@ class DebugRunTab extends ConsumerWidget {
                     );
                   },
                   child: Text(boss.nameFr),
+                ),
+            ],
+          ),
+        ],
+        if (rules?.finale != null) ...[
+          const Divider(),
+          const Text('Finale'),
+          Wrap(
+            spacing: 4,
+            children: [
+              TextButton(
+                onPressed: () => DebugActions.openLoopChoice(ref.read),
+                child: const Text('Portail'),
+              ),
+              TextButton(
+                onPressed: () => DebugActions.enterFinale(ref.read),
+                child: const Text('Vide'),
+              ),
+              TextButton(
+                onPressed: () => DebugActions.faceFinalBoss(ref.read),
+                child: const Text('Devant le boss final'),
+              ),
+              TextButton(
+                onPressed: () {
+                  final run = DebugActions.scoredRun(ref.read);
+                  if (run == null) return;
+                  Navigator.of(context).push(ScoresScreen.route(run));
+                },
+                child: const Text('Scores'),
+              ),
+            ],
+          ),
+          const Text('Dialogue d\'ouverture du boss final'),
+          Wrap(
+            spacing: 4,
+            children: [
+              for (final (situation, label) in _dialogues)
+                ChoiceChip(
+                  label: Text(label),
+                  selected: ref.watch(debugRunProvider).dialogue == situation,
+                  onSelected: (_) =>
+                      DebugActions.chooseDialogue(ref.read, situation),
                 ),
             ],
           ),

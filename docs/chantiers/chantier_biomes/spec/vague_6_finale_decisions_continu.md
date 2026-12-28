@@ -190,3 +190,13 @@
 - **Raison.** Chaque ligne du livre dit ce que le joueur a fait, sans gonfler.
 - **Autres options.** Compter l'excédent, qui ferait d'un petit ennemi achevé le record de la run ; compter l'or rendu.
 - **Renverser.** Une règle de compte chacune, un test. Aucune n'entre dans le score.
+
+## M162 — Le gel pendant Encore, et l'infobulle du boss final
+
+*Précise M147 et M156. Rendue par l'implémentation (T6, T7).*
+
+- **Question.** Que devient Encore si le boss est gelé ce tour-là ? Et que dit la carte au survol du boss final ?
+- **Retenu.** Gelé, il perd Encore, et c'est Déjà-vu qui s'annonce ensuite. Gelé pendant Déjà-vu, il rend quand même la main : seul l'étourdissement l'annule. L'infobulle : « Le dernier combat. Bats-le, et tu sors de la boucle. » / « The last fight. Beat him, and you leave the loop. »
+- **Raison.** Le gel fait déjà avancer le cycle des attaques : l'acte perdu suit la même règle, et le Mage y gagne une vraie réponse. L'infobulle dit l'enjeu, sans récompense à annoncer.
+- **Autres options.** Garder Encore pour le tour d'après ; annuler aussi Déjà-vu par le gel.
+- **Renverser.** Une condition et un test ; une chaîne.
