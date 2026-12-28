@@ -165,3 +165,14 @@
 - **Raison.** Le budget de la rencontre reste celui du tier demandé, et une ombre n'est jamais une version diminuée d'elle-même.
 - **Autres options.** La compter à son tier naturel : la rencontre serait un peu plus dure que ses voisines du même étage.
 - **Renverser.** Une ligne au calcul de la force.
+
+## M160 — Les flashs réduits, une seule règle pour toutes les scènes
+
+*Précise M152. Rendue par l'implémentation (T9).*
+
+- **Question.** Les éclats sont dessinés dans les images du boss. Comment les affaiblir ou les ôter, scène par scène ?
+- **Retenu.** Chaque plage à éclats a une seconde version, sans éclat. Désactivés : cette version seule, sans encre, le voile sombre divisé par deux. Réduits : la même chose, avec la version normale posée dessus à 30 %, sauf pendant les images d'impact, de flash et le second œil ; le voile blanc de 200 ms reste.
+- **Ce que cela change au tableau de M152.** En réduits, les rayons du réveil tournent encore, à 30 % ; l'étoile de l'épée ne scintille presque plus. En désactivés, le coup reçu par le bouclier garde ses étincelles. Le flash de la chute finale suit la même règle.
+- **Raison.** Aucun saut de lumière ne revient, et une règle vaut pour les 22 scènes. Le poids monte de 2,9 Mo, à 14,5 Mo.
+- **Autres options.** Une troisième version de chaque plage, fidèle au tableau à la lettre : environ 3 Mo de plus.
+- **Renverser.** Réexporter les plages concernées ; l'outil est au dépôt.
