@@ -2,6 +2,7 @@ import 'package:meta/meta.dart';
 
 import 'data/card_data.dart';
 import 'data/enemy_innocence.dart';
+import 'data/enemy_scenes.dart';
 import 'data/fault_price.dart';
 import 'data/target_selector.dart';
 
@@ -63,6 +64,10 @@ class EnemyIntent {
   /// `contracts` (biomes, vague 4, F17).
   final bool offers;
 
+  /// La scène que joue son porteur, s'il en a (biomes, vague 6, W33) : celle de
+  /// l'attaque sans la clé.
+  final SceneMoment scene;
+
   /// Vrai pour l'intention effective d'un `reflect` : un effet par geste
   /// renvoyé, sans la borne de [maxEffects], ou le `reflect` lui-même sans
   /// geste (biomes, vague 5, V8). `EnemyInstance` la déploie ; jamais écrite.
@@ -82,6 +87,7 @@ class EnemyIntent {
     this.forbids,
     this.innocent,
     this.offers = false,
+    this.scene = SceneMoment.attack,
     this.isDeployed = false,
   });
 
@@ -305,6 +311,12 @@ class EnemyIntent {
         "`offers` ne s'écrit que `true` — reçu `${json['offers']}`",
       );
     }
+    final scene = json.containsKey('scene')
+        ? SceneMoment.ofKey(json['scene'])
+        : SceneMoment.attack;
+    if (scene == null) {
+      throw FormatException('`scene` inconnue — reçu `${json['scene']}`');
+    }
     final rawForbids = json['forbids'];
     final forbids =
         forbiddable.where((type) => type.name == rawForbids).firstOrNull;
@@ -342,6 +354,7 @@ class EnemyIntent {
       forbids: forbids,
       innocent: innocent,
       offers: offers,
+      scene: scene,
     );
   }
 
@@ -410,6 +423,7 @@ class EnemyIntent {
         'forbids': ?forbids?.name,
         'innocent': ?innocent?.toJson(),
         if (offers) 'offers': true,
+        if (scene != SceneMoment.attack) 'scene': scene.key,
         'effects': [for (final effect in effects) effect.toJson()],
       };
 
