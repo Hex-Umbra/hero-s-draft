@@ -25,7 +25,7 @@ import 'shipped_data.dart';
 import 'summon_fixtures.dart';
 
 /// Les ennemis tirés au sort d'un `call` (biomes, vague 6, W18 à W20) : la règle
-/// du tirage sur la donnée livrée, puis le combat du boss d'essai de la finale.
+/// du tirage sur la donnée livrée, puis le combat du boss de la finale.
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -37,7 +37,7 @@ void main() {
   );
 
   Map<String, dynamic> bossJson() => jsonDecode(
-        File('test/fixtures/finale/premier_heros/enemy.json')
+        File('assets/data/enemies/premier_heros/enemy.json')
             .readAsStringSync(),
       ) as Map<String, dynamic>;
 
@@ -232,7 +232,8 @@ void main() {
           for (final enemy in registry.enemies)
             if (EncounterSystem.isDrawable(enemy) &&
                 enemy.parts == null &&
-                enemy.tier == call.tier)
+                enemy.tier == call.tier &&
+                enemy.locations.any(places.contains))
               enemy,
         ];
         for (final first in species) {

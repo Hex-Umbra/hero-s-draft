@@ -1,6 +1,6 @@
 # Brief — La Ronce (ronce, tier 1)
 
-**État :** sprite livré, design, teinte et taille validés par le propriétaire le 26/12/2026 ; sans calques séparés (étape 8 en option)
+**État :** **En jeu depuis la vague 6 des biomes (`0.7.6`).** sprite livré, design, teinte et taille validés par le propriétaire le 26/12/2026 ; sans calques séparés (étape 8 en option)
 
 ## Le style commun des cinq créatures du Vide
 

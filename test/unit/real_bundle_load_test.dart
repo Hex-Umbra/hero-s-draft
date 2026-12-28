@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
@@ -26,7 +28,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 221 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 228 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -65,7 +67,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      77,
+      83,
     );
     expect(
       json
@@ -75,7 +77,7 @@ void main() {
                 a.endsWith('/location.json'),
           )
           .length,
-      5,
+      6,
     );
     // Les six signatures, rangees sous `classes/<classe>/skills/` (spec
     // P-43 E4, §3.2). Canari delibere, comme le compte de registry.cards
@@ -124,6 +126,7 @@ void main() {
       'elementaire_foudre',
       'elementaire_givre',
       'etoile_tombee',
+      'cornu',
       'corbeau_charognard',
       'couvee',
       'cultiste',
@@ -141,6 +144,7 @@ void main() {
       'golem_argile',
       'golem_moine',
       'harpie',
+      'heaume_vide',
       'hobgobelin_pillard',
       'juge_damnes',
       'kobold_eclaireur',
@@ -152,10 +156,13 @@ void main() {
       'mere_araignees',
       'murene_etoiles',
       'necromancien_novice',
+      'noye',
       'oeil_errant',
       'ogre_bourrin',
       'orc',
       'passeur',
+      'pleureuse',
+      'premier_heros',
       'rat',
       'rat_alpha',
       'roi_cotes',
@@ -163,6 +170,7 @@ void main() {
       'roi_epee',
       'roi_exhume',
       'roi_slimes',
+      'ronce',
       'roue_yeux',
       'seigneur_cornu',
       'slime',
@@ -244,6 +252,7 @@ void main() {
       'marchand_ames',
       'mere_araignees',
       'passeur',
+      'premier_heros',
       'roi_exhume',
       'roi_slimes',
       'seigneur_cornu',
@@ -270,11 +279,30 @@ void main() {
     for (var tier = 1; tier <= 5; tier++) {
       expect(assets, contains('assets/data/tier_marks/tier_$tier.png'));
     }
-    for (final id in ['forest', 'graveyard', 'dungeon', 'hell', 'abyss']) {
+    for (final id in [
+      'forest',
+      'graveyard',
+      'dungeon',
+      'hell',
+      'abyss',
+      'void',
+    ]) {
       expect(assets, contains('assets/data/locations/$id/combat.png'));
     }
     // La planche de l oeil des Abysses (biomes, vague 5, M102).
     expect(assets, contains('assets/data/locations/abyss/combat_anim.png'));
+    // Les calques du Vide et les scenes du boss final (biomes, vague 6, W6,
+    // W32) : le registre refuse une piece ou une scene absente du manifeste.
+    for (final folder in [
+      'locations/void/pieces/',
+      'enemies/premier_heros/scenes/',
+    ]) {
+      expect(
+        assets.where((a) => a.startsWith('assets/data/$folder')),
+        hasLength(Directory('assets/data/$folder').listSync().length),
+        reason: folder,
+      );
+    }
   });
 
   test('le registre se charge entierement depuis le vrai bundle', () async {
@@ -293,7 +321,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(77));
+    expect(registry.enemies, hasLength(83));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.

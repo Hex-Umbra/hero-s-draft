@@ -70,6 +70,7 @@ flutter:
     - assets/data/enemies/chien_enfers/
     - assets/data/enemies/coffre_mimique/
     - assets/data/enemies/corbeau_charognard/
+    - assets/data/enemies/cornu/
     - assets/data/enemies/couvee/
     - assets/data/enemies/crane_mordeur/
     - assets/data/enemies/cultiste/
@@ -91,6 +92,7 @@ flutter:
     - assets/data/enemies/golem_argile/
     - assets/data/enemies/golem_moine/
     - assets/data/enemies/harpie/
+    - assets/data/enemies/heaume_vide/
     - assets/data/enemies/hobgobelin_pillard/
     - assets/data/enemies/juge_damnes/
     - assets/data/enemies/kobold_eclaireur/
@@ -102,10 +104,14 @@ flutter:
     - assets/data/enemies/mere_araignees/
     - assets/data/enemies/murene_etoiles/
     - assets/data/enemies/necromancien_novice/
+    - assets/data/enemies/noye/
     - assets/data/enemies/oeil_errant/
     - assets/data/enemies/ogre_bourrin/
     - assets/data/enemies/orc/
     - assets/data/enemies/passeur/
+    - assets/data/enemies/pleureuse/
+    - assets/data/enemies/premier_heros/
+    - assets/data/enemies/premier_heros/scenes/
     - assets/data/enemies/rat/
     - assets/data/enemies/rat_alpha/
     - assets/data/enemies/reflet/
@@ -114,6 +120,7 @@ flutter:
     - assets/data/enemies/roi_epee/
     - assets/data/enemies/roi_exhume/
     - assets/data/enemies/roi_slimes/
+    - assets/data/enemies/ronce/
     - assets/data/enemies/roue_yeux/
     - assets/data/enemies/seigneur_cornu/
     - assets/data/enemies/slime/
@@ -138,6 +145,8 @@ flutter:
     - assets/data/locations/forest/
     - assets/data/locations/graveyard/
     - assets/data/locations/hell/
+    - assets/data/locations/void/
+    - assets/data/locations/void/pieces/
     - assets/data/passives/
     - assets/data/relics/
     - assets/data/tier_marks/
