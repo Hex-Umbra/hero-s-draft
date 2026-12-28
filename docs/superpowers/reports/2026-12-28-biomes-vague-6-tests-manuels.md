@@ -1,13 +1,13 @@
 # Vague 6 — `0.7.6` — la finale — tests manuels
 
-**Branche** : `feat/v0.7.6-finale` · **Fichier de lot** : [lourd](../../chantiers/chantier_biomes/spec/vague_6_finale_lourd_spec.md) · **Décisions prises sans toi** : [M147 à M163](../../chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md)
+**Branche** : `feat/v0.7.6-finale` · **Fichier de lot** : [lourd](../../chantiers/chantier_biomes/spec/vague_6_finale_lourd_spec.md) · **Décisions prises sans toi** : [M147 à M164](../../chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md)
 **Testé le** : à remplir · **Résultat** : à remplir
 
 **Ce que la vague change.** Après le boss de l'acte 5, le décor s'ouvre en deux : repartir pour une boucle plus dure, ou entrer dans le Vide. Au bout du Vide attend le Premier Héros. Le battre finit la run, pour la première fois, et ouvre le livre des scores.
 
 **Vingt-cinq tests, du plus important au moins important.** Trois réglages de partie, un par héros, couvrent les tests 1 à 14 ; une fin gagnée ramène à l'accueil, il faut alors relancer « RUN DEBUG ». Mets ✅ ou ❌ dans la dernière colonne, puis passe à [À juger](#à-juger).
 
-**Pas encore joué par un agent.** Les nombres viennent du code et des fichiers du jeu ; rien n'a encore été vu à l'écran.
+**Déjà joué par deux agents, sur le jeu web, le 28/12.** Ils ont joué les tests 1 à 18 et 20 à 25, sans les Berserker et Mage du 15 ; la partie des tests 24 et 25 partait d'une sauvegarde fabriquée devant le boss de l'acte 5. Leurs défauts sont corrigés ou listés [plus bas](#connu-et-laissé-ainsi). **Personne n'a encore essayé** : Windows, un vrai téléphone, Firefox et Safari. Sur le web, en debug, tout est fluide, sauf un arrêt d'environ 0,8 s en entrant chez le boss (19). Le jeu n'a pas encore de musique.
 
 ## Comment faire
 
@@ -51,7 +51,7 @@ Avec le Paladin, flashs « Normaux ».
 | **1b** | Prends la récompense et ne touche plus à rien | Aucune coupure : même décor, œil **déjà fermé**, ton héros au centre. L'ouverture de gauche naît, puis celle du Vide une seconde après. Rien ne se choisit avant qu'elles soient faites, environ 2 s | ☐ |
 | **1c** | Survole la gauche, puis la droite, sans cliquer | L'une s'éclaire, l'autre s'assombrit. Gauche, « Continuer » : le prochain lieu, jamais les Abysses ; « Cinq lieux », « 1 000 points de plus », « de 645 à 1 239 PV », « 24 % plus fort ». Droite, « Entrer dans le Vide » : « Dix étages, un boss de 645 PV, aucun retour » | ☐ |
 | **1d** | Clique à droite | L'ouverture grandit, remplit l'écran en une seconde environ, puis fond vers la carte. Le choix du niveau gagné ne s'ouvre qu'**ici**, sur « Le Vide — Acte 6 » | ☐ |
-| **2** | **Le Vide.** Monte en haut de la carte et survole la tête. Puis entre dans un combat ordinaire | Un seul boss au sommet : « Premier Héros », « Le dernier combat. Bats-le, et tu sors de la boucle. », sans récompense. En combat : fond blanc, cinq statues, leurs cinq ombres **derrière** elles, une fissure. Les ennemis ne sont que des ombres du Vide | ☐ |
+| **2** | **Le Vide.** Monte en haut de la carte et survole la tête. Puis entre dans un combat ordinaire | Un seul boss au sommet : « Premier Héros », « Le dernier combat. Bats-le, et tu sors de la boucle. », sans récompense. En combat : fond blanc, cinq statues, leurs cinq ombres au sol, **devant** elles, une fissure. Les ennemis ne sont que des ombres du Vide | ☐ |
 | **3a** | **L'ouverture du combat.** Sors du combat par « Tous les ennemis a 0 PV » (deux fois si d'autres arrivent), en notant combien tu en as vaincu. Allume « Premier combat », puis « Devant le boss final », et entre | Un vieil homme assis, sans main ni compteurs. La vue s'approche, deux bandes d'encre se ferment, les mots s'écrivent lettre à lettre | ☐ |
 | **3b** | Clique pendant une phrase, puis encore une fois | Le premier appui finit la phrase, le second passe à la suivante. Sept phrases, la première : « N'avance plus… Je dois t'arrêter… » | ☐ |
 | **3c** | Après la dernière, clique partout pendant la transformation | Les cinq fils le saisissent, puis il change de forme : 16 s environ, qui **ne se passent pas**. Le passage à sa pose de combat est net, sans saut ni image vide. Puis ses deux invoqués, tes cartes et tes compteurs paraissent | ☐ |
@@ -87,14 +87,14 @@ Avec le Berserker, flashs « Réduits ». Allume « Premier retour », puis « D
 | **9** | **Par le Feu, la pause ouverte.** Boss à 1 PV, « +1 Feu » sur lui. Finis ton tour et ouvre **aussitôt** la pause : tu as une demi-seconde environ | La pause se ferme seule, puis la scène de fin se joue en entier, une fois, jusqu'au livre | ☐ |
 | **10** | **Vous deux au bord de la mort.** Relance une partie, reviens au boss. Boss à 1 PV, « +1 Feu » sur lui ; ton héros à 1 PV, « +1 Feu » sur lui aussi. Finis ton tour | Le boss brûle d'abord : c'est une victoire. Jamais « VOUS ÊTES MORT » | ☐ |
 
-## Partie 3 — le poison, la fiche, les flashs coupés
+## Partie 3 — le poison, les flashs coupés
 
 Avec le Mage, flashs « Désactivés ». Allume « Premier retour ».
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
 | **11** | Écoute la première phrase, puis « Passer » | « Tu es déjà **tombée** ici. » « Passer » saute les mots, **pas** la transformation. Aucun saut de lumière, ni là, ni aux attaques, ni au réveil | ☐ |
-| **12** | **Par le Poison, une fiche ouverte.** Boss à 100 PV et seul, joue Coup Empoisonné, puis écris 1 dans son champ. Finis ton tour et ouvre **aussitôt** sa fiche | La fiche se ferme et ne laisse rien à l'écran. La scène de fin se joue une fois | ☐ |
+| **12** | **Par le Poison.** Boss à 100 PV et seul, joue Coup Empoisonné, puis écris 1 dans son champ. Finis ton tour | La scène de fin se joue une seule fois, sans contour jaune autour du boss, puis le livre | ☐ |
 | **13** | **Le portail sans flash.** Nouvelle partie, « Portail » | Les ouvertures apparaissent en fondu, sans fente blanche | ☐ |
 
 **Test 14 — Les autres dialogues.** Pour chacun, allume la puce, « Devant le boss final », entre. Quitte par la pause et relance une partie, ou « Gagner le combat ».
@@ -123,7 +123,7 @@ Avec le Mage, flashs « Désactivés ». Allume « Premier retour ».
 | **17** | **Fenêtre étroite.** Au même endroit, 1000 × 460, puis 500 × 900 : le portail, un dialogue, un tour du boss, le livre | Tout se lit. Les pastilles « Étourdi », « Encore » et « Déjà-vu » ne débordent pas et ne se couvrent pas. Le livre passe une page sur l'autre en hauteur | ☐ |
 | **18** | **Écran très large**, 2560 × 1080, ou ton écran 21:9 : la transformation, une attaque, la fin | Les images s'arrêtent aux bords de l'arène, les fils s'écartent un peu de la fissure : c'est connu (M163). Note si cela gêne | ☐ |
 | **19** | **La fluidité**, sur Windows puis Chrome : l'ouverture, le réveil, Encore, la fin | Aucun arrêt, aucune image vide, le coup tombe avec la lame. Le mode debug est plus lent que le vrai jeu : note où cela accroche et sur quoi | ☐ |
-| **20** | **L'anglais.** Mets Windows ou le navigateur en anglais, puis relance : portail, dialogue, infobulles, livre | « The Void », « First Hero », « Stunned », « Shielded », « Again », « Déjà vu », « Skip », « Close the book », « My name is Umb… ». Du portail au livre, aucun mot français hors du menu DEBUG. (À l'accueil, « JOUER » et « TUTORIEL » restent en français : ce n'est pas cette vague.) | ☐ |
+| **20** | **L'anglais.** Mets Windows ou le navigateur en anglais, puis relance : portail, dialogue, infobulles, livre | « The Void », « First Hero », « Stunned », « Shielded », « Again », « Déjà vu », « Skip », « Close the book », « My name is Umb… ». Du portail au livre, aucun mot français hors du menu DEBUG. (À l'accueil, « JOUER », « TUTORIEL » et « DICTIONNAIRE » restent en français : ce n'est pas cette vague.) | ☐ |
 | **21** | **La police.** Partout où tu es passé | Celle du reste du jeu, dialogues et livre compris (M155) | ☐ |
 | **22** | **La deuxième boucle.** 10 dans « Aller a l'acte », puis « Portail » ; ensuite « Devant le boss final » | « De 1 239 à 1 950 PV », « 16 % plus fort ». Le boss a 1 239 PV et frappe à 17, 15 et 44. Au livre, boucles osées : 1 × 1 000 | ☐ |
 
@@ -168,7 +168,10 @@ Le menu DEBUG n'enregistre rien : ces deux tests demandent une partie ordinaire 
 **À l'usage**
 
 13. Les deux ouvertures donnent-elles autant envie l'une que l'autre ?
-14. Seize secondes de transformation à chaque combat, est-ce trop ?
+14. **M164** — pas de menu de pause pendant l'ouverture et la fin, et seize secondes de transformation à chaque combat : est-ce trop ?
+15. **La force du boss (M144)** — à l'essai, le Paladin du test 15 a perdu deux fois sur deux, aux tours 11 et 9 ; au banc, un héros moyen gagne 55 à 57 fois sur 100, contre 87 à la simulation :
+16. **Le contour jaune du boss choisi** suit aussi ses fils, quand il est au repos :
+17. La note de version te vouvoie, comme les précédentes ; les textes de la finale te tutoient :
 
 ## À ne pas noter comme un défaut
 
@@ -176,6 +179,13 @@ Le menu DEBUG n'enregistre rien : ces deux tests demandent une partie ordinaire 
 - Des poses fixes et des phrases écrites d'un bloc, si les effets d'animation de Windows sont coupés : c'est voulu. Rallume-les pour ces tests.
 - Un total de 1 000 tout rond quand tu n'as fait que « Gagner le combat ».
 - Le boss et toi tombés **du même coup** : aucun ennemi de la finale ne peut le provoquer aujourd'hui. La règle (M142, une victoire) est tenue par les tests automatiques ; le test 10 en est le plus proche.
+
+## Connu, et laissé ainsi
+
+- **En fenêtre haute et étroite, 500 × 900**, un combat se joue mal : ni mana ni « FIN DE TOUR ». C'est le cas de tous les combats, pas seulement de la finale.
+- **La pause du portail propose « Reprendre le Combat »**, comme celle de la carte.
+- **Flashs désactivés**, la lumière baisse encore d'un cran au réveil du boss, et l'entrée dans le Vide passe d'un coup du sombre au blanc.
+- **Les notifications de récompense** couvrent un instant l'ouverture de gauche.
 
 ## Défauts trouvés
 

@@ -9,7 +9,7 @@
 
 | Métrique | Valeur | Commande |
 |:---|:---|:---|
-| Tests automatisés (jeu) | 3274 au vert | `flutter test` |
+| Tests automatisés (jeu) | 3275 au vert | `flutter test` |
 | Fichiers de test | 272 | `find test -name "*.dart" \| wc -l` |
 | Analyse statique | 0 erreur (`No issues found!`) | `dart analyze` |
 | Fichiers Dart (`lib/`) | 491 | `find lib -name "*.dart" \| wc -l` |

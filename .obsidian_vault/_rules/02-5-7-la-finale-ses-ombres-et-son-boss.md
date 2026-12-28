@@ -3,7 +3,7 @@
 *Vague 6 du chantier des biomes —
 [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md) pour le boss,
 [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) pour le Vide ; M112 à M120, M134 à M139, M144 et M145 au
-[cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3, M147 à M163 aux
+[cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3, M147 à M164 aux
 [décisions en continu](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md).*
 Comment on y entre : [`_rules/02-1`](02-1-generation-procedurale-de-carte.md) ; la force de ses ennemis :
 [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3 bis.

@@ -9,7 +9,7 @@ description: "The final boss as data — a guard while others live, a floor at e
 ✅ Accepté — 2026-12-28 (P-10, la condition de victoire). Décisions du propriétaire **M112, M115 à M119, M125,
 M127 à M129, M131, M134, M135, M137, M139 et M144** au
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3, et choix A15, §4.
-**M147, M148, M151, M152, M156, M157, M160, M162 et M163 ont été prises en continu, à juger par le
+**M147, M148, M151, M152, M156, M157, M160, M162, M163 et M164 ont été prises en continu, à juger par le
 propriétaire** ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md)).
 Vague 6 du [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md),
 [fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_lourd_spec.md), W14 à W23 et W31 à

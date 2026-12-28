@@ -3,7 +3,7 @@
 **Chantier** : faire traverser à une run cinq lieux, chacun avec ses créatures et ses boss, et lui donner une fin — P-10, P-11 et P-12 dans `docs/ROADMAP.md`
 **Versions** : de `0.7.1` à `0.7.8`
 **Ouvert le** : 18/12/2026
-**Avancement** : 5 vagues livrées sur 7 — dernière : vague 5, le 26/12/2026
+**Avancement** : 5 vagues livrées sur 7 — dernière : vague 5, le 26/12/2026 ; la vague 6 est faite, en attente du test du propriétaire
 **Ce qui fait foi techniquement** : le [chantier des biomes](../chantiers/chantier_biomes/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -66,3 +66,13 @@ Il avance en huit vagues. La première refait la difficulté, encore dans la seu
 **Pourquoi cette vague.** L'acte 5, le plus dur de la boucle, se jouait encore dans la Forêt du début. Il manquait le dernier des cinq lieux. Il fallait aussi que ses boss ne ressemblent pas aux autres : après ceux qui interdisent ou qui vendent, en voici trois qui se servent de ce que joue le héros.
 
 **Ce qu'elle apporte au jeu.** L'acte 5 se joue désormais aux Abysses, sous un œil immense qui regarde autour de lui et cligne. On y croise huit créatures nouvelles : la Méduse luisante, l'Étoile tombée, l'Œil errant, le Tentacule, la Stèle éveillée, le Cultiste, la Murène d'étoiles et la Roue d'yeux. Trois boss les commandent. Le Reflet a l'allure du héros : il retient ses dernières cartes et les lui renvoie, un coup pour une attaque, de l'Armure pour une défense. La dernière carte jouée compte donc autant que la première. La Tentatrice vole une carte et la joue contre le héros. Elle le séduit aussi, de plus en plus : une attaque peut alors être refusée, ou se retourner contre lui. Le Passeur rame vers l'autre rive ; s'il l'atteint, il frappe très fort. Finir son tour avec un mana le retient, car il le prend pour son obole. Une boucle traverse maintenant cinq lieux différents, et la Forêt ne remplace plus personne. À partir de l'acte 6, les lieux reviennent dans le désordre, jamais deux fois de suite le même. Dans tous les combats, la réserve de mana s'annonce au-dessus de l'orbe, où elle n'est plus coupée par le bas de l'écran. Les trois boss ont été battus aux essais par un joueur automatique ; le Reflet et le Passeur y ont paru plus doux que les autres, et leur force attend l'avis du propriétaire. La run n'a toujours pas de fin : c'est la vague suivante.
+
+---
+
+## Vague 6 — version `0.7.6` — La finale
+
+*Faite le 28/12/2026, en attente du test du propriétaire.*
+
+**Pourquoi cette vague.** Une run traversait cinq lieux, puis recommençait, sans jamais finir autrement que par la mort du héros. Il manquait une raison d'aller au bout, et un dernier adversaire. Les cinq lieux étant tous ouverts, la run pouvait enfin recevoir sa fin.
+
+**Ce qu'elle apporte au jeu.** Quand le boss du cinquième lieu tombe, le décor s'ouvre en deux. À gauche, le premier lieu de la boucle suivante, plus dure ; à droite, le Vide, d'où l'on ne revient pas. Chaque côté annonce ce qu'on y gagne et ce qu'on y risque, et le choix est définitif. Le Vide est un lieu de pierre où se dressent les statues des lieux traversés, dans l'ordre du voyage. Cinq créatures y rôdent : la Ronce, la Pleureuse, le Heaume vide, le Cornu et le Noyé. Au bout attend le Premier Héros. Il parle, et ce qu'il dit change selon les combats déjà livrés contre lui. Tant qu'un autre ennemi est debout, il est Protégé ; à chaque cinquième de sa vie perdu, il reste Étourdi un tour et appelle deux ennemis des lieux visités. Il se joue aussi du temps : avec Déjà-vu, la main du tour revient au suivant ; avec Encore, il frappe deux fois. Le vaincre gagne la run, pour la première fois, et ouvre le livre des scores. Un nouveau réglage, « Flashs », réduit ou désactive les éclats de lumière. Enfin, tomber en même temps que le dernier ennemi ne donne plus de récompense, sauf face au boss final, où c'est une victoire. La force du boss vient d'un joueur automatique et attend l'avis du propriétaire, comme plusieurs choix d'écran. Les runs gagnées ne laissent pas encore de trace : le héros vainqueur et l'historique viennent avec les vagues suivantes.
