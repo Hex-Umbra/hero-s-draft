@@ -1,6 +1,6 @@
 # Vague 6 — `0.7.6` — la finale : fichier de lot
 
-> Fichier de lot de la [fiche de la vague 6](../vague_6_finale.md) ([README](../README.md) §6). **Poids : lourd — S1, S2, S3, S4, S5, S6, S7.** Écrit le 28/12/2026 sur `feat/v0.7.6-finale` (`c339ef3a`, 3 036 tests). Décisions acquises : M1 à M146 et A1 à A18 du [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). **La vague se fait en continu** (P12) : M147 à M162 sont au [fichier des décisions](vague_6_finale_decisions_continu.md).
+> Fichier de lot de la [fiche de la vague 6](../vague_6_finale.md) ([README](../README.md) §6). **Poids : lourd — S1, S2, S3, S4, S5, S6, S7.** Écrit le 28/12/2026 sur `feat/v0.7.6-finale` (`c339ef3a`, 3 036 tests). Décisions acquises : M1 à M146 et A1 à A18 du [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md). **La vague se fait en continu** (P12) : M147 à M163 sont au [fichier des décisions](vague_6_finale_decisions_continu.md).
 >
 > **Deux parties**, écrites ici toutes les deux, parce que la délégation en dépend. Partie 1 : le choix et le Vide. Partie 2 : le boss final et les scores.
 >

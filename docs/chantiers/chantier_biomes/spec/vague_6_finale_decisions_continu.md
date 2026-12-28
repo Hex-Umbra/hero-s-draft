@@ -200,3 +200,19 @@
 - **Raison.** Le gel fait déjà avancer le cycle des attaques : l'acte perdu suit la même règle, et le Mage y gagne une vraie réponse. L'infobulle dit l'enjeu, sans récompense à annoncer.
 - **Autres options.** Garder Encore pour le tour d'après ; annuler aussi Déjà-vu par le gel.
 - **Renverser.** Une condition et un test ; une chaîne.
+
+## M163 — Ce que l'implémentation a tranché à l'écran et au combat
+
+*Précise M117, M132, M150 et M153. Rendue par l'implémentation (T6, T10, T11, T12).*
+
+- **Question.** Six détails visibles que ni le lot ni les maquettes ne nomment.
+- **Retenu.**
+  - **Deux seuils franchis dans le même tour** : un seul tour d'étourdissement, pas deux.
+  - **Au portail**, rien ne se choisit avant que les deux ouvertures soient faites, environ 2,1 s. Un fondu de 0,4 s relie ensuite le lieu à sa carte.
+  - **Fenêtre plus haute que large** : les ouvertures se resserrent ; une longue plaque peut couvrir en partie le héros.
+  - **Écran plus large que 16:9** : les images plein écran du boss s'arrêtent aux bords de l'arène, et les fils s'écartent un peu de la fissure.
+  - **Encore et Déjà-vu** ont chacun leur pastille mauve : une flèche de reprise, une horloge à rebours.
+  - **Le livre des scores** nomme les lieux avec leur article, et la musique du combat continue jusqu'à l'accueil.
+- **Raison.** Un appui pressé ne doit pas décider d'un choix définitif ; le reste suit ce que le jeu fait déjà.
+- **Autres options.** Un étourdissement par seuil, qui donnerait deux tours gratuits aux decks les plus forts ; des images plus larges pour les écrans 21:9, à redessiner.
+- **Renverser.** Une valeur ou une chaîne chacune, sauf l'écran large, qui demande de nouvelles images.
