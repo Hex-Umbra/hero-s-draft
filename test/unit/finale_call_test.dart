@@ -210,6 +210,17 @@ void main() {
       }
     });
 
+    test('sans deux lieux possibles, deux du meme, jamais un seul', () {
+      for (var seed = 0; seed < 10; seed++) {
+        final drawn = draw(
+          [plain('a'), plain('b'), plain('ailleurs', locations: ['abyss'])],
+          seed: seed,
+        );
+        expect({for (final s in drawn) s.id}, {'a', 'b'});
+      }
+      expect(draw([plain('a')]), hasLength(1));
+    });
+
     test('donnee livree : possible a chaque seuil, quel que soit le premier',
         () {
       final boss = EnemyData.fromJson(bossJson());
@@ -315,10 +326,9 @@ void main() {
     });
 
     test('un soutien appele ne rend jamais de PV au porteur', () async {
-      final healer = registry.enemies.firstWhere((e) =>
-          EncounterSystem.isDrawable(e) &&
-          e.allIntents.any((i) => i.effects.any((x) =>
-              x.effect.type == 'heal')));
+      // Elle soigne dès 1 % de PV perdus : la perte du porteur suffit donc.
+      final healer =
+          registry.enemies.singleWhere((e) => e.id == 'meduse_luisante');
       await open(species: [
         plain('a', tier: healer.tier),
         healer,
@@ -331,10 +341,11 @@ void main() {
         }),
       );
       expect(others().map((e) => e.data.id), contains(healer.id));
-      hurt(bearer().id, bearer().stats.maxPv - 5);
+      final left = bearer().stats.maxPv * 9 ~/ 10;
+      hurt(bearer().id, left);
       for (var turn = 0; turn < 6; turn++) {
         enemyTurn();
-        expect(bearer().stats.currentPv, bearer().stats.maxPv - 5);
+        expect(bearer().stats.currentPv, left);
       }
     });
 

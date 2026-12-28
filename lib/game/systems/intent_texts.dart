@@ -134,7 +134,7 @@ abstract final class IntentPips {
     EnemyInstance target,
     Iterable<EnemyInstance> board,
   ) {
-    if (target.stats.currentPv <= 0 || target.data.bearsGuard) {
+    if (target.stats.currentPv <= 0 || !SupportRules.canBeHelped(target)) {
       return const [];
     }
     return [

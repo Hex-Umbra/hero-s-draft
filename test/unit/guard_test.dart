@@ -5,6 +5,8 @@ import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/services/effect_resolver.dart';
 import 'package:roguelike_card_game/game/systems/charge_rules.dart';
+import 'package:roguelike_card_game/game/systems/guard_rules.dart';
+import 'package:roguelike_card_game/game/systems/intent_texts.dart';
 import 'package:roguelike_card_game/models/card_instance.dart';
 import 'package:roguelike_card_game/models/charge_track.dart';
 import 'package:roguelike_card_game/models/combat_state.dart';
@@ -297,8 +299,20 @@ void main() {
       fight([guardian(), foe('B', data: king)]);
       kill('B');
       combat.cleanDeadEnemies();
-      expect(combat.currentState.divided, hasLength(1));
-      expect(guarded().isSheltered, isTrue);
+      final fallen = combat.currentState;
+      expect(fallen.divided, hasLength(1));
+      final alone = fallen.copyWith(
+        enemies: [guarded().copyWith(isGuarded: false)],
+      );
+      expect(alone.pendingEnemies, isEmpty);
+      expect(GuardRules.settle(alone).enemies.single.isGuarded, isTrue);
+      expect(
+        GuardRules.settle(alone.copyWith(divided: const []))
+            .enemies
+            .single
+            .isGuarded,
+        isFalse,
+      );
     });
   });
 
@@ -349,6 +363,22 @@ void main() {
       combat.resolveEnemyIntent('S');
       expect(guarded().stats.armure, 0);
       expect(byId('B').stats.armure, 8);
+    });
+
+    test('ni annoncee : une Armure de groupe ne marque que son voisin', () {
+      fight([
+        guardian(),
+        foe(
+          'S',
+          intents: [
+            help({'type': 'armor', 'value': 8, 'target': 'allies'}),
+          ],
+        ),
+        foe('B'),
+      ]);
+      final board = combat.currentState.enemies;
+      expect(IntentPips.supportMarks(guarded(), board), isEmpty);
+      expect(IntentPips.supportMarks(byId('B'), board), hasLength(1));
     });
 
     test('un has_others seul avec lui n attend plus personne', () {

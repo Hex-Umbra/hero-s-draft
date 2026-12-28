@@ -237,7 +237,7 @@ class CombatController extends Notifier<CombatState> {
     final board = next.enemies;
     bool isLost(EnemyInstance enemy) =>
         enemy.currentIntent?.skipUnless == IntentCondition.hasOthers &&
-        board.every((e) => e.id == enemy.id || e.data.bearsGuard);
+        board.every((e) => e.id == enemy.id || !SupportRules.canBeHelped(e));
     if (!board.any(isLost)) return next;
     return next.copyWith(
       enemies: [
