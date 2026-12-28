@@ -25,8 +25,13 @@ import '../visual_effects/silhouette_fx.dart';
 
 /// Le calque des ornements d'une entité (D7) : posé sur sa couronne, une unité
 /// y vaut un px réf ; il suit les sursauts de l'entité.
-class OrnamentLayer extends PositionComponent with HasVisibility {
+class OrnamentLayer extends PositionComponent
+    with HasVisibility, HasGameReference<HerosDraftGame> {
   OrnamentLayer({super.position}) : super(priority: 1);
+
+  /// Jamais pendant une scène de la finale (biomes, vague 6, W34).
+  @override
+  bool get isVisible => super.isVisible && !(isMounted && game.isStaged);
 }
 
 /// Une entité de combat au sol (spec P-05 vague 3 bis, §6.1) : sa taille est
@@ -306,6 +311,9 @@ abstract class CombatEntity extends PositionComponent
   /// du voile qui s'efface pendant ce retour.
   double? _returning;
   bool _returnAboveVeil = false;
+
+  /// Vrai tant que sa fiche l'agrandit, retour compris.
+  bool get isEnlarged => _isInspected || _returning != null;
 
   /// Sa priorité parmi les entités : le héros, le plus proche, à 0 (A6) ; la
   /// fiche ouverte, au-dessus du voile.
@@ -698,6 +706,8 @@ abstract class CombatEntity extends PositionComponent
           case TraitKind.theft:
           case TraitKind.seduction:
           case TraitKind.crossing:
+          case TraitKind.guarded:
+          case TraitKind.rewind:
             // Ceux-là n'écrivent jamais dans le journal des traits.
             break;
         }

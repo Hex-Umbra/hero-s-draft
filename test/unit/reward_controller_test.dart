@@ -198,7 +198,7 @@ void main() {
             for (final part in EncounterSystem.scale(
               rules,
               [for (final enemy in drawn) (enemy: enemy, tier: enemy.tier)],
-              act: act,
+              stage: stageAt(rules, act),
               isElite: isElite,
             ))
               CombatController.scaledShare(part, families: rules.families),

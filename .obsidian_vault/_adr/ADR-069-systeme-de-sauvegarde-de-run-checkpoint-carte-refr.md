@@ -11,6 +11,8 @@ le reste à la version courante au lieu d'échouer dès qu'il diffère de 1.
 
 **Amendé le 2026-12-20 par [ADR-146](ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md)** (vague 2 du chantier des biomes) : une run se sauve aussi quand l'annonce d'un acte part, donc avant son premier nœud résolu.
 
+**Complété le 2026-12-28 par [ADR-154](ADR-154-la-forme-de-la-run-et-sa-fin.md)** (vague 6 du chantier des biomes) : la sauvegarde s'efface aussi à la victoire, et la mort se juge à la fin d'une résolution.
+
 ### Contexte
 `RunState`, `DeckState`, `InventoryState` et `SkillState` ne vivaient qu'en mémoire dans les `Notifier` Riverpod (cf. ADR-011). Fermer l'application, la mettre en arrière-plan ou un crash entraînait la perte totale d'une run pouvant durer 30 à 60+ minutes sur ~10 étages. Le point d'extension existait déjà mais était un stub vide (`RunPersistenceManager`), et `shared_preferences` était déjà une dépendance du projet (utilisée par `TutorialProgressService`).
 

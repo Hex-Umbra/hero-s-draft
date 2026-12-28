@@ -9,8 +9,7 @@ void main() {
     test('logCombatInitialization executes with null nodeType without errors', () {
       expect(() {
         CombatDebugLogger.logCombatInitialization(
-          rules: shippedEncounterRules(),
-          act: 1,
+          stage: stageAt(shippedEncounterRules(), 1),
           nodeType: null,
           encounter: const Encounter(
             reward: 28,

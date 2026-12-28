@@ -24,6 +24,8 @@ de Statut.
 
 **Amendé le 2026-12-26 par [ADR-153](ADR-153-chaque-biome-a-son-lieu.md)** (vague 5 du chantier des biomes) : plus de biome en attente ni de remplaçant (points 2, 3, 5 et 7). **Complété par [ADR-152](ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md)** : `location.json` peut porter une animation.
 
+**Amendé le 2026-12-28 par [ADR-154](ADR-154-la-forme-de-la-run-et-sa-fin.md)** (vague 6 du chantier des biomes) : la boucle finie, le joueur choisit entre la suivante et le Vide, un lieu hors de l'ordre.
+
 ### Contexte
 
 Le décor et les boss se lisaient depuis « le seul lieu du jeu », que le chargeur imposait. Les biomes

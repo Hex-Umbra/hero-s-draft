@@ -2351,5 +2351,117 @@
     "placeholders": {
       "per": { "type": "int" }
     }
-  }
+  },
+  "guarded": "Shielded",
+  "guardedHint": "Nothing can hurt him while another enemy stands.",
+  "stunned": "Stunned",
+  "stunnedHint": "He does nothing this turn.",
+  "rewindAgain": "Again",
+  "rewindAgainHint": "He will play his attack twice. If frozen, he does nothing.",
+  "rewindDejaVu": "Déjà vu",
+  "rewindDejaVuHint": "Next turn, you draw this turn's hand again. Exhausted cards are replaced. If he is stunned before then, nothing comes back.",
+  "tooltipFinalBossDesc": "The last fight. Beat him, and you leave the loop.",
+  "flashesLabel": "Flashes",
+  "flashesOff": "Off",
+  "flashesReduced": "Reduced",
+  "flashesNormal": "Normal",
+  "dialogueSkip": "Skip",
+  "portalGains": "Gains",
+  "portalRisks": "Risks",
+  "portalContinue": "Continue",
+  "portalContinueHint": "One more loop, through {place}",
+  "@portalContinueHint": {
+    "placeholders": {
+      "place": { "type": "String", "description": "The place that opens the next loop, its article in lower case: « la Forêt », « the Forest »." }
+    }
+  },
+  "portalContinueGains": "{places, select, 5{Five} other{{places}}} places to grow stronger. {points} more points if you beat the final boss.",
+  "@portalContinueGains": {
+    "placeholders": {
+      "places": { "type": "String", "description": "The number, in digits." },
+      "points": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "portalContinueRisks": "The final boss will go from {hp} to {nextHp} HP and hit {percent}% harder.",
+  "@portalContinueRisks": {
+    "placeholders": {
+      "hp": { "type": "int", "format": "decimalPattern" },
+      "nextHp": { "type": "int", "format": "decimalPattern" },
+      "percent": { "type": "int" }
+    }
+  },
+  "portalEnter": "Enter the Void",
+  "portalEnterHint": "Face what holds the loop",
+  "portalEnterGains": "Beat the final boss, and you leave the loop with your score.",
+  "portalEnterRisks": "{floors, select, 10{Ten} other{{floors}}} floors, a {hp} HP boss, no way back. If you die, you get no score.",
+  "@portalEnterRisks": {
+    "placeholders": {
+      "floors": { "type": "String", "description": "The number, in digits." },
+      "hp": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "scoresTitle": "You leave the loop",
+  "scoresFreed": "The {boss} is free.",
+  "@scoresFreed": {
+    "placeholders": {
+      "boss": { "type": "String", "description": "The final boss's name, without its article." }
+    }
+  },
+  "scoresHero": "The {hero}",
+  "@scoresHero": {
+    "placeholders": {
+      "hero": { "type": "String", "description": "The class name as its file writes it: « Le Mage » in French, « Mage » in English." }
+    }
+  },
+  "scoresLevel": "level {level}",
+  "@scoresLevel": {
+    "placeholders": {
+      "level": { "type": "int" }
+    }
+  },
+  "scoresPlayTime": "Time",
+  "scoresPlayTimeValue": "{hours} h {minutes}",
+  "@scoresPlayTimeValue": {
+    "placeholders": {
+      "hours": { "type": "int" },
+      "minutes": { "type": "String", "description": "Always two digits." }
+    }
+  },
+  "scoresPlayTimeMinutes": "{minutes} min",
+  "@scoresPlayTimeMinutes": {
+    "placeholders": {
+      "minutes": { "type": "int" }
+    }
+  },
+  "scoresTurns": "Turns played",
+  "scoresCardsPlayed": "Cards played",
+  "scoresDamageDealt": "Damage dealt",
+  "scoresDamageTaken": "Damage taken",
+  "scoresBiggestHit": "Biggest hit",
+  "scoresGoldGained": "Gold earned",
+  "scoresRelics": "Relics",
+  "scoresDeckSize": "Cards in deck",
+  "scoresPlaces": "The places of the last loop",
+  "scoresFinalBoss": "Final boss beaten",
+  "scoresLoops": "Extra loops dared",
+  "scoresNoLoop": "none",
+  "scoresBosses": "Bosses beaten",
+  "scoresElites": "Elites beaten",
+  "scoresEnemies": "Enemies beaten",
+  "scoresCount": "{count} × {points}",
+  "@scoresCount": {
+    "placeholders": {
+      "count": { "type": "int", "format": "decimalPattern" },
+      "points": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "scoresNumber": "{value}",
+  "@scoresNumber": {
+    "placeholders": {
+      "value": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "scoresTotal": "Score",
+  "scoresDebugRun": "Debug run",
+  "scoresClose": "Close the book"
 }

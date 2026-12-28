@@ -4,12 +4,15 @@ import '../../services/audio/audio_source.dart';
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
 import 'contract_data.dart';
+import 'enemy_call.dart';
 import 'enemy_collapse.dart';
+import 'enemy_dialogues.dart';
 import 'enemy_hatching.dart';
 import 'enemy_look.dart';
 import 'enemy_parts.dart';
 import 'enemy_phase_data.dart';
 import 'enemy_piece.dart';
+import 'enemy_scenes.dart';
 import 'sprite_facing.dart';
 
 /// L'invocation résolue d'un invocateur (spec P-05 vague 5, A15) : l'ennemi
@@ -105,6 +108,14 @@ class EnemyData implements AudioSource {
   /// vague 5, V3) : 100 sans la clé `share`. Chaque phase écrit la sienne.
   final int share;
 
+  /// Les tours qu'il passe étourdi en entrant (biomes, vague 6, W14) ; 0 sans la
+  /// clé `stun`. Chaque phase écrit les siens.
+  final int stun;
+
+  /// Les ennemis tirés au sort qu'il fait entrer avec lui (biomes, vague 6, W18,
+  /// W20) ; nul sans la clé `call`. Chaque phase écrit les siens.
+  final EnemyCall? call;
+
   /// Ses phases après la première, dans l'ordre de leurs seuils décroissants
   /// (bestiaire, vague 6, A1) : la phase 0 est la racine [intents], la phase
   /// `i` est `phases[i - 1]`. Vide pour l'ennemi d'aujourd'hui. Deux phases
@@ -124,6 +135,10 @@ class EnemyData implements AudioSource {
   /// s'il se bat lui-même.
   final EnemyParts? parts;
 
+  /// Ce qu'il dit à l'ouverture et à la fin du combat (biomes, vague 6, W35), le
+  /// bloc `dialogues` de son fichier ; nul, il se tait.
+  final EnemyDialogues? dialogues;
+
   /// Ses traits : des effets permanents qu'il porte dès le début du combat, au
   /// plus un par genre (spec P-05 vague 4, §4.3).
   final List<EnemyTrait> traits;
@@ -139,6 +154,11 @@ class EnemyData implements AudioSource {
   /// jamais lues d'un fichier ; vides sans rien de tout cela, ou avant la
   /// résolution.
   final Map<String, EnemyData> entrants;
+
+  /// Ses scènes en images (biomes, vague 6, W32), que le registre lit dans son
+  /// dossier `scenes/` : jamais dans son fichier ; nulles s'il garde son sprite
+  /// et ses gestes.
+  final EnemyScenes? scenes;
   @override
   final String? sfx; // Identifiant de son propre a l'ennemi (voir audio.json)
 
@@ -170,14 +190,18 @@ class EnemyData implements AudioSource {
     this.place = 1.0,
     this.intents = const [],
     this.share = 100,
+    this.stun = 0,
+    this.call,
     this.phases = const [],
     this.hatching,
     this.collapse,
     this.parts,
+    this.dialogues,
     this.traits = const [],
     this.sfx,
   })  : summon = null,
-        entrants = const {};
+        entrants = const {},
+        scenes = null;
 
   /// Le seul constructeur de copie : toute copie garde chaque champ de
   /// [source] qu'elle ne remplace pas, l'invocation et les entrants résolus
@@ -187,6 +211,7 @@ class EnemyData implements AudioSource {
     List<EnemyTrait>? traits,
     SummonLink? summon,
     Map<String, EnemyData>? entrants,
+    EnemyScenes? scenes,
     int? maxHp,
   })  : id = source.id,
         nameEn = source.nameEn,
@@ -212,13 +237,17 @@ class EnemyData implements AudioSource {
         place = source.place,
         intents = source.intents,
         share = source.share,
+        stun = source.stun,
+        call = source.call,
         phases = source.phases,
         hatching = source.hatching,
         collapse = source.collapse,
         parts = source.parts,
+        dialogues = source.dialogues,
         traits = traits ?? source.traits,
         summon = summon ?? source.summon,
         entrants = entrants ?? source.entrants,
+        scenes = scenes ?? source.scenes,
         sfx = source.sfx;
 
   /// Le même ennemi, d'autres traits.
@@ -228,6 +257,10 @@ class EnemyData implements AudioSource {
   /// Le même ennemi, son invocation résolue.
   EnemyData withSummon(SummonLink summon) =>
       EnemyData._copy(this, summon: summon);
+
+  /// Le même ennemi, ses scènes lues.
+  EnemyData withScenes(EnemyScenes scenes) =>
+      EnemyData._copy(this, scenes: scenes);
 
   /// Le même ennemi, les entrants de ses phases résolus.
   EnemyData withEntrants(Map<String, EnemyData> entrants) =>
@@ -366,6 +399,12 @@ class EnemyData implements AudioSource {
   SeductionTrait? get seduction =>
       traits.whereType<SeductionTrait>().firstOrNull;
 
+  /// Son Recommencement ; nul sans trait `rewind`.
+  RewindTrait? get rewind => traits.whereType<RewindTrait>().firstOrNull;
+
+  /// Vrai s'il porte le trait `guarded`.
+  bool get bearsGuard => traits.any((trait) => trait is GuardedTrait);
+
   /// Sa traversée ; nulle sans trait `crossing`.
   CrossingTrait? get crossing => traits.whereType<CrossingTrait>().firstOrNull;
 
@@ -394,11 +433,13 @@ class EnemyData implements AudioSource {
       };
 
   /// Vrai s'il en fait venir d'autres, par une intention, par le passage d'une
-  /// phase ou par ses parties : un tel ennemi n'est jamais invoqué lui-même.
+  /// phase, par un `call` ou par ses parties : un tel ennemi n'est jamais
+  /// invoqué lui-même.
   bool get callsEnemies =>
       summonSpec != null ||
       parts != null ||
-      phases.any((phase) => phase.onEnter.isNotEmpty);
+      call != null ||
+      phases.any((phase) => phase.onEnter.isNotEmpty || phase.call != null);
 
   /// Comment il choisit son intention dans la phase [phase] : le mode se
   /// déduit de cette seule liste (A9).
@@ -431,25 +472,25 @@ class EnemyData implements AudioSource {
   /// que la table de récompense remplace (C13), un ennemi sans intention (A10) ;
   /// une faute d'intention remonte nommée par l'ennemi et l'indice de
   /// l'intention, compté depuis 0 comme le chemin `intents[0]` de l'éditeur.
-  /// Refuse aussi `summon` à la racine, résolu au registre (A15), un mélange des
-  /// modes de choix d'intention (A26), des phases fautives (`_readPhases`), un
-  /// élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans
-  /// phase `afterTurns` (bestiaire, vague 10, A15), deux `summon` qui ne
-  /// nomment pas le même invoqué et le même `max`, toutes listes comprises
-  /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
-  /// pluriels, ou un pluriel vide.
+  /// Refuse aussi `summon` et `scenes` à la racine, que le registre pose (A15 ;
+  /// biomes, vague 6, W32), un mélange des modes de choix d'intention (A26), des
+  /// phases fautives (`_readPhases`), un élan sans coup derrière lui
+  /// (`_checkWindUps`), un compte à rebours sans phase `afterTurns` (bestiaire,
+  /// vague 10, A15), deux `summon` qui ne nomment pas le même invoqué et le même
+  /// `max`, toutes listes comprises (A10) — les entrants d'une phase n'y comptent
+  /// pas —, et un seul des deux pluriels, ou un pluriel vide.
   /// Refuse encore des allures par classe fautives (`_readLooks`,
   /// `_checkLooks`).
-  /// Refuse enfin un `share` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
-  /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
-  /// `_checkContracts`), un miroir, un vol ou une traversée incomplets
-  /// (`_checkMirror`, `_checkTheft`, `_checkCrossing`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// Refuse enfin un `share`, un `stun` ou un `call` fautif, un `facing`
+  /// inconnu, une fosse, un sac, un prix des fautes ou des Contrats fautifs
+  /// (`_checkPit`, `_checkSack`, `_checkFaults`, `_checkContracts`), un miroir,
+  /// un vol ou une traversée incomplets (`_checkMirror`, `_checkTheft`,
+  /// `_checkCrossing`), des `pieces` fautives (`_readPieces`), un `toll` dont
   /// `every`, une traversée dont `turns`, une riposte ou une Séduction dont
-  /// `perPhase`, ou un coup dont `perFault`, écrit en
-  /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
-  /// fautif. Un `summonedOnly` peut ne pas écrire `intents` : le
-  /// registre juge s'il est la pièce d'un `collapse` (biomes, vague 2, C2). Un
-  /// porteur de `parts` n'écrit rien de [_ofMembers] (vague 4, F3) ; tout autre
+  /// `perPhase`, ou un coup dont `perFault`, écrit en liste, n'a pas une valeur
+  /// par phase, racine comprise, et un `collapse` ou des `dialogues` fautifs. Un
+  /// `summonedOnly` peut ne pas écrire `intents` : le registre juge s'il est la
+  /// pièce d'un `collapse` (biomes, vague 2, C2). Un porteur de `parts` n'écrit rien de [_ofMembers] (vague 4, F3) ; tout autre
   /// ennemi écrit `maxHp` et `baseDamage`.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
@@ -464,6 +505,11 @@ class EnemyData implements AudioSource {
     if (json.containsKey('summon')) {
       throw FormatException(
         '`$id` : `summon` est résolu au registre, jamais écrit',
+      );
+    }
+    if (json.containsKey('scenes')) {
+      throw FormatException(
+        '`$id` : `scenes` se lit dans son dossier `scenes/`, jamais écrit',
       );
     }
     final boss = json['boss'];
@@ -622,7 +668,11 @@ class EnemyData implements AudioSource {
     }
     final SpriteFacing facing;
     final int share;
+    final int stun;
+    final EnemyCall? call;
     try {
+      stun = EnemyPhaseData.readStun(json);
+      call = EnemyCall.read(json);
       share = EnemyPhaseData.readShare(json);
       facing = SpriteFacing.read(json);
     } on FormatException catch (e) {
@@ -692,13 +742,27 @@ class EnemyData implements AudioSource {
       place: rawPlace.toDouble(),
       intents: intents,
       share: share,
+      stun: stun,
+      call: call,
       phases: phases,
       hatching: hatching,
       collapse: collapse,
       parts: parts,
+      dialogues: _readDialogues(id, json),
       traits: traits,
       sfx: json['sfx'] as String?,
     );
+  }
+
+  /// Les dialogues de [json] : aucun sans la clé `dialogues`. Refuse un bloc
+  /// fautif.
+  static EnemyDialogues? _readDialogues(String id, Map<String, dynamic> json) {
+    if (!json.containsKey('dialogues')) return null;
+    try {
+      return EnemyDialogues.fromJson(json['dialogues']);
+    } on FormatException catch (e) {
+      throw FormatException('`$id`, `dialogues` : ${e.message}');
+    }
   }
 
   /// Les allures par classe de [json] (biomes, vague 5, V22) : aucune sans la clé
@@ -771,6 +835,8 @@ class EnemyData implements AudioSource {
     'maxHp',
     'baseDamage',
     'share',
+    'stun',
+    'call',
     'phases',
     'traits',
     'collapse',
@@ -1117,8 +1183,9 @@ class EnemyData implements AudioSource {
   /// depuis 0. Refuse aussi des seuils qui ne décroissent pas strictement, hors
   /// de deux phases sœurs, `has_minion` puis `no_minion`, au même seuil (vague
   /// 10, A16), une sœur seule, un mélange des modes dans la liste d'une phase,
-  /// et, sur un boss, une phase muette (A37). La dernière peut porter
-  /// `afterTurns` au lieu de `below` (A11) : c'est l'éclosion, rendue à part,
+  /// et, sur un boss, une phase muette (A37), sauf si elle l'étourdit : c'est
+  /// alors l'étourdissement qui dit le passage (biomes, vague 6, W17). La
+  /// dernière peut porter `afterTurns` au lieu de `below` (A11) : c'est l'éclosion, rendue à part,
   /// une part écrite par phase à quitter ; muette, elle est refusée sur un boss.
   /// [root], la liste de la racine, se compare à celle d'une phase `keepStep`
   /// (`_checkKeptStep`).
@@ -1187,7 +1254,7 @@ class EnemyData implements AudioSource {
           'décroissent strictement',
         );
       }
-      if (isBoss && phase.isMute) {
+      if (isBoss && phase.isMute && phase.stun == 0) {
         throw FormatException(
           '$where : `icon`, son nom, son état et son cri sont exigés sur un '
           'boss',

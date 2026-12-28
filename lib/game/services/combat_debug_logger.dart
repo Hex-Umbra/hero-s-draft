@@ -1,9 +1,7 @@
 import 'package:flutter/foundation.dart';
-import '../../../models/data/encounter_rules_data.dart';
+import '../../../models/act_stage.dart';
 import '../../../models/map_node.dart';
-import '../systems/biome_rules.dart';
 import '../systems/encounter_system.dart';
-import '../systems/tier_rules.dart';
 
 /// Service responsible for logging combat initialization details with formatted output.
 class CombatDebugLogger {
@@ -13,8 +11,7 @@ class CombatDebugLogger {
   /// ennemi, le champion marqué ; un promu écrit son tier naturel et celui sous
   /// lequel il est tiré.
   static void logCombatInitialization({
-    required EncounterRulesData rules,
-    required int act,
+    required ActStage stage,
     required MapNodeType? nodeType,
     required Encounter encounter,
   }) {
@@ -30,7 +27,6 @@ class CombatDebugLogger {
     const red = '\x1B[31m';
 
     final nodeTypeString = nodeType?.name ?? 'normal';
-    final (:loop, :place) = BiomeRules.positionAt(act, rules.loop);
 
     final buffer = StringBuffer();
 
@@ -46,10 +42,10 @@ class CombatDebugLogger {
     buffer.writeln('$cyan├──────────────────────────────────────────────────────────────────────────────┤$reset');
 
     buffer.writeln(buildLine('📊 SCALE:', prefix: '$bold$yellow', suffix: reset));
-    buffer.writeln(buildLine('  • Act: ${act.toString().padRight(4)} Node Type: $nodeTypeString'));
+    buffer.writeln(buildLine('  • Act: ${stage.act.toString().padRight(4)} Node Type: $nodeTypeString'));
     buffer.writeln(buildLine(
-      '    niveau ${TierRules.levelAt(rules, act)}'
-      ' · boucle $loop, place $place'
+      '    niveau ${stage.level}'
+      ' · boucle ${stage.loop}, ${stage.isFinale ? 'finale' : 'place ${stage.place}'}'
       ' · recompense ${encounter.reward.toStringAsFixed(1)}'
       ' · places ${encounter.places}',
       prefix: green,

@@ -1,52 +1,45 @@
 import 'dart:math';
 
+import '../../models/act_stage.dart';
 import '../../models/data/encounter_rules_data.dart';
 import '../../models/data/enemy_data.dart';
 import 'biome_rules.dart';
 import 'encounter_system.dart';
 
-/// Les règles pures du tirage (biomes, vague 1, L16 à L20, L30) : le niveau
-/// d'un acte, les tiers que veut un nœud, qui répond à un tier, et l'ennemi
-/// d'une place. Le tier voulu d'un ennemi moins son tier naturel : les tiers
-/// qu'il gravit, promu.
+/// Les règles pures du tirage (biomes, vague 1, L16 à L20, L30) : les tiers que
+/// veut un nœud, qui répond à un tier, et l'ennemi d'une place. Le tier voulu
+/// d'un ennemi moins son tier naturel : les tiers qu'il gravit, promu.
 abstract final class TierRules {
-  /// Le niveau de l'acte [act] (M10) : celui de sa place, plus la hausse de
-  /// chaque boucle accomplie.
-  static int levelAt(EncounterRulesData rules, int act) {
-    final (:loop, :place) = BiomeRules.positionAt(act, rules.loop);
-    return rules.levels.places[place - 1] + (loop - 1) * rules.levels.perLoop;
-  }
-
   /// La ligne de la table des tiers que lit l'acte [act] : celle de sa boucle,
-  /// la dernière au-delà (M27).
+  /// la dernière au-delà (M27). La finale compte comme un acte (A6) : son numéro
+  /// la met à la ligne d'après celle de la boucle accomplie.
   static Map<int, double> _lineAt(EncounterRulesData rules, int act) {
     final loop = BiomeRules.positionAt(act, rules.loop).loop;
     return rules.tierTable[min(loop, rules.tierTable.length) - 1];
   }
 
-  /// La part de chaque tier voulu à un nœud de l'acte [act], de somme 1 : la
+  /// La part de chaque tier voulu à un nœud de l'acte [stage], de somme 1 : la
   /// part sous le tier 1 revient au tier 1 (M11), puis l'élite monte le tout de
   /// son décalage (M14, M28).
   static Map<int, double> tierSharesAt(
     EncounterRulesData rules,
-    int act, {
+    ActStage stage, {
     bool isElite = false,
   }) {
-    final level = levelAt(rules, act);
     final raise = isElite ? rules.eliteTierOffset : 0;
     final shares = <int, double>{};
     for (final MapEntry(key: offset, value: share)
-        in _lineAt(rules, act).entries) {
-      final tier = max(1, level + offset) + raise;
+        in _lineAt(rules, stage.act).entries) {
+      final tier = max(1, stage.level + offset) + raise;
       shares[tier] = (shares[tier] ?? 0) + share;
     }
     return shares;
   }
 
-  /// Le plancher de l'acte [act] (M25) : le tier le plus bas que son combat
+  /// Le plancher de l'acte [stage] (M25) : le tier le plus bas que son combat
   /// veut. L'élite a le même (M32).
-  static int floorAt(EncounterRulesData rules, int act) =>
-      tierSharesAt(rules, act).keys.reduce(min);
+  static int floorAt(EncounterRulesData rules, ActStage stage) =>
+      tierSharesAt(rules, stage).keys.reduce(min);
 
   /// Le tier sous lequel se tire un ennemi du tier [tier] (M15) : le sien, ou
   /// le plancher [floor] s'il est dessous.
@@ -80,7 +73,14 @@ abstract final class TierRules {
     return min(1.0, start + (loop - 1) * perLoop);
   }
 
-  /// L'ennemi d'une place à un nœud de l'acte [act], joué à [location], et le
+  /// Vrai si [enemy] ne vit que dans le lieu de [finale] : il n'en sort jamais
+  /// (biomes, vague 6, W3).
+  static bool belongsToFinale(EnemyData enemy, FinaleRules? finale) =>
+      finale != null &&
+      enemy.locations.isNotEmpty &&
+      enemy.locations.every((id) => id == finale.location);
+
+  /// L'ennemi d'une place à un nœud de l'acte [stage], joué à [location], et le
   /// tier voulu sous lequel il est tiré ; nul si rien ne tient dans
   /// [placesLeft].
   ///
@@ -93,10 +93,14 @@ abstract final class TierRules {
   /// Tous les biomes sont ceux de l'ordre (L20). Un ennemi sans biome vit
   /// partout, et tous vivent au lieu quand [location] est nul (L30). Les boss et
   /// les invoqués de [pool] ne comptent pas.
+  ///
+  /// Dans la finale, les siens seuls se tirent (A11), et tous répondent à chaque
+  /// tier voulu, sous le leur compris (M121) ; ailleurs, aucun des siens (biomes,
+  /// vague 6, W3).
   static ({EnemyData enemy, int tier})? drawOne(
     EncounterRulesData rules,
     Iterable<EnemyData> pool, {
-    required int act,
+    required ActStage stage,
     bool isElite = false,
     required String? location,
     required double placesLeft,
@@ -109,15 +113,21 @@ abstract final class TierRules {
     final drawable = [
       for (final enemy in pool)
         if (EncounterSystem.isDrawable(enemy) &&
-            (isLocal(enemy) || enemy.locations.any(rules.loop.order.contains)))
+            (stage.isFinale
+                ? enemy.locations.contains(location)
+                : !belongsToFinale(enemy, rules.finale) &&
+                    (isLocal(enemy) ||
+                        enemy.locations.any(rules.loop.order.contains))))
           enemy,
     ];
-    final floor = floorAt(rules, act);
-    final shares = tierSharesAt(rules, act, isElite: isElite);
+    final floor = floorAt(rules, stage);
+    final shares = tierSharesAt(rules, stage, isElite: isElite);
     final fitting = {
       for (final tier in shares.keys)
         tier: [
-          for (final enemy in answering(tier, drawable, floor: floor))
+          for (final enemy in stage.isFinale
+              ? drawable
+              : answering(tier, drawable, floor: floor))
             if (EncounterSystem.footprint(enemy).places <= placesLeft) enemy,
         ],
     }..removeWhere((_, enemies) => enemies.isEmpty);
@@ -127,7 +137,7 @@ abstract final class TierRules {
       {for (final tier in fitting.keys) tier: shares[tier]!},
       random,
     );
-    final everywhere = random.nextDouble() < everywhereShareAt(rules, act);
+    final everywhere = random.nextDouble() < everywhereShareAt(rules, stage.act);
     final locals = fitting[tier]!.where(isLocal).toList();
     final candidates =
         everywhere || locals.isEmpty ? fitting[tier]! : locals;

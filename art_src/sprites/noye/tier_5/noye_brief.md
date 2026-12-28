@@ -1,6 +1,6 @@
 # Brief — Le Noyé (noye, tier 5)
 
-**État :** livré ; le design et la taille validés par le propriétaire le 26/12/2026
+**État :** **En jeu depuis la vague 6 des biomes (`0.7.6`).** livré ; le design et la taille validés par le propriétaire le 26/12/2026
 
 **Le style commun des cinq créatures du Vide** (l'encre, le regard en trou blanc, la flaque) est validé : il est écrit dans le [brief de la Ronce](../../ronce/tier_1/ronce_brief.md). Il se génère au prompt seul, sans esquisse de départ.
 

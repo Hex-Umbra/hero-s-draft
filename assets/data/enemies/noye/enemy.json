@@ -1,0 +1,47 @@
+{
+  "id": "noye",
+  "name_en": "Drowned One",
+  "name_fr": "Noyé",
+  "maxHp": 66,
+  "baseDamage": 14,
+  "spritePath": "assets/data/enemies/noye/sprite.png",
+  "shadowPath": "assets/data/enemies/noye/sprite_shadow.png",
+  "tier": 5,
+  "locations": ["void"],
+  "critChance": 10,
+  "intents": [
+    {
+      "name_fr": "Étreinte glacée",
+      "name_en": "Icy Grasp",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 14,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "freeze",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Noyade",
+      "name_en": "Drowning",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 16,
+          "target": "hero"
+        },
+        {
+          "type": "lifesteal",
+          "value": 50,
+          "target": "self"
+        }
+      ]
+    }
+  ]
+}

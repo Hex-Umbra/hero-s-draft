@@ -19,6 +19,8 @@ Livrée avec [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abyss
 [ADR-144](ADR-144-le-biome-donnee-de-la-run.md)** (`location.json` porte plus que des noms). L'un et l'autre
 ne changent que de Statut.
 
+**Complété le 2026-12-28 par [ADR-155](ADR-155-le-boss-final-en-donnee.md)** (vague 6 du chantier des biomes) : le réglage des animations se lit en un seul point, `reducesAnimationsIn`, en combat et sur les écrans.
+
 ### Contexte
 
 L'œil des Abysses rôde : c'est le premier décor du jeu qui bouge. Le Reflet a la silhouette du héros,

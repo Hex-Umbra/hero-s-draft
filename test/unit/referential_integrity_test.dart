@@ -697,6 +697,7 @@ void main() {
         'harpie/sprite': (184, 226),
         'loup_ombres/sprite': (103, 256),
         'oeil_errant/sprite': (200, 166),
+        'pleureuse/sprite': (316, 226),
         'rat_alpha/sprite': (162, 196),
         'squelette/sprite': (183, 316),
         'tentacule/sprite': (143, 256),
@@ -710,6 +711,7 @@ void main() {
         'sorciere_marais/sprite': (227, 346),
         'ogre_bourrin/sprite': (265, 346),
         'gargouille_animee/sprite': (209, 316),
+        'heaume_vide/sprite': (207, 346),
         'gargouille_animee/sprite_eveil': (222, 316),
         'orc/sprite': (318, 346),
         'tourmenteur/sprite': (232, 346),
@@ -720,6 +722,7 @@ void main() {
       },
       4: {
         'ange_dechu/sprite': (343, 376),
+        'cornu/sprite': (289, 316),
         'elementaire_feu/sprite': (206, 346),
         'elementaire_givre/sprite': (247, 346),
         'elementaire_foudre/sprite': (236, 346),
@@ -731,6 +734,7 @@ void main() {
       },
       5: {
         'liche_mineure/sprite': (263, 376),
+        'noye/sprite': (214, 376),
         'bourreau/sprite': (251, 406),
         'cavalier_mort/sprite': (239, 406),
         'golem_moine/sprite': (199, 256),

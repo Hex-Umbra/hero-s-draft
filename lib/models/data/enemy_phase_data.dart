@@ -1,5 +1,6 @@
 import '../enemy_intent.dart';
 import 'bilingual_pair.dart';
+import 'enemy_call.dart';
 import 'enemy_values.dart';
 import 'sprite_facing.dart';
 
@@ -45,6 +46,14 @@ class EnemyPhaseData {
   /// Exige une [opening].
   final bool cutsIntent;
 
+  /// Vrai si un coup s'arrête au seuil (biomes, vague 6, W16) : ce qu'il ôterait
+  /// au-delà est perdu, si bien qu'il n'en franchit jamais deux.
+  final bool stopsBlow;
+
+  /// Les tours dont le passage étourdit l'ennemi (biomes, vague 6, W17) ; 0 sans
+  /// la clé `stun`.
+  final int stun;
+
   /// Les intentions jouées une seule fois, en tête de la phase, avant
   /// [intents] (vague 10, A17) ; vide sans la clé `opening`.
   final List<EnemyIntent> opening;
@@ -60,6 +69,10 @@ class EnemyPhaseData {
   /// Les ennemis que son passage fait entrer, dans l'ordre, chacun à ses
   /// valeurs propres (bestiaire, vague 10, A18) ; vide sans la clé `onEnter`.
   final List<EnemyValues> onEnter;
+
+  /// Les ennemis tirés au sort que son passage fait entrer, après [onEnter]
+  /// (biomes, vague 6, W18) ; nul sans la clé `call`.
+  final EnemyCall? call;
 
   /// Son émoji, montré au passage et dans la ligne des statuts. Nul, avec ses
   /// trois textes, sur une phase muette (vague 10, A37).
@@ -89,10 +102,13 @@ class EnemyPhaseData {
     this.when,
     this.keepStep = false,
     this.cutsIntent = false,
+    this.stopsBlow = false,
+    this.stun = 0,
     this.opening = const [],
     required this.intents,
     this.share = 100,
     this.onEnter = const [],
+    this.call,
     this.icon,
     this.nameFr,
     this.nameEn,
@@ -130,11 +146,14 @@ class EnemyPhaseData {
     'share',
     'keepStep',
     'cutsIntent',
+    'stopsBlow',
+    'stun',
     ..._voiceKeys,
     'spritePath',
     'shadowPath',
     'facing',
     'onEnter',
+    'call',
     'opening',
     'intents',
   ];
@@ -143,10 +162,12 @@ class EnemyPhaseData {
   /// entier de 1 à 99, un `when` inconnu, un `share` fautif ([readShare]), un `keepStep` qui n'est pas un
   /// booléen, ou à côté d'une `opening`, un `cutsIntent` qui n'est pas un
   /// booléen, sans `opening`, ou devant une première intention qui porte
-  /// `needs`, `intents` absente, vide ou aux intentions refusées (nommées par
+  /// `needs`, un `stopsBlow` qui n'est pas un booléen, ou à côté d'un `when`, un
+  /// `stun` fautif ([readStun]), `intents` absente, vide ou aux intentions refusées (nommées par
   /// leur indice, compté depuis 0), `opening` vide, à l'intention fautive ou qui
   /// pourrait ne pas se jouer, ou absente à côté d'un `when: has_minion`,
-  /// `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de
+  /// `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un `call` fautif
+  /// ([EnemyCall.read]) ou à côté d'un `when`, un seul de
   /// `spritePath` et `shadowPath`, ou l'un d'eux vide, un `facing` inconnu ou
   /// sans eux, et, hors d'une phase muette, sans aucune des [_voiceKeys],
   /// `icon` absente ou vide, ou une paire de textes incomplète ou vide.
@@ -200,6 +221,16 @@ class EnemyPhaseData {
         "`cutsIntent` annonce au milieu d'un tour : elle s'y perdrait aussitôt",
       );
     }
+    final stopsBlow = json['stopsBlow'] ?? false;
+    if (stopsBlow is! bool) {
+      throw FormatException('`stopsBlow` est un booléen — reçu `$stopsBlow`');
+    }
+    if (stopsBlow && when != null) {
+      throw const FormatException(
+        '`stopsBlow` ne va pas avec `when` : une phase sœur se quitte sans '
+        'franchir de seuil',
+      );
+    }
     if (when == PhaseCondition.hasMinion && opening.isEmpty) {
       throw const FormatException(
         "`when: has_minion` exige `opening` : c'est jusqu'à son annonce "
@@ -221,10 +252,11 @@ class EnemyPhaseData {
       }
     }
     final onEnter = _readEntrants(json);
-    if (when != null && onEnter.isNotEmpty) {
-      throw const FormatException(
-        '`onEnter` ne va pas avec `when` : une phase sœur se quitte sans '
-        'franchir de seuil',
+    final call = EnemyCall.read(json);
+    if (when != null && (onEnter.isNotEmpty || call != null)) {
+      throw FormatException(
+        '`${call == null ? 'onEnter' : 'call'}` ne va pas avec `when` : une '
+        'phase sœur se quitte sans franchir de seuil',
       );
     }
     final mute = !_voiceKeys.any(json.containsKey);
@@ -260,10 +292,13 @@ class EnemyPhaseData {
       when: when,
       keepStep: keepStep,
       cutsIntent: cutsIntent,
+      stopsBlow: stopsBlow,
+      stun: readStun(json),
       opening: opening,
       intents: intents,
       share: share,
       onEnter: onEnter,
+      call: call,
       icon: icon as String?,
       nameFr: nameFr,
       nameEn: nameEn,
@@ -289,6 +324,20 @@ class EnemyPhaseData {
       );
     }
     return share;
+  }
+
+  /// Les tours d'étourdissement de [json], à la racine d'un ennemi, qui les joue
+  /// en entrant, ou sur une phase (biomes, vague 6, W14) : un entier d'au moins
+  /// 1, 0 sans la clé `stun`.
+  static int readStun(Map<String, dynamic> json) {
+    if (!json.containsKey('stun')) return 0;
+    final stun = json['stun'];
+    if (stun is! int || stun < 1) {
+      throw FormatException(
+        '`stun` est un nombre de tours, au moins 1 — reçu `$stun`',
+      );
+    }
+    return stun;
   }
 
   /// L'ouverture de [json] : aucune sans la clé `opening` ; sinon une liste non
@@ -348,6 +397,8 @@ class EnemyPhaseData {
         if (share != 100) 'share': share,
         if (keepStep) 'keepStep': true,
         if (cutsIntent) 'cutsIntent': true,
+        if (stopsBlow) 'stopsBlow': true,
+        if (stun > 0) 'stun': stun,
         'icon': ?icon,
         'name_fr': ?nameFr,
         'name_en': ?nameEn,
@@ -360,6 +411,7 @@ class EnemyPhaseData {
         if (facing != SpriteFacing.front) 'facing': facing.name,
         if (onEnter.isNotEmpty)
           'onEnter': [for (final values in onEnter) values.toJson()],
+        'call': ?call?.toJson(),
         if (opening.isNotEmpty)
           'opening': [for (final intent in opening) intent.toJson()],
         'intents': [for (final intent in intents) intent.toJson()],

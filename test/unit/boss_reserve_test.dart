@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
-import 'package:roguelike_card_game/game/systems/tier_rules.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/map_node.dart';
 
@@ -51,7 +50,7 @@ void main() {
       EncounterSystem.compose(
         rules: rules,
         pool: from,
-        act: act,
+        stage: stageAt(rules, act),
         isBoss: isBoss,
         isElite: isElite,
         bossId: bossId,
@@ -116,7 +115,7 @@ void main() {
       expect(
         share.coefficient,
         closeTo(
-          (curve.levelWeight * TierRules.levelAt(rules, 4) +
+          (curve.levelWeight * stageAt(rules, 4).level +
                   curve.actWeight * 4) /
               curve.divisor,
           1e-9,

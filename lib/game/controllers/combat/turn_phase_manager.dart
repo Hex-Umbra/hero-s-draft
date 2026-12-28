@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../models/combat_state.dart';
 import '../../../models/enemy_action.dart';
+import '../../../models/enemy_instance.dart';
 import '../../../models/enemy_intent.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/status_effect.dart';
@@ -55,7 +56,9 @@ class TurnPhaseManager {
   /// cooldowns et passifs, le mana de ses Contrats (biomes, vague 4, F18), puis
   /// pioche ; enfin la marque du porteur de la fosse, et le déterrement si
   /// l'ouverture a déjà fait le compte (vague 2, C4, C11) : la carte déterrée
-  /// n'est donc jamais marquée ; puis les Contrats se tendent (vague 4, F17).
+  /// n'est donc jamais marquée ; puis les Contrats se tendent (vague 4, F17), et la
+  /// main ouverte se note si Déjà-vu s'annonce. Celui du tour d'avant rend la
+  /// sienne dans la pioche même (vague 6, W21).
   ///
   /// L'ordre est celui d'avant P-02 et doit le rester : inverser les deux
   /// appels décalerait toute relique `startOfTurn` d'un tour.
@@ -76,10 +79,12 @@ class TurnPhaseManager {
     ref.read(deckProvider.notifier).drawCards(
           runController.currentState.cardsPerTurn,
           maxHandSize: runController.currentState.maxHandSize,
+          recalled: controller.currentState.notedHand?.cardIds ?? const [],
         );
     controller.markCard();
     controller.unearthCard();
     controller.offerContracts();
+    controller.noteHand();
   }
 
   /// Finit le tour du joueur, le seul chemin qui le fasse (biomes, vague 5, V20,
@@ -379,15 +384,58 @@ class TurnPhaseManager {
   /// F19) ; un coup annulé ne l'en empêche pas, le gel éteint l'offre. Sa barque
   /// avance de même, ni gelé ni annulé ([CrossingRules.rowed] ; vague 5, V19). Sa
   /// Trahison jouée, gelée ou annulée, il rend la carte volée (vague 5, V13).
+  /// Étourdi, il ne résout rien, ne dépense que son étourdissement, et garde
+  /// l'intention qu'il annonçait (vague 6, W17). Appelé une seconde fois après
+  /// l'attaque d'un `again`, il la rejoue, elle seule (W21).
   void resolveEnemyIntent(String enemyId) {
-    final betrays = controller.currentState.enemies
-            .where((e) => e.id == enemyId)
-            .firstOrNull
-            ?.currentIntent
-            ?.betrays ??
-        false;
+    final actor = controller.currentState.enemies
+        .where((e) => e.id == enemyId)
+        .firstOrNull;
+    if (actor != null && actor.isStunned) {
+      _spendStun(actor);
+      return;
+    }
+    if (actor != null && actor.rewind.isReplaying) {
+      _replay(actor);
+      return;
+    }
+    final betrays = actor?.currentIntent?.betrays ?? false;
     _playIntent(enemyId);
     if (betrays) controller.returnStolenCards({enemyId});
+  }
+
+  /// [enemy] passe un tour étourdi : il sort des acteurs de la phase, dont
+  /// [endEnemyTurn] tire l'intention, si bien que la sienne reste annoncée.
+  void _spendStun(EnemyInstance enemy) {
+    controller.updateEnemy(
+      ContractRules.lapsed(enemy.withStunSpent()),
+    );
+    final actors = controller.currentState.phaseActorIds;
+    if (actors == null) return;
+    controller.updateState(
+      controller.currentState.copyWith(
+        phaseActorIds: [
+          for (final id in actors)
+            if (id != enemy.id) id,
+        ],
+      ),
+    );
+  }
+
+  /// [enemy] rejoue l'attaque qui vient de partir, à ses valeurs de l'instant : ni
+  /// faute, ni Contrat, ni tour compté une seconde fois.
+  void _replay(EnemyInstance enemy) {
+    controller.updateEnemy(enemy.copyWith(rewind: enemy.rewind.replayed()));
+    final intent = enemy.effectiveIntent;
+    if (intent != null) _cast(enemy.id, intent);
+  }
+
+  /// L'ennemi [enemyId] lance [intent], que le journal met à son compte.
+  void _cast(String enemyId, EnemyIntent intent) {
+    if (ref.read(runJournalProvider.notifier).isActive) {
+      ref.read(runJournalProvider.notifier).enemyActs(enemyId);
+    }
+    castEffects(enemyId, intent.cast);
   }
 
   void _playIntent(String enemyId) {
@@ -412,27 +460,29 @@ class TurnPhaseManager {
       if (!identical(signed, enemy)) controller.updateEnemy(signed);
       return;
     }
-    if (ref.read(runJournalProvider.notifier).isActive) {
-      ref.read(runJournalProvider.notifier).enemyActs(enemyId);
-    }
     if (enemy.data.hatching != null) {
       controller.updateEnemy(
         enemy.copyWith(turnsPlayed: enemy.turnsPlayed + 1),
       );
     }
 
-    castEffects(enemy.id, intent.cast);
+    _cast(enemy.id, intent);
     if (controller.isCombatOver) return;
     // Relu après le coup : ce qu'il a pu changer sur lui reste.
     final struck = controller.currentState.enemies
         .where((e) => e.id == enemyId)
         .firstOrNull;
     if (struck == null) return;
-    final settled = CrossingRules.rowed(
+    var settled = CrossingRules.rowed(
       ContractRules.signedByBearer(
         FaultRules.judged(struck, enemy.currentIntent!),
       ),
     );
+    if (settled.data.rewind != null &&
+        !settled.isStunned &&
+        intent.effects.any((effect) => effect.effect.type == 'damage')) {
+      settled = settled.copyWith(rewind: settled.rewind.struck());
+    }
     if (!identical(settled, struck)) controller.updateEnemy(settled);
   }
 
@@ -461,9 +511,10 @@ class TurnPhaseManager {
   /// `moveNext`, et un appel sans itération n'écrit rien. Un ennemi entré
   /// pendant la passe n'entre pas dans cette liste, même la passe finie. Le
   /// consommateur résout chaque action par [resolveEnemyIntent] avant de
-  /// demander la suivante. Les marques dues du héros qu'aucun pas n'a jouées
-  /// frappent au premier pas, avant toute action (B276). Sans effet sur un
-  /// combat fini, la marque qui vient de tuer le héros comprise (A20).
+  /// demander la suivante. L'attaque d'un `again`, partie, en donne une seconde du
+  /// même ennemi, aussitôt (biomes, vague 6, W21). Les marques dues du
+  /// héros qu'aucun pas n'a jouées frappent au premier pas, avant toute action
+  /// (B276). Sans effet sur un combat fini, la marque qui vient de tuer le héros comprise (A20).
   Iterable<EnemyAction> enemyActions() sync* {
     while (strikeNextMark()) {}
     if (controller.isCombatOver) return;
@@ -483,6 +534,10 @@ class TurnPhaseManager {
       final cue = EnemyActionCue.of(enemy);
       if (cue == null) continue;
       yield EnemyAction(id, cue);
+      if (controller.isCombatOver) return;
+      final replays = controller.currentState.enemies
+          .any((e) => e.id == id && e.rewind.isReplaying);
+      if (replays) yield EnemyAction(id, cue);
     }
   }
 }

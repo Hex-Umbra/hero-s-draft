@@ -287,6 +287,51 @@ class ChampionRevealRules {
   });
 }
 
+/// Ce que vaut un score (biomes, vague 6, W28, A18) : les points du boss de la
+/// finale, d'une boucle osée, et de chaque boss, élite et ennemi vaincus.
+class FinaleScore {
+  final int finalBoss;
+  final int loop;
+  final int boss;
+  final int elite;
+  final int enemy;
+
+  const FinaleScore({
+    required this.finalBoss,
+    required this.loop,
+    required this.boss,
+    required this.elite,
+    required this.enemy,
+  });
+}
+
+/// La finale (biomes, vague 6, W1) : un lieu hors de la boucle, qui s'ouvre une
+/// fois celle-ci accomplie.
+class FinaleRules {
+  /// Le lieu où elle se joue, absent de l'ordre de la boucle.
+  final String location;
+
+  /// Ce que son niveau ajoute à celui de la dernière place de la boucle
+  /// accomplie (A12).
+  final int levelBonus;
+
+  /// Les nœuds de boss au sommet de sa carte (M136).
+  final int summitNodes;
+
+  /// Le tier où s'arrête la hausse de promotion de ses ennemis (M145).
+  final int promotionCap;
+
+  final FinaleScore score;
+
+  const FinaleRules({
+    required this.location,
+    required this.levelBonus,
+    required this.summitNodes,
+    required this.promotionCap,
+    required this.score,
+  });
+}
+
 /// Les règles des rencontres (spec P-05 vague 7, A1 ; lot 2, C3 à C5, C11 à
 /// C19) : la boucle des biomes, le niveau, le tirage des tiers, la force et les
 /// crans des familles douces (biomes, vague 1, L15), le nœud, les places, la
@@ -356,6 +401,10 @@ class EncounterRulesData {
 
   final EffectFamilyTable families;
 
+  /// La finale ; nulle sans le bloc `finale` : la boucle suivante s'ouvre alors
+  /// d'elle-même.
+  final FinaleRules? finale;
+
   const EncounterRulesData({
     required this.loop,
     required this.levels,
@@ -374,6 +423,7 @@ class EncounterRulesData {
     required this.boss,
     required this.reward,
     required this.families,
+    this.finale,
   });
 
   /// La récompense R de l'acte [act] (C11).
@@ -406,6 +456,7 @@ class EncounterRulesData {
     'boss',
     'reward',
     'families',
+    'finale',
   ];
   static const _loopKeys = ['order'];
   static const _levelsKeys = ['places', 'perLoop'];
@@ -444,6 +495,14 @@ class EncounterRulesData {
     'hpExponent',
     'attackExponent',
   ];
+  static const _finaleKeys = [
+    'location',
+    'levelBonus',
+    'summitNodes',
+    'promotionCap',
+    'score',
+  ];
+  static const _scoreKeys = ['finalBoss', 'loop', 'boss', 'elite', 'enemy'];
   static const _familyFieldKeys = [
     'value',
     'duration',
@@ -469,7 +528,8 @@ class EncounterRulesData {
   /// croissants, une table de récompense vide, non croissante ou au-dessus de
   /// sa droite, une ligne de [EnemyEffect.castable] ou un trait chiffré sans
   /// famille, une famille pour un effet ou un trait que la table ne connaît
-  /// pas.
+  /// pas, une finale dont le lieu est dans l'ordre. La finale seule est
+  /// facultative.
   factory EncounterRulesData.fromJson(Map<String, dynamic> json) {
     _checkKeys(json, _rootKeys, 'encounters');
     final loop = _loop(_section(json, 'loop', _loopKeys));
@@ -553,6 +613,42 @@ class EncounterRulesData {
       families: EffectFamilyTable(
         List.unmodifiable(_families(json['families'])),
         dampingExponent: _positive(damping['exponent'], 'damping.exponent'),
+      ),
+      finale: json.containsKey('finale')
+          ? _finale(_section(json, 'finale', _finaleKeys), loop)
+          : null,
+    );
+  }
+
+  /// La finale, dont le lieu reste hors de [loop]. Ce qui la confronte aux
+  /// dossiers et aux ennemis est au registre, `finaleFaults`.
+  static FinaleRules _finale(Map<String, dynamic> section, BiomeLoop loop) {
+    final location = section['location'];
+    if (location is! String || location.isEmpty) {
+      throw FormatException(
+        'encounters : "finale.location" porte "$location" ; un id est exige',
+      );
+    }
+    if (loop.order.contains(location)) {
+      throw FormatException(
+        'encounters : "finale.location" porte `$location`, un biome de '
+        '"loop.order" ; la finale se joue hors de la boucle',
+      );
+    }
+    final score = _section(section, 'score', _scoreKeys, 'finale.');
+    int points(String key) => _positiveInt(score[key], 'finale.score.$key');
+    return FinaleRules(
+      location: location,
+      levelBonus: _offset(section['levelBonus'], 'finale.levelBonus'),
+      summitNodes: _positiveInt(section['summitNodes'], 'finale.summitNodes'),
+      promotionCap:
+          _positiveInt(section['promotionCap'], 'finale.promotionCap'),
+      score: FinaleScore(
+        finalBoss: points('finalBoss'),
+        loop: points('loop'),
+        boss: points('boss'),
+        elite: points('elite'),
+        enemy: points('enemy'),
       ),
     );
   }

@@ -8,6 +8,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'fake_bundle.dart';
 import 'shipped_data.dart';
+import 'test_portal.dart';
 
 const _forest = 'assets/data/locations/forest';
 const _dungeon = 'assets/data/locations/dungeon';
@@ -25,6 +26,7 @@ Map<String, dynamic> _forestFile([Map<String, dynamic> extra = const {}]) => {
       for (final MapEntry(:key, :value) in {
         'name_fr': 'Forêt',
         'name_en': 'Forest',
+        'portal': testPortal(),
         ...extra,
       }.entries)
         key: ?value,
@@ -77,7 +79,11 @@ FakeBundle _twoLocations({
         '$_forest/combat.png': '',
         '$_forest/location.json': jsonEncode(_forestFile()),
         '$_dungeon/combat.png': '',
-        '$_dungeon/location.json': '{"name_fr":"Donjon","name_en":"Dungeon"}',
+        '$_dungeon/location.json': jsonEncode({
+          'name_fr': 'Donjon',
+          'name_en': 'Dungeon',
+          'portal': testPortal(),
+        }),
         'assets/data/enemies/cornu/enemy.json': _bossOf('forest'),
         'assets/data/enemies/geolier/enemy.json': _bossOf('dungeon'),
         ...extra,

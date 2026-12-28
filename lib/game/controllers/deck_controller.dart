@@ -216,13 +216,32 @@ class DeckNotifier extends Notifier<DeckState> {
   /// Pioche [amount] cartes. Remélange la défausse dans la pioche dès que
   /// celle-ci est vide, y compris au milieu d'une pioche. Une seule
   /// affectation de `state`, donc une seule notification Riverpod.
-  void drawCards(int amount, {required int maxHandSize}) {
+  ///
+  /// [recalled], les ids d'une main que Déjà-vu rend (biomes, vague 6, W21) :
+  /// celles de ces cartes qui sont encore dans la pioche ou la défausse
+  /// viennent d'abord, dans leur ordre, et comptent dans [amount], que la pioche
+  /// ordinaire complète.
+  void drawCards(
+    int amount, {
+    required int maxHandSize,
+    List<String> recalled = const [],
+  }) {
     final initialHandSize = state.hand.length;
+    final draw = List<CardInstance>.from(state.drawPile);
+    final discard = List<CardInstance>.from(state.discardPile);
+    final hand = List<CardInstance>.from(state.hand);
+    for (final id in recalled) {
+      if (hand.length >= maxHandSize) break;
+      final pile =
+          draw.any((card) => card.uniqueId == id) ? draw : discard;
+      final at = pile.indexWhere((card) => card.uniqueId == id);
+      if (at != -1) hand.add(pile.removeAt(at));
+    }
     final result = _drawInto(
-      draw: List<CardInstance>.from(state.drawPile),
-      hand: List<CardInstance>.from(state.hand),
-      discard: List<CardInstance>.from(state.discardPile),
-      amount: amount,
+      draw: draw,
+      hand: hand,
+      discard: discard,
+      amount: amount - (hand.length - initialHandSize),
       maxHandSize: maxHandSize,
       random: _random,
     );

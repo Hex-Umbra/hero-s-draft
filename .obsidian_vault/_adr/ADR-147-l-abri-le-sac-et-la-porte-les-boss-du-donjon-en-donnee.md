@@ -21,6 +21,8 @@ mécanisme est une donnée), **[ADR-124](ADR-124-le-langage-des-intentions.md)**
 `perPhase`) **et [ADR-131](ADR-131-les-phases-d-un-ennemi.md)** (`cutsIntent`). Les quatre ne changent que
 de Statut.
 
+**Complété le 2026-12-28 par [ADR-155](ADR-155-le-boss-final-en-donnee.md)** (vague 6 du chantier des biomes) : l'abri vient aussi d'un trait, `guarded`, tant qu'un autre ennemi vit.
+
 ### Contexte
 
 La Bête ne se touche que cage ouverte, le Pillard rend en pleine figure l'or qu'il vole, le Gardien brûle

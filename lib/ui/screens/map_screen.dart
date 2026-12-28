@@ -11,6 +11,7 @@ import 'game_screen.dart';
 import 'shop_screen.dart';
 import 'rest_screen.dart';
 import 'event_screen.dart';
+import 'portal_screen.dart';
 import 'relic_exchange_screen.dart';
 import 'forge_fusion_screen.dart';
 import 'draft_screen.dart';
@@ -117,9 +118,20 @@ class _MapScreenState extends ConsumerState<MapScreen>
     }
   }
 
+  /// Le portail de fin de boucle prend la place de la carte tant que son choix
+  /// attend (biomes, vague 6, W10) : ni nœud, ni barre d'outils, ni rideau, ni
+  /// annonce du lieu dessous. Le choix fait, il reste le temps du passage ;
+  /// l'écran rempli, la carte neuve se monte sous lui ([_isPassed]).
+  bool _showsPortal = false;
+  bool _isPassed = false;
+
+  /// La partie s'est reprise devant le choix.
+  late bool _isResumed;
+
   @override
   void initState() {
     super.initState();
+    _isResumed = ref.read(runProvider).awaitsLoopChoice;
     _dashController = AnimationController(
       vsync: this,
       duration: const Duration(seconds: 2),
@@ -158,9 +170,33 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   Widget build(BuildContext context) {
-    ref.read(musicConductorProvider).onScene(MusicScene.map);
+    // Couverte, la carte se tait : sa musique prendrait la place de l'écran.
+    if (ModalRoute.isCurrentOf(context) ?? true) {
+      ref.read(musicConductorProvider).onScene(MusicScene.map);
+    }
 
     final runState = ref.watch(runProvider);
+    if (runState.awaitsLoopChoice) _showsPortal = true;
+    return Stack(
+      children: [
+        if (!_showsPortal || _isPassed) _buildMap(context, runState),
+        if (_showsPortal)
+          PortalScreen(
+            key: const ValueKey('portal'),
+            resumed: _isResumed,
+            onPassed: () => setState(() => _isPassed = true),
+            onDone: () => setState(() {
+              _showsPortal = false;
+              _isPassed = false;
+              _isResumed = false;
+            }),
+            onPause: _showPauseMenu,
+          ),
+      ],
+    );
+  }
+
+  Widget _buildMap(BuildContext context, RunState runState) {
     final inventoryState = ref.watch(inventoryProvider);
     final nodes = runState.mapNodes;
     final currentNodeId = runState.currentNodeId;

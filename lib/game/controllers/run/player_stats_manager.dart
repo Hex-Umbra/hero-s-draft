@@ -217,19 +217,27 @@ class PlayerStatsManager {
   }
 
   /// Subit des dégâts ; [armorPiercePercent] % de l'Armure est ignoré (voir
-  /// `EntityStats.takeDamage`).
+  /// `EntityStats.takeDamage`). [inCombat], les PV perdus comptent dans les
+  /// statistiques de la run.
   void takeDamage(
     int amount, {
     bool isCrit = false,
     int armorPiercePercent = 0,
+    bool inCombat = true,
   }) {
+    final run = controller.currentState;
+    final after = run.heroStats.takeDamage(
+      amount,
+      isCrit: isCrit,
+      armorPiercePercent: armorPiercePercent,
+    );
     controller.updateState(
-      controller.currentState.copyWith(
-        heroStats: controller.currentState.heroStats.takeDamage(
-          amount,
-          isCrit: isCrit,
-          armorPiercePercent: armorPiercePercent,
-        ),
+      run.copyWith(
+        heroStats: after,
+        stats: inCombat
+            ? run.stats
+                .withDamageTaken(run.heroStats.currentPv - after.currentPv)
+            : null,
       ),
     );
   }

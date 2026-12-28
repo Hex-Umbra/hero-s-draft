@@ -76,15 +76,29 @@ abstract final class IntentPips {
 
   /// Une pastille par effet montré ([EnemyIntent.shown]), dans leur ordre (B6),
   /// les deux premières seulement ; au-delà, une pastille de compte « +N »,
-  /// N = effets − 2 (A22). Sans intention, la pastille d'attente. [burial] : ce que dit
-  /// l'annonce d'un enterrement, dont la pastille grise si rien ne partira
-  /// (biomes, vague 2, C8).
+  /// N = effets − 2 (A22). Sans intention, la pastille d'attente. [burial] : ce
+  /// que dit l'annonce d'un enterrement, dont la pastille grise si rien ne
+  /// partira (biomes, vague 2, C8). [stunned] : l'ennemi est étourdi, et son
+  /// intention, qui attend son réveil, laisse la place à ce seul mot (vague 6,
+  /// M148).
   static List<IntentPip> of(
     EnemyIntent? intent, {
     required bool skipped,
     required AppLocalizations l10n,
     Burial burial = Burial.marked,
+    bool stunned = false,
   }) {
+    if (stunned) {
+      return [
+        IntentPip(
+          icon: Icons.cyclone_rounded,
+          color: countColor,
+          value: l10n.stunned,
+          struck: false,
+          waiting: false,
+        ),
+      ];
+    }
     if (intent == null) {
       return [
         IntentPip(
@@ -115,12 +129,15 @@ abstract final class IntentPips {
   /// A20) : une par soutien vivant qui le vise, et par lanceur vivant qui aide
   /// tous les autres (biomes, vague 4, F6), dans l'ordre du plateau, à l'icône
   /// et à la couleur de la pastille de cet effet — grise si le lanceur ne jouera
-  /// pas. Aucune sur une cible à 0 PV.
+  /// pas. Aucune sur une cible à 0 PV, ni sur un porteur de `guarded`, que rien
+  /// n'aide (vague 6, W15 bis).
   static List<SupportMark> supportMarks(
     EnemyInstance target,
     Iterable<EnemyInstance> board,
   ) {
-    if (target.stats.currentPv <= 0) return const [];
+    if (target.stats.currentPv <= 0 || !SupportRules.canBeHelped(target)) {
+      return const [];
+    }
     return [
       for (final support in board)
         if (support.id != target.id && support.stats.currentPv > 0)
@@ -138,11 +155,11 @@ abstract final class IntentPips {
   }
 
   /// La couleur du cadre de l'infobulle et du survol des pastilles [pips] de
-  /// [enemy] : celle du Gel s'il est gelé, un gris clair si son coup est annulé,
+  /// [enemy] : la leur s'il est étourdi, celle du Gel s'il est gelé, un gris clair si son coup est annulé,
   /// sinon celle de la première pastille.
   static Color frameColorOf(EnemyInstance enemy, List<IntentPip> pips) =>
       switch (enemy) {
-        _ when pips.first.waiting => pips.first.color,
+        _ when pips.first.waiting || enemy.isStunned => pips.first.color,
         _ when enemy.skipsAction => Colors.lightBlueAccent,
         _ when enemy.isCancelled => countColor,
         _ => pips.first.color,

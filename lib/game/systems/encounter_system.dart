@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:meta/meta.dart';
 
+import '../../models/act_stage.dart';
 import '../../models/data/encounter_rules_data.dart';
 import '../../models/data/enemy_data.dart';
 import '../../models/enemy_instance.dart';
@@ -121,34 +122,37 @@ class EncounterSystem {
   }) =>
       isElite ? rules.attackRatios.elite : rules.attackRatios.normal;
 
-  /// La force M d'un ennemi tiré au tier [tier] à l'acte [act] (M22, M26) : le
+  /// La force M d'un ennemi tiré au tier [tier] à l'acte [stage] (M22, M26) : le
   /// niveau, le tier et l'acte, à leurs poids, sur leur diviseur ; jamais
   /// arrondie. Avant le nœud et le champion.
-  static double _strengthAt(EncounterRulesData rules, int act, int tier) {
+  static double _strengthAt(EncounterRulesData rules, ActStage stage, int tier) {
     final weights = rules.strength;
-    return (weights.levelWeight * TierRules.levelAt(rules, act) +
+    return (weights.levelWeight * stage.level +
             weights.tierWeight * tier +
-            weights.actWeight * max(act, 1)) /
+            weights.actWeight * max(stage.act, 1)) /
         weights.divisor;
   }
 
-  /// La force d'un boss à l'acte [act] (M29) : le niveau et l'acte, sans tier.
-  static double _bossStrengthAt(EncounterRulesData rules, int act) {
+  /// La force d'un boss à l'acte [stage] (M29) : le niveau et l'acte, sans tier.
+  static double _bossStrengthAt(EncounterRulesData rules, ActStage stage) {
     final curve = rules.boss;
-    return (curve.levelWeight * TierRules.levelAt(rules, act) +
-            curve.actWeight * max(act, 1)) /
+    return (curve.levelWeight * stage.level +
+            curve.actWeight * max(stage.act, 1)) /
         curve.divisor;
   }
 
   /// La promotion d'un ennemi du tier [from] tiré au tier [to] (M26) : la
-  /// hausse de chaque tier gravi.
+  /// hausse de chaque tier gravi, jusqu'au tier [cap] s'il y en a un (M145). Un
+  /// ennemi tiré sous son tier, ce que seule la finale fait, garde ses valeurs :
+  /// une promotion n'affaiblit pas.
   static EnemyPromotion _promotionOf(
     EncounterRulesData rules,
     int from,
-    int to,
-  ) {
-    final tiers = to - from;
-    if (tiers == 0) return EnemyPromotion.none;
+    int to, {
+    required int? cap,
+  }) {
+    final tiers = min(to, cap ?? to) - from;
+    if (tiers <= 0) return EnemyPromotion.none;
     return EnemyPromotion(
       tiers: tiers,
       hp: pow(rules.promotion.hp, tiers).toDouble(),
@@ -183,7 +187,7 @@ class EncounterSystem {
   static ({int min, int max}) placeRange(EncounterRulesData rules, int act) =>
       (min: rules.minPlacesAt(act), max: rules.maxPlacesAt(act));
 
-  /// Les tirés [drawn] d'un nœud de l'acte [act], à leur échelle, dans leur
+  /// Les tirés [drawn] d'un nœud de l'acte [stage], à leur échelle, dans leur
   /// ordre : à chacun la force du tier sous lequel il est tiré, fois le nœud,
   /// fois le poids du champion pour le [champion] (un indice dans [drawn]), la
   /// hausse des tiers qu'il gravit, son k et le ratio d'attaque du nœud (M22,
@@ -195,18 +199,19 @@ class EncounterSystem {
   static List<EncounterShare> scale(
     EncounterRulesData rules,
     List<({EnemyData enemy, int tier})> drawn, {
-    required int act,
+    required ActStage stage,
     bool isBoss = false,
     bool isElite = false,
     int? champion,
   }) {
+    final act = stage.act;
     final node = nodeMultiplier(rules, isElite: isElite);
     final ratio = attackRatio(rules, isElite: isElite);
     final coefficients = [
       for (final (i, (:enemy, :tier)) in drawn.indexed)
         enemy.boss != null
-            ? _bossStrengthAt(rules, act)
-            : _strengthAt(rules, act, tier) *
+            ? _bossStrengthAt(rules, stage)
+            : _strengthAt(rules, stage, tier) *
                 node *
                 (i == champion ? rules.championWeight : 1),
     ];
@@ -237,7 +242,12 @@ class EncounterSystem {
             attackRatio: ratio,
             hpBonusRatio: rules.hpBonusRatio,
             softSteps: _softStepsAt(rules, enemy.tier, act),
-            promotion: _promotionOf(rules, enemy.tier, tier),
+            promotion: _promotionOf(
+              rules,
+              enemy.tier,
+              tier,
+              cap: stage.promotionCap,
+            ),
             isChampion: i == champion,
             xp: (xp * coefficients[i] / total).round(),
             gold: (gold * coefficients[i] / total).round(),
@@ -245,24 +255,24 @@ class EncounterSystem {
     ];
   }
 
-  /// [data] seul à un nœud de l'acte [act], à son tier effectif (L18, L24) : la
+  /// [data] seul à un nœud de l'acte [stage], à son tier effectif (L18, L24) : la
   /// force du nœud, sans champion, et toute la récompense du nœud (C17). Celui
   /// de l'ennemi du debug et du Gobelin du tutoriel.
   static EncounterShare alone(
     EncounterRulesData rules,
     EnemyData data, {
-    required int act,
+    required ActStage stage,
     bool isBoss = false,
     bool isElite = false,
   }) {
     final tier = TierRules.effectiveTier(
       data.tier,
-      floor: TierRules.floorAt(rules, act),
+      floor: TierRules.floorAt(rules, stage),
     );
     return scale(
       rules,
       [(enemy: data, tier: tier)],
-      act: act,
+      stage: stage,
       isBoss: isBoss,
       isElite: isElite,
     ).single;
@@ -273,7 +283,7 @@ class EncounterSystem {
   static bool isDrawable(EnemyData data) =>
       data.boss == null && !data.summonedOnly;
 
-  /// Compose la rencontre d'un nœud de l'acte [act] parmi [pool] (C3 à C5,
+  /// Compose la rencontre d'un nœud de l'acte [stage] parmi [pool] (C3 à C5,
   /// C13) : au boss, le boss [bossId] du nœud, seul, avec toute la récompense
   /// du nœud — un boss tiré parmi ceux de [location] s'il n'en est pas un (A5) ;
   /// sans [location], tous les boss du [pool] y sont, et le chargement refuse
@@ -285,7 +295,7 @@ class EncounterSystem {
   static Encounter compose({
     required EncounterRulesData rules,
     required List<EnemyData> pool,
-    required int act,
+    required ActStage stage,
     bool isBoss = false,
     bool isElite = false,
     String? bossId,
@@ -293,7 +303,8 @@ class EncounterSystem {
     Random? random,
   }) {
     final rng = random ?? _rng;
-    final reward = nodeReward(rules, act, isBoss: isBoss, isElite: isElite);
+    final reward =
+        nodeReward(rules, stage.act, isBoss: isBoss, isElite: isElite);
 
     if (isBoss) {
       final bosses = [
@@ -310,13 +321,13 @@ class EncounterSystem {
         enemies: scale(
           rules,
           [(enemy: boss, tier: boss.tier)],
-          act: act,
+          stage: stage,
           isBoss: true,
         ),
       );
     }
 
-    final range = placeRange(rules, act);
+    final range = placeRange(rules, stage.act);
     final places = range.min + rng.nextInt(range.max - range.min + 1);
     final drawn = <({EnemyData enemy, int tier})>[];
     var left = places.toDouble();
@@ -324,7 +335,7 @@ class EncounterSystem {
       final next = TierRules.drawOne(
         rules,
         pool,
-        act: act,
+        stage: stage,
         isElite: isElite,
         location: location,
         placesLeft: left,
@@ -346,7 +357,7 @@ class EncounterSystem {
     final scaled = scale(
       rules,
       drawn,
-      act: act,
+      stage: stage,
       isElite: isElite,
       champion: champion,
     );

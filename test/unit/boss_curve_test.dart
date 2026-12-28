@@ -210,7 +210,7 @@ void main() {
     EncounterShare shareAt(int act) => EncounterSystem.compose(
           rules: rules,
           pool: [species('mere', boss: 'foret'), species('rat')],
-          act: act,
+          stage: stageAt(rules, act),
           isBoss: true,
           bossId: 'mere',
           random: Random(3),
@@ -239,9 +239,9 @@ void main() {
       final share = EncounterSystem.alone(
         rules,
         species('mere', boss: 'foret'),
-        act: 5,
+        stage: stageAt(rules, 5),
       );
-      expect(TierRules.floorAt(rules, 5), greaterThan(1));
+      expect(TierRules.floorAt(rules, stageAt(rules, 5)), greaterThan(1));
       expect(share.coefficient, closeTo(4.375, 1e-9));
       expect(share.promotion.tiers, 0);
       expect(share.attackRatio, 1);

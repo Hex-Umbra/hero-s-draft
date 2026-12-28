@@ -7,6 +7,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'fake_bundle.dart';
 import 'shipped_data.dart';
+import 'test_portal.dart';
 
 /// L'animation d'un décor de lieu (biomes, vague 5, V21, M107).
 const _forest = 'assets/data/locations/forest';
@@ -81,10 +82,14 @@ FakeBundle _bundle({
           'name_fr': 'Forêt',
           'name_en': 'Forest',
           'animations': ?animations,
+          'portal': testPortal(),
         }),
         'assets/data/locations/dungeon/combat.png': '',
-        'assets/data/locations/dungeon/location.json':
-            '{"name_fr":"Donjon","name_en":"Dungeon"}',
+        'assets/data/locations/dungeon/location.json': jsonEncode({
+          'name_fr': 'Donjon',
+          'name_en': 'Dungeon',
+          'portal': testPortal(),
+        }),
         'assets/data/enemies/cornu/enemy.json': _bossOf('forest'),
         'assets/data/enemies/geolier/enemy.json': _bossOf('dungeon'),
       },
@@ -151,6 +156,25 @@ void main() {
     }
   });
 
+  test('le boss vaincu, la fermeture se joue une fois et tient sa fin', () {
+    final animation = DecorAnimation.fromJson(_animation({
+      'closing': [
+        [1, 90],
+        [2, 90],
+      ],
+    }));
+
+    for (final (ms, pose) in [(0.0, 1), (89.9, 1), (90.0, 2), (60450.0, 2)]) {
+      expect(animation.closedPoseAt(ms), pose, reason: '$ms ms');
+    }
+  });
+
+  test('sans fermeture, la boucle continue', () {
+    final animation = DecorAnimation.fromJson(_animation());
+
+    expect(animation.closedPoseAt(1450), animation.poseAt(1450));
+  });
+
   test('les poses se comptent de gauche à droite, puis rang après rang', () {
     final animation = DecorAnimation.fromJson(_animation());
 
@@ -203,6 +227,22 @@ void main() {
     }
   });
 
+  test('une fermeture qui demande une pose absente est refusée', () async {
+    final message = await _refusalOf(_bundle(
+      animations: {
+        'combat': _animation({
+          'closing': [
+            [3, 90],
+          ],
+        }),
+      },
+      sheets: {_sheet: _png(30, 5)},
+    ));
+
+    expect(message, contains('1 erreur(s)'));
+    expect(message, contains('pose 3'));
+  });
+
   test('un bloc fautif est refusé, sa clé nommée', () async {
     for (final (animations, fragment) in <(Object, String)>[
       ('oeil', 'animations'),
@@ -222,6 +262,8 @@ void main() {
       ({'combat': _animation({'loop': [[-1, 100]]})}, '`loop`'),
       ({'combat': _animation({'loop': [[0, 0]]})}, '`loop`'),
       ({'combat': _animation({'loop': [[0, 1.5]]})}, '`loop`'),
+      ({'combat': _animation({'closing': <Object>[]})}, '`closing`'),
+      ({'combat': _animation({'closing': [[-1, 90]]})}, '`closing`'),
     ]) {
       final message = await _refusalOf(_bundle(
         animations: animations,

@@ -36,7 +36,16 @@ La progression dans **Hero's Draft** est structurée autour d'une boucle classiq
         │
         ▼
       [Retour à la Carte (MapScreen)] (Si montée de niveau : pendingDrafts > 0)
+        │
+        ▼ (le boss du cinquième acte vaincu, sa récompense prise)
+      [Portail (PortalScreen)] ─► « Continuer » : une boucle de plus, plus dure
+        │
+        ▼ « Entrer dans le Vide »
+      [La finale] ─► le boss final vaincu : la run est GAGNÉE ─► [Livre des scores (ScoresScreen)] ─► Accueil
 ```
+
+**Une run finit de deux façons** : la mort, ou la victoire sur le boss final —
+[`_rules/02-1`](02-1-generation-procedurale-de-carte.md), [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md).
 
 La carte trouvée après chaque combat, et le prix d'un niveau par acte, sont du lot E3 de P-43 —
 vague 3, fusionnée dans `main` le 2026-10-04 : règles en [`_rules/06-00`](06-00-economie-de-jeu.md)

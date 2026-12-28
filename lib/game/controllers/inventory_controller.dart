@@ -14,9 +14,16 @@ class InventoryController extends Notifier<InventoryState> {
     state = savedState;
   }
 
+  /// Le seul gain d'or : il compte dans les statistiques de la run.
   void gainGold(int amount) {
+    ref.read(runProvider.notifier).countGold(amount);
     state = state.copyWith(gold: state.gold + amount);
   }
+
+  /// Rend au héros [amount] d'or qu'un voleur lui avait pris : c'était déjà le
+  /// sien, et ce n'est pas un gain (biomes, vague 6, M161).
+  void returnGold(int amount) =>
+      state = state.copyWith(gold: state.gold + amount);
 
   bool spendGold(int amount) {
     if (state.gold < amount) return false;

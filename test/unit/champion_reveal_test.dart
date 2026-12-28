@@ -144,7 +144,7 @@ void main() {
       final shares = EncounterSystem.scale(
         rules,
         [drawn, drawn],
-        act: act,
+        stage: stageAt(rules, act),
         isElite: isElite,
         champion: 1,
       );
@@ -298,7 +298,7 @@ void main() {
       final shares = EncounterSystem.scale(
         rules,
         [(enemy: slime, tier: 1), (enemy: slime, tier: 1)],
-        act: 6,
+        stage: stageAt(rules, 6),
         champion: 1,
       );
       final champion = CombatController.scaledShare(shares[1], families: rules.families)

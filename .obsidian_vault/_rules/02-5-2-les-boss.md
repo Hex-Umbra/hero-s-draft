@@ -80,7 +80,8 @@ L'enterrement, le glas, la chute et `keepStep` : [`_rules/02-5-3`](02-5-3-les-me
 l'abri, le sac, la phase qui coupe et la riposte par phase :
 [`_rules/02-5-4`](02-5-4-les-mecanismes-des-boss-du-donjon.md) ; les têtes, la loi et les Contrats :
 [`_rules/02-5-5`](02-5-5-les-mecanismes-des-boss-des-enfers.md) ; la part d'un palier, le miroir, le vol, la Séduction et
-la traversée : [`_rules/02-5-6`](02-5-6-les-mecanismes-des-boss-des-abysses.md).
+la traversée : [`_rules/02-5-6`](02-5-6-les-mecanismes-des-boss-des-abysses.md) ; le bouclier, le coup arrêté,
+l'étourdissement, l'appel et le Recommencement : [`_rules/02-5-7`](02-5-7-la-finale-ses-ombres-et-son-boss.md).
 
 #### Les trois boss de la forêt
 
@@ -129,6 +130,12 @@ Tous trois durcissent en trois paliers, sous 67 puis 34 % de leurs PV.
   héros. À chaque palier, les attaques risquent davantage d'être refusées, ou de se retourner.
 - **Le Passeur** : il rame vers l'autre rive, où son coup est terrible. Garder un mana à la fin du tour
   retient la barque.
+
+#### Le boss final
+
+**Le Premier Héros** garde le Vide, seul à son sommet : intouchable tant qu'un autre ennemi vit, il rappelle deux
+ennemis à chaque seuil, rejoue son attaque et rend au joueur sa main. Le vaincre gagne la run, sans récompense —
+[`_rules/02-5-7`](02-5-7-la-finale-ses-ombres-et-son-boss.md).
 
 #### À l'écran
 

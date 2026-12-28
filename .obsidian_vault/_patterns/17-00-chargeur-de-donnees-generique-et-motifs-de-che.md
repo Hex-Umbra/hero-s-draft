@@ -41,6 +41,7 @@ capturés alimentent `inject`, dans leur ordre d'apparition.
 | `assets/data/relics/*.json` · `events/` · `forge_upgrades/` · `passives/` · `level_up_rewards/` | `[id]` | `id` |
 | `assets/data/charges/*.json` | `[id]` | `id` → `ChargeData`, dans `registry.charges` (vague 7) |
 | `assets/data/locations/*/location.json` | `[id]` | `id` → `LocationData`, unie à ses images (§17.8) |
+| `assets/data/enemies/*/scenes/scenes.json` | `[id]` | `id` → `EnemyScenes`, unies aux images de leur dossier ([ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md)) |
 
 > [!NOTE]
 > **Le nombre de segments doit correspondre exactement.** C'est ce seul fait qui sépare
@@ -137,7 +138,7 @@ Deux méthodes **publiques** du chargeur servent les images : `assetsMatching(pa
 | Apport | Forme | Faute au chargement |
 |:---|:---|:---|
 | `assets/data/tier_marks/tier_<n>.png` — **aucun JSON** | `TierMarkCatalog.fromAssetKeys`, `registry.tierMarks` | un autre nom, un fichier qui n'est pas un `.png`, un ennemi livré dont le tier n'a pas de marque (`tierMarkFaults`) |
-| `assets/data/locations/<id>/` — `location.json` et ses images | la source `locations/*/location.json` → `LocationData` (`name_fr`, `name_en`, `animations` au besoin), puis `LocationCatalog.fromAssetKeys(keys, data:)`, qui unit noms et images en `LocationAssets` ; `registry.locations` ; `combat.png` obligatoire, autres écrans optionnels ; `combat_anim.png`, la planche d'un décor animé | zéro lieu, un id hors `snake_case`, un fichier inconnu, `combat.png` ou `location.json` absent, une clé de trop dans le JSON ; une planche sans boucle ou l'inverse, un cadre hors du décor |
+| `assets/data/locations/<id>/` — `location.json` et ses images | la source `locations/*/location.json` → `LocationData` (`name_fr`, `name_en`, `portal` ; `animations` et `layers` au besoin), puis `LocationCatalog.fromAssetKeys(keys, data:)`, qui unit noms et images en `LocationAssets` ; `registry.locations` ; `combat.png` obligatoire, autres écrans optionnels ; `combat_anim.png`, la planche d'un décor animé | zéro lieu, un id hors `snake_case`, un fichier inconnu, `combat.png` ou `location.json` absent, une clé de trop dans le JSON ; une planche sans boucle ou l'inverse, un cadre hors du décor ; **un lieu sans `portal`** ; des `layers` sans leurs images de `pieces/`, ou l'inverse |
 
 **Plusieurs lieux sont admis.** Le registre les porte avec un défaut vide, comme `charges` : un registre construit à la main n'a ni marque ni lieu, et un écran sans lieu garde son fond d'avant. Il ne connaît **pas** de lieu courant, qui appartient à la run (`currentLocationProvider`, [`_patterns/02-1`](02-1-runcontroller-superviseur-global.md)) ; `registry.bossIdsOf(location)` rend les boss d'un lieu.
 
@@ -145,12 +146,14 @@ Deux méthodes **publiques** du chargeur servent les images : `assetsMatching(pa
 
 | Fonction (`lib/services/game_data_service.dart`) | Refuse |
 |:---|:---|
-| `biomeLoopFaults` | un biome de l'ordre sans dossier ; un lieu que l'ordre ne nomme pas |
+| `biomeLoopFaults` | un biome de l'ordre, ou la finale, sans dossier ; un lieu que ni l'ordre ni `finale.location` ne nomme ; un décor par calques qui ne représente pas exactement les biomes de l'ordre |
+| `finaleFaults` | une finale à plusieurs boss, ou sans ennemi à elle qui tienne en une place (`EncounterRulesData` refuse déjà un lieu de finale aussi dans l'ordre) |
+| `sceneFaults`, `dialogueClassFaults` | une scène nommée qui n'existe pas, `facing` avec des scènes ; un dialogue pour une classe inconnue |
 | `enemyLocationFaults` | un ennemi ordinaire sans `locations`, ou qui nomme un lieu inconnu |
 | `decorSheetFaults` | une planche qui ne se découpe pas en poses, ou sans une pose de la boucle (sa taille se lit dans l'en-tête du PNG) |
 | `heroClassLookFaults` | un `byHeroClass` à qui manque une classe du jeu, ou qui en nomme une inconnue |
 | `bossLocationFaults` | un boss d'un lieu absent, **un lieu sans boss** |
-| `tierLadderFaults` | un trou dans l'échelle des tiers, un tier sans ennemi qui tienne en une place, empreinte comprise |
+| `tierLadderFaults` | un trou dans l'échelle des tiers, un tier sans ennemi qui tienne en une place, empreinte comprise ; les créatures de la finale n'y comptent pas |
 
 `resolveSummons` relie un invocateur à son invoqué, un ennemi à ceux qu'une phase fait entrer et à l'espèce de
 son éclosion, et refuse une espèce inconnue, qui en fait venir d'autres, ou dont les coups n'ont pas tous la

@@ -15,16 +15,18 @@
 assets/data/
 ├── audio.json, patch_notes.json,   # à plat : documents de configuration, pas des catalogues
 │   xp_curve.json, effect_icons.json,
-│   encounters.json                 # les règles des rencontres et la boucle des biomes
+│   encounters.json                 # les règles des rencontres, la boucle des biomes et la finale
 ├── cards/<id>.json                 # cartes neutres ; idem relics/, events/,
 │                                   #   forge_upgrades/, passives/, level_up_rewards/, charges/
 ├── cards/<passif>/<id>.json        # cartes de lot : le dossier est le passif (vague 5) ;
 │                                   #   neuf dossiers depuis la vague 8
 ├── classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}
 ├── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}   # un boss ajoute head.png ; une pièce qui
-│                                   #   balance, sprite_swing.png et sprite_still.png
+│                                   #   balance, sprite_swing.png et sprite_still.png ; un ennemi mis en scène,
+│                                   #   scenes/scenes.json et ses planches .webp
 ├── tier_marks/tier_<n>.png         # les marques de tier, lues dans le manifeste, sans JSON
-└── locations/<id>/{location.json, combat.png}   # un lieu : ses noms et son décor de combat
+└── locations/<id>/{location.json, combat.png}   # un lieu : ses noms, son décor de combat, son portail ;
+                                    #   un décor par calques ajoute pieces/
 ```
 
 Les ombres (`shadowPath`, `combatShadow`) et `combatSprite` sont obligatoires, et un ennemi dont le tier
@@ -54,14 +56,17 @@ trois images par Contrat. **Depuis les Abysses**
 ([ADR-151](../_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md), [ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md)) :
 `share`, à la racine et par phase ; les traits `mirror`, `theft`, `seduction` et `crossing`
 ([`_rules/02-5-6`](02-5-6-les-mecanismes-des-boss-des-abysses.md)) ; `byHeroClass`, les images de chaque classe
-du jeu, qui exclut celles de la racine et des phases, et `vortexPath`, posée sur le corps.
+du jeu, qui exclut celles de la racine et des phases, et `vortexPath`, posée sur le corps. **Depuis la finale**
+([ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md), [`_rules/02-5-7`](02-5-7-la-finale-ses-ombres-et-son-boss.md)) : les traits
+`guarded` et `rewind` ; `stun` et `call`, à la racine et par phase ; `stopsBlow` d'une phase ; `scene` d'une
+intention ; `dialogues`, cinq situations en deux langues. `facing` et des scènes s'excluent.
 
 > [!NOTE]
 > **Les lieux** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : `location.json` porte `name_fr` et
 > `name_en`, l'`id`, et au besoin `animations`, la boucle d'une planche `combat_anim.png`
 > ([ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md)) ; plusieurs lieux sont admis. **Ajouter un biome** : son dossier, au moins
 > un boss qui le nomme, son id dans les `locations` de ses ennemis et dans `loop.order` d'`encounters.json`
-> ([ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md)) — tout ensemble, le chargement refuse un état intermédiaire. La marche, pas à pas : le
+> ([ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md)) — avec son `portal` et ses pièces du décor du Vide ([ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md)) — tout ensemble, le chargement refuse un état intermédiaire. Le lieu de la finale est nommé par `finale.location`, hors de l'ordre. La marche, pas à pas : le
 > [README du chantier](../../docs/chantiers/chantier_biomes/README.md), §6.4. Mécanisme :
 > [`_patterns/17-00`](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) §17.8.
 
@@ -89,7 +94,8 @@ la force (`strength`), la hausse par tier gravi (`promotion`), les actes des cra
 (`places`), le champion et le déroulé de sa sélection (`champion`, `champion.reveal`), la force et les
 exposants des boss (`boss`), la table de
 récompense, ses multiplicateurs de nœud et ses taux (`reward`), et la table des familles d'effets
-(`families`) — règles : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Lu par
+(`families`), et, au besoin, la finale (`finale` : son lieu, son niveau, son sommet, son plafond de tier, les
+points du score — [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md)) — règles : [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md). Lu par
 `EncounterRulesData` (`lib/models/data/encounter_rules_data.dart`) et `encounterRulesProvider`, chargé
 **avant** `xp_curve.json`, dont la table se prolonge sur sa récompense ; hors de l'éditeur ; **son
 absence ou sa faute fait échouer le démarrage**, la clé nommée — une clé inconnue ou absente, une table
@@ -155,9 +161,9 @@ AssetManifest.listAssets()  →  appariement par motif de chemin  →  loadStrin
 ```
 
 `loadGameDataRegistry(bundle)` (`lib/services/game_data_service.dart`) est l'**unique
-déclaration des douze sources du jeu** — la dixième, `cards/*/*.json`, celle des cartes de lot
+déclaration des treize sources du jeu** — la dixième, `cards/*/*.json`, celle des cartes de lot
 (vague 5) ; la onzième, `charges/*.json`, celle des charges élémentaires, que `chargeCatalogProvider`
-expose ; la douzième, `locations/*/location.json`, celle des lieux ; le provider de production et le registre des tests du
+expose ; la douzième, `locations/*/location.json`, celle des lieux ; la treizième, `enemies/*/scenes/scenes.json`, les scènes d'un ennemi ; le provider de production et le registre des tests du
 tutoriel passent tous deux par elle. Les fautes de chargement **s'accumulent** et sont levées
 en une fois, en nommant fichier et champ. Depuis la vague 3, elle charge aussi la
 courbe d'XP, un document plat, par `GameDataLoader.loadDocument`, avant la levée ; le registre la
@@ -177,7 +183,7 @@ PassiveData.trigger ─────────────► RelicTrigger (enu
 CardInstance.data ───────────────► CardData
 EnemyInstance.data ──────────────► EnemyData
 EnemyData.locations, .boss ──────► LocationAssets.id (les biomes d'un ennemi, le lieu d'un boss)
-RunState.biome, .biomeOrder ─────► encounters.json, loop.order (résolus par BiomeRules.locationOf)
+RunState.biome, .biomeOrder ─────► encounters.json, loop.order ou finale.location (résolus par BiomeRules.locationOf)
 EnemyInstance.stats ─────────────► EntityStats
 EntityStats.statuses ────────────► List<StatusEffect>
 CombatState.enemies ─────────────► List<EnemyInstance>

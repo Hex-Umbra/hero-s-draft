@@ -58,10 +58,12 @@ Chaque événement est aussi écrit dans la console de debug, `[journal] ` suivi
 Depuis la `0.7.1`, `encounter` n'a plus de `m` d'acte, et dit où se joue l'acte :
 
 - `biome` : le biome que l'ordre de la run nomme ; `location` : le lieu qui le joue. Les deux sont égaux, sauf pour une run sans biome ou au biome inconnu, qui joue le premier de l'ordre ; de la `0.7.1` à la `0.7.4`, un biome pas encore fait se jouait aussi dans un autre lieu ;
-- `loop` et `loopPlace` : la boucle et la place de l'acte, à partir de 1 ;
+- `loop` et `loopPlace` : la boucle et la place de l'acte, à partir de 1 ; dans la finale (`0.7.6`), `loop` est la boucle accomplie et `loopPlace` est nul ;
 - `actLevel` : le niveau de l'acte. `level`, dans le socle commun, reste le niveau du héros.
 
-Ces cinq clés sont toujours écrites, nulles quand l'acte ne se lit pas (sans registre, sans règles de rencontre ou sans lieu). Chaque ennemi garde `tier`, son tier naturel, et gagne `drawnTier`, le tier sous lequel il est tiré, sans plafond ; les deux sont nuls pour un boss. Le `m` d'un ennemi est sa force, sans la hausse de sa promotion ; ses `hp` et son `damage` la comptent.
+Ces cinq clés sont toujours écrites, nulles quand l'acte ne se lit pas (sans registre, sans règles de rencontre ou sans lieu). Chaque ennemi garde `tier`, son tier naturel, et gagne `drawnTier`, le tier sous lequel il est tiré, sans plafond sauf dans la finale, où il s'arrête à `promotionCap` ; les deux sont nuls pour un boss. Le `m` d'un ennemi est sa force, sans la hausse de sa promotion ; ses `hp` et son `damage` la comptent.
+
+Depuis la `0.7.6`, `run_end` a une cause de plus, `won` : la run gagnée, héros tombé avec le boss final compris. Elle y ajoute `score` (`total`, et une ligne par source : `source`, `count`, `points`) et `stats`, les compteurs de la run. Son dernier `combat_end` est une victoire sans `rewards`. Un `choice` de type `loop` dit ce que le héros a fait en fin de boucle, `continue` ou `enter` ; il porte l'acte fini et suit son `act_end`. Une mort pendant une carte ou une signature se juge une fois celle-ci résolue.
 
 Dans le `turn_end` du héros, `manaSpent` compte tout le Mana dépensé pendant le tour du héros, l'obole payée au Passeur comprise. Une carte ou une signature que le héros refuse de jouer, séduite, ne laisse aucune trace : ni carte jouée, ni Mana.
 

@@ -38,6 +38,8 @@ l'autre ne changent que de Statut.
 
 **Complété le 2026-12-26 par [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md)** (vague 5 du chantier des biomes) : une phase peut porter `share`, la part de ses valeurs, figée à l'annonce.
 
+**Complété le 2026-12-28 par [ADR-155](ADR-155-le-boss-final-en-donnee.md)** (vague 6 du chantier des biomes) : une phase peut arrêter le coup au seuil, étourdir et appeler.
+
 ### Contexte
 
 Deux ennemis du tier 3 changent quand ils faiblissent (B185) : l'Ogre bourrin enrage, la Gargouille

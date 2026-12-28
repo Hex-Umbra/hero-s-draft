@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' show Random;
 import 'dart:ui';
 
@@ -5,7 +6,7 @@ import 'package:flame/cache.dart';
 import 'package:flame/game.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/widgets.dart' show IconData, MediaQuery, View;
+import 'package:flutter/widgets.dart' show IconData, View;
 import 'components/card_component.dart';
 import 'components/contract_card.dart';
 import 'components/decor_animation_sprite.dart';
@@ -19,7 +20,9 @@ import 'components/entities/fault_scale_board.dart';
 import 'components/entities/grave_pit_board.dart';
 import 'components/entities/parted_body.dart';
 import 'components/visual_effects/champion_reveal_effect.dart';
+import 'components/visual_effects/finale_view.dart';
 import 'components/visual_effects/inspection_veil.dart';
+import 'components/visual_effects/scene_stage.dart';
 import 'components/visual_effects/screen_shake.dart';
 import 'components/visual_effects/targeting_line.dart';
 import '../models/card_instance.dart';
@@ -33,6 +36,7 @@ import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
 import '../models/enemy_instance.dart';
 import '../models/entity_stats.dart';
+import '../models/flash_setting.dart';
 import '../models/seduced_play.dart';
 import '../models/signature_instance.dart';
 import 'services/displayed_effect_value.dart';
@@ -53,6 +57,7 @@ import 'systems/layout_system.dart';
 import 'systems/hand_frame.dart';
 import 'systems/hand_geometry.dart';
 import 'systems/entity_hover.dart';
+import 'systems/decor_composition.dart';
 import 'systems/decor_fit.dart';
 import 'components/entities/status_drawer.dart';
 import 'systems/board_unit.dart';
@@ -60,6 +65,7 @@ import 'systems/hud_layout.dart';
 import 'systems/intent_texts.dart';
 import 'systems/ornament_layout.dart';
 import 'systems/player_agency.dart';
+import 'systems/reduced_motion.dart';
 import 'systems/seduction_rules.dart';
 import 'systems/signature_state.dart';
 import 'systems/sprite_metrics.dart';
@@ -235,7 +241,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     if (value == _revealGuarded) return;
     _revealGuarded = value;
     _handRaised = false;
-    if (value) {
+    _refreshAgency(guarded: value);
+  }
+
+  void _refreshAgency({required bool guarded}) {
+    if (guarded) {
       closeInspection();
       setHoveredCard(null);
     }
@@ -245,12 +255,30 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     if (playerCanAct && _lastPointerPos != null) refreshHover();
   }
 
+  bool _isStaged = false;
+
+  /// Une scène de la finale se joue (biomes, vague 6, W34), que `GameScreen`
+  /// ouvre et ferme : le joueur est sans prise, et le plateau ne montre que le
+  /// boss et le héros, sans main, ni compteurs, ni invoqués.
+  bool get isStaged => _isStaged;
+  set isStaged(bool value) {
+    if (value == _isStaged) return;
+    _isStaged = value;
+    _handRaised = false;
+    if (value && focusedCard != null) setFocusedCard(null);
+    _refreshAgency(guarded: value);
+    if (!value) stateSyncSystem?.showEntrants();
+  }
+
+  /// La vue de ces scènes.
+  late final FinaleView finale = FinaleView();
+
   /// Le point unique « le joueur peut agir » (B2, B15), lu sur la phase de
   /// Flame : tour du joueur, combat en cours, garde baissée, héros vivant.
   bool get playerCanAct => canPlayerAct(
         turnPhase: currentPhase,
         combatEnded: currentCombatState?.isCombatEnded ?? false,
-        revealGuarded: _revealGuarded,
+        revealGuarded: _revealGuarded || _isStaged,
         heroDead: currentRunState?.isDead ?? false,
       );
 
@@ -309,7 +337,11 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
             ? (card == hoveredCard ? frame.hovered! : frame.raised[index])
             : frame.resting[index];
     return (
-      position: Vector2(pose.x, pose.y),
+      // Pendant une scène, sous le bord de l'écran.
+      position: Vector2(
+        pose.x,
+        isStaged ? size.y + 2 * GameConstants.cardHeight * handCardScale : pose.y,
+      ),
       angle: pose.angle,
       scale: handCardScale * pose.scale,
     );
@@ -376,6 +408,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// le fond reste la couleur du jeu.
   final LocationAssets? location;
 
+  /// Les biomes de la boucle, dans l'ordre où la run les a visités : ce que
+  /// montre un décor par calques.
+  final List<String> visitedBiomes;
+
   /// Pixels physiques par pixel logique, lu sur la vue qui porte le jeu ; 1
   /// quand il n'est pas attaché (tests sur cartes non montées).
   double get devicePixelRatio =>
@@ -384,16 +420,26 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// Vrai si le joueur a demandé à son système de réduire les animations, lu à
   /// l'instant sur la vue qui porte le jeu ; faux quand il n'est pas attaché. La
   /// seule lecture du réglage en combat : ce qui bouge pour le décor s'arrête,
-  /// l'information reste (biomes, vague 5, V31). iOS a son propre réglage, que
-  /// Flutter dit à part.
+  /// l'information reste (biomes, vague 5, V31).
   bool get reducesAnimations {
     final context = buildContext;
-    if (context == null) return false;
-    return (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
-        (MediaQuery.maybeReduceMotionOf(context) ?? false);
+    return context != null && reducesAnimationsIn(context);
   }
 
+  /// Le décor du combat ; nul sans lieu.
+  SpriteComponent? get decor => _decor;
   SpriteComponent? _decor;
+
+  /// Ferme le décor, le boss du lieu tombé (biomes, vague 6, A17).
+  void closeDecor() =>
+      _decor?.children.whereType<DecorAnimationSprite>().firstOrNull?.close();
+
+  /// Les scènes en images du combat (biomes, vague 6, W31), celles du seul
+  /// ennemi qui en a, tombé compris ; nulles sans lui.
+  SceneStage? sceneStage;
+
+  /// Le réglage des flashs, lu à l'instant.
+  final FlashSetting Function() flashSetting;
 
   /// Vrai si le combat est fini, lu dans l'état du moment : un plateau sans
   /// ennemi ne le dit pas, un ennemi tombé en pièces pouvant revenir (biomes,
@@ -607,6 +653,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     this.tierMarks = const TierMarkCatalog.empty(),
     this.creatureSprites = const [],
     this.location,
+    this.visitedBiomes = const [],
     this.onEnemiesSpawned,
     this.onAnimationStateChanged,
     this.onEnemyTargetCancelled,
@@ -617,6 +664,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     this.onSignatureDetail,
     this.effectVisuals,
     this.classColor = const Color(0xFFFFFFFF),
+    this.flashSetting = _everyFlash,
   }) {
     // Cache propre au jeu, jamais le singleton `Flame.images` : le muter en
     // place changerait le prefixe pour tout le processus, et la mutation
@@ -628,6 +676,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     // chemins complets, le chemin est la cle.
     images = Images(prefix: '');
   }
+
+  static FlashSetting _everyFlash() => FlashSetting.normal;
 
   void setHoveredCard(CardComponent? card) {
     if (card != null && card != hoveredCard) {
@@ -697,7 +747,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   void refreshEntityHover() {
     // Sous la garde, le survol montrerait les vraies valeurs du champion
     // (B15) : aucune entité n'est désignée.
-    if (inspected != null || _revealGuarded) {
+    if (inspected != null || _revealGuarded || _isStaged) {
       _setHoveredEntity(null);
       _refreshPipHover(null);
       return;
@@ -894,7 +944,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
     final decorPath = location?.decorFor(DecorScreen.combat);
     if (decorPath != null) {
-      final decor = decorSpriteFor(await images.load(decorPath));
+      final decor = decorSpriteFor(await _decorImage(decorPath));
       _decor = decor;
       if (location?.animationFor(DecorScreen.combat)
           case (:final sheetPath, :final animation)) {
@@ -907,13 +957,38 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       _placeDecor();
     }
     add(_inspectionVeil = InspectionVeil(size: size.clone()));
-    addAll([statusDrawer, gravePit, FaultScaleBoard(), contractBoard, shake]);
+    addAll([statusDrawer, gravePit, FaultScaleBoard(), contractBoard, shake, finale]);
+  }
+
+  /// L'image du décor [path] : la sienne, ou la composition de ses calques, que
+  /// le cache du jeu garde à la place de leurs pièces.
+  Future<Image> _decorImage(String path) async {
+    final pieces = location?.decorPiecesFor(visitedBiomes) ?? const [];
+    if (pieces.isEmpty) return images.load(path);
+    final composed =
+        await composeDecor(base: path, pieces: pieces, load: images.load);
+    images.add('$path+layers', composed);
+    for (final loaded in [path, for (final piece in pieces) piece.path]) {
+      images.clear(loaded);
+    }
+    return composed;
+  }
+
+  @override
+  void renderTree(Canvas canvas) {
+    if (!finale.isActive) {
+      _renderShaken(canvas);
+      return;
+    }
+    canvas.save();
+    finale.frame(canvas);
+    _renderShaken(canvas);
+    canvas.restore();
   }
 
   /// Une secousse décale tout le plateau ; le décor, peint une fois de plus
   /// dessous à sa place, remplit les bords qu'elle découvre.
-  @override
-  void renderTree(Canvas canvas) {
+  void _renderShaken(Canvas canvas) {
     final offset = shake.offset;
     if (offset == Offset.zero) {
       super.renderTree(canvas);
@@ -1263,7 +1338,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// L'appui long sur les pastilles annonce l'infobulle ; jamais sous la
   /// garde, où elle montrerait les vraies valeurs du champion (B15).
   void longPressIntentPips(EnemyCard enemy) {
-    if (!_revealGuarded) _showIntentTooltip(enemy);
+    if (!_revealGuarded && !_isStaged) _showIntentTooltip(enemy);
   }
 
   /// Le relâché des pastilles : après un appui long, l'infobulle se retire ;
@@ -1463,7 +1538,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     final run = currentRunState;
     final layout = _heroLayoutRef();
     final signatures =
-        run == null || layout == null ? const <SignatureInstance>[] : run.signatures;
+        run == null || layout == null || _isStaged ? const <SignatureInstance>[] : run.signatures;
     final same = _medallions.length == signatures.length &&
         [
           for (var i = 0; i < signatures.length; i++)
@@ -1570,9 +1645,22 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     await _playEnemyPhase();
   }
 
+  bool _hasLeft = false;
+
+  /// Une pause de la phase ennemie ; sans fin si l'écran du combat est quitté
+  /// entre-temps : rien ne répond plus à la suite.
+  Future<void> _pause(int ms) =>
+      _whileHere(Future<void>.delayed(Duration(milliseconds: ms)));
+
+  /// Attend [event], sans fin si l'écran du combat est quitté entre-temps.
+  Future<void> _whileHere(Future<void> event) async {
+    await event;
+    if (_hasLeft) await Completer<void>().future;
+  }
+
   Future<void> _playEnemyPhase() async {
     onPhaseChanged(TurnPhase.enemy);
-    await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnStartMs));
+    await _pause(GameConstants.combatDelayEnemyTurnStartMs);
 
     // La retombée de l'armure ennemie est muette (spec P-05 vague 5, A13,
     // B183) : la première mise à jour de la phase la porte (D3).
@@ -1586,20 +1674,20 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     // boule de feu n'a pas atteint : aucun état retenu ne lui survit.
     var wave = onStartEnemyTurn();
     while (wave) {
-      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayFireWaveMs));
+      await _pause(GameConstants.combatDelayFireWaveMs);
       resolvePendingHits();
       wave = onResolveFireWave();
     }
     onResolveEnemyStatuses();
 
-    await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
+    await _pause(GameConstants.combatDelayAfterTicksMs);
 
     // Les marques du héros, après le Feu et le Poison des ennemis (biomes,
     // vague 2, M51), une à la fois : `StateSyncSystem` ne montre que le
     // dernier état d'une image, la pause donne à chaque coup le sien
     // (bestiaire, vague 9, A14).
     while (onStrikeNextMark()) {
-      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
+      await _pause(GameConstants.combatDelayAfterTicksMs);
     }
 
     for (final action in onEnemyActions()) {
@@ -1612,14 +1700,20 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         continue;
       }
 
-      if (action.cue == EnemyActionCue.frozen) {
+      // Un ennemi à scènes frappe en images (biomes, vague 6, W33).
+      final scene =
+          action.cue == EnemyActionCue.strike ? enemy?.strikeScene() : null;
+      if (scene != null) {
+        await _whileHere(scene.hit);
+      } else if (action.cue == EnemyActionCue.frozen) {
         // Un ennemi gelé ne fonce pas : son action est perdue, et le contrôleur
         // consomme le gel même sans intention (spec P-53, A13).
         enemy?.frozenTurnAnimation();
-        await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayFrozenShakeMs));
+        await _pause(GameConstants.combatDelayFrozenShakeMs);
       } else if (!action.cue.isSilent) {
         // Un coup annulé ne montre rien : ni élan, ni son (bestiaire, vague 10,
-        // A38) ; un reflet sans geste non plus (biomes, vague 5, V8).
+        // A38) ; un reflet sans geste non plus (biomes, vague 5, V8), ni un ennemi
+        // étourdi (vague 6, W17).
         var delay = GameConstants.combatDelayEnemyDashMs;
         switch (action.cue) {
           case EnemyActionCue.strike when enemy != null:
@@ -1634,21 +1728,22 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
           default:
             enemy?.buffAnimation(action.cue);
         }
-        await Future.delayed(Duration(milliseconds: delay));
+        await _pause(delay);
         enemy?.landSack();
       }
 
       onResolveEnemyIntent(action.enemyId);
 
-      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterIntentResolveMs));
+      await _pause(GameConstants.combatDelayAfterIntentResolveMs);
+      if (scene != null) await _whileHere(scene.end);
     }
 
-    await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnEndMs));
+    await _pause(GameConstants.combatDelayEnemyTurnEndMs);
 
     // Le Feu et le Poison du héros se voient sur l'Armure qui lui reste, avant
     // qu'elle ne retombe (biomes, vague 3, M60).
     if (onCloseEnemyPhase()) {
-      await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
+      await _pause(GameConstants.combatDelayAfterTicksMs);
     }
 
     _turnEnded = false;
@@ -1662,6 +1757,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   @override
   void onRemove() {
+    _hasLeft = true;
     stateSyncSystem?.currentState = null;
     stateSyncSystem?.currentCombatState = null;
     super.onRemove();

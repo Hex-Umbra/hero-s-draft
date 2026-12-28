@@ -2,6 +2,13 @@
   "loop": {
     "order": ["forest", "graveyard", "dungeon", "hell", "abyss"]
   },
+  "finale": {
+    "location": "void",
+    "levelBonus": 2,
+    "summitNodes": 1,
+    "promotionCap": 5,
+    "score": { "finalBoss": 1000, "loop": 1000, "boss": 100, "elite": 25, "enemy": 5 }
+  },
   "levels": {
     "places": [1, 2, 2, 3, 3],
     "perLoop": 1

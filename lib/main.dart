@@ -4,8 +4,11 @@ import 'package:roguelike_card_game/l10n/app_localizations.dart';
 import 'ui/screens/splash_screen.dart';
 import 'ui/widgets/notification_overlay.dart';
 import 'game/controllers/checkpoint_controller.dart';
+import 'game/controllers/final_boss_memory_controller.dart';
+import 'game/controllers/flash_setting_controller.dart';
 import 'game/controllers/journal_recording_controller.dart';
 import 'game/services/journal/journal_providers.dart';
+import 'game/services/run_clock.dart';
 import 'services/audio/audio_providers.dart';
 import 'services/audio/flame_audio_backend.dart';
 
@@ -28,10 +31,16 @@ class HerosDraftApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Force l'activation de l'écoute d'autosave dès le démarrage de l'app.
     ref.watch(autosaveOrchestratorProvider);
+    // Le temps de jeu ne court qu'au premier plan.
+    ref.watch(runClockLifecycleProvider);
     // Hydrate les reglages audio persistes (volumes, coupure) une seule fois.
     ref.watch(audioSettingsHydrationProvider);
     // Hydrate l'interrupteur d'enregistrement du journal de run.
     ref.watch(journalRecordingHydrationProvider);
+    // Hydrate le reglage des flashs.
+    ref.watch(flashSettingHydrationProvider);
+    // Relit la memoire du boss final, puis y note la fin de ses combats.
+    ref.watch(finalBossMemoryOrchestratorProvider);
     // Resout le dossier et la version du journal des le lancement.
     ref.watch(journalSupportDirectoryProvider);
     ref.watch(journalVersionLoaderProvider);

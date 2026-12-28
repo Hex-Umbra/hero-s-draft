@@ -25,6 +25,7 @@ import sys
 import webbrowser
 import zipfile
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 RACINE = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 DOSSIER_RELEASE = os.path.join(os.environ.get("APPDATA", ""), "com.example",
@@ -34,7 +35,8 @@ MARQUE_CONSOLE = "[journal] "
 
 TYPES_NOEUD = ("combat", "elite", "boss")
 NOM_TYPE = {"combat": "Combat", "elite": "Élite", "boss": "Boss"}
-FIN_RUN = {"death": "mort", "abandoned": "abandon", "reloaded": "rechargée"}
+FIN_RUN = {"death": "mort", "abandoned": "abandon", "reloaded": "rechargée",
+           "won": "gagnée"}
 
 
 # --------------------------------------------------------------------------
@@ -140,6 +142,37 @@ def format_de(rencontre: dict) -> str:
     return FORMAT_VAGUE_7 if "m" in rencontre else FORMAT_AVANT
 
 
+class Acte(NamedTuple):
+    """Un acte d'une run. La finale a le numéro du premier acte de la boucle
+    suivante : `finale` les sépare."""
+    numero: int
+    finale: bool = False
+
+    def __str__(self) -> str:
+        return f"{self.numero} (finale)" if self.finale else str(self.numero)
+
+
+def est_finale(rencontre: dict) -> bool:
+    """La finale a une boucle, et pas de place dedans."""
+    return rencontre.get("loop") is not None and rencontre.get("loopPlace") is None
+
+
+def actes_de(evenements: list[dict]) -> list[Acte]:
+    """L'acte de chaque événement. Seul un `encounter` dit la finale : il vaut
+    pour tout son acte, jusqu'à l'`act_end` compris."""
+    actes: list[Acte] = []
+    debut = 0
+    for i, ev in enumerate(evenements):
+        suivant = evenements[i + 1] if i + 1 < len(evenements) else None
+        if ev["type"] != "act_end" and suivant and suivant.get("act") == ev.get("act"):
+            continue
+        passage = evenements[debut:i + 1]
+        finale = any(x["type"] == "encounter" and est_finale(x) for x in passage)
+        actes += [Acte(ev.get("act"), finale)] * len(passage)
+        debut = i + 1
+    return actes
+
+
 @dataclass
 class Combat:
     """Une rencontre et son issue. Trois formats d'`encounter`, que `format`
@@ -149,7 +182,7 @@ class Combat:
     des biomes, `0.7.1` (le niveau, la boucle et la place de l'acte au lieu de
     son m, et le tier sous lequel chaque ennemi est tiré). `level` est toujours
     le niveau du héros."""
-    act: int
+    act: Acte
     node: str | None
     node_type: str
     level: int | None
@@ -199,7 +232,7 @@ def combats_de(evenements: list[dict]) -> list[Combat]:
         if t == "encounter":
             budget = e.get("budget") or {}
             courant = Combat(
-                act=e.get("act"), node=e.get("node"), node_type=e.get("nodeType", "?"),
+                act=Acte(e.get("act"), est_finale(e)), node=e.get("node"), node_type=e.get("nodeType", "?"),
                 level=e.get("level"), places=e.get("places", e.get("maxEnemies")),
                 ennemis=list(e.get("enemies") or []), format=format_de(e),
                 enemy_level=e.get("enemyLevel"),
@@ -235,10 +268,10 @@ def _moyenne(valeurs):
     return sum(valeurs) / len(valeurs) if valeurs else None
 
 
-def stats_par_acte(combats: list[Combat]) -> dict[int, dict[str, dict]]:
-    """Par acte puis type de nœud : PV et dégâts moyens par ennemi, nombre
+def stats_par_acte(combats: list[Combat]) -> dict[Acte, dict[str, dict]]:
+    """Par acte, la finale à part, puis type de nœud : PV et dégâts moyens par ennemi, nombre
     moyen, minimal et maximal d'ennemis par combat, nombre de combats."""
-    groupes: dict[int, dict[str, list[Combat]]] = {}
+    groupes: dict[Acte, dict[str, list[Combat]]] = {}
     for c in combats:
         groupes.setdefault(c.act, {}).setdefault(c.node_type, []).append(c)
     stats = {}
@@ -257,14 +290,14 @@ def stats_par_acte(combats: list[Combat]) -> dict[int, dict[str, dict]]:
     return stats
 
 
-def pv_hors_combat(evenements: list[dict]) -> dict[int, dict[str, dict]]:
+def pv_hors_combat(evenements: list[dict]) -> dict[Acte, dict[str, dict]]:
     """Par acte puis par source, les PV rendus et perdus et l'écart de PV max hors combat
     (lignes `economy` de ressource `hp`, écrites par le journal depuis la 0.6.8)."""
-    bilan: dict[int, dict[str, dict]] = {}
-    for ev in evenements:
+    bilan: dict[Acte, dict[str, dict]] = {}
+    for acte, ev in zip(actes_de(evenements), evenements):
         if ev["type"] != "economy" or ev.get("resource") != "hp":
             continue
-        cumul = bilan.setdefault(ev.get("act"), {}).setdefault(
+        cumul = bilan.setdefault(acte, {}).setdefault(
             ev.get("source"), {"rendus": 0, "perdus": 0, "max": 0})
         delta = ev.get("delta") or 0
         cumul["rendus" if delta > 0 else "perdus"] += abs(delta)
@@ -384,7 +417,7 @@ def _legende() -> str:
     return f'<div class="legende">{puces}</div>'
 
 
-def graphique_stats(stats: dict[int, dict[str, dict]]) -> str:
+def graphique_stats(stats: dict[Acte, dict[str, dict]]) -> str:
     """Deux panneaux, PV puis dégâts moyens par ennemi ; x = acte, une ligne
     par type de nœud, coupée là où un acte n'a pas ce type de nœud."""
     actes = sorted(stats)
@@ -436,7 +469,7 @@ def graphique_stats(stats: dict[int, dict[str, dict]]) -> str:
             f'Survoler un point pour le détail.</p></figure>')
 
 
-def graphique_nombre(stats: dict[int, dict[str, dict]]) -> str:
+def graphique_nombre(stats: dict[Acte, dict[str, dict]]) -> str:
     """Colonnes groupées : par acte, le nombre moyen d'ennemis par combat de
     chaque type ; la valeur sur la colonne, le détail dans la bulle."""
     actes = sorted(stats)
@@ -524,10 +557,11 @@ def _tier_de(naturel: int | None, tire: int | None) -> str:
 
 
 def _acte_de(c: Combat) -> str:
-    """Le niveau de l'acte, sa boucle et sa place, au format des biomes."""
+    """Le niveau de l'acte, sa boucle et sa place, au format des biomes ; la finale n'a pas de place."""
     if c.niveau_acte is None:
         return "—"
-    return f"{c.niveau_acte} (boucle {c.boucle}, place {c.place})"
+    ou = "finale" if c.place is None else f"place {c.place}"
+    return f"{c.niveau_acte} (boucle {c.boucle}, {ou})"
 
 
 def _issue(c: Combat) -> str:
@@ -643,6 +677,13 @@ def _trous(evenements: list[dict]) -> str:
     return ", ".join(plages)
 
 
+def _fin_de(fin: dict) -> str:
+    """Comment la run finit ; gagnée, avec son score."""
+    texte = f"{FIN_RUN.get(fin.get('cause'), fin.get('cause'))} à l'acte {fin.get('act')}"
+    score = fin.get("score")
+    return f"{texte}, {nombre(score.get('total'), 0)} points" if score else texte
+
+
 def _resume_run(evenements: list[dict], noms: dict) -> dict:
     debut = next((ev for ev in evenements if ev["type"] == "run_start"), {})
     fin = next((ev for ev in reversed(evenements) if ev["type"] == "run_end"), None)
@@ -651,7 +692,7 @@ def _resume_run(evenements: list[dict], noms: dict) -> dict:
         "passif": nom(noms, debut.get("passive")), "version": debut.get("version") or "—",
         "pv": debut.get("maxHp"),
         "actes": max((ev.get("act") or 0 for ev in evenements), default=0),
-        "fin": FIN_RUN.get(fin.get("cause"), fin.get("cause")) + f" à l'acte {fin.get('act')}" if fin else "en cours ou interrompue",
+        "fin": _fin_de(fin) if fin else "en cours ou interrompue",
         "evenements": len(evenements), "trous": _trous(evenements),
         "date": (debut.get("t") or evenements[0].get("t", ""))[:16].replace("T", " "),
     }
@@ -661,7 +702,7 @@ def section_run(run: str, evenements: list[dict], cibles: dict | None, noms: dic
     r = _resume_run(evenements, noms)
     combats = combats_de(evenements)
     stats = stats_par_acte(combats)
-    fins = {ev["act"]: ev for ev in evenements if ev["type"] == "act_end"}
+    fins = {acte: ev for acte, ev in zip(actes_de(evenements), evenements) if ev["type"] == "act_end"}
     pv = pv_hors_combat(evenements)
     actes = sorted({c.act for c in combats} | set(fins))
     morceaux = [

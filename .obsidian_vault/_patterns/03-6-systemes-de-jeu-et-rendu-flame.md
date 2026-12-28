@@ -60,6 +60,8 @@ sur le modèle de `pickHoveredCard` dans `hand_geometry.dart`).
 | `signature_state.dart` | `signatureTileStateOf`, les cinq états d'un médaillon (A11) | `SignatureMedallion` |
 | `entity_hover.dart` | `pickHoveredEntity` sur des `EntityZone`, le tiroir ouvert de la courante d'abord ; `inDrawOrder`, `topmostWhere` (A27) | l'arbitre du survol, l'appui, le lâcher |
 
+Les règles pures de la finale — garde, appel, Recommencement, scènes, flashs, score, portail — : [`_patterns/05-18`](05-18-les-scenes-en-images-le-portail-et-le-livre.md) et [`_patterns/02-2`](02-2-combatcontroller-pilote-de-combat.md).
+
 `decorFitFor` (`decor_fit.dart`) et `StatusReadout` restent ; `StatusReadout.subtitle`, que seul le déroulé des languettes lisait, est parti.
 
 **Les règles pures de la vague 4** (fusionnée dans `main` le 2026-12-02 par la PR #66 — [ADR-127](../_adr/ADR-127-les-mecanismes-du-tier-1.md)), sans composant ni écran, testées seules :

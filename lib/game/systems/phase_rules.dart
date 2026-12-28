@@ -3,6 +3,7 @@ import 'dart:math' show max;
 import '../../models/data/enemy_phase_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_intent.dart';
+import '../../models/rewind_state.dart';
 import 'pack_rules.dart';
 
 /// Les règles pures des phases d'un ennemi (bestiaire, vague 6, A3 à A8,
@@ -34,12 +35,16 @@ abstract final class PhaseRules {
         PhaseCondition.hasMinion => hasMinion,
         PhaseCondition.noMinion => !hasMinion,
       };
-      if (holds && stats.currentPv * 100 < phases[i].below * stats.maxPv) {
+      if (holds && stats.currentPv <= highestUnder(phases[i].below, stats.maxPv)) {
         phase = i + 1;
       }
     }
     return phase;
   }
+
+  /// Les PV les plus hauts qui franchissent le seuil [below] de [maxPv] PV max :
+  /// le plus grand entier sous lui, `PV × 100 < below × PV max` (A3).
+  static int highestUnder(int below, int maxPv) => (below * maxPv - 1) ~/ 100;
 
   /// Vrai si [enemy] est dans une phase `has_minion` : sa sœur suit.
   static bool _isBeforeSister(EnemyInstance enemy) =>
@@ -77,7 +82,9 @@ abstract final class PhaseRules {
   /// passe, son pas à [_stepAfter] sur la liste neuve, son intention annoncée
   /// intacte — elle se joue, la liste neuve ne sert qu'au tirage suivant (A6,
   /// B189) —, sauf si la dernière phase atteinte la coupe et que [cuts]
-  /// l'admet ([_cut]).
+  /// l'admet ([_cut]). Chaque passage l'étourdit des tours que sa phase écrit
+  /// (biomes, vague 6, W17), jamais de moins qu'il ne l'était, et son
+  /// Recommencement repart alors à neuf (M147).
   /// Rend [enemies] même, sans copie, quand aucun ne passe.
   static List<EnemyInstance> settle(
     List<EnemyInstance> enemies, {
@@ -89,11 +96,19 @@ abstract final class PhaseRules {
       final phase = reached(enemy, enemies);
       if (phase == enemy.phaseIndex) continue;
       settled ??= List.of(enemies);
-      settled[i] = cuts && enemy.data.phases[phase - 1].cutsIntent
+      final passed = cuts && enemy.data.phases[phase - 1].cutsIntent
           ? _cut(enemy, phase)
           : enemy.copyWith(
               phaseIndex: phase,
               intentStep: _stepAfter(enemy, phase),
+            );
+      final stun = crossed(enemy, passed)
+          .fold<int>(0, (turns, phase) => max(turns, phase.stun));
+      settled[i] = stun == 0
+          ? passed
+          : passed.copyWith(
+              stunTurns: max(enemy.stunTurns, stun),
+              rewind: const RewindState(),
             );
     }
     return settled ?? enemies;

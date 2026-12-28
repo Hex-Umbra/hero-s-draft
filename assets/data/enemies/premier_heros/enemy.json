@@ -1,0 +1,361 @@
+{
+  "id": "premier_heros",
+  "name_en": "First Hero",
+  "name_fr": "Premier Héros",
+  "boss": "void",
+  "maxHp": 50,
+  "baseDamage": 5,
+  "critChance": 0,
+  "spritePath": "assets/data/enemies/premier_heros/sprite.png",
+  "shadowPath": "assets/data/enemies/premier_heros/sprite_shadow.png",
+  "headPath": "assets/data/enemies/premier_heros/head.png",
+  "traits": [
+    {
+      "type": "guarded"
+    },
+    {
+      "type": "rewind",
+      "acts": [
+        "deja_vu",
+        "again"
+      ]
+    }
+  ],
+  "call": {
+    "tier": 1,
+    "count": 2,
+    "share": 25
+  },
+  "intents": [
+    {
+      "name_fr": "Châtiment",
+      "name_en": "Smite",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Projectile Magique",
+      "name_en": "Magic Missile",
+      "scene": "spell",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Frappe Téméraire",
+      "name_en": "Reckless Strike",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 15,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 80,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 2,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Châtiment",
+          "name_en": "Smite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe Téméraire",
+          "name_en": "Reckless Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 60,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 3,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Châtiment",
+          "name_en": "Smite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe Téméraire",
+          "name_en": "Reckless Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 40,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 4,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Châtiment",
+          "name_en": "Smite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe Téméraire",
+          "name_en": "Reckless Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 20,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 5,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Châtiment",
+          "name_en": "Smite",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Frappe Téméraire",
+          "name_en": "Reckless Strike",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dialogues": {
+    "firstFight": [
+      {
+        "text_fr": "N'avance plus… Je dois t'arrêter…",
+        "text_en": "Come no further… I must stop you…"
+      },
+      {
+        "text_fr": "Mais… qu'est-ce que je défends ?",
+        "text_en": "But… what am I defending?"
+      },
+      {
+        "text_fr": "Après plus de mille boucles, il ne reste rien de moi.",
+        "text_en": "After more than a thousand loops, nothing is left of me."
+      },
+      {
+        "text_fr": "Il m'a tout pris : mes souvenirs, ma voix… mon corps…",
+        "text_en": "It took everything: my memories, my voice… my body…"
+      },
+      {
+        "text_fr": "Écoute-moi bien.",
+        "text_en": "Listen to me well."
+      },
+      {
+        "text_fr": "Ma défaite sera ta perte.",
+        "text_en": "My defeat will be your undoing."
+      },
+      {
+        "text_fr": "Oui… Voilà pourquoi je dois t'arrêter.",
+        "text_en": "Yes… That is why I must stop you."
+      }
+    ],
+    "abandoned": [
+      {
+        "text_fr": "Tu étais là… puis plus rien.",
+        "text_en": "You were here… then nothing."
+      },
+      {
+        "text_fr": "Tu as fui avant la fin. Moi, je n'ai jamais pu.",
+        "text_en": "You fled before the end. I never could."
+      },
+      {
+        "text_fr": "Alors pourquoi revenir ?",
+        "text_en": "Then why come back?"
+      },
+      {
+        "text_fr": "Cette fois, personne ne partira.",
+        "text_en": "This time, no one leaves."
+      }
+    ],
+    "firstReturn": [
+      {
+        "text_fr": "Ton visage… Tu es déjà tombé ici.",
+        "text_en": "Your face… You have fallen here before.",
+        "byHeroClass": {
+          "mage": {
+            "text_fr": "Ton visage… Tu es déjà tombée ici.",
+            "text_en": "Your face… You have fallen here before."
+          }
+        }
+      },
+      {
+        "text_fr": "Et tu reviens. Comme je revenais.",
+        "text_en": "And you come back. As I used to."
+      },
+      {
+        "text_fr": "C'est ainsi qu'il nous garde. Il nous laisse espérer.",
+        "text_en": "That is how it keeps us. It lets us hope."
+      },
+      {
+        "text_fr": "Cette fois, reste à terre.",
+        "text_en": "This time, stay down."
+      }
+    ],
+    "secret": [
+      {
+        "text_fr": "Non… Personne d'autre n'aurait dû trouver cet endroit.",
+        "text_en": "No… No one else should have found this place."
+      },
+      {
+        "text_fr": "Attends. Ces pas… Je les connais.",
+        "text_en": "Wait. Those steps… I know them."
+      },
+      {
+        "text_fr": "C'est lui qui te ramène. À chaque fois.",
+        "text_en": "It is the one bringing you back. Every time."
+      },
+      {
+        "text_fr": "Alors il est déjà trop tard pour nous deux.",
+        "text_en": "Then it is already too late for us both."
+      }
+    ],
+    "defeated": [
+      {
+        "text_fr": "Les fils… Je ne les sens plus.",
+        "text_en": "The threads… I cannot feel them anymore."
+      },
+      {
+        "text_fr": "Mon nom. Je m'en souviens.",
+        "text_en": "My name. I remember it."
+      },
+      {
+        "text_fr": "Je m'appelle Umb…",
+        "text_en": "My name is Umb…"
+      }
+    ]
+  }
+}

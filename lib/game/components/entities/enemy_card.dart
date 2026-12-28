@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ui';
 
 import 'package:flame/components.dart';
@@ -10,6 +11,7 @@ import '../../../models/combat_state.dart';
 import '../../../models/entity_stats.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/enemy_piece.dart';
+import '../../../models/data/enemy_scenes.dart';
 import '../../../models/data/sprite_facing.dart';
 import '../../../models/enemy_action.dart';
 import '../../../models/enemy_instance.dart';
@@ -29,6 +31,7 @@ import '../../systems/ornament_layout.dart';
 import '../../systems/phase_rules.dart';
 import '../../systems/piece_rules.dart';
 import '../../systems/sack_rules.dart';
+import '../../systems/scene_rules.dart';
 import '../../systems/sprite_metrics.dart';
 import '../../systems/status_readout.dart';
 import '../visual_effects/board_shout.dart';
@@ -37,6 +40,7 @@ import '../visual_effects/debris_burst.dart';
 import '../visual_effects/frost_shell.dart';
 import '../visual_effects/piece_stack.dart';
 import '../visual_effects/sack_throw.dart';
+import '../visual_effects/scene_stage.dart';
 import '../visual_effects/silhouette_fx.dart';
 import '../effect_icon.dart';
 import 'combat_entity.dart';
@@ -252,8 +256,13 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   void showSupportMarks(List<SupportMark> marks) =>
       _crest?.setSupportMarks(marks);
 
+  /// Le facteur de l'arc. Un ennemi à scènes y échappe : elles se jouent à
+  /// l'échelle de l'arène, celle du héros que ses coups visent (biomes, vague 6,
+  /// W32).
+  double get _arcK => data.scenes == null ? game.boardK : 1;
+
   @override
-  double get restScale => game.boardUnit.s * game.boardK * _growth;
+  double get restScale => game.boardUnit.s * _arcK * _growth;
 
   @override
   double get pileHeight =>
@@ -267,7 +276,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   double get inspectionScaleFactor => inspectionFactor(
         height: metrics.height.toDouble(),
         feetY: restPosition.y / game.boardUnit.s,
-        k: game.boardK,
+        k: _arcK,
         guard: game.boardGuard,
       );
 
@@ -377,6 +386,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @override
   Future<void> onLoad() async {
     mountSilhouette();
+    _mountScenes();
     _crest = mountCrest();
     _refreshPieces();
     if (instance.cardsToToll != null) {
@@ -393,6 +403,76 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     _refreshBorderVisuals();
     game.stateSyncSystem?.refreshSupportMarks();
     if (isRising) _rise();
+  }
+
+  /// Ses scènes en images ; nulles s'il n'en a pas.
+  SceneStage? _stage;
+
+  void _mountScenes() {
+    final scenes = data.scenes;
+    if (scenes == null) return;
+    final stage = _stage = SceneStage(scenes, owner: this);
+    // La scène d'ouverture le trouve à l'image où il va être saisi (W34).
+    if (game.isStaged && stage.has(SceneMoment.seize)) {
+      stage.rest(SceneMoment.seize, isStill: true);
+    } else {
+      stage.rest(SceneRules.restOf(instance));
+    }
+    silhouette
+      ..backdrop = (() => stage.backdrop)
+      ..isRingable = (() => stage.isPosing);
+    game
+      ..sceneStage = stage
+      ..add(stage);
+  }
+
+  /// Joue ce qui le mène, debout et à découvert, à la pose de son état.
+  void takeStance() => _stage
+    ?..react(
+      SceneRules.between(
+        instance.copyWith(isGuarded: false, stunTurns: 0),
+        instance,
+      ),
+    )
+    ..rest(SceneRules.restOf(instance));
+
+  /// Joue ce que l'état [next] change à sa pose, et décode d'avance le coup
+  /// qu'il annonce.
+  void _refreshScenes(EnemyInstance before, EnemyInstance next) {
+    final stage = _stage;
+    if (stage == null) return;
+    stage.react(SceneRules.between(before, next));
+    final rest = SceneRules.restOf(next);
+    if (rest != SceneRules.restOf(before)) stage.rest(rest);
+    final announced = next.effectiveIntent?.scene;
+    if (announced != null && !next.losesAction) {
+      stage.prepare(SceneRules.strikeOf(next, announced).first);
+    }
+  }
+
+  /// Joue son coup en images, à la place de l'élan (W33) : [hit] s'achève à
+  /// l'instant où tombe celui de la règle, son son avec lui, et [end] quand il
+  /// a repris sa pose. Rien ne garde trace d'un coup déjà joué : le rejouer
+  /// rejoue la scène entière. Retiré en pleine scène, les deux s'achèvent, sans
+  /// un son. Nul s'il n'a pas la scène, ou si le système
+  /// réduit les animations : il s'élance alors comme un autre.
+  ({Future<void> hit, Future<void> end})? strikeScene() {
+    final stage = _stage;
+    final scene = instance.effectiveIntent?.scene ?? SceneMoment.attack;
+    if (stage == null || !stage.has(scene) || game.reducesAnimations) {
+      return null;
+    }
+    final hit = Completer<void>();
+    final end = stage.play(
+      SceneRules.strikeOf(instance, scene),
+      onHit: () {
+        if (!stage.hasLeft) {
+          game.audio.onMoment(GameMoment.enemyAttack, source: data);
+        }
+        hit.complete();
+      },
+    );
+    return (hit: hit.future, end: end);
   }
 
   void _mountBoards() {
@@ -503,6 +583,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       ...IntentPips.of(
         intent,
         skipped: intent != null && instance.losesAction,
+        stunned: instance.isStunned,
         l10n: l10n,
         burial: game.gravePit.burialOf(id),
       ),
@@ -708,6 +789,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     refreshIntent();
     _refreshStatuses();
     _refreshPieces();
+    _refreshScenes(before, next);
     for (final board in _boards) {
       board.show(before, next);
     }
@@ -1074,10 +1156,40 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     vanish();
   }
 
+  /// Ses pieds sur l'arène une fois tombé et resté là ; nul avant.
+  Offset? _fallenAt;
+
+  /// Tombé, l'arc ne le place plus : il suit la fenêtre de lui-même.
+  @override
+  void onGameResize(Vector2 size) {
+    super.onGameResize(size);
+    if (_fallenAt case final at?) {
+      place(
+        game.boardUnit.toScreen(at, screenWidth: size.x).toVector2(),
+        depth: _depth,
+      );
+    }
+  }
+
   /// La créature, son ombre et ses canaux s'estompent, l'ennemi s'écrase vers
-  /// ses pieds, puis part.
+  /// ses pieds, puis part. Celui qui a une scène pour tomber reste à genoux
+  /// (biomes, vague 6, W33) : la fin du combat dit quand il part.
   @protected
   void vanish() {
+    if (_stage case final stage? when stage.has(SceneMoment.endLoop)) {
+      // Il reste à l'écran : rien de ce qui le désignait ne doit y rester.
+      setSelection(false);
+      setHighlight(false);
+      silhouette.setChargeHalo(false);
+      stage
+        ..play([SceneMoment.endFall], kneeling: instance.isStunned)
+        ..rest(SceneMoment.endLoop);
+      _fallenAt = game.boardUnit.toReference(
+        restPosition.toOffset(),
+        screenWidth: game.size.x,
+      );
+      return;
+    }
     if (isLoaded) {
       silhouette.add(OpacityEffect.to(0.0, EffectController(duration: 0.4)));
     }
@@ -1098,6 +1210,7 @@ class EnemyCard extends CombatEntity with TapCallbacks {
       board.removeFromParent();
     }
     _dropFlight();
+    _stage?.removeFromParent();
     super.onRemove();
   }
 

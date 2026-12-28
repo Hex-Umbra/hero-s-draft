@@ -36,6 +36,8 @@ petits) **et [ADR-139](ADR-139-les-degats-differes-l-elan-et-la-marque.md)** (l'
 
 **Complété le 2026-12-26 par [ADR-151](ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md)** (vague 5 du chantier des biomes) : trois boss à trois paliers, à 75, 100 et 125 % de leurs valeurs écrites.
 
+**Complété le 2026-12-28 par [ADR-155](ADR-155-le-boss-final-en-donnee.md)** (vague 6 du chantier des biomes) : les entrants d'une phase peuvent être tirés parmi les lieux visités.
+
 ### Contexte
 
 Un nœud de boss ouvrait sur un ennemi ordinaire, seul, à m × 2, tiré à l'entrée du combat : le joueur

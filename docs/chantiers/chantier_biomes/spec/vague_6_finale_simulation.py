@@ -55,7 +55,7 @@ def fight(c,p,rng,loop=1):
                 if e['type']=='damage': inc+=r1(e['value']*a.m*c['atk']+a.might)*e.get('hits',1)
         bossturn=stun==0
         if bossturn:
-            v=r1(SIG[sg%3][1]*batk);inc+=v*(2 if rec%2==0 and last is not None else 1)
+            v=r1(SIG[sg%3][1]*batk);inc+=v*(2 if rec%2==1 else 1)
         # --- tour du heros
         d=p['dmg']*math.exp(rng.gauss(-p['sig']**2/2,p['sig']))
         blk=p['blk']*math.exp(rng.gauss(-.08,.4))
@@ -126,7 +126,7 @@ def fight(c,p,rng,loop=1):
         else:
             n,v,ar=SIG[sg%3];sg+=1;q=r1(v*batk);strike(q);L['boss_raw']+=q;L['bossacts']+=1;last=q
             if ar and c['bossArm']: barm+=r1(ar*m**1.5*c['bossArm'])
-            if rec%2==0: strike(q);L['boss_raw']+=q;L['encore']+=1
+            if rec%2==1: strike(q);L['boss_raw']+=q;L['encore']+=1
             rec+=1
         for z in pois: dot+=z[0];z[1]-=1
         pois=[z for z in pois if z[1]>0]
@@ -154,5 +154,7 @@ def show(lab,c,loop=1,prof=P):
     for k,p in prof.items():
         r=run(c,p,loop=loop);print(f"{lab:34s} {k:9s} vic {r['win']*100:4.0f} %  tours {r['T']:4.0f} [{r['t10']}-{r['t90']}]  PV restants {r['left']*100:3.0f} %  brut/tour boss {r['boss']:4.0f} invoques {r['adds']:4.0f}  attaques du boss {r['acts']:.1f}")
 if __name__=='__main__':
+    # les valeurs retenues (M144), dans l'ordre de A15 : Deja-vu au reveil, puis Encore (M147)
+    for l in(1,2): show(f'retenu, finale {l}',{**BASE,'bossArm':0,'hp':.25,'atk':.25},loop=l)
     for hp in(.3,.4,.5):
         for atk in(.4,.6,1): show(f'PV inv {hp} coups inv {atk}',{**BASE,'hp':hp,'atk':atk})

@@ -2,6 +2,7 @@ import 'dart:math' show Random, max, min;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../models/combat_state.dart';
 import '../../models/entity_stats.dart';
 import '../../models/data/game_data_registry.dart';
 import '../../models/data/hero_data.dart';
@@ -14,16 +15,21 @@ import '../../models/signature_instance.dart';
 import '../../models/map_node.dart';
 import '../../models/status_effect.dart';
 import '../../models/missing_save_item.dart';
+import '../../models/run_score.dart';
+import '../../models/run_stats.dart';
 import '../../services/game_data_service.dart';
 import '../game_constants.dart';
 import '../services/level_up_reward_service.dart';
+import '../services/run_clock.dart';
 import '../systems/mark_rules.dart';
 import '../systems/passives/passive_strategy.dart';
+import '../systems/score_rules.dart';
 import '../systems/signature_evolution_rules.dart';
 import '../systems/trait_system.dart';
 import '../systems/stat_gains.dart';
 import 'checkpoint_controller.dart';
 import 'debug_run_controller.dart';
+import 'final_boss_memory_controller.dart';
 import 'inventory_controller.dart';
 import 'run_journal_controller.dart';
 import 'run/player_stats_manager.dart';
@@ -41,6 +47,12 @@ class RunState {
   /// leur ouverture ; vide et nul pour une run ouverte sans lieu.
   final List<String> biomeOrder;
   final String? biome;
+
+  /// Le choix de fin de boucle en attente (biomes, vague 6, W8) : l'ordre de la
+  /// boucle suivante, tiré quand le boss de la dernière place tombe, et dont le
+  /// premier biome est le lieu annoncé. Nul hors de ce choix. Il se sauvegarde
+  /// avec la récompense du boss et sert tel quel, jamais retiré.
+  final List<String>? nextLoopOrder;
 
   /// Vrai dès que l'annonce de l'acte est partie (biomes, vague 2, C35) : elle
   /// ne passe qu'une fois par acte, partie rechargée comprise. Chaque
@@ -108,6 +120,14 @@ class RunState {
   /// combat ; ni `toJson` ni `fromJsonWithReport` ne la lisent.
   final int manaReserve;
 
+  /// Les compteurs de la run, figés à sa victoire (biomes, vague 6, W28).
+  final RunStats stats;
+
+  /// Le score de la run gagnée, écrit une fois, à la mort du boss de la finale
+  /// (W24) ; nul avant. **Jamais sérialisé** : une run gagnée ne se sauvegarde
+  /// pas (W25).
+  final RunScore? score;
+
   /// Les signatures dont une évolution attend, dans l'ordre de [signatures] :
   /// elles se choisissent ensemble, sur un seul écran (D79).
   List<SignatureInstance> get pendingEvolutions => [
@@ -119,8 +139,16 @@ class RunState {
   /// condition du rideau de la carte et des gardes de nœud.
   bool get hasPendingChoice => pendingDrafts > 0 || pendingEvolutions.isNotEmpty;
 
+  /// Vrai tant que le joueur n'a pas choisi de continuer ou d'entrer dans la
+  /// finale : l'acte est fini, sa carte ne se joue plus.
+  bool get awaitsLoopChoice => nextLoopOrder != null;
+
   bool get isBossLevel => currentLevel > 0 && currentLevel % 10 == 0;
   bool get isDead => heroStats.currentPv <= 0;
+
+  /// Vrai dès que la run est gagnée. Elle l'emporte sur [isDead] : le héros tombé
+  /// avec le boss final a gagné (M142).
+  bool get isWon => score != null;
 
   MapNodeType? get currentNodeType {
     if (currentNodeId == null) return null;
@@ -146,6 +174,7 @@ class RunState {
     this.act = 1,
     this.biomeOrder = const [],
     this.biome,
+    this.nextLoopOrder,
     this.actAnnounced = false,
     required this.heroStats,
     required this.heroClassId,
@@ -162,6 +191,8 @@ class RunState {
     this.statRules = const [],
     this.signatures = const [],
     this.manaReserve = 0,
+    this.stats = const RunStats(),
+    this.score,
   });
 
   RunState copyWith({
@@ -170,6 +201,8 @@ class RunState {
     List<String>? biomeOrder,
     String? biome,
     bool clearBiome = false,
+    List<String>? nextLoopOrder,
+    bool clearNextLoopOrder = false,
     bool? actAnnounced,
     EntityStats? heroStats,
     String? heroClassId,
@@ -187,12 +220,16 @@ class RunState {
     List<StatRule>? statRules,
     List<SignatureInstance>? signatures,
     int? manaReserve,
+    RunStats? stats,
+    RunScore? score,
   }) {
     return RunState(
       currentLevel: currentLevel ?? this.currentLevel,
       act: act ?? this.act,
       biomeOrder: biomeOrder ?? this.biomeOrder,
       biome: clearBiome ? null : (biome ?? this.biome),
+      nextLoopOrder:
+          clearNextLoopOrder ? null : (nextLoopOrder ?? this.nextLoopOrder),
       actAnnounced: actAnnounced ?? this.actAnnounced,
       heroStats: heroStats ?? this.heroStats,
       heroClassId: heroClassId ?? this.heroClassId,
@@ -212,6 +249,8 @@ class RunState {
       statRules: statRules ?? this.statRules,
       signatures: signatures ?? this.signatures,
       manaReserve: manaReserve ?? this.manaReserve,
+      stats: stats ?? this.stats,
+      score: score ?? this.score,
     );
   }
 
@@ -220,6 +259,7 @@ class RunState {
         'act': act,
         'biomeOrder': biomeOrder,
         'biome': biome,
+        'nextLoopOrder': nextLoopOrder,
         'actAnnounced': actAnnounced,
         'heroStats': heroStats.toJson(),
         'heroClassId': heroClassId,
@@ -235,6 +275,7 @@ class RunState {
         'eliteCardChanceBonus': eliteCardChanceBonus,
         'extraBossRuneSharpens': extraBossRuneSharpens,
         'runeCapBonus': runeCapBonus,
+        'stats': stats.toJson(),
         // Une clé par signature qui porte au moins une évolution, sa liste
         // telle quelle, dans l'ordre de la première prise (spec §8).
         'signatureEvolutions': {
@@ -273,6 +314,8 @@ class RunState {
           id as String,
       ],
       biome: json['biome'] as String?,
+      nextLoopOrder:
+          (json['nextLoopOrder'] as List<dynamic>?)?.cast<String>().toList(),
       actAnnounced: json['actAnnounced'] as bool? ?? false,
       heroStats: EntityStats.fromJson(json['heroStats'] as Map<String, dynamic>),
       heroClassId: json['heroClassId'] as String,
@@ -294,6 +337,9 @@ class RunState {
                 .entries)
           key: value as int,
       },
+      stats: RunStats.fromJson(
+        json['stats'] as Map<String, dynamic>? ?? const {},
+      ),
       // Relues de la classe, jamais de la sauvegarde. Registre absent ou
       // classe inconnue : aucune règle — `state_sync_system.dart` traite déjà
       // un `heroClassId` inconnu comme un bug de sauvegarde, pas comme un cas
@@ -381,7 +427,48 @@ class RunController extends Notifier<RunState> {
 
   /// Remplace intégralement l'état par une sauvegarde chargée
   void hydrate(RunState savedState) {
+    ref.read(runClockProvider).restart();
     state = savedState;
+  }
+
+  /// La run, son temps de jeu tenu à jour : ce qui se sauvegarde.
+  RunState get timedState => state.isWon
+      ? state
+      : state.copyWith(
+          stats: state.stats.copyWith(
+            playTime:
+                state.stats.playTime + ref.read(runClockProvider).elapsed,
+          ),
+        );
+
+  /// Compte le combat gagné [won], et gagne la run si c'était celui du boss de la
+  /// finale (biomes, vague 6, W24) : statistiques figées et score, en une
+  /// écriture. Une run gagnée ne se réécrit pas. `CombatController.winCombat` en
+  /// est le seul appelant.
+  void combatWon(CombatState won) {
+    if (state.isWon) return;
+    if (!ScoreRules.endsRun(won)) {
+      state =
+          state.copyWith(stats: ScoreRules.afterCombat(state.stats, won));
+      return;
+    }
+    final stats = ScoreRules.afterCombat(timedState.stats, won);
+    state = state.copyWith(
+      stats: stats,
+      score: ScoreRules.scoreOf(
+        stats,
+        loops: won.scale.stage.loop,
+        values: ref.read(encounterRulesProvider).finale!.score,
+      ),
+    );
+  }
+
+  /// Compte [amount] d'or gagné ; plus rien une fois la run gagnée.
+  void countGold(int amount) {
+    if (state.isWon) return;
+    state = state.copyWith(
+      stats: state.stats.copyWith(goldGained: state.stats.goldGained + amount),
+    );
   }
 
   /// Démarre une nouvelle partie avec la classe choisie
@@ -391,6 +478,7 @@ class RunController extends Notifier<RunState> {
     List<SignatureData> signatures = const [],
   ]) {
     final opened = _mapProgressionManager.openAct(1);
+    ref.read(runClockProvider).restart();
     state = RunState(
       currentLevel: 1,
       act: 1,
@@ -433,6 +521,8 @@ class RunController extends Notifier<RunState> {
     if (kDebugMode) {
       ref.read(debugRunProvider.notifier).applyRequestedMode();
     }
+    // Après le mode : une run de debug n'y écrit rien.
+    ref.read(finalBossMemoryProvider.notifier).newRun();
   }
 
   /// Sélectionne un nœud sur la carte et déplace le joueur
@@ -454,6 +544,18 @@ class RunController extends Notifier<RunState> {
 
   /// Rouvre l'acte en cours, sa boucle suivant désormais [order].
   void reopenAct(List<String> order) => _mapProgressionManager.reopenAct(order);
+
+  /// Le joueur repart (biomes, vague 6, W9) : l'acte suivant s'ouvre, à l'ordre
+  /// de boucle annoncé, et la partie se sauve. Rien sans choix en attente.
+  void continueLoop() => _mapProgressionManager.continueLoop();
+
+  /// Le joueur entre dans la finale (biomes, vague 6, W9) : l'acte suivant s'y
+  /// ouvre, l'ordre de la boucle accomplie gardé, et la partie se sauve. Rien
+  /// sans choix en attente.
+  void enterFinale() => _mapProgressionManager.enterFinale();
+
+  /// Vrai si le boss de l'acte en cours, vaincu, ouvre le choix de fin de boucle.
+  bool get closesLoop => _mapProgressionManager.closesLoop;
 
   /// L'annonce de l'acte part : elle ne se rejouera plus, et la partie se
   /// sauve aussitôt, pour que fermer le jeu pendant le fondu n'y change rien
@@ -530,11 +632,14 @@ class RunController extends Notifier<RunState> {
   }
 
   /// Subit des dégâts ; [armorPiercePercent] % de l'Armure ne protège pas et
-  /// n'est pas consommée (un coup perçant, spec P-05 vague 6, A27).
+  /// n'est pas consommée (un coup perçant, spec P-05 vague 6, A27). Hors d'un
+  /// combat, [inCombat] est faux : la perte n'est pas un dégât subi (biomes,
+  /// vague 6, M149).
   void takeDamage(
     int amount, {
     bool isCrit = false,
     int armorPiercePercent = 0,
+    bool inCombat = true,
   }) {
     final armorBefore = state.heroStats.armure;
     // Le journal reçoit le coup avant son écriture, comme les dégâts des
@@ -548,6 +653,7 @@ class RunController extends Notifier<RunState> {
       amount,
       isCrit: isCrit,
       armorPiercePercent: armorPiercePercent,
+      inCombat: inCombat,
     );
 
     // Ce que l'armure a réellement absorbé — la seule part qui protège, celle
@@ -580,7 +686,10 @@ class RunController extends Notifier<RunState> {
             hpLost: before.currentPv - after.currentPv,
           );
     }
-    state = state.copyWith(heroStats: after);
+    state = state.copyWith(
+      heroStats: after,
+      stats: state.stats.withDamageTaken(before.currentPv - after.currentPv),
+    );
     return true;
   }
 
@@ -605,7 +714,10 @@ class RunController extends Notifier<RunState> {
             ownStatus: true,
           );
     }
-    state = state.copyWith(heroStats: after);
+    state = state.copyWith(
+      heroStats: after,
+      stats: state.stats.withDamageTaken(hpLost),
+    );
     return hurt;
   }
 
@@ -629,6 +741,7 @@ class RunController extends Notifier<RunState> {
     }
     state = state.copyWith(
       heroStats: stats.copyWith(currentPv: stats.currentPv - hpLost),
+      stats: state.stats.withDamageTaken(hpLost),
     );
     return true;
   }

@@ -90,4 +90,8 @@ class BoardUnit {
       snap(ref.dy * s),
     );
   }
+
+  /// Le point de référence que [toScreen] pose en [screen].
+  Offset toReference(Offset screen, {required double screenWidth}) =>
+      Offset(960 + (screen.dx - screenWidth / 2) / s, screen.dy / s);
 }

@@ -1,4 +1,4 @@
-import 'dart:math' show Random, max, min;
+import 'dart:math' show Random, min;
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -17,6 +17,7 @@ import '../../../models/ferry_boat.dart';
 import '../../../models/grave_pit.dart';
 import '../../../models/data/card_data.dart';
 import '../../../models/data/encounter_rules_data.dart';
+import '../../../models/data/enemy_call.dart';
 import '../../../models/data/enemy_collapse.dart';
 import '../../../models/data/enemy_data.dart';
 import '../../../models/data/enemy_values.dart';
@@ -27,17 +28,21 @@ import '../../../models/signature_instance.dart';
 import '../../../models/stolen_card.dart';
 import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
+import '../systems/biome_rules.dart';
+import '../systems/call_rules.dart';
 import '../systems/cancel_rules.dart';
 import '../systems/collapse_rules.dart';
 import '../systems/contract_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/fault_rules.dart';
+import '../systems/guard_rules.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/mirror_rules.dart';
 import '../systems/pack_rules.dart';
 import '../systems/parts_rules.dart';
 import '../systems/phase_rules.dart';
 import '../systems/pit_rules.dart';
+import '../systems/rewind_rules.dart';
 import '../systems/sack_rules.dart';
 import '../systems/seduction_rules.dart';
 import '../systems/stat_gains.dart';
@@ -48,6 +53,7 @@ import '../systems/trait_system.dart';
 import '../services/effect_resolver.dart';
 import '../services/effects/effect_strategy.dart';
 import 'champion_reveal_guard_controller.dart';
+import 'checkpoint_controller.dart';
 import 'inventory_controller.dart';
 import 'run_controller.dart';
 import 'deck_controller.dart';
@@ -69,25 +75,36 @@ class CombatController extends Notifier<CombatState> {
   /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
   /// soutien se redésigne (vague 8, A10), où un coup s'annule (vague 10, A28) :
   /// toute écriture de l'état, d'ici, des managers, des effets ou du debug,
-  /// passe par le réglage des phases du plateau, puis par l'entrée, puis par le
-  /// remplacement de l'intention de qui reste seul (biomes, vague 4, F7), puis
-  /// par la fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
-  /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
+  /// passe par le réglage des phases du plateau, puis par l'entrée, et l'oubli
+  /// de la main que Déjà-vu ne rendra plus (biomes, vague 6, W21), puis par la
+  /// garde et le plancher de PV des porteurs qui en ont (W15, W16), puis par le
+  /// remplacement de l'intention de qui reste seul (vague 4, F7), puis par la
+  /// fosse, qui compte ici ce que son porteur perd au tour du joueur (vague 2,
+  /// C10), puis par le réglage des cibles, et enfin, au tour du joueur
   /// seul, par celui des coups annulés. Une phase ne coupe l'intention annoncée
   /// que tant que les ennemis n'ont pas commencé à agir, et jamais pendant la
-  /// fermeture de leur phase (biomes, vague 3, M66).
+  /// fermeture de leur phase (biomes, vague 3, M66). Avant tout, les coups
+  /// qu'elle porte se comptent (vague 6, M149).
   @override
   @protected
   @visibleForTesting
-  set state(CombatState value) {
+  set state(CombatState written) {
+    final value = written.countingHitsSince(super.state);
     final passed = PhaseRules.settle(
       value.enemies,
       cuts: value.phaseActorIds == null && value.phaseClosing == null,
     );
-    final entered = identical(passed, value.enemies)
+    final settled = identical(passed, value.enemies)
         ? value
-        : _withPhaseEntrants(value.copyWith(enemies: passed), value.enemies);
-    final counted = PitRules.settle(super.state, _withoutLostOthers(entered));
+        : value.copyWith(enemies: passed);
+    final entered = RewindRules.settle(
+      _withEntrants(settled, value.enemies),
+      value.enemies,
+    );
+    final counted = PitRules.settle(
+      super.state,
+      _withoutLostOthers(GuardRules.settle(entered)),
+    );
     final aimed = SupportRules.settle(counted.enemies);
     final enemies = counted.turnPhase == TurnPhase.player
         ? CancelRules.settle(aimed)
@@ -100,10 +117,13 @@ class CombatController extends Notifier<CombatState> {
   /// [passed], l'état dont les phases viennent d'être réglées, plus les ennemis
   /// que chaque seuil franchi depuis [before], le plateau d'avant ce réglage,
   /// fait entrer (bestiaire, vague 10, A18 à A20) : dans l'ordre du plateau,
-  /// puis des seuils, puis de `onEnter`. Un seuil franchi l'est pour de bon :
-  /// il n'en fait entrer qu'une fois, même refusé — combat fini, héros mort, ou
-  /// six ennemis sur le plateau. La meute se recompte une fois tous entrés.
-  CombatState _withPhaseEntrants(
+  /// puis des seuils, puis de `onEnter`. Viennent ensuite ceux que tirent les
+  /// `call`, de la racine pour qui arrive sur le plateau, puis des seuils
+  /// (biomes, vague 6, W18, W20) ; leurs espèces ne reviennent plus de ce
+  /// combat. Un seuil franchi l'est pour de bon : il n'en fait entrer qu'une
+  /// fois, même refusé — combat fini, héros mort, ou six ennemis sur le plateau.
+  /// La meute se recompte une fois tous entrés.
+  CombatState _withEntrants(
     CombatState passed,
     List<EnemyInstance> before,
   ) {
@@ -112,7 +132,15 @@ class CombatController extends Notifier<CombatState> {
         for (final phase in PhaseRules.crossed(before[i], caller))
           for (final values in phase.onEnter) (caller: caller, values: values),
     ];
-    if (calls.isEmpty) return passed;
+    final draws = [
+      for (final (i, caller) in passed.enemies.indexed) ...[
+        if (_arrives(caller))
+          if (caller.data.call case final call?) (caller: caller, call: call),
+        for (final phase in PhaseRules.crossed(before[i], caller))
+          if (phase.call case final call?) (caller: caller, call: call),
+      ],
+    ];
+    if (calls.isEmpty && draws.isEmpty) return passed;
     if (passed.isCombatEnded || ref.read(runProvider).isDead) return passed;
     final board = [...passed.enemies];
     final entered = <String>[];
@@ -138,32 +166,87 @@ class CombatController extends Notifier<CombatState> {
       );
       entered.add(entrant.id);
     }
+    final called = {...passed.calledSpecies};
+    for (final (:caller, :call) in draws) {
+      for (final species in _calledBy(call, called)) {
+        if (!PackRules.hasSeat(board)) break;
+        called.add(species.id);
+        final entrant =
+            _seatBeside(board, caller, _calledAt(call, species, passed.scale));
+        entered.add(entrant.id);
+      }
+    }
     if (entered.isEmpty) return passed;
     return passed.copyWith(
       enemies: PackRules.refresh(board),
+      calledSpecies: called,
       phaseEntrantIds: passed.turnPhase == TurnPhase.enemy
           ? {...passed.phaseEntrantIds, ...entered}
           : null,
     );
   }
 
-  /// [next], l'intention `has_others` de qui vient de rester seul remplacée par
-  /// celle que son cycle annonce sans elle, le pas avec (biomes, vague 4, F7,
-  /// exception à B171) : tant que les ennemis n'ont pas commencé à agir, jamais
+  /// Vrai si [enemy] vient d'arriver sur le plateau : relevé de ses pièces, il
+  /// n'arrive pas.
+  bool _arrives(EnemyInstance enemy) =>
+      !enemy.hasRisen && !super.state.enemies.any((e) => e.id == enemy.id);
+
+  /// Les espèces que tire [call], hors de [called], parmi les ennemis du jeu et
+  /// les lieux que la run a visités.
+  List<EnemyData> _calledBy(EnemyCall call, Set<String> called) =>
+      CallRules.draw(
+        call,
+        pool: ref.read(gameDataLoaderProvider).requireValue.enemies,
+        visited: ref.read(runProvider).biomeOrder,
+        called: called,
+        random: ref.read(intentRandomProvider),
+      );
+
+  /// Un ennemi de [species] que fait venir [call] (biomes, vague 6, W18) : la
+  /// force d'un ennemi de son tier à un nœud ordinaire de l'acte de [scale], ses
+  /// PV et ses coups à la part de l'appel, sans rien rapporter.
+  EnemyInstance _calledAt(
+    EnemyCall call,
+    EnemyData species,
+    CombatScale scale,
+  ) {
+    final rules = ref.read(encounterRulesProvider);
+    final drawn = EncounterSystem.scale(
+      rules,
+      [(enemy: species, tier: call.tier)],
+      stage: scale.stage,
+    ).single;
+    return scaledEnemy(
+      species,
+      families: rules.families,
+      coefficient: drawn.coefficient,
+      attackRatio: drawn.attackRatio,
+      hpBonusRatio: drawn.hpBonusRatio,
+      softSteps: drawn.softSteps,
+      promotion: drawn.promotion.at(call.share),
+    );
+  }
+
+  /// [next], l'intention `has_others` de qui vient de rester seul, ou seul avec un
+  /// porteur de `guarded`, que rien n'aide (vague 6, W15 bis), remplacée par celle
+  /// que son cycle annonce sans elle, le pas avec (biomes, vague 4, F7, exception
+  /// à B171) : tant que les ennemis n'ont pas commencé à agir, jamais
   /// pendant la fermeture de leur phase, que suit un tirage. Un mort encore sur
   /// le plateau fait attendre son nettoyage : ses pièces ou la réserve peuvent
   /// prendre sa place.
   CombatState _withoutLostOthers(CombatState next) {
-    if (next.phaseActorIds != null ||
-        next.phaseClosing != null ||
-        next.enemies.length != 1) {
-      return next;
-    }
-    final alone = next.enemies.single;
-    if (alone.currentIntent?.skipUnless != IntentCondition.hasOthers) {
-      return next;
-    }
-    return next.copyWith(enemies: [rollIntent(alone, board: next.enemies)]);
+    if (next.phaseActorIds != null || next.phaseClosing != null) return next;
+    final board = next.enemies;
+    bool isLost(EnemyInstance enemy) =>
+        enemy.currentIntent?.skipUnless == IntentCondition.hasOthers &&
+        board.every((e) => e.id == enemy.id || !SupportRules.canBeHelped(e));
+    if (!board.any(isLost)) return next;
+    return next.copyWith(
+      enemies: [
+        for (final enemy in board)
+          isLost(enemy) ? rollIntent(enemy, board: board) : enemy,
+      ],
+    );
   }
 
   /// [species], le trait de meute de [summoner] en plus des siens.
@@ -194,7 +277,7 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C5, C13) et ouvre le
-  /// combat : la force d'un ennemi ne lit que l'acte, son tier et le nœud,
+  /// combat : la force d'un ennemi ne lit que l'acte, son lieu, son tier et le nœud,
   /// jamais le héros. [bossId] est le boss que le nœud de boss nomme ; nul,
   /// inconnu ou d'un autre lieu que [location], il se tire parmi ceux du lieu.
   /// La main d'ouverture est déjà piochée : le porteur de la fosse y marque sa
@@ -211,10 +294,11 @@ class CombatController extends Notifier<CombatState> {
     final bool isElite = nodeType == MapNodeType.elite;
 
     final rules = ref.read(encounterRulesProvider);
+    final stage = BiomeRules.stageOf(rules, act, location: location);
     final encounter = EncounterSystem.compose(
       rules: rules,
       pool: availableEnemies,
-      act: act,
+      stage: stage,
       isBoss: isBoss,
       isElite: isElite,
       bossId: bossId,
@@ -223,8 +307,7 @@ class CombatController extends Notifier<CombatState> {
     );
 
     CombatDebugLogger.logCombatInitialization(
-      rules: rules,
-      act: act,
+      stage: stage,
       nodeType: nodeType,
       encounter: encounter,
     );
@@ -276,11 +359,12 @@ class CombatController extends Notifier<CombatState> {
       selectedEnemyId: null,
       isCombatEnded: false,
       isVictory: false,
-      scale: CombatScale(act: act, isBoss: isBoss, isElite: isElite),
+      scale: CombatScale(stage: stage, isBoss: isBoss, isElite: isElite),
     );
     guard.raise();
     markCard();
     offerContracts();
+    noteHand();
   }
 
   /// Vrai dès qu'un camp a perdu : le dernier ennemi est mort, ou le héros.
@@ -288,12 +372,46 @@ class CombatController extends Notifier<CombatState> {
   bool get isCombatOver =>
       state.isCombatEnded || ref.read(runProvider).isDead;
 
+  /// Vrai pendant qu'une carte, une signature ou la fin du combat se résout : le
+  /// héros et le dernier ennemi peuvent y tomber tous les deux.
+  bool get isResolving => _isResolving;
+  bool _isResolving = false;
+
+  /// Joue [resolution], puis fait juger le combat, morts comprises des deux
+  /// côtés (biomes, vague 6, W26) : le journal et la sauvegarde l'apprennent là.
+  /// Une résolution dans une autre n'est pas jugée à part.
+  T _judgedAfter<T>(T Function() resolution) {
+    if (_isResolving) return resolution();
+    _isResolving = true;
+    final T result;
+    try {
+      result = resolution();
+    } finally {
+      _isResolving = false;
+    }
+    ref.read(runJournalProvider.notifier).combatJudged();
+    ref.read(combatVerdictProvider.notifier).judged();
+    return result;
+  }
+
+  /// Gagne le combat dans l'état [won] : le seul chemin qui le fasse (biomes,
+  /// vague 6, W24). La run compte d'abord sa victoire, et la sienne si c'était
+  /// le boss de la finale : qui apprend la fin du combat la trouve écrite. Sans
+  /// effet sur un combat déjà fini.
+  void winCombat(CombatState won) {
+    if (state.isCombatEnded) return;
+    _judgedAfter(() {
+      ref.read(runProvider.notifier).combatWon(won);
+      state = won.copyWith(isCombatEnded: true, isVictory: true);
+    });
+  }
+
   /// Invoque un ennemi à côté de [summonerId] (spec §5.4), le trait de meute
   /// de l'invocateur en plus des siens ; faux si la garde le refuse : combat
   /// fini, invocateur absent, mort ou sans invocation, `max` invoqués
   /// vivants, six ennemis sur le plateau (A22, invariants 1 et 3). Le seul
   /// écrivain d'un invoqué d'intention ; ceux d'un passage de phase entrent au
-  /// réglage de l'état ([_withPhaseEntrants]).
+  /// réglage de l'état ([_withEntrants]).
   bool summon(String summonerId) {
     if (isCombatOver) return false;
     final summoner =
@@ -421,6 +539,16 @@ class CombatController extends Notifier<CombatState> {
     ];
     if (listEquals(enemies, state.enemies)) return;
     state = state.copyWith(enemies: enemies);
+  }
+
+  /// Note la main que Déjà-vu rendra au tour suivant, ou oublie celle qu'il vient
+  /// de rendre (biomes, vague 6, W21). Appelé une fois à l'ouverture de chaque
+  /// tour du héros, la pioche finie, et jamais ensuite.
+  void noteHand() {
+    if (isCombatOver) return;
+    final noted = RewindRules.notedIn(state, ref.read(deckProvider).hand);
+    if (noted == null && state.notedHand == null) return;
+    state = state.copyWith(notedHand: noted, clearNotedHand: noted == null);
   }
 
   /// Le héros signe le Contrat que lui tend [bearerId] (biomes, vague 4, F18) :
@@ -579,7 +707,8 @@ class CombatController extends Notifier<CombatState> {
   /// élevés à [hpExponent] et [attackExponent], 1 hors d'un boss et de ses
   /// petits (B307), et haussés de [promotion] (biomes, M26), dans le même
   /// arrondi ; sa marque de champion, son nœud d'élite, k, l'XP et l'or posés
-  /// tels quels. Sans intention : c'est l'entrée sur le plateau qui la tire.
+  /// tels quels. Étourdi des tours que son fichier écrit à la racine (vague 6,
+  /// W14). Sans intention : c'est l'entrée sur le plateau qui la tire.
   static EnemyInstance scaledEnemy(
     EnemyData data, {
     required EffectFamilyTable families,
@@ -608,7 +737,7 @@ class CombatController extends Notifier<CombatState> {
       hpExponent,
       promotion,
     );
-    final int maxPv = max(1, (data.maxHp * vitality).round());
+    final int maxPv = EnemyInstance.maxPvOf(data.maxHp, vitality);
     return EnemyInstance(
       data: data,
       stats: EntityStats(
@@ -618,6 +747,7 @@ class CombatController extends Notifier<CombatState> {
         might: EnemyInstance.mightOf(data.baseDamage, attack),
         critChance: data.critChance,
       ),
+      stunTurns: data.stun,
       isBoss: isBoss,
       coefficient: coefficient,
       attackRatio: attackRatio,
@@ -809,7 +939,10 @@ class CombatController extends Notifier<CombatState> {
   /// jouée : rien n'est payé, rien ne l'entend, et elle reste volable ;
   /// retournée, elle est jouée, mais ne touche que le héros, et rien ne la suit
   /// s'il en meurt (vague 5, V16, V17).
-  void applyPlayerCardPlay(CardInstance card) {
+  void applyPlayerCardPlay(CardInstance card) =>
+      _judgedAfter(() => _playCard(card));
+
+  void _playCard(CardInstance card) {
     if (isCombatOver || !canPlay(card, state.selectedEnemyId)) return;
     final runController = ref.read(runProvider.notifier);
     final deckController = ref.read(deckProvider.notifier);
@@ -872,7 +1005,10 @@ class CombatController extends Notifier<CombatState> {
   /// restante d'une carte précédente —, ou si [canPlay] la refuse. Séduite, elle
   /// suit la règle d'une carte ([applyPlayerCardPlay]) ; refusée, elle part quand
   /// même en recharge, et rend `true` (biomes, vague 5, V16).
-  bool playSignature(SignatureInstance signature, {String? enemyId}) {
+  bool playSignature(SignatureInstance signature, {String? enemyId}) =>
+      _judgedAfter(() => _playSignature(signature, enemyId));
+
+  bool _playSignature(SignatureInstance signature, String? enemyId) {
     final runController = ref.read(runProvider.notifier);
     final runState = runController.currentState;
     final id = signature.data.id;
@@ -1216,24 +1352,27 @@ class CombatController extends Notifier<CombatState> {
         remainingEnemies.isEmpty && nextPending.isEmpty && divided.isEmpty;
     if (!isCombatEnded) returnStolenCards(goneIds);
 
-    state = state.copyWith(
+    final cleaned = state.copyWith(
       enemies: PackRules.refresh(remainingEnemies),
       pendingEnemies: nextPending,
       defeatedEnemies: [...state.defeatedEnemies, ...defeated],
       divided: divided,
       selectedEnemyId: nextSelected,
       clearSelectedEnemy: nextSelected == null,
-      isCombatEnded: isCombatEnded,
-      isVictory: isCombatEnded,
       pit: isCombatEnded ? null : _pitOnceGone(goneIds),
     );
+    if (isCombatEnded) {
+      winCombat(cleaned);
+    } else {
+      state = cleaned;
+    }
   }
 
   /// L'or du sac de [enemy], qui meurt, revient au héros (biomes, vague 3, M57,
   /// M65), sans bonus de gain ; celui d'un voleur sans sac est perdu (B57).
   void _returnSack(EnemyInstance enemy) {
     final gold = SackRules.returnedOnDeath(enemy);
-    if (gold > 0) ref.read(inventoryProvider.notifier).gainGold(gold);
+    if (gold > 0) ref.read(inventoryProvider.notifier).returnGold(gold);
   }
 
   /// Les pièces de [enemy], qui tombe (biomes, vague 2, C19, C20), dans l'ordre

@@ -74,7 +74,7 @@ Map<String, double> _frequencies(
     final drawn = TierRules.drawOne(
       rules,
       pool,
-      act: act,
+      stage: stageAt(rules, act),
       isElite: isElite,
       location: location,
       placesLeft: placesLeft,
@@ -105,7 +105,7 @@ void main() {
       final rules = _rules();
 
       for (final MapEntry(key: act, value: level) in expected.entries) {
-        expect(TierRules.levelAt(rules, act), level, reason: 'acte $act');
+        expect(stageAt(rules, act).level, level, reason: 'acte $act');
       }
     });
 
@@ -115,9 +115,9 @@ void main() {
         'perLoop': 2,
       });
 
-      expect(TierRules.levelAt(rules, 3), 4);
-      expect(TierRules.levelAt(rules, 4), 3);
-      expect(TierRules.levelAt(rules, 9), 8);
+      expect(stageAt(rules, 3).level, 4);
+      expect(stageAt(rules, 4).level, 3);
+      expect(stageAt(rules, 9).level, 8);
     });
   });
 
@@ -126,24 +126,24 @@ void main() {
       final rules = _rules();
 
       expect(
-        TierRules.tierSharesAt(rules, 3),
+        TierRules.tierSharesAt(rules, stageAt(rules, 3)),
         _shares({2: 0.6, 3: 0.4}),
       );
       expect(
-        TierRules.tierSharesAt(rules, 5),
+        TierRules.tierSharesAt(rules, stageAt(rules, 5)),
         _shares({2: 0.5, 3: 0.3, 4: 0.2}),
       );
     });
 
     // 🔒 M11 : la part d'un tier sous le tier 1 revient au tier 1.
     test('la part sous le tier 1 lui revient', () {
-      expect(TierRules.tierSharesAt(_rules(), 1), _shares({1: 1}));
+      expect(TierRules.tierSharesAt(_rules(), stageAt(_rules(), 1)), _shares({1: 1}));
 
       final deep = _rules(tierTable: [
         {'-3': 0.2, '-2': 0.1, '-1': 0.3, '0': 0.4},
       ]);
       expect(
-        TierRules.tierSharesAt(deep, 2),
+        TierRules.tierSharesAt(deep, stageAt(deep, 2)),
         _shares({1: 0.6, 2: 0.4}),
       );
     });
@@ -154,15 +154,15 @@ void main() {
       final rules = _rules();
 
       expect(
-        TierRules.tierSharesAt(rules, 1, isElite: true),
+        TierRules.tierSharesAt(rules, stageAt(rules, 1), isElite: true),
         _shares({2: 1}),
       );
       expect(
-        TierRules.tierSharesAt(rules, 4, isElite: true),
+        TierRules.tierSharesAt(rules, stageAt(rules, 4), isElite: true),
         _shares({2: 0.5, 3: 0.3, 4: 0.2}),
       );
       expect(
-        TierRules.tierSharesAt(_rules(eliteOffset: 2), 1, isElite: true),
+        TierRules.tierSharesAt(_rules(eliteOffset: 2), stageAt(_rules(eliteOffset: 2), 1), isElite: true),
         _shares({3: 1}),
       );
     });
@@ -172,11 +172,11 @@ void main() {
       final rules = _rules();
 
       expect(
-        TierRules.tierSharesAt(rules, 7),
+        TierRules.tierSharesAt(rules, stageAt(rules, 7)),
         _shares({2: 0.5, 3: 0.3, 4: 0.2}),
       );
       expect(
-        TierRules.tierSharesAt(rules, 12),
+        TierRules.tierSharesAt(rules, stageAt(rules, 12)),
         _shares({5: 0.5, 6: 0.3, 7: 0.2}),
       );
     });
@@ -195,15 +195,15 @@ void main() {
       const expected = {1: 1, 2: 1, 3: 2, 4: 1, 5: 2, 6: 3, 9: 4};
       final rules = _rules();
       for (final MapEntry(key: act, value: floor) in expected.entries) {
-        expect(TierRules.floorAt(rules, act), floor, reason: 'acte $act');
+        expect(TierRules.floorAt(rules, stageAt(rules, act)), floor, reason: 'acte $act');
       }
 
       final deep = _rules(tierTable: [
         {'0': 0.5, '-2': 0.5},
         {'1': 1},
       ]);
-      expect(TierRules.floorAt(deep, 3), 1);
-      expect(TierRules.floorAt(deep, 4), 3);
+      expect(TierRules.floorAt(deep, stageAt(deep, 3)), 1);
+      expect(TierRules.floorAt(deep, stageAt(deep, 4)), 3);
     });
 
     // 🔒 M15, M25 : sous le plancher, promu au plancher, jamais au-dessus ; au

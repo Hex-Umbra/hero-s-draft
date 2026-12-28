@@ -1,5 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Le sombre qui cerne ce que le combat écrit sur son décor.
+const Color hudEdgeColor = Color(0xFF0A080E);
+
+/// Le cerne d'une icône posée sur le décor, sans quoi une blanche se perd dans
+/// le Vide.
+const List<Shadow> hudIconEdge = [
+  Shadow(color: hudEdgeColor, blurRadius: 2),
+  Shadow(color: hudEdgeColor, blurRadius: 4),
+];
+
 /// Un texte cerné de sombre, comme les maquettes l'écrivent : le trait, puis
 /// le remplissage par-dessus.
 class HudText extends StatelessWidget {
@@ -35,7 +45,7 @@ class HudText extends StatelessWidget {
               foreground: Paint()
                 ..style = PaintingStyle.stroke
                 ..strokeWidth = 2 * stroke
-                ..color = const Color(0xFF0A080E),
+                ..color = hudEdgeColor,
             ),
           ),
           Text(

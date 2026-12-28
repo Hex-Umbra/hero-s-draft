@@ -24,7 +24,7 @@ point 10.*
 (`encounter`), les cartes et signatures jouées, les coups reçus (`heroHit`), les PV payés (`hpPaid`, vague 7),
 l'XP gagnée, le choix d'une récompense de niveau, la fin d'un nœud ou d'un acte, l'ouverture et la clôture
 d'une run (`openRun`, `closeRun`, la sauvegarde comprise). Ses événements : `run_start`, `encounter`, `turn_end`, `combat_end`, `choice`, `economy`, `act_end`, `run_end`
-(`JournalEvent`, `lib/models/journal/journal_event.dart`), chacun avec un socle commun — numéro d'ordre,
+(`JournalEvent`, `lib/models/journal/journal_event.dart` ; depuis [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), `run_end` peut dire `won`, avec le score et les comptes de la run, et `choice` porte le choix de fin de boucle, `loop`), chacun avec un socle commun — numéro d'ordre,
 horodatage, identifiant de run, acte, niveau, nœud, type.
 
 **Les sorties** — `journalSinksProvider` (`lib/game/services/journal/journal_providers.dart`) : un

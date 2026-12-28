@@ -58,12 +58,14 @@ class SaveService {
     // Un héros mort ne se sauvegarde pas : la mort a déjà effacé la partie,
     // et un checkpoint tardif — un nœud résolu dans la même frame, héros et
     // dernier ennemi tombés ensemble — la ferait renaître morte.
-    if (read(runProvider).isDead) return;
+    // Une run gagnée non plus : elle est finie (biomes, vague 6, W25).
+    final run = read(runProvider);
+    if (run.isDead || run.isWon) return;
     final prefs = await SharedPreferences.getInstance();
     final payload = {
       'schemaVersion': saveMigrator.currentVersion,
       'savedAt': DateTime.now().toIso8601String(),
-      'run': read(runProvider).toJson(),
+      'run': read(runProvider.notifier).timedState.toJson(),
       'deck': read(deckProvider).toJson(),
       'inventory': read(inventoryProvider).toJson(),
     };

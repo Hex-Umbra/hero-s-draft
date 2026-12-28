@@ -145,12 +145,18 @@
        │   acteurs de phaseActorIds, puis effacé (nul : tous) ; rollIntent selon le mode : cycle, poids, condition
        │   — [vague 6, ADR-131] dans la liste de la phase courante ; le passage de phase, lui, se règle à
        │   chaque écriture de l'état (setter de CombatController, PhaseRules.settle), l'intention annoncée gardée ;
-       │   [vague 10, ADR-140] un ennemi entré par une phase pendant la phase ennemie ne tire ni n'agit
+       │   [vague 10, ADR-140] un ennemi entré par une phase pendant la phase ennemie ne tire ni n'agit ;
+       │   [biomes, vague 6, ADR-155] un étourdi passe son tour (`TurnPhaseManager`) et garde son attaque pour le
+       │   réveil ; Encore rejoue l'attaque aussitôt ; Déjà-vu remplace la pioche du tour suivant par la main notée
        ├→ Phase → player
        └→ turnCount++
 
 5. FIN DE COMBAT & TRANSITION DE VICTOIRE
    └→ cleanDeadEnemies() ne trouve plus ni ennemi, ni réserve, ni ennemi tombé
+       ├→ [biomes, vague 6, ADR-154] rien ne se juge pendant une carte, une signature ou une action : à la fin de la
+       │   résolution, `winCombat` → `RunController.combatWon` ; héros mort avec le dernier ennemi = mort, sauf
+       │   contre le boss final, où la run est gagnée (`RunState.score`) et la suite est la scène de fin, puis
+       │   ScoresScreen, sans récompense
        ├→ isCombatEnded = true, isVictory = true ; si un vaincu porte `collapse` ou `parts`, VictoryHold retient
        │   la récompense : l'impact, puis 1,2 s (_patterns/05-14)
        └→ onEnemiesDead callback → UI (GameScreen) délègue la gestion des récompenses à RewardController :

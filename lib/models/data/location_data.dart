@@ -1,4 +1,6 @@
-import '../../game/systems/decor_fit.dart' show decorHeight, decorWidth;
+import 'decor_frame.dart';
+import 'decor_layers.dart';
+import 'portal_look.dart';
 
 /// Les écrans qu'un décor de lieu peut habiller, et le fichier de chacun
 /// (spec P-05, vague 2, §4.2). Le combat, l'élite et le boss partagent
@@ -28,13 +30,18 @@ typedef DecorPose = ({int pose, int ms});
 /// lieu, sous `animations.<écran>` : `at`, le coin haut gauche du cadre, et
 /// `size`, la taille d'une pose, en pixels de décor ; `loop`, des paires
 /// `[pose, durée en ms]`. Une pose est son rang dans la planche, depuis 0, de
-/// gauche à droite puis rangée après rangée.
+/// gauche à droite puis rangée après rangée. `closing`, facultatif et de même
+/// forme, se joue une fois, le boss du lieu vaincu, et tient sa dernière pose
+/// (vague 6, A17).
 class DecorAnimation {
   final int left;
   final int top;
   final int poseWidth;
   final int poseHeight;
   final List<DecorPose> loop;
+
+  /// Ce que joue le décor une fois son boss vaincu ; vide, il garde sa boucle.
+  final List<DecorPose> closing;
 
   /// La durée de la boucle entière.
   final int durationMs;
@@ -45,9 +52,14 @@ class DecorAnimation {
     required this.poseWidth,
     required this.poseHeight,
     required this.loop,
+    required this.closing,
   }) : durationMs = loop.fold(0, (sum, step) => sum + step.ms);
 
-  static const Set<String> _allowedKeys = {'at', 'size', 'loop'};
+  static const Set<String> _allowedKeys = {
+    ...DecorFrame.keys,
+    'loop',
+    'closing',
+  };
 
   /// Refuse toute autre clé, une clé absente, un cadre qui sort du décor, une
   /// boucle vide, une pose négative et une durée nulle.
@@ -60,53 +72,36 @@ class DecorAnimation {
         );
       }
     }
-    final (left, top) = _pair(json['at'], least: (0, 0)) ??
-        (throw FormatException(
-          '`at` est le coin du cadre dans le décor, [x, y] — reçu '
-          '`${json['at']}`',
-        ));
-    final (width, height) = _pair(json['size'], least: (1, 1)) ??
-        (throw FormatException(
-          '`size` est la taille d\'une pose, [largeur, hauteur] — reçu '
-          '`${json['size']}`',
-        ));
-    if (left + width > decorWidth || top + height > decorHeight) {
-      throw FormatException(
-        'le cadre ($left, $top, $width × $height) sort hors du décor, '
-        '${decorWidth.toInt()} × ${decorHeight.toInt()}',
-      );
-    }
-    final loop = json['loop'];
-    if (loop is! List || loop.isEmpty) {
-      throw FormatException(
-        '`loop` est une liste non vide de paires [pose, ms] — reçu `$loop`',
-      );
-    }
+    final frame = DecorFrame.fromJson(json);
     return DecorAnimation._(
-      left: left,
-      top: top,
-      poseWidth: width,
-      poseHeight: height,
-      loop: List.unmodifiable([
-        for (final step in loop)
-          switch (_pair(step, least: (0, 1))) {
-            (final pose, final ms) => (pose: pose, ms: ms),
-            null => throw FormatException(
-                'un pas de `loop` est [pose, ms], une pose depuis 0 et une '
-                'durée d\'au moins 1 — reçu `$step`',
-              ),
-          },
-      ]),
+      left: frame.left,
+      top: frame.top,
+      poseWidth: frame.width,
+      poseHeight: frame.height,
+      loop: _readPoses(json, 'loop'),
+      closing:
+          json.containsKey('closing') ? _readPoses(json, 'closing') : const [],
     );
   }
 
-  /// Les deux entiers de [raw], chacun au moins égal à celui de [least] ; nul
-  /// sinon.
-  static (int, int)? _pair(Object? raw, {required (int, int) least}) =>
-      switch (raw) {
-        [final int a, final int b] when a >= least.$1 && b >= least.$2 => (a, b),
-        _ => null,
-      };
+  static List<DecorPose> _readPoses(Map<String, dynamic> json, String key) {
+    final steps = json[key];
+    if (steps is! List || steps.isEmpty) {
+      throw FormatException(
+        '`$key` est une liste non vide de paires [pose, ms] — reçu `$steps`',
+      );
+    }
+    return List.unmodifiable([
+      for (final step in steps)
+        switch (intPair(step, least: (0, 1))) {
+          (final pose, final ms) => (pose: pose, ms: ms),
+          null => throw FormatException(
+              'un pas de `$key` est [pose, ms], une pose depuis 0 et une '
+              'durée d\'au moins 1 — reçu `$step`',
+            ),
+        },
+    ]);
+  }
 
   /// La pose à montrer, [elapsedMs] après le début de la première boucle.
   int poseAt(double elapsedMs) {
@@ -116,6 +111,18 @@ class DecorAnimation {
       left -= step.ms;
     }
     return loop.last.pose;
+  }
+
+  /// La pose à montrer, [elapsedMs] après la chute du boss : celles de
+  /// [closing], dont la dernière tient ; sans elles, la boucle continue.
+  int closedPoseAt(double elapsedMs) {
+    if (closing.isEmpty) return poseAt(elapsedMs);
+    var left = elapsedMs;
+    for (final step in closing) {
+      if (left < step.ms) return step.pose;
+      left -= step.ms;
+    }
+    return closing.last.pose;
   }
 
   /// Le coin haut gauche de [pose] dans une planche large de [sheetWidth].
@@ -135,9 +142,9 @@ class DecorAnimation {
           '$poseWidth × $poseHeight';
     }
     final count = (width ~/ poseWidth) * (height ~/ poseHeight);
-    for (final step in loop) {
+    for (final step in [...loop, ...closing]) {
       if (step.pose >= count) {
-        return 'la boucle demande la pose ${step.pose}, la planche en a $count, '
+        return 'l\'animation demande la pose ${step.pose}, la planche en a $count, '
             'comptées depuis 0';
       }
     }
@@ -146,8 +153,9 @@ class DecorAnimation {
 }
 
 /// Ce que dit le fichier d'un lieu, `assets/data/locations/<id>/location.json` :
-/// son nom, dans les deux langues, et les animations de ses décors. Le dossier
-/// impose l'`id`.
+/// son nom, dans les deux langues, les animations de ses décors, les calques de
+/// celui du combat et l'aspect de l'ouverture qui y mène. Le dossier impose
+/// l'`id`.
 class LocationData {
   final String id;
   final String nameFr;
@@ -156,14 +164,29 @@ class LocationData {
   /// Les décors animés, par écran ; vide sans la clé `animations`.
   final Map<DecorScreen, DecorAnimation> animations;
 
+  /// Les calques du décor de combat ; nul sans la clé `layers`.
+  final DecorLayers? layers;
+
+  /// L'aspect de l'ouverture qui mène ici, exigé de tout lieu.
+  final PortalLook portal;
+
   const LocationData._({
     required this.id,
     required this.nameFr,
     required this.nameEn,
     required this.animations,
+    required this.layers,
+    required this.portal,
   });
 
-  static const Set<String> _allowedKeys = {'id', 'name_fr', 'name_en', 'animations'};
+  static const Set<String> _allowedKeys = {
+    'id',
+    'name_fr',
+    'name_en',
+    'animations',
+    'layers',
+    'portal',
+  };
 
   static String _text(Map<String, dynamic> json, String key) {
     final value = json[key];
@@ -197,7 +220,8 @@ class LocationData {
     };
   }
 
-  /// Refuse un nom absent ou vide, une animation fautive et toute clé inconnue.
+  /// Refuse un nom absent ou vide, une animation ou des calques fautifs, une
+  /// ouverture absente ou fautive, et toute clé inconnue.
   factory LocationData.fromJson(Map<String, dynamic> json) {
     for (final key in json.keys) {
       if (!_allowedKeys.contains(key)) {
@@ -209,6 +233,10 @@ class LocationData {
       nameFr: _text(json, 'name_fr'),
       nameEn: _text(json, 'name_en'),
       animations: _readAnimations(json),
+      layers: json.containsKey('layers')
+          ? DecorLayers.fromJson(json['layers'])
+          : null,
+      portal: PortalLook.fromJson(json['portal']),
     );
   }
 }
@@ -216,7 +244,8 @@ class LocationData {
 /// L'animation d'un décor et le chemin de sa planche.
 typedef AnimatedDecor = ({String sheetPath, DecorAnimation animation});
 
-/// Un lieu : ses noms, ses images, ses décors par écran, et ce qui les anime.
+/// Un lieu : ses noms, ses images, ses décors par écran, ce qui les anime et ce
+/// qui s'y pose, et l'ouverture qui y mène.
 class LocationAssets {
   final String id;
 
@@ -229,12 +258,20 @@ class LocationAssets {
 
   final Map<DecorScreen, AnimatedDecor> _animations;
 
+  final DecorLayers? _layers;
+
+  /// L'aspect de l'ouverture qui mène ici ; nul tant que le fichier du lieu
+  /// n'est pas lu, comme [nameFr].
+  final PortalLook? portal;
+
   const LocationAssets._(
     this.id,
     this.nameFr,
     this.nameEn,
     this._decors,
     this._animations,
+    this._layers,
+    this.portal,
   );
 
   String getName(String locale) => locale == 'fr' ? nameFr : nameEn;
@@ -246,12 +283,23 @@ class LocationAssets {
   /// Ce qui anime le décor de [screen], ou `null` quand il est fixe.
   AnimatedDecor? animationFor(DecorScreen screen) => _animations[screen];
 
+  /// Les biomes que figure le décor de combat par calques ; nul s'il est d'une
+  /// seule image.
+  Set<String>? get layeredBiomes => _layers?.biomes;
+
+  /// Les pièces à poser sur le décor de combat, pour une run qui a visité les
+  /// biomes [order] (`DecorLayers.piecesFor`) ; vide s'il est d'une seule image.
+  List<DecorPiece> decorPiecesFor(List<String> order) =>
+      _layers?.piecesFor(order, root: '${LocationCatalog._root}/$id') ??
+      const [];
+
   /// Toutes les animations du lieu, dont le chargement vérifie la planche.
   Iterable<AnimatedDecor> get animations => _animations.values;
 }
 
 /// Les lieux du jeu, triés par id : les images du manifeste d'assets,
-/// `assets/data/locations/<id>/<fichier>`, et les noms de leurs fichiers. Les
+/// `assets/data/locations/<id>/<fichier>`, les pièces d'un décor par calques dans
+/// leur sous-dossier, et les noms de leurs fichiers. Les
 /// fautes du manifeste sont conservées dans [faults], que
 /// `loadGameDataRegistry` remonte avec celles des entités ; un catalogue vide
 /// (registre fait à la main) n'en a aucune.
@@ -264,6 +312,10 @@ class LocationCatalog {
         faults = const [];
 
   const LocationCatalog._(this.locations, this.faults);
+
+  /// Le lieu [id] ; nul s'il n'existe pas.
+  LocationAssets? byId(String? id) =>
+      locations.where((location) => location.id == id).firstOrNull;
 
   static const String _root = 'assets/data/locations';
   static const String _dataFile = 'location.json';
@@ -280,8 +332,10 @@ class LocationCatalog {
     final filesByLocation = <String, List<String>>{};
     for (final key in keys) {
       final segments = key.split('/');
-      if (segments.length != 5 || !key.startsWith('$_root/')) continue;
-      filesByLocation.putIfAbsent(segments[3], () => []).add(segments[4]);
+      if (segments.length < 5 || !key.startsWith('$_root/')) continue;
+      filesByLocation
+          .putIfAbsent(segments[3], () => [])
+          .add(segments.skip(4).join('/'));
     }
 
     final faults = <String>[];
@@ -299,6 +353,7 @@ class LocationCatalog {
       }
       final decors = <DecorScreen, String>{};
       final sheets = <DecorScreen, String>{};
+      final pieces = <String>{};
       for (final file in filesByLocation[id]!) {
         if (file == _dataFile) continue;
         final path = '$folder/$file';
@@ -313,7 +368,9 @@ class LocationCatalog {
         final animated = DecorScreen.values
             .where((s) => s.sheetFileName == file)
             .firstOrNull;
-        if (screen != null) {
+        if (file.startsWith('${DecorLayers.folder}/')) {
+          pieces.add(file);
+        } else if (screen != null) {
           decors[screen] = path;
         } else if (animated != null) {
           sheets[animated] = path;
@@ -329,7 +386,9 @@ class LocationCatalog {
       }
       final entry = dataById[id];
       if (entry != null) {
-        faults.addAll(_animationFaults(folder, entry, decors, sheets));
+        faults
+          ..addAll(_animationFaults(folder, entry, decors, sheets))
+          ..addAll(_pieceFaults(folder, entry, pieces));
       }
       locations.add(LocationAssets._(
         id,
@@ -342,10 +401,28 @@ class LocationCatalog {
                 case (final sheetPath?, final animation?))
               s: (sheetPath: sheetPath, animation: animation),
         },
+        entry?.layers,
+        entry?.portal,
       ));
     }
 
     return LocationCatalog._(List.unmodifiable(locations), List.unmodifiable(faults));
+  }
+
+  /// Le sous-dossier des pièces porte celles que `layers` nomme, toutes et elles
+  /// seules.
+  static List<String> _pieceFaults(
+    String folder,
+    LocationData entry,
+    Set<String> pieces,
+  ) {
+    final named = entry.layers?.files ?? const {};
+    return [
+      for (final file in named.difference(pieces))
+        '$folder/$file manquant, `layers` de $_dataFile le demande',
+      for (final file in pieces.difference(named))
+        '$folder/$file : une pièce que `layers` de $_dataFile ne nomme pas',
+    ];
   }
 
   /// Une planche va avec sa boucle, et les deux avec leur décor ; celui du

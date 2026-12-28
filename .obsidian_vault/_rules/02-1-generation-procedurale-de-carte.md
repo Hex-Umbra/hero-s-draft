@@ -9,7 +9,7 @@ Le service statique `MapGeneratorService.generateMap({floors = 10, maxWidth = 5}
 **Le biome de l'acte s'ouvre avec sa carte** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : une run
 avance par boucles de cinq biomes, un par acte.
 - **Première boucle** : l'ordre écrit dans `assets/data/encounters.json` (`loop.order`) — Forêt, Cimetière,
-  Donjon, Enfers, Abysses. **Les suivantes** : au hasard, tirées à l'ouverture de leur premier acte, jamais
+  Donjon, Enfers, Abysses. **Les suivantes** : au hasard, tirées quand le choix de fin de boucle s'ouvre, jamais
   le dernier biome de la boucle d'avant en premier.
 - **Chaque biome a son lieu**, son décor et ses boss ; l'un sans l'autre empêche le jeu de charger
   ([ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md)). Une run sans biome, faite à la main ou d'une vieille sauvegarde, joue le premier de l'ordre.
@@ -18,6 +18,30 @@ avance par boucles de cinq biomes, un par acte.
   clic, attend la fin d'une récompense ou d'un choix de niveau, et ne revient pas après une reprise.
   Le niveau de l'acte ne s'affiche pas.
 - La carte elle-même — étages, nœuds, quotas — ne dépend pas du biome.
+
+**La fin d'une boucle : continuer, ou entrer dans le Vide** ([ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), M122, M141, M146).
+- Le boss du cinquième acte vaincu et sa récompense prise, deux ouvertures déchirent son décor. À gauche, une
+  **boucle de plus**, dans un ordre déjà tiré ; à droite, **le Vide**. Le survol, ou un premier appui au doigt, dit
+  ce que chacune donne et coûte. Ni retour, ni confirmation.
+- **Le choix se garde avec la run** : fermer le jeu devant le portail redonne les deux mêmes ouvertures.
+- Un niveau gagné contre ce boss se choisit ensuite, sur la carte neuve.
+- **Le Vide** est une carte comme une autre, à dix étages (M136), au sommet d'**un seul nœud** : le boss final,
+  sans récompense. On n'y croise que ses ombres ([`_rules/02-5-7`](02-5-7-la-finale-ses-ombres-et-son-boss.md)).
+- **Vaincre le boss final gagne la run**, même si le héros tombe avec lui (M142). Partout ailleurs, un héros qui
+  tombe avec le dernier ennemi est mort, sans récompense.
+
+**Le score** (M9, M23, M149, M161 ; `finale.score`), compté à la victoire seulement :
+
+| Ligne | Points |
+|:---|---:|
+| Le boss final | 1 000 |
+| Chaque boucle finie après la première | 1 000 |
+| Chaque boss | 100 |
+| Chaque nœud d'élite, ses ennemis compris | 25 |
+| Chaque ennemi d'un combat ordinaire | 5 |
+
+Un invoqué ne rapporte rien ; un combat rejoué compte une fois. Le livre montre aussi les chiffres de la run : durée
+au premier plan, tours, cartes et signatures jouées, dégâts, plus gros coup sans l'excédent, or gagné.
 
 **Phase 1 — Création des nœuds** :
 - Itère de l'étage 0 à `floors-1` (0 à 9).
@@ -30,7 +54,7 @@ avance par boucles de cinq biomes, un par acte.
 | 0 | 100% Combat (entrée obligatoire) |
 | `floors ~/ 2` (ex: 5) | **Chokepoint** : exactement 1 nœud de type `elite` (étage central dynamique) |
 | 8 (`floors-2`) | 100% `rest` (tous les nœuds de l'étage 8 sont de type repos) |
-| 9 (`floors-1`) | 3 nœuds de type `boss`, la récompense selon la position x ; chacun nomme un boss différent du lieu de l'acte, mélangés à chaque acte, sans lien avec la récompense ([`_rules/02-5-2`](02-5-2-les-boss.md)) |
+| 9 (`floors-1`) | 3 nœuds de type `boss`, la récompense selon la position x ; chacun nomme un boss différent du lieu de l'acte, mélangés à chaque acte, sans lien avec la récompense ([`_rules/02-5-2`](02-5-2-les-boss.md)). **Dans le Vide, un seul nœud**, sans récompense |
 
 **Distribution probabiliste initiale** (pour les étages 1-4, 6-7) :
 | Type de Nœud | Probabilité |

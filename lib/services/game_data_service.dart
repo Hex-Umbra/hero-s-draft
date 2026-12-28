@@ -4,12 +4,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../game/systems/encounter_system.dart';
+import '../game/systems/tier_rules.dart';
 import '../models/data/charge_data.dart';
 import '../models/data/effect_icon_table.dart';
 import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
 import '../models/data/enemy_collapse.dart';
 import '../models/data/enemy_data.dart';
+import '../models/data/enemy_scenes.dart';
 import '../models/data/enemy_values.dart';
 import '../models/data/hero_data.dart';
 import '../models/data/card_data.dart';
@@ -20,6 +22,7 @@ import '../models/data/forge_upgrade_data.dart';
 import '../models/data/level_up_reward_data.dart';
 import '../models/data/game_data_registry.dart';
 import '../models/data/signature_data.dart';
+import '../models/data/sprite_facing.dart';
 import '../models/data/audio_data.dart';
 import '../models/enemy_intent.dart';
 import '../models/enemy_trait.dart';
@@ -169,10 +172,36 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
         inject: (c) => {'id': c[0]}),
   ]);
 
+  // Les scenes en images d un ennemi se lisent dans son sous-dossier (biomes,
+  // vague 6, W32), avant les liens, qui gardent l ennemi lui-meme.
+  final scenes = {
+    for (final entry in await loader.loadAll<EnemyScenes>([
+      EntitySource('assets/data/enemies/*/scenes/scenes.json',
+          EnemyScenes.fromJson,
+          inject: (c) => {'id': c[0]}),
+    ]))
+      entry.id: entry,
+  };
+  sceneFaults(
+    scenes: scenes,
+    enemies: loadedEnemies,
+    images: {
+      for (final asset
+          in await loader.assetsMatching('assets/data/enemies/*/scenes/*'))
+        asset.key,
+    },
+  ).forEach(loader.fault);
+
   // Chaque invocation se relie a l ennemi qu elle nomme (spec P-05 vague 5,
   // A15), comme chaque entrant d une phase (bestiaire, vague 10, A18) ; les fautes croisees que `resolveSummons` nomme sont des fautes du
   // registre.
-  final summons = resolveSummons(loadedEnemies);
+  final summons = resolveSummons([
+    for (final enemy in loadedEnemies)
+      switch (scenes[enemy.id]) {
+        final own? => enemy.withScenes(own),
+        null => enemy,
+      },
+  ]);
   summons.faults.forEach(loader.fault);
   final enemies = summons.enemies;
 
@@ -186,7 +215,8 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     'assets/data/encounters.json',
     EncounterRulesData.fromJson,
   );
-  tierLadderFaults(enemies: enemies).forEach(loader.fault);
+  final finale = encounterRules?.finale;
+  tierLadderFaults(enemies: enemies, finale: finale).forEach(loader.fault);
 
   // Sans règles lisibles, la faute est déjà levée et le démarrage échouera :
   // la courbe se lit quand même, pour que ses propres fautes remontent avec
@@ -215,9 +245,11 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   ]);
   final locations = LocationCatalog.fromAssetKeys(
     [
-      for (final asset
-          in await loader.assetsMatching('assets/data/locations/*/*'))
-        asset.key,
+      for (final pattern in const [
+        'assets/data/locations/*/*',
+        'assets/data/locations/*/*/*',
+      ])
+        for (final asset in await loader.assetsMatching(pattern)) asset.key,
     ],
     data: locationData,
   );
@@ -231,11 +263,19 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     locations: locations,
   ).forEach(loader.fault);
   if (encounterRules != null) {
-    biomeLoopFaults(loop: encounterRules.loop, locations: locations)
-        .forEach(loader.fault);
+    biomeLoopFaults(
+      loop: encounterRules.loop,
+      finale: finale,
+      locations: locations,
+    ).forEach(loader.fault);
+  }
+
+  if (finale != null) {
+    finaleFaults(finale: finale, enemies: enemies).forEach(loader.fault);
   }
 
   heroClassLookFaults(enemies: enemies, heroes: heroes).forEach(loader.fault);
+  dialogueClassFaults(enemies: enemies, heroes: heroes).forEach(loader.fault);
 
   // Les marques des tiers se lisent aussi dans le manifeste : un tier d'ennemi
   // sans marque est une faute.
@@ -275,6 +315,38 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   );
 }
 
+/// Les fautes des scènes en images (biomes, vague 6, W32) : une image absente
+/// de [images], des scènes sans ennemi, un porteur à `facing`, que le plateau
+/// retournerait quand ses scènes ne se retournent pas, et une intention qui
+/// nomme une scène que son porteur n'a pas.
+List<String> sceneFaults({
+  required Map<String, EnemyScenes> scenes,
+  required List<EnemyData> enemies,
+  required Set<String> images,
+}) {
+  final byId = {for (final enemy in enemies) enemy.id: enemy};
+  return [
+    for (final MapEntry(key: id, value: own) in scenes.entries) ...[
+      for (final path in own.imagePaths)
+        if (!images.contains(path)) '$path : image de scène absente',
+      if (byId[id] case final enemy?) ...[
+        if (enemy.facing != SpriteFacing.front)
+          'assets/data/enemies/$id/enemy.json : `facing` ne va pas avec des '
+              'scènes',
+      ] else
+        '${EnemyScenes.folderOf(id)} : des scènes sans ennemi',
+    ],
+    for (final enemy in enemies)
+      for (final moment in {
+        for (final intent in enemy.allIntents)
+          if (intent.scene != SceneMoment.attack) intent.scene,
+      })
+        if (scenes[enemy.id]?[moment] == null)
+          'assets/data/enemies/${enemy.id}/enemy.json : une intention joue la '
+              'scène `${moment.key}`, absente de son dossier `scenes/`',
+  ];
+}
+
 /// Les fautes des planches qui animent un décor de lieu (biomes, vague 5,
 /// V21) : une planche qui ne se découpe pas en poses, ou à qui manque une pose
 /// de sa boucle. Seule la taille se lit, dans l'en-tête du PNG : l'image
@@ -310,9 +382,18 @@ Future<List<String>> decorSheetFaults({
 /// Les fautes de l'échelle des tiers (biomes, vague 1, K4), lue sur les ennemis
 /// qui se tirent : du tier 1 au plus haut, un tier sans ennemi, ou dont aucun ne
 /// tient en une place, empreinte comprise. Le tirage qui voudrait ce tier ne
-/// trouverait personne.
-List<String> tierLadderFaults({required List<EnemyData> enemies}) {
-  final drawable = enemies.where(EncounterSystem.isDrawable).toList();
+/// trouverait personne. Les créatures de [finale], qui n'en sortent pas, n'y
+/// comptent pas : elles masqueraient un trou de la boucle (vague 6, W4).
+List<String> tierLadderFaults({
+  required List<EnemyData> enemies,
+  FinaleRules? finale,
+}) {
+  final drawable = [
+    for (final enemy in enemies)
+      if (EncounterSystem.isDrawable(enemy) &&
+          !TierRules.belongsToFinale(enemy, finale))
+        enemy,
+  ];
   final top = drawable.fold(0, (top, enemy) => max(top, enemy.tier));
   final faults = <String>[];
   for (var tier = 1; tier <= top; tier++) {
@@ -386,6 +467,22 @@ List<String> heroClassLookFaults({
   ];
 }
 
+/// Les fautes des dialogues (biomes, vague 6, W35) : une phrase écrite pour une
+/// classe inconnue.
+List<String> dialogueClassFaults({
+  required List<EnemyData> enemies,
+  required List<HeroData> heroes,
+}) {
+  final known = {for (final hero in heroes) hero.id};
+  return [
+    for (final enemy in enemies)
+      for (final id in enemy.dialogues?.heroClasses ?? const <String>{})
+        if (!known.contains(id))
+          'assets/data/enemies/${enemy.id}/enemy.json : `$id`, dans '
+              '`dialogues`, est une classe inconnue',
+  ];
+}
+
 /// Les fautes des biomes des ennemis (biomes, vague 1, L10) : un ennemi
 /// ordinaire sans biome, un biome dont le lieu n'est pas dans [locations]. Un
 /// boss et un ennemi invoqué seulement ne se tirent pas : ils y échappent.
@@ -409,10 +506,13 @@ List<String> enemyLocationFaults({
 }
 
 /// Les fautes entre la boucle des biomes et les dossiers des lieux (biomes,
-/// vague 1, L4 ; vague 5, M108) : un biome de l'ordre sans lieu, un lieu que
-/// l'ordre ne nomme pas et qui ne se jouerait jamais.
+/// vague 1, L4 ; vague 5, M108 ; vague 6, W1, W6) : un biome de l'ordre, ou le
+/// lieu de [finale], sans dossier ; un lieu que ni l'un ni l'autre ne nomme, et
+/// qui ne se jouerait jamais ; un décor par calques qui ne figure pas les biomes
+/// de l'ordre, tous et eux seuls.
 List<String> biomeLoopFaults({
   required BiomeLoop loop,
+  FinaleRules? finale,
   required LocationCatalog locations,
 }) {
   const file = 'assets/data/encounters.json';
@@ -422,9 +522,44 @@ List<String> biomeLoopFaults({
     for (final id in loop.order)
       if (!known.contains(id))
         '$file : `$id`, biome de "loop.order" sans dossier dans $folder/',
+    if (finale != null && !known.contains(finale.location))
+      '$file : `${finale.location}`, "finale.location" sans dossier dans '
+          '$folder/',
     for (final id in known)
-      if (!loop.order.contains(id))
-        '$folder/$id : lieu absent de "loop.order" dans $file',
+      if (!loop.order.contains(id) && id != finale?.location)
+        '$folder/$id : lieu absent de "loop.order" et de "finale.location" '
+            'dans $file',
+    for (final location in locations.locations)
+      if (location.layeredBiomes case final biomes?
+          when !setEquals(biomes, loop.order.toSet()))
+        '$folder/${location.id}/location.json : `layers` figure '
+            '${biomes.join(', ')} ; attendus, les biomes de "loop.order" : '
+            '${loop.order.join(', ')}',
+  ];
+}
+
+/// Les fautes de la finale face aux ennemis (biomes, vague 6, W1, W3) : un lieu
+/// qui a plus d'un boss ([bossLocationFaults] refuse celui qui n'en a aucun), ou
+/// aucune créature à elle qui tienne en une place, sans quoi ses combats
+/// seraient vides.
+List<String> finaleFaults({
+  required FinaleRules finale,
+  required List<EnemyData> enemies,
+}) {
+  final folder = 'assets/data/locations/${finale.location}';
+  final bosses = [
+    for (final enemy in enemies)
+      if (enemy.boss == finale.location) enemy.id,
+  ];
+  return [
+    if (bosses.length > 1)
+      '$folder : la finale a un seul boss, trouvés : ${bosses.join(', ')}',
+    if (!enemies.any((enemy) =>
+        EncounterSystem.isDrawable(enemy) &&
+        enemy.locations.contains(finale.location) &&
+        EncounterSystem.footprint(enemy).places <= 1))
+      '$folder : aucun ennemi de la finale ne tient en une place, il en faut un '
+          'au moins',
   ];
 }
 

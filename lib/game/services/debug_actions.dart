@@ -8,6 +8,7 @@ import '../../models/combat_state.dart';
 import '../../models/data/card_data.dart';
 import '../../models/data/charge_data.dart';
 import '../../models/data/enemy_data.dart';
+import '../../models/data/enemy_dialogues.dart';
 import '../../models/data/relic_data.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/enemy_trait.dart';
@@ -22,6 +23,7 @@ import '../systems/charge_rules.dart';
 import '../systems/encounter_system.dart';
 import '../systems/pack_rules.dart';
 import '../systems/phase_rules.dart';
+import '../systems/score_rules.dart';
 import '../systems/signature_evolution_rules.dart';
 import 'effect_resolver.dart';
 import '../controllers/combat_controller.dart';
@@ -73,10 +75,16 @@ class DebugActions {
   }
 
   /// Acte suivant **avec** regeneration de la carte et perte de la position.
+  /// Devant le choix de fin de boucle, le heros repart, a l'ordre annonce.
   /// A ne proposer que hors combat.
   static void advanceToNextAct(RefReader read) {
     if (!_allowed(read)) return;
-    read(runProvider.notifier).advanceToNextWorld();
+    final run = read(runProvider.notifier);
+    if (run.currentState.awaitsLoopChoice) {
+      run.continueLoop();
+    } else {
+      run.advanceToNextWorld();
+    }
   }
 
   /// Ouvre l'acte [act], 1 au moins, comme [advanceToNextAct] ouvre le
@@ -90,14 +98,17 @@ class DebugActions {
 
   /// Joue l'acte en cours au biome [biome], qui échange sa place avec celui de
   /// l'acte dans l'ordre de la boucle, et régénère la carte (biomes, vague 1,
-  /// L13). Rien pour un biome hors de cet ordre. A ne proposer que hors combat.
+  /// L13). Rien pour un biome hors de cet ordre, ni dans la finale, ou l'ordre
+  /// est celui de la boucle accomplie. A ne proposer que hors combat.
   static void chooseBiome(RefReader read, String biome) {
     if (!_allowed(read)) return;
     final run = read(runProvider);
     final order = run.biomeOrder;
-    final loop = read(gameDataLoaderProvider).valueOrNull?.encounterRules?.loop;
-    if (loop == null || !order.contains(biome)) return;
-    final replaced = order[BiomeRules.positionAt(run.act, loop).place - 1];
+    final rules = read(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    if (rules == null || !order.contains(biome)) return;
+    final place = BiomeRules.stageOf(rules, run.act, location: run.biome).place;
+    if (place == null) return;
+    final replaced = order[place - 1];
     read(runProvider.notifier).reopenAct([
       for (final id in order)
         if (id == biome) replaced else if (id == replaced) biome else id,
@@ -126,6 +137,74 @@ class DebugActions {
       before.isCompleted = true;
       return run.copyWith(currentNodeId: before.id);
     });
+  }
+
+  /// Mene la run au choix de fin de boucle, par le vrai chemin : le dernier acte
+  /// de la boucle accomplie ou en cours, son boss resolu (biomes, vague 6,
+  /// M154). Rien sans finale au jeu, ni devant un choix deja ouvert. A ne
+  /// proposer que hors combat.
+  static void openLoopChoice(RefReader read) {
+    if (!_allowed(read)) return;
+    final rules = read(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    if (rules == null || rules.finale == null) return;
+    final run = read(runProvider.notifier);
+    if (run.currentState.awaitsLoopChoice) return;
+    final places = rules.loop.order.length;
+    final stage = BiomeRules.stageOf(
+      rules,
+      run.currentState.act,
+      location: run.currentState.biome,
+    );
+    if (stage.place != places) run.goToAct(stage.loop * places);
+    run
+      ..travelToNode(_bossNode(run.currentState).id)
+      ..completeCurrentNode();
+  }
+
+  /// Entre dans la finale par le choix de fin de boucle ([openLoopChoice]).
+  static void enterFinale(RefReader read) {
+    if (!_allowed(read)) return;
+    openLoopChoice(read);
+    read(runProvider.notifier).enterFinale();
+  }
+
+  /// Pose la run devant le boss de la finale, au repos d'avant lui, en y entrant
+  /// d'abord s'il le faut.
+  static void faceFinalBoss(RefReader read) {
+    if (!_allowed(read)) return;
+    final finale =
+        read(gameDataLoaderProvider).valueOrNull?.encounterRules?.finale;
+    if (finale == null) return;
+    if (read(runProvider).biome != finale.location) enterFinale(read);
+    if (_bossNode(read(runProvider)).bossId case final id?) {
+      chooseBoss(read, id);
+    }
+  }
+
+  static MapNode _bossNode(RunState run) =>
+      run.mapNodes.firstWhere((node) => node.type == MapNodeType.boss);
+
+  /// Le dialogue que dira le boss final, ou nul pour celui du passe du joueur.
+  static void chooseDialogue(RefReader read, DialogueSituation? dialogue) {
+    if (!_allowed(read)) return;
+    read(debugRunProvider.notifier).chooseDialogue(dialogue);
+  }
+
+  /// La run telle que le livre des scores la montrerait, gagnee a l'instant ;
+  /// elle-meme ne l'est pas. Nulle sans finale au jeu.
+  static RunState? scoredRun(RefReader read) {
+    if (!_allowed(read)) return null;
+    final rules = read(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    final finale = rules?.finale;
+    if (rules == null || finale == null) return null;
+    final run = read(runProvider.notifier).timedState;
+    return run.copyWith(
+      score: ScoreRules.scoreOf(
+        run.stats,
+        loops: BiomeRules.stageOf(rules, run.act, location: run.biome).loop,
+        values: finale.score,
+      ),
+    );
   }
 
   /// Fait gagner exactement un niveau, par le **vrai** chemin.
@@ -254,8 +333,10 @@ class DebugActions {
   static int? thresholdHp(EnemyInstance enemy) {
     final next = PhaseRules.ahead(enemy).firstOrNull;
     if (next == null) return null;
-    final below = enemy.data.phases[next - 1].below;
-    final hp = (below * enemy.stats.maxPv - 1) ~/ 100;
+    final hp = PhaseRules.highestUnder(
+      enemy.data.phases[next - 1].below,
+      enemy.stats.maxPv,
+    );
     return hp >= 1 ? hp : null;
   }
 
@@ -333,13 +414,11 @@ class DebugActions {
   static void winCombat(RefReader read) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
-    combat.updateState(
+    combat.winCombat(
       combat.currentState.copyWith(
         enemies: const [],
         pendingEnemies: const [],
         divided: const [],
-        isCombatEnded: true,
-        isVictory: true,
       ),
     );
   }
@@ -370,7 +449,7 @@ class DebugActions {
     final alone = EncounterSystem.alone(
       rules,
       data,
-      act: node.act,
+      stage: node.stage,
       isBoss: node.isBoss,
       isElite: node.isElite,
     );

@@ -9,6 +9,9 @@ typedef CardDropRule = ({int guaranteed, List<int> extraChances});
 class GameConstants {
   // --- Z-INDEX PRIORITIES ---
   static const int priorityBackground = -100;
+  /// Le voile sombre d'une scène en images (biomes, vague 6, W32) : sur le décor
+  /// seul.
+  static const int prioritySceneDim = -99;
   /// Le givre aux coins de l'ecran : au-dessus du fond, sous les cartes.
   static const int priorityFrostVignette = -50;
   /// Les ennemis, par profondeur (A6) : `priorityEnemyDepthBase + rang`, le
@@ -21,6 +24,10 @@ class GameConstants {
 
   /// Le sac crevé : au sol devant les ennemis, derrière le héros.
   static const int priorityBurstSack = -1;
+  /// Ce qu'une scène en images fait passer devant le héros, à 0.
+  static const int prioritySceneFront = 1;
+  /// Ce qui efface le lieu autour d'un boss qui parle, héros compris.
+  static const int prioritySpeech = 2;
   /// La fosse (biomes, vague 2, C30) : au-dessus des entités, sous la barre du
   /// boss.
   static const int priorityGravePit = 3;

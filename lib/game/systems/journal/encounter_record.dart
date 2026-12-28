@@ -27,7 +27,8 @@ class EncounterEnemy {
   final int? tier;
 
   /// Le tier sous lequel il est tiré (biomes, L27) : son tier naturel, [tier],
-  /// plus ceux qu'il a gravis, sans plafond. Nul pour un boss.
+  /// plus ceux qu'il a gravis, sans plafond ; dans la finale, celui de
+  /// `promotionCap` au plus, et le sien au moins. Nul pour un boss.
   final int? drawnTier;
   final int hp;
   final int damage;
@@ -59,7 +60,8 @@ class EncounterEnemy {
 
 /// L'acte où se joue une rencontre (biomes, L27) : son biome tel que l'ordre de
 /// la run le nomme, et nul pour une run faite à la main ; le lieu qui le joue ;
-/// sa boucle et sa place ; son niveau, qui n'est pas celui du héros.
+/// sa boucle et sa place ; son niveau, qui n'est pas celui du héros. Dans la
+/// finale, la boucle est celle accomplie, et la place est nulle.
 @immutable
 class EncounterAct {
   const EncounterAct({
@@ -73,7 +75,7 @@ class EncounterAct {
   final String? biome;
   final String location;
   final int loop;
-  final int loopPlace;
+  final int? loopPlace;
   final int level;
 }
 

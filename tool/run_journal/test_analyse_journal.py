@@ -121,7 +121,7 @@ class Combats(unittest.TestCase):
             rencontre(1, 2, "n1", "boss", [{"id": "rat", "tier": 1, "hp": 10, "damage": 3}]))
         (c,) = aj.combats_de(ev)
         self.assertIsNone(c.outcome)
-        self.assertEqual(c.act, 2)
+        self.assertEqual(c.act, aj.Acte(2))
 
     def test_lit_le_format_de_la_vague_7(self):
         ev = self.evenements(ligne(
@@ -163,6 +163,11 @@ class Combats(unittest.TestCase):
         self.assertEqual((c.recompense, c.places), (60.0, 2))
         self.assertIsNone(c.m_acte)
 
+    def test_la_finale_n_a_pas_de_place(self):
+        c = self.rencontre_biomes({"id": "orc", "tier": 2, "drawnTier": 3},
+                                  loop=1, loopPlace=None, actLevel=5)
+        self.assertEqual(aj._acte_de(c), "5 (boucle 1, finale)")
+
     def test_le_format_des_biomes_se_reconnait_a_une_cle_nulle(self):
         c = self.rencontre_biomes({"id": "orc", "tier": 2, "drawnTier": 3},
                                   loop=None, loopPlace=None, actLevel=None)
@@ -191,12 +196,36 @@ class StatsParActe(unittest.TestCase):
             rencontre(5, 2, "n3", "elite", [{"id": "a", "tier": 1, "hp": 50, "damage": 8}]),
         ]))
         s = aj.stats_par_acte(aj.combats_de(ev))
-        self.assertEqual(s[1]["combat"]["pv"], 20)        # (10 + 20 + 30) / 3 ennemis
-        self.assertEqual(s[1]["combat"]["degats"], 4)
-        self.assertEqual(s[1]["combat"]["ennemis"], 1.5)  # 3 ennemis / 2 combats
-        self.assertEqual((s[1]["combat"]["min"], s[1]["combat"]["max"]), (1, 2))
-        self.assertEqual(s[2]["elite"]["combats"], 1)
-        self.assertNotIn("boss", s[1])
+        self.assertEqual(s[aj.Acte(1)]["combat"]["pv"], 20)        # (10 + 20 + 30) / 3 ennemis
+        self.assertEqual(s[aj.Acte(1)]["combat"]["degats"], 4)
+        self.assertEqual(s[aj.Acte(1)]["combat"]["ennemis"], 1.5)  # 3 ennemis / 2 combats
+        self.assertEqual((s[aj.Acte(1)]["combat"]["min"], s[aj.Acte(1)]["combat"]["max"]), (1, 2))
+        self.assertEqual(s[aj.Acte(2)]["elite"]["combats"], 1)
+        self.assertNotIn("boss", s[aj.Acte(1)])
+
+    def test_la_finale_se_separe_de_l_acte_de_meme_numero(self):
+        ici = dict(biome="b", location="b", actLevel=5)
+        ennemi = [{"id": "a", "tier": 1, "hp": 10, "damage": 2}]
+        ev = aj.lire_lignes("\n".join([
+            ligne(1, "act_end", act=5, criteria=[]),
+            ligne(2, "choice", act=5, kind="loop", taken=["enter"]),
+            ligne(3, "economy", act=6, source="map", resource="hp", delta=4),
+            rencontre(4, 6, "n1", "combat", ennemi, loop=1, loopPlace=None, **ici),
+            fin(5, 6, "n1"),
+            ligne(6, "act_end", act=6, criteria=[]),
+            rencontre(7, 6, "n1", "combat", ennemi * 2, loop=2, loopPlace=1, **ici),
+            ligne(8, "act_end", act=6, criteria=[]),
+        ]))
+        finale, ordinaire = aj.Acte(6, True), aj.Acte(6)
+        s = aj.stats_par_acte(aj.combats_de(ev))
+        self.assertEqual(s[finale]["combat"]["ennemis"], 1)
+        self.assertEqual(s[ordinaire]["combat"]["ennemis"], 2)
+        self.assertEqual(aj.actes_de(ev), [aj.Acte(5)] * 2 + [finale] * 4 + [ordinaire] * 2)
+        self.assertEqual(list(aj.pv_hors_combat(ev)), [finale])
+
+    def test_une_rencontre_sans_boucle_n_est_pas_la_finale(self):
+        ev = aj.lire_lignes(rencontre(1, 6, "n1", "combat", [], loop=None, loopPlace=None))
+        self.assertEqual(aj.combats_de(ev)[0].act, aj.Acte(6))
 
 
 class PvHorsCombat(unittest.TestCase):
@@ -209,9 +238,9 @@ class PvHorsCombat(unittest.TestCase):
                       self.pv(3, 1, "event", 15, max_delta=-12), self.pv(4, 2, "map", 0, max_delta=10),
                       json.loads(ligne(5, "economy", source="shop", resource="gold", delta=-30))]
         bilan = aj.pv_hors_combat(evenements)
-        self.assertEqual(bilan[1]["rest"], {"rendus": 30, "perdus": 0, "max": 0})
-        self.assertEqual(bilan[1]["event"], {"rendus": 15, "perdus": 10, "max": -12})
-        self.assertEqual(bilan[2], {"map": {"rendus": 0, "perdus": 0, "max": 10}})
+        self.assertEqual(bilan[aj.Acte(1)]["rest"], {"rendus": 30, "perdus": 0, "max": 0})
+        self.assertEqual(bilan[aj.Acte(1)]["event"], {"rendus": 15, "perdus": 10, "max": -12})
+        self.assertEqual(bilan[aj.Acte(2)], {"map": {"rendus": 0, "perdus": 0, "max": 10}})
 
     def test_une_run_sans_ligne_de_pv_ne_donne_rien(self):
         self.assertEqual(aj.pv_hors_combat([json.loads(ligne(1, "run_start"))]), {})
@@ -268,6 +297,12 @@ class Rapport(unittest.TestCase):
         self.assertIn("Acte 1", page)
         self.assertIn("Rat", page)
         self.assertEqual(page.count("<svg"), 2)
+
+    def test_une_run_gagnee_dit_son_score(self):
+        gagnee = json.loads(ligne(9, "run_end", act=6, cause="won",
+                                  score={"total": 1525, "lines": []}, stats={"turns": 40}))
+        self.assertEqual(aj._fin_de(gagnee), f"gagnée à l'acte 6, {aj.nombre(1525, 0)} points")
+        self.assertEqual(aj._fin_de(json.loads(ligne(9, "run_end", cause="death"))), "mort à l'acte 1")
 
 
 if __name__ == "__main__":

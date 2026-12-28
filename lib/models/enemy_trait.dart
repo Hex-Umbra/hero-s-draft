@@ -6,12 +6,13 @@ import 'data/bilingual_pair.dart';
 import 'data/contract_data.dart';
 import 'data/gesture_table.dart';
 import 'enemy_intent.dart';
+import 'rewind_state.dart';
 
 /// Les genres de trait : un effet permanent que l'ennemi porte dès le début du
 /// combat (spec P-05 vague 4, §4.3 ; la meute, vague 5, §4.4 ; le déterrement
 /// et le glas, biomes, vague 2, C1 ; le sac, vague 3, E1 ; les Contrats, vague
 /// 4, F1 ; le miroir, le vol, la Séduction et la traversée, vague 5, V1, V9,
-/// V14, V18).
+/// V14, V18 ; la garde et le Recommencement, vague 6, W14).
 enum TraitKind {
   dodge,
   riposte,
@@ -24,6 +25,8 @@ enum TraitKind {
   theft,
   seduction,
   crossing,
+  guarded,
+  rewind,
 }
 
 /// Le rang d'un ennemi dans son combat, d'où se lit la chance de ses traits :
@@ -153,6 +156,7 @@ sealed class EnemyTrait {
     'refusal',
     'selfShare',
     ..._crossingKeys,
+    ..._rewindKeys,
   ];
 
   /// Les deux images d'un sac qui se lance.
@@ -183,6 +187,9 @@ sealed class EnemyTrait {
   /// Les clés de la traversée, `type` à part.
   static const List<String> _crossingKeys = ['turns', 'fare', 'landing'];
 
+  /// Les clés du Recommencement, `type` à part.
+  static const List<String> _rewindKeys = ['acts'];
+
   /// Celles d'entre elles que d'autres traits lisent aussi, chacune jugée à sa
   /// place.
   static const List<String> _sharedKeys = ['perPhase', 'chance'];
@@ -195,6 +202,8 @@ sealed class EnemyTrait {
     TraitKind.theft: _theftKeys,
     TraitKind.seduction: _seductionKeys,
     TraitKind.crossing: _crossingKeys,
+    TraitKind.guarded: [],
+    TraitKind.rewind: _rewindKeys,
   };
 
   /// Lit un trait. Refuse, dans l'ordre : une clé hors des clés admises, un
@@ -249,8 +258,8 @@ sealed class EnemyTrait {
       if (own != null) {
         if (own.contains(key)) continue;
         throw FormatException(
-          'clé `$key` refusée sur `${kind.name}` — admises : `type`, '
-          '${own.map((k) => '`$k`').join(', ')}',
+          'clé `$key` refusée sur `${kind.name}` — admises : '
+          '${['type', ...own].map((k) => '`$k`').join(', ')}',
         );
       }
       final owners = [
@@ -296,6 +305,10 @@ sealed class EnemyTrait {
         return _readSeduction(json);
       case TraitKind.crossing:
         return _readCrossing(json);
+      case TraitKind.guarded:
+        return const GuardedTrait();
+      case TraitKind.rewind:
+        return _readRewind(json);
       case TraitKind.dodge:
         final chance = TraitChance.fromJson(json['chance']);
         if (json.containsKey('effects')) {
@@ -406,6 +419,26 @@ sealed class EnemyTrait {
       shoutEn: shoutEn,
       list: List.unmodifiable(list),
     );
+  }
+
+  /// Le Recommencement de [json] : une liste non vide d'actes connus, distincts.
+  static RewindTrait _readRewind(Map<String, dynamic> json) {
+    final raw = json['acts'];
+    final acts = [
+      if (raw is List)
+        for (final key in raw) ?RewindAct.ofKey(key),
+    ];
+    if (raw is! List ||
+        acts.isEmpty ||
+        acts.length != raw.length ||
+        acts.toSet().length != acts.length) {
+      throw FormatException(
+        "`acts` est une liste non vide d'actes distincts — admis : "
+        '${RewindAct.values.map((act) => '`${act.key}`').join(', ')} — reçu '
+        '`$raw`',
+      );
+    }
+    return RewindTrait(List.unmodifiable(acts));
   }
 
   static MirrorTrait _readMirror(Map<String, dynamic> json) {
@@ -817,6 +850,35 @@ final class CrossingTrait extends EnemyTrait {
         'turns': turns,
         'fare': fare,
         'landing': landing.toJson(),
+      };
+}
+
+/// La garde (biomes, vague 6, W15) : rien ne blesse le porteur tant qu'un autre
+/// ennemi est au combat, et aucun autre ennemi ne l'aide (W15 bis).
+final class GuardedTrait extends EnemyTrait {
+  const GuardedTrait();
+
+  @override
+  TraitKind get kind => TraitKind.guarded;
+
+  @override
+  Map<String, dynamic> toJson() => {'type': 'guarded'};
+}
+
+/// Le Recommencement (biomes, vague 6, W21) : à côté de chaque intention, le
+/// porteur annonce un acte de [acts], l'un après l'autre depuis son réveil.
+final class RewindTrait extends EnemyTrait {
+  final List<RewindAct> acts;
+
+  const RewindTrait(this.acts);
+
+  @override
+  TraitKind get kind => TraitKind.rewind;
+
+  @override
+  Map<String, dynamic> toJson() => {
+        'type': 'rewind',
+        'acts': [for (final act in acts) act.key],
       };
 }
 

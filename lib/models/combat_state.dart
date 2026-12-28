@@ -1,27 +1,30 @@
 import 'dart:math' show max;
 
 import 'package:meta/meta.dart';
+import 'act_stage.dart';
 import 'data/card_data.dart' show CardType;
 import 'enemy_instance.dart';
 import 'fallen_enemy.dart';
 import 'fire_wave_report.dart';
 import 'grave_pit.dart';
+import 'rewind_state.dart';
 import 'seduced_play.dart';
 
 enum TurnPhase { player, enemy }
 
-/// Le nœud d'un combat : l'acte et le type de nœud, d'où se lisent la
+/// Le nœud d'un combat : l'acte, son niveau et le type de nœud, d'où se lisent la
 /// récompense et, avec son tier, la force d'un ennemi (vague 7, lot 2, C12 ;
 /// biomes, M22). Écrit à l'ouverture, lu par l'ennemi du debug, qui prend
 /// l'échelle d'un ennemi seul à ce nœud (C17).
 @immutable
 class CombatScale {
-  final int act;
+  /// L'acte situé dans la run, son niveau compris.
+  final ActStage stage;
   final bool isBoss;
   final bool isElite;
 
   const CombatScale({
-    this.act = 1,
+    this.stage = const ActStage(act: 1, loop: 1, place: 1, level: 1),
     this.isBoss = false,
     this.isElite = false,
   });
@@ -29,12 +32,12 @@ class CombatScale {
   @override
   bool operator ==(Object other) =>
       other is CombatScale &&
-      other.act == act &&
+      other.stage == stage &&
       other.isBoss == isBoss &&
       other.isElite == isElite;
 
   @override
-  int get hashCode => Object.hash(act, isBoss, isElite);
+  int get hashCode => Object.hash(stage, isBoss, isElite);
 }
 
 /// La fermeture de la phase ennemie, jouée (biomes, vague 3, M60) : une neuve à
@@ -79,6 +82,13 @@ class CombatState {
   final int lastPlayedTurn;
   final int playedOnLastPlayedTurn;
 
+  /// Ce que le combat ajoutera aux statistiques de la run s'il est gagné
+  /// (biomes, vague 6, M149) : les cartes et signatures jouées, les PV et
+  /// l'Armure ôtés aux ennemis, et le plus gros coup.
+  final int cardsPlayed;
+  final int damageDealt;
+  final int biggestHit;
+
   /// Les ids des cartes que le héros a envoyées à une pile en les jouant pendant
   /// le tour courant, dans leur ordre (biomes, vague 5, V10) : ce qu'un vol
   /// remonte. Une carte refusée en est (V16). Ni signature, qui n'a pas de pile, ni carte d'un tour d'avant : la
@@ -98,7 +108,8 @@ class CombatState {
   final CombatScale scale;
 
   /// Les acteurs de la phase ennemie, figés à son premier pas (A21) : seuls
-  /// eux tirent leur intention à sa fin. Nulle hors d'une phase jouée : alors
+  /// eux tirent leur intention à sa fin ; qui y a passé son tour étourdi n'en est
+  /// plus (biomes, vague 6, W17). Nulle hors d'une phase jouée : alors
   /// tous tirent.
   final List<String>? phaseActorIds;
 
@@ -116,6 +127,14 @@ class CombatState {
   /// (biomes, vague 2, C7).
   final GravePit pit;
 
+  /// Les espèces que les `call` de ce combat ont déjà tirées (biomes, vague 6,
+  /// W18) : aucune ne revient. Les petits d'un invoqué n'y comptent pas.
+  final Set<String> calledSpecies;
+
+  /// La main que Déjà-vu rendra au tour suivant ; nulle sans lui (biomes, vague
+  /// 6, W21).
+  final NotedHand? notedHand;
+
   CombatState({
     List<EnemyInstance> enemies = const [],
     List<EnemyInstance> pendingEnemies = const [],
@@ -129,6 +148,9 @@ class CombatState {
     Map<String, int> signaturesReadyOn = const {},
     this.lastPlayedTurn = 0,
     this.playedOnLastPlayedTurn = 0,
+    this.cardsPlayed = 0,
+    this.damageDealt = 0,
+    this.biggestHit = 0,
     List<String> stealableIds = const [],
     this.seducedPlay,
     this.fireWaveReport,
@@ -137,6 +159,8 @@ class CombatState {
     Set<String> phaseEntrantIds = const {},
     this.phaseClosing,
     GravePit? pit,
+    Set<String> calledSpecies = const {},
+    this.notedHand,
   })  : enemies = List.unmodifiable(enemies),
         pendingEnemies = List.unmodifiable(pendingEnemies),
         defeatedEnemies = List.unmodifiable(defeatedEnemies),
@@ -146,6 +170,7 @@ class CombatState {
         phaseActorIds =
             phaseActorIds == null ? null : List.unmodifiable(phaseActorIds),
         phaseEntrantIds = Set.unmodifiable(phaseEntrantIds),
+        calledSpecies = Set.unmodifiable(calledSpecies),
         pit = pit ?? GravePit();
 
   CombatState copyWith({
@@ -161,6 +186,9 @@ class CombatState {
     Map<String, int>? signaturesReadyOn,
     int? lastPlayedTurn,
     int? playedOnLastPlayedTurn,
+    int? cardsPlayed,
+    int? damageDealt,
+    int? biggestHit,
     List<String>? stealableIds,
     SeducedPlay? seducedPlay,
     FireWaveReport? fireWaveReport,
@@ -169,6 +197,9 @@ class CombatState {
     Set<String>? phaseEntrantIds,
     PhaseClosing? phaseClosing,
     GravePit? pit,
+    Set<String>? calledSpecies,
+    NotedHand? notedHand,
+    bool clearNotedHand = false,
     bool clearSelectedEnemy = false,
     bool clearSeducedPlay = false,
     bool clearFireWaveReport = false,
@@ -191,6 +222,9 @@ class CombatState {
       lastPlayedTurn: lastPlayedTurn ?? this.lastPlayedTurn,
       playedOnLastPlayedTurn:
           playedOnLastPlayedTurn ?? this.playedOnLastPlayedTurn,
+      cardsPlayed: cardsPlayed ?? this.cardsPlayed,
+      damageDealt: damageDealt ?? this.damageDealt,
+      biggestHit: biggestHit ?? this.biggestHit,
       stealableIds: stealableIds ?? this.stealableIds,
       seducedPlay:
           clearSeducedPlay ? null : (seducedPlay ?? this.seducedPlay),
@@ -205,6 +239,8 @@ class CombatState {
       phaseClosing:
           clearPhaseClosing ? null : (phaseClosing ?? this.phaseClosing),
       pit: pit ?? this.pit,
+      calledSpecies: calledSpecies ?? this.calledSpecies,
+      notedHand: clearNotedHand ? null : (notedHand ?? this.notedHand),
     );
   }
 
@@ -240,7 +276,25 @@ class CombatState {
   CombatState recordCardPlayed() => copyWith(
         lastPlayedTurn: turnCount,
         playedOnLastPlayedTurn: cardsPlayedThisTurn + 1,
+        cardsPlayed: cardsPlayed + 1,
       );
+
+  /// Cet état, les coups que ses ennemis ont pris depuis [before] comptés.
+  CombatState countingHitsSince(CombatState before) {
+    if (identical(enemies, before.enemies)) return this;
+    final known = {for (final enemy in before.enemies) enemy.id: enemy.stats};
+    var dealt = 0;
+    var biggest = biggestHit;
+    for (final EnemyInstance(:id, :stats) in enemies) {
+      final lost = stats.hitLosses - (known[id]?.hitLosses ?? stats.hitLosses);
+      if (lost <= 0) continue;
+      dealt += lost;
+      biggest = max(biggest, stats.biggestHit);
+    }
+    return dealt == 0
+        ? this
+        : copyWith(damageDealt: damageDealt + dealt, biggestHit: biggest);
+  }
 
   /// Dans combien de tours joueur la signature [id] revient : 0 si elle est
   /// prête. Ne bouge pas pendant le tour ennemi.

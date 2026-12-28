@@ -16,7 +16,7 @@ départ : [`_rules/02-6`](../_rules/02-6-equilibrage-hybride-budget-de-menace-et
 > et servi par `encounterRulesProvider` (`lib/services/game_data_service.dart`) ; chaque fonction du
 > moteur reçoit ces règles en paramètre (`rules`). Aucune constante d'équilibrage en Dart.
 
-**`EncounterRulesData`** — un bloc, une classe : `BiomeLoop` (`loop` : l'ordre), `LevelRules` (`levels`), `tierTable` (une table décalage → part par boucle),
+**`EncounterRulesData`** — un bloc, une classe, `finale` seul optionnel : `BiomeLoop` (`loop` : l'ordre), `LevelRules` (`levels`), `tierTable` (une table décalage → part par boucle),
 `eliteTierOffset`, `EverywhereShare` (`everywhere`), `StrengthRules` (`strength`), `PromotionRules`
 (`promotion`), `SoftSteps` (`softSteps`), deux `NodeMultipliers` (`nodeMultipliers` pour le m,
 `attackRatios`), `PlaceRules`, le poids du champion et `ChampionRevealRules` (lu par l'écran seul —
@@ -27,7 +27,10 @@ nomme chaque refus : une clé inconnue ou absente, un ordre de moins de deux bio
 qui baisse ou n'est pas un par biome, des parts dont la somme n'est pas 1, un poids ou un diviseur non
 positif, une hausse sous 1, des actes de crans qui ne croissent pas, une récompense qui recule.
 
-**`BiomeRules`** : `positionAt(act, loop)` → la boucle et la place ; `orderOf` → l'ordre d'une boucle,
+**`BiomeRules`** : **`stageOf(rules, act, location:)` → `ActStage`** (`lib/models/act_stage.dart`), le seul
+calcul de l'étape d'un acte — boucle, place (nulle dans la finale), niveau, plafond de promotion —, que le reste
+du moteur reçoit ([ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md)) ; `positionAt(act, loop)` → la boucle et la place, fausses dans la
+finale ; `orderOf` → l'ordre d'une boucle,
 écrit pour la première, tiré ensuite ; `openAct` → l'ordre et le biome d'un acte ; **`locationOf`, le lieu d'un
 biome** — celui du premier de l'ordre pour une run sans biome ou au biome inconnu ([ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md)).
 
@@ -35,13 +38,13 @@ biome** — celui du premier de l'ordre pour une run sans biome ou au biome inco
 
 | Fonction | Ce qu'elle rend |
 |:---|:---|
-| `levelAt(rules, act)` | le niveau de l'acte |
-| `tierSharesAt(rules, act, isElite:)` | la part de chaque tier voulu ; ce qui tombe sous le tier 1 y revient, **puis** l'élite monte |
-| `floorAt(rules, act)` | le plancher de l'acte, le même pour l'élite |
+| `tierSharesAt(rules, stage, isElite:)` | la part de chaque tier voulu ; ce qui tombe sous le tier 1 y revient, **puis** l'élite monte |
+| `floorAt(rules, stage)` | le plancher de l'acte, le même pour l'élite |
 | `effectiveTier(tier, floor:)` | le plus haut des deux |
 | `answering(tier, drawable, floor:)` | les ennemis qui répondent à un tier voulu ; au-delà de l'échelle et du plancher, ceux du tier naturel le plus haut |
 | `everywhereShareAt(rules, act)` | la part tirée dans tous les biomes |
-| `drawOne(rules, pool, act:, …)` | un ennemi et le tier voulu, ou rien : le tier, la provenance, l'ennemi — **trois tirages de dé par place**, toujours |
+| `belongsToFinale` | les créatures de la finale, hors de tous les autres tirages |
+| `drawOne(rules, pool, stage:, …)` | un ennemi et le tier voulu, ou rien : le tier, la provenance, l'ennemi — **trois tirages de dé par place**, toujours |
 
 **`EncounterSystem`** :
 
@@ -50,10 +53,10 @@ biome** — celui du premier de l'ordre pour une run sans biome ou au biome inco
 | `nodeMultiplier`, `attackRatio(rules, isElite:)` | le multiplicateur de nœud du m ; le ratio d'attaque du nœud (B226) |
 | `nodeReward(rules, act, isBoss:, isElite:)` | la récompense du nœud : `rewardAt(act)` × `reward.nodeMultipliers` |
 | `placeRange(rules, act)` | `(min: minPlacesAt(act), max: maxPlacesAt(act))`, l'élite comprise |
-| `scale(rules, drawn, act:, isBoss:, isElite:, champion:)` | la liste des `EncounterShare`, dans l'ordre, depuis des paires ennemi et tier voulu : M × nœud (× poids du champion), ratio d'attaque, k, promotion — **un boss** : sa force, ratio et bonus de PV à 1, les exposants de `BossCurve` —, XP et or = arrondi(récompense × taux × m / Σm), Σm sur tous les tirés, **hausse de promotion exclue** |
-| `alone(rules, data, act:, isBoss:, isElite:)` | un ennemi seul, à son tier effectif, sans champion, toute la récompense du nœud (le debug, le tutoriel) |
+| `scale(rules, drawn, stage:, isBoss:, isElite:, champion:)` | la liste des `EncounterShare`, dans l'ordre, depuis des paires ennemi et tier voulu : M × nœud (× poids du champion), ratio d'attaque, k, promotion — **un boss** : sa force, ratio et bonus de PV à 1, les exposants de `BossCurve` —, XP et or = arrondi(récompense × taux × m / Σm), Σm sur tous les tirés, **hausse de promotion exclue** |
+| `alone(rules, data, stage:, isBoss:, isElite:)` | un ennemi seul, à son tier effectif, sans champion, toute la récompense du nœud (le debug, le tutoriel) |
 | `isDrawable(data)` | vrai si un combat ordinaire ou d'élite peut le tirer : ni boss, ni `summonedOnly` |
-| `compose(rules:, pool:, act:, isBoss:, isElite:, bossId:, location:, random:)` | l'`Encounter` : la récompense du nœud, les places tirées, la liste ordonnée des `EncounterShare` — **aucun m de l'acte** : deux ennemis n'ont pas la même force |
+| `compose(rules:, pool:, stage:, isBoss:, isElite:, bossId:, location:, random:)` | l'`Encounter` : la récompense du nœud, les places tirées, la liste ordonnée des `EncounterShare` — **aucun m de l'acte** : deux ennemis n'ont pas la même force |
 
 **`compose`** — au nœud de boss, un seul ennemi : celui de `bossId`, sinon un boss de `location` tiré
 uniforme. Ailleurs, sur les seuls ennemis `isDrawable`, en trois temps :
