@@ -73,10 +73,16 @@ class DebugActions {
   }
 
   /// Acte suivant **avec** regeneration de la carte et perte de la position.
+  /// Devant le choix de fin de boucle, le heros repart, a l'ordre annonce.
   /// A ne proposer que hors combat.
   static void advanceToNextAct(RefReader read) {
     if (!_allowed(read)) return;
-    read(runProvider.notifier).advanceToNextWorld();
+    final run = read(runProvider.notifier);
+    if (run.currentState.awaitsLoopChoice) {
+      run.continueLoop();
+    } else {
+      run.advanceToNextWorld();
+    }
   }
 
   /// Ouvre l'acte [act], 1 au moins, comme [advanceToNextAct] ouvre le

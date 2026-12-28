@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/checkpoint_controller.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
+import 'package:roguelike_card_game/game/controllers/debug_run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/reward_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_journal_controller.dart';
+import 'package:roguelike_card_game/game/services/debug_actions.dart';
 import 'package:roguelike_card_game/game/systems/biome_rules.dart';
 import 'package:roguelike_card_game/game/systems/portal_forecast.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
@@ -138,9 +140,11 @@ Future<ProviderContainer> _atBoss(
   bool withFinale = true,
   int seed = 1,
   MemoryJournalSink? sink,
+  bool debug = false,
 }) async {
   final container =
       await _container(withFinale: withFinale, seed: seed, sink: sink);
+  if (debug) container.read(debugRunProvider.notifier).requestDebugRun();
   final run = container.read(runProvider.notifier)..startNewRun(_paladin);
   while (_run(container).act < act) {
     run.advanceToNextWorld();
@@ -194,8 +198,9 @@ Future<ProviderContainer> _atChoice({
   int seed = 1,
   int xp = 1,
   MemoryJournalSink? sink,
+  bool debug = false,
 }) async {
-  final container = await _atBoss(act, seed: seed, sink: sink);
+  final container = await _atBoss(act, seed: seed, sink: sink, debug: debug);
   _collect(container, xp: xp);
   _leave(container);
   await _settle();
@@ -288,16 +293,39 @@ void main() {
       }
     });
 
-    test('une run neuve n a pas de choix en attente', () async {
-      final container = await _atChoice();
+    test('au debug, l acte suivant est celui du choix annoncé', () async {
+      final sink = MemoryJournalSink();
+      final container = await _atChoice(sink: sink, debug: true);
+      final announced = _run(container).nextLoopOrder;
 
-      container.read(runProvider.notifier).startNewRun(_paladin);
+      DebugActions.advanceToNextAct(container.read);
 
-      expect(_run(container).nextLoopOrder, isNull);
+      expect(_run(container).act, 6);
+      expect(_run(container).biomeOrder, announced);
+    });
+
+    test('quitter le choix pour un autre acte ne le clôt pas deux fois',
+        () async {
+      final sink = MemoryJournalSink();
+      final container = await _atChoice(sink: sink);
+
+      container.read(runProvider.notifier).goToAct(3);
+
+      expect(sink.events.where((e) => e['type'] == 'act_end'), hasLength(1));
+      expect(_run(container).awaitsLoopChoice, isFalse);
     });
   });
 
   group('la sauvegarde du choix', () {
+    test('une partie écrite sans la clé du choix n en a pas', () async {
+      final container = await _atChoice();
+      final json = _run(container).toJson()..remove('nextLoopOrder');
+
+      final (run, _) = RunState.fromJsonWithReport(json);
+
+      expect(run.awaitsLoopChoice, isFalse);
+    });
+
     test('la récompense et le choix sont dans la même sauvegarde', () async {
       final container = await _atBoss(5);
       final gold = container.read(inventoryProvider).gold;

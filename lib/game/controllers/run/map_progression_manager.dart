@@ -133,8 +133,12 @@ class MapProgressionManager {
   void advanceToNextWorld() => goToAct(controller.currentState.act + 1);
 
   /// Clôt l'acte en cours et ouvre l'acte [act], quelle que soit sa boucle.
+  /// Devant le choix de fin de boucle, l'acte est déjà clos.
   void goToAct(int act) {
-    if (ref.read(runJournalProvider.notifier).isActive) ref.read(runJournalProvider.notifier).actEnded();
+    if (!controller.currentState.awaitsLoopChoice &&
+        ref.read(runJournalProvider.notifier).isActive) {
+      ref.read(runJournalProvider.notifier).actEnded();
+    }
     _enterAct(act, controller.currentState.biomeOrder);
   }
 
