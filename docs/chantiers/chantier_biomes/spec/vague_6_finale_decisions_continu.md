@@ -214,3 +214,13 @@
 - **Raison.** Un appui pressé ne doit pas décider d'un choix définitif ; le reste suit ce que le jeu fait déjà.
 - **Autres options.** Un étourdissement par seuil, qui donnerait deux tours gratuits aux decks les plus forts ; des images plus larges pour les écrans 21:9, à redessiner.
 - **Renverser.** Une valeur ou une chaîne chacune, sauf l'écran large, qui demande de nouvelles images.
+
+## M164 — Pas de pause pendant l'ouverture et la fin
+
+*Précise M137. Rendue par l'implémentation (T14).*
+
+- **Question.** Le menu de pause s'ouvre-t-il pendant les deux scènes du boss final ?
+- **Retenu.** Non. « Passer » saute le dialogue ; la transformation, environ 16 s, se joue entière à chaque combat (M137). Fermer le jeu pendant l'ouverture compte comme un abandon ; pendant la fin, la victoire est acquise.
+- **Raison.** Le joueur est sans prise pendant la scène, comme sur la maquette, et une pause au milieu laisserait les images et les mots décalés.
+- **Autres options.** Une pause qui fige la scène ; « Passer » qui saute aussi la transformation après la première fois.
+- **Renverser.** La seconde option est simple : une condition sur la mémoire du boss. La première demande d'arrêter l'horloge des scènes.
