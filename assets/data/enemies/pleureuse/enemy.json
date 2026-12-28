@@ -1,0 +1,44 @@
+{
+  "id": "pleureuse",
+  "name_en": "Weeper",
+  "name_fr": "Pleureuse",
+  "feminine_fr": true,
+  "maxHp": 24,
+  "baseDamage": 5,
+  "spritePath": "assets/data/enemies/pleureuse/sprite.png",
+  "shadowPath": "assets/data/enemies/pleureuse/sprite_shadow.png",
+  "tier": 2,
+  "locations": ["void"],
+  "critChance": 10,
+  "intents": [
+    {
+      "name_fr": "Pleurs",
+      "name_en": "Weeping",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        },
+        {
+          "type": "apply_status",
+          "statusId": "weakness",
+          "value": 1,
+          "duration": 1,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Lamentation",
+      "name_en": "Lament",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 7,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}
