@@ -12,6 +12,7 @@ import 'enemy_look.dart';
 import 'enemy_parts.dart';
 import 'enemy_phase_data.dart';
 import 'enemy_piece.dart';
+import 'enemy_scenes.dart';
 import 'sprite_facing.dart';
 
 /// L'invocation résolue d'un invocateur (spec P-05 vague 5, A15) : l'ennemi
@@ -153,6 +154,11 @@ class EnemyData implements AudioSource {
   /// jamais lues d'un fichier ; vides sans rien de tout cela, ou avant la
   /// résolution.
   final Map<String, EnemyData> entrants;
+
+  /// Ses scènes en images (biomes, vague 6, W32), que le registre lit dans son
+  /// dossier `scenes/` : jamais dans son fichier ; nulles s'il garde son sprite
+  /// et ses gestes.
+  final EnemyScenes? scenes;
   @override
   final String? sfx; // Identifiant de son propre a l'ennemi (voir audio.json)
 
@@ -194,7 +200,8 @@ class EnemyData implements AudioSource {
     this.traits = const [],
     this.sfx,
   })  : summon = null,
-        entrants = const {};
+        entrants = const {},
+        scenes = null;
 
   /// Le seul constructeur de copie : toute copie garde chaque champ de
   /// [source] qu'elle ne remplace pas, l'invocation et les entrants résolus
@@ -204,6 +211,7 @@ class EnemyData implements AudioSource {
     List<EnemyTrait>? traits,
     SummonLink? summon,
     Map<String, EnemyData>? entrants,
+    EnemyScenes? scenes,
     int? maxHp,
   })  : id = source.id,
         nameEn = source.nameEn,
@@ -239,6 +247,7 @@ class EnemyData implements AudioSource {
         traits = traits ?? source.traits,
         summon = summon ?? source.summon,
         entrants = entrants ?? source.entrants,
+        scenes = scenes ?? source.scenes,
         sfx = source.sfx;
 
   /// Le même ennemi, d'autres traits.
@@ -248,6 +257,10 @@ class EnemyData implements AudioSource {
   /// Le même ennemi, son invocation résolue.
   EnemyData withSummon(SummonLink summon) =>
       EnemyData._copy(this, summon: summon);
+
+  /// Le même ennemi, ses scènes lues.
+  EnemyData withScenes(EnemyScenes scenes) =>
+      EnemyData._copy(this, scenes: scenes);
 
   /// Le même ennemi, les entrants de ses phases résolus.
   EnemyData withEntrants(Map<String, EnemyData> entrants) =>
@@ -458,9 +471,9 @@ class EnemyData implements AudioSource {
   /// que la table de récompense remplace (C13), un ennemi sans intention (A10) ;
   /// une faute d'intention remonte nommée par l'ennemi et l'indice de
   /// l'intention, compté depuis 0 comme le chemin `intents[0]` de l'éditeur.
-  /// Refuse aussi `summon` à la racine, résolu au registre (A15), un mélange des
-  /// modes de choix d'intention (A26), des phases fautives (`_readPhases`), un
-  /// élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans
+  /// Refuse aussi `summon` et `scenes` à la racine, que le registre pose (A15 ;
+  /// biomes, vague 6, W32), un mélange des modes de choix
+  /// d'intention (A26), des phases fautives (`_readPhases`), un élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans
   /// phase `afterTurns` (bestiaire, vague 10, A15), deux `summon` qui ne
   /// nomment pas le même invoqué et le même `max`, toutes listes comprises
   /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
@@ -491,6 +504,11 @@ class EnemyData implements AudioSource {
     if (json.containsKey('summon')) {
       throw FormatException(
         '`$id` : `summon` est résolu au registre, jamais écrit',
+      );
+    }
+    if (json.containsKey('scenes')) {
+      throw FormatException(
+        '`$id` : `scenes` se lit dans son dossier `scenes/`, jamais écrit',
       );
     }
     final boss = json['boss'];

@@ -20,6 +20,7 @@ import 'components/entities/grave_pit_board.dart';
 import 'components/entities/parted_body.dart';
 import 'components/visual_effects/champion_reveal_effect.dart';
 import 'components/visual_effects/inspection_veil.dart';
+import 'components/visual_effects/scene_stage.dart';
 import 'components/visual_effects/screen_shake.dart';
 import 'components/visual_effects/targeting_line.dart';
 import '../models/card_instance.dart';
@@ -33,6 +34,7 @@ import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
 import '../models/enemy_instance.dart';
 import '../models/entity_stats.dart';
+import '../models/flash_setting.dart';
 import '../models/seduced_play.dart';
 import '../models/signature_instance.dart';
 import 'services/displayed_effect_value.dart';
@@ -399,7 +401,16 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         (MediaQuery.maybeReduceMotionOf(context) ?? false);
   }
 
+  /// Le décor du combat ; nul sans lieu.
+  SpriteComponent? get decor => _decor;
   SpriteComponent? _decor;
+
+  /// Les scènes en images du combat (biomes, vague 6, W31), celles du seul
+  /// ennemi qui en a, tombé compris ; nulles sans lui.
+  SceneStage? sceneStage;
+
+  /// Le réglage des flashs, lu à l'instant.
+  final FlashSetting Function() flashSetting;
 
   /// Vrai si le combat est fini, lu dans l'état du moment : un plateau sans
   /// ennemi ne le dit pas, un ennemi tombé en pièces pouvant revenir (biomes,
@@ -624,6 +635,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     this.onSignatureDetail,
     this.effectVisuals,
     this.classColor = const Color(0xFFFFFFFF),
+    this.flashSetting = _everyFlash,
   }) {
     // Cache propre au jeu, jamais le singleton `Flame.images` : le muter en
     // place changerait le prefixe pour tout le processus, et la mutation
@@ -635,6 +647,8 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     // chemins complets, le chemin est la cle.
     images = Images(prefix: '');
   }
+
+  static FlashSetting _everyFlash() => FlashSetting.normal;
 
   void setHoveredCard(CardComponent? card) {
     if (card != null && card != hoveredCard) {
@@ -1640,7 +1654,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
         continue;
       }
 
-      if (action.cue == EnemyActionCue.frozen) {
+      // Un ennemi à scènes frappe en images (biomes, vague 6, W33).
+      final scene =
+          action.cue == EnemyActionCue.strike ? enemy?.strikeScene() : null;
+      if (scene != null) {
+        await scene.hit;
+      } else if (action.cue == EnemyActionCue.frozen) {
         // Un ennemi gelé ne fonce pas : son action est perdue, et le contrôleur
         // consomme le gel même sans intention (spec P-53, A13).
         enemy?.frozenTurnAnimation();
@@ -1670,6 +1689,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       onResolveEnemyIntent(action.enemyId);
 
       await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterIntentResolveMs));
+      await scene?.end;
     }
 
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayEnemyTurnEndMs));

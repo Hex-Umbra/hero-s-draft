@@ -11,6 +11,7 @@ import '../models/data/location_data.dart';
 import '../models/data/tier_mark_data.dart';
 import '../models/data/enemy_collapse.dart';
 import '../models/data/enemy_data.dart';
+import '../models/data/enemy_scenes.dart';
 import '../models/data/enemy_values.dart';
 import '../models/data/hero_data.dart';
 import '../models/data/card_data.dart';
@@ -21,6 +22,7 @@ import '../models/data/forge_upgrade_data.dart';
 import '../models/data/level_up_reward_data.dart';
 import '../models/data/game_data_registry.dart';
 import '../models/data/signature_data.dart';
+import '../models/data/sprite_facing.dart';
 import '../models/data/audio_data.dart';
 import '../models/enemy_intent.dart';
 import '../models/enemy_trait.dart';
@@ -170,10 +172,36 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
         inject: (c) => {'id': c[0]}),
   ]);
 
+  // Les scenes en images d un ennemi se lisent dans son sous-dossier (biomes,
+  // vague 6, W32), avant les liens, qui gardent l ennemi lui-meme.
+  final scenes = {
+    for (final entry in await loader.loadAll<EnemyScenes>([
+      EntitySource('assets/data/enemies/*/scenes/scenes.json',
+          EnemyScenes.fromJson,
+          inject: (c) => {'id': c[0]}),
+    ]))
+      entry.id: entry,
+  };
+  sceneFaults(
+    scenes: scenes,
+    enemies: loadedEnemies,
+    images: {
+      for (final asset
+          in await loader.assetsMatching('assets/data/enemies/*/scenes/*'))
+        asset.key,
+    },
+  ).forEach(loader.fault);
+
   // Chaque invocation se relie a l ennemi qu elle nomme (spec P-05 vague 5,
   // A15), comme chaque entrant d une phase (bestiaire, vague 10, A18) ; les fautes croisees que `resolveSummons` nomme sont des fautes du
   // registre.
-  final summons = resolveSummons(loadedEnemies);
+  final summons = resolveSummons([
+    for (final enemy in loadedEnemies)
+      switch (scenes[enemy.id]) {
+        final own? => enemy.withScenes(own),
+        null => enemy,
+      },
+  ]);
   summons.faults.forEach(loader.fault);
   final enemies = summons.enemies;
 
@@ -285,6 +313,38 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
     locations: locations,
     audio: audio,
   );
+}
+
+/// Les fautes des scènes en images (biomes, vague 6, W32) : une image absente
+/// de [images], des scènes sans ennemi, un porteur à `facing`, que le plateau
+/// retournerait quand ses scènes ne se retournent pas, et une intention qui
+/// nomme une scène que son porteur n'a pas.
+List<String> sceneFaults({
+  required Map<String, EnemyScenes> scenes,
+  required List<EnemyData> enemies,
+  required Set<String> images,
+}) {
+  final byId = {for (final enemy in enemies) enemy.id: enemy};
+  return [
+    for (final MapEntry(key: id, value: own) in scenes.entries) ...[
+      for (final path in own.imagePaths)
+        if (!images.contains(path)) '$path : image de scène absente',
+      if (byId[id] case final enemy?) ...[
+        if (enemy.facing != SpriteFacing.front)
+          'assets/data/enemies/$id/enemy.json : `facing` ne va pas avec des '
+              'scènes',
+      ] else
+        '${EnemyScenes.folderOf(id)} : des scènes sans ennemi',
+    ],
+    for (final enemy in enemies)
+      for (final moment in {
+        for (final intent in enemy.allIntents)
+          if (intent.scene != SceneMoment.attack) intent.scene,
+      })
+        if (scenes[enemy.id]?[moment] == null)
+          'assets/data/enemies/${enemy.id}/enemy.json : une intention joue la '
+              'scène `${moment.key}`, absente de son dossier `scenes/`',
+  ];
 }
 
 /// Les fautes des planches qui animent un décor de lieu (biomes, vague 5,

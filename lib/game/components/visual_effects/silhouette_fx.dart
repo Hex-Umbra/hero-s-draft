@@ -10,6 +10,7 @@ import '../../systems/silhouette_layers.dart';
 import '../../systems/sprite_metrics.dart';
 import 'frost_shell.dart';
 import 'piece_stack.dart';
+import 'scene_stage.dart';
 
 /// Le contour d'une silhouette : aucun, cible possible, cible choisie ou
 /// fiche ouverte (B107).
@@ -123,6 +124,9 @@ class SilhouetteFx extends SpriteComponent
 
   final Paint _shadowPaint = Paint();
 
+  /// Ce que [backdrop] a rendu pour l'image en cours.
+  List<ScenePicture>? _pictures;
+
   /// Revêt une autre créature et son ombre, mesurées par [metrics] (A13) :
   /// contour, halos, éclat et voile se dessinent dès l'image suivante sur la
   /// silhouette neuve ; les canaux allumés et les teintes en cours restent.
@@ -152,6 +156,11 @@ class SilhouetteFx extends SpriteComponent
 
   SilhouetteOutline outline = SilhouetteOutline.none;
   bool amberHalo = false;
+
+  /// Les images de scène peintes à la place de la créature et de son ombre,
+  /// qu'elles contiennent (biomes, vague 6, W32) ; nul, son sprite. Contour,
+  /// halos, teintes et voile les suivent.
+  List<ScenePicture>? Function()? backdrop;
 
   /// Vrai : tout se dessine en gris, teintes des coups comprises ; la force de
   /// l'ombre, rapportée à l'opacité de la créature (biomes, vague 2, C32).
@@ -243,6 +252,7 @@ class SilhouetteFx extends SpriteComponent
     }
     if (isGrey) canvas.saveLayer(null, Paint()..colorFilter = _grey);
     final opacity = paint.color.a;
+    _pictures = backdrop?.call();
     final s = game.boardUnit.s;
     final scale = absoluteScale.x;
     double radius(double ref) =>
@@ -272,6 +282,7 @@ class SilhouetteFx extends SpriteComponent
         case SilhouetteLayer.flash:
           _ring(canvas, creature, Colors.cyanAccent, opacity, radius(_outlineRef));
         case SilhouetteLayer.shadow:
+          if (_pictures != null) continue;
           _shadowPaint
             ..color = Color.fromRGBO(
               255,
@@ -282,7 +293,7 @@ class SilhouetteFx extends SpriteComponent
             ..filterQuality = paint.filterQuality;
           _shadow.render(canvas, size: size, overridePaint: _shadowPaint);
         case SilhouetteLayer.creature:
-          if (_swinging == null) {
+          if (_swinging == null && _pictures == null) {
             super.render(canvas);
           } else {
             _paintCreature(canvas, creature, paint);
@@ -308,6 +319,16 @@ class SilhouetteFx extends SpriteComponent
   /// le corps et la pièce se composent d'abord, pour que teinte, contour et
   /// voile ne voient qu'une silhouette.
   void _paintCreature(Canvas canvas, Sprite creature, Paint paint) {
+    if (_pictures case final pictures?) {
+      canvas
+        ..saveLayer(null, paint)
+        ..translate(_feet.dx, _feet.dy);
+      for (final picture in pictures) {
+        paintScenePicture(canvas, picture, paint.filterQuality);
+      }
+      canvas.restore();
+      return;
+    }
     final swinging = _swinging;
     if (swinging == null) {
       creature.render(canvas, size: size, overridePaint: paint);
