@@ -176,3 +176,17 @@
 - **Raison.** Aucun saut de lumière ne revient, et une règle vaut pour les 22 scènes. Le poids monte de 2,9 Mo, à 14,5 Mo.
 - **Autres options.** Une troisième version de chaque plage, fidèle au tableau à la lettre : environ 3 Mo de plus.
 - **Renverser.** Réexporter les plages concernées ; l'outil est au dépôt.
+
+## M161 — Quatre détails des statistiques
+
+*Précise M149. Rendue par l'implémentation (T4).*
+
+- **Question.** Que comptent exactement le plus gros coup, la durée, l'or gagné et les cartes jouées ?
+- **Retenu.**
+  - **Plus gros coup** : ce qui est vraiment ôté à un ennemi, sans l'excédent. Une vague de Feu compte comme un seul coup.
+  - **Durée** : elle s'arrête quand l'application n'est plus active. Sur PC, une fenêtre visible derrière une autre ne compte pas.
+  - **Or gagné** : l'or repris à un voleur n'est pas un gain, c'était déjà celui du héros.
+  - **Cartes jouées** : les signatures comptent.
+- **Raison.** Chaque ligne du livre dit ce que le joueur a fait, sans gonfler.
+- **Autres options.** Compter l'excédent, qui ferait d'un petit ennemi achevé le record de la run ; compter l'or rendu.
+- **Renverser.** Une règle de compte chacune, un test. Aucune n'entre dans le score.
