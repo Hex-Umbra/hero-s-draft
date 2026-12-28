@@ -41,6 +41,13 @@ class EntityStats {
   /// que le rendu lit pour le dire à chacun. [clearCombatEffects] le remet à 0.
   /// Hors sauvegarde : ni `toJson` ni `fromJson`.
   final int shelteredHits;
+
+  /// Ce que les coups ont ôté à ce porteur, PV et Armure ([hitLosses]), et le
+  /// plus gros d'entre eux ([biggestHit]) : ce que comptent les statistiques de
+  /// la run (biomes, vague 6, M149). [clearCombatEffects] les remet à 0. Hors
+  /// sauvegarde : ni `toJson` ni `fromJson`.
+  final int hitLosses;
+  final int biggestHit;
   final bool lastActionWasCrit;
 
   EntityStats({
@@ -62,6 +69,8 @@ class EntityStats {
     List<ChargeHit> chargeHits = const [],
     List<TraitKind> traitLog = const [],
     this.shelteredHits = 0,
+    this.hitLosses = 0,
+    this.biggestHit = 0,
     this.lastActionWasCrit = false,
   })  : statuses = List.unmodifiable(statuses),
         charges = Map.unmodifiable(charges),
@@ -87,6 +96,8 @@ class EntityStats {
     List<ChargeHit>? chargeHits,
     List<TraitKind>? traitLog,
     int? shelteredHits,
+    int? hitLosses,
+    int? biggestHit,
     bool? lastActionWasCrit,
   }) {
     return EntityStats(
@@ -108,6 +119,8 @@ class EntityStats {
       chargeHits: chargeHits ?? this.chargeHits,
       traitLog: traitLog ?? this.traitLog,
       shelteredHits: shelteredHits ?? this.shelteredHits,
+      hitLosses: hitLosses ?? this.hitLosses,
+      biggestHit: biggestHit ?? this.biggestHit,
       lastActionWasCrit: lastActionWasCrit ?? this.lastActionWasCrit,
     );
   }
@@ -201,13 +214,15 @@ class EntityStats {
   }
 
   /// Vide ce que le combat a posé : les statuts, les pistes des charges et les
-  /// journaux des coups, des traits et de l'abri.
+  /// journaux des coups, des traits, de l'abri et des pertes.
   EntityStats clearCombatEffects() => copyWith(
         statuses: const [],
         charges: const {},
         chargeHits: const [],
         traitLog: const [],
         shelteredHits: 0,
+        hitLosses: 0,
+        biggestHit: 0,
       );
 
   int get effectiveMastery {
@@ -279,6 +294,13 @@ class EntityStats {
 
     if (newPv < 0) newPv = 0;
 
-    return copyWith(armure: newArmor, currentPv: newPv, lastActionWasCrit: isCrit);
+    final lost = (armure - newArmor) + (currentPv - newPv);
+    return copyWith(
+      armure: newArmor,
+      currentPv: newPv,
+      hitLosses: hitLosses + lost,
+      biggestHit: max(biggestHit, lost),
+      lastActionWasCrit: isCrit,
+    );
   }
 }

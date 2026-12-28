@@ -25,10 +25,11 @@ class MapProgressionManager {
   /// Marque le nœud actuel comme complété. Un boss ouvre l'acte suivant ; celui
   /// de la dernière place, le choix de fin de boucle s'il y a une finale (biomes,
   /// vague 6, W8). Tant que ce choix attend, le nœud est déjà résolu : rien ne
-  /// se refait.
+  /// se refait. Une run gagnée n'a plus ni nœud à finir ni acte à ouvrir (W27).
   void completeCurrentNode() {
     if (controller.currentState.currentNodeId == null) return;
     if (controller.currentState.awaitsLoopChoice) return;
+    if (controller.currentState.isWon) return;
 
     MapNode? completedNode;
     final updatedNodes = controller.currentState.mapNodes.map((node) {
@@ -123,6 +124,11 @@ class MapProgressionManager {
 
     final act = run.act + 1;
     final (:order, :biome) = opening(next, finale);
+    if (ref.read(runJournalProvider.notifier).isActive) {
+      ref
+          .read(runJournalProvider.notifier)
+          .loopChosen(enters: biome == finale.location);
+    }
     _writeAct(
       act,
       (order: order, biome: biome, map: _mapOf(act, biome, registry, rules)),

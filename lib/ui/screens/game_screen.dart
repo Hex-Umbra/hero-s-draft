@@ -110,8 +110,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
 
   /// Le combat est gagné : la récompense s'ouvre aussitôt, sauf derrière un
   /// ennemi tombé en pièces, dont le cri se lit d'abord (C47), ou fait de
-  /// parties, dont la dernière tombe d'abord.
+  /// parties, dont la dernière tombe d'abord. La run gagnée n'a pas de
+  /// récompense : elle ramène à l'accueil (biomes, vague 6, W27, M143).
   void _onCombatWon() {
+    if (ref.read(runProvider).isWon) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      return;
+    }
     final hasLongEnd = ref
         .read(combatProvider)
         .defeatedEnemies
@@ -753,8 +758,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           );
 
     // Le glas peut tuer pendant que la carte vole encore : la mort ne se
-    // montre qu'une fois le coup vu (biomes, vague 2).
-    final bool isDeathShown = runState.isDead && !_game.isCardAnimating;
+    // montre qu'une fois le coup vu (biomes, vague 2). La victoire de la run
+    // l'emporte sur elle (vague 6, M142).
+    final bool isDeathShown =
+        runState.isDead && !runState.isWon && !_game.isCardAnimating;
 
     return PopScope(
       canPop: isCompleted || isDeathShown,

@@ -6,6 +6,7 @@ import 'ui/widgets/notification_overlay.dart';
 import 'game/controllers/checkpoint_controller.dart';
 import 'game/controllers/journal_recording_controller.dart';
 import 'game/services/journal/journal_providers.dart';
+import 'game/services/run_clock.dart';
 import 'services/audio/audio_providers.dart';
 import 'services/audio/flame_audio_backend.dart';
 
@@ -28,6 +29,8 @@ class HerosDraftApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Force l'activation de l'écoute d'autosave dès le démarrage de l'app.
     ref.watch(autosaveOrchestratorProvider);
+    // Le temps de jeu ne court qu'au premier plan.
+    ref.watch(runClockLifecycleProvider);
     // Hydrate les reglages audio persistes (volumes, coupure) une seule fois.
     ref.watch(audioSettingsHydrationProvider);
     // Hydrate l'interrupteur d'enregistrement du journal de run.

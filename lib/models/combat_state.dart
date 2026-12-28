@@ -81,6 +81,13 @@ class CombatState {
   final int lastPlayedTurn;
   final int playedOnLastPlayedTurn;
 
+  /// Ce que le combat ajoutera aux statistiques de la run s'il est gagné
+  /// (biomes, vague 6, M149) : les cartes et signatures jouées, les PV et
+  /// l'Armure ôtés aux ennemis, et le plus gros coup.
+  final int cardsPlayed;
+  final int damageDealt;
+  final int biggestHit;
+
   /// Les ids des cartes que le héros a envoyées à une pile en les jouant pendant
   /// le tour courant, dans leur ordre (biomes, vague 5, V10) : ce qu'un vol
   /// remonte. Une carte refusée en est (V16). Ni signature, qui n'a pas de pile, ni carte d'un tour d'avant : la
@@ -131,6 +138,9 @@ class CombatState {
     Map<String, int> signaturesReadyOn = const {},
     this.lastPlayedTurn = 0,
     this.playedOnLastPlayedTurn = 0,
+    this.cardsPlayed = 0,
+    this.damageDealt = 0,
+    this.biggestHit = 0,
     List<String> stealableIds = const [],
     this.seducedPlay,
     this.fireWaveReport,
@@ -163,6 +173,9 @@ class CombatState {
     Map<String, int>? signaturesReadyOn,
     int? lastPlayedTurn,
     int? playedOnLastPlayedTurn,
+    int? cardsPlayed,
+    int? damageDealt,
+    int? biggestHit,
     List<String>? stealableIds,
     SeducedPlay? seducedPlay,
     FireWaveReport? fireWaveReport,
@@ -193,6 +206,9 @@ class CombatState {
       lastPlayedTurn: lastPlayedTurn ?? this.lastPlayedTurn,
       playedOnLastPlayedTurn:
           playedOnLastPlayedTurn ?? this.playedOnLastPlayedTurn,
+      cardsPlayed: cardsPlayed ?? this.cardsPlayed,
+      damageDealt: damageDealt ?? this.damageDealt,
+      biggestHit: biggestHit ?? this.biggestHit,
       stealableIds: stealableIds ?? this.stealableIds,
       seducedPlay:
           clearSeducedPlay ? null : (seducedPlay ?? this.seducedPlay),
@@ -242,7 +258,25 @@ class CombatState {
   CombatState recordCardPlayed() => copyWith(
         lastPlayedTurn: turnCount,
         playedOnLastPlayedTurn: cardsPlayedThisTurn + 1,
+        cardsPlayed: cardsPlayed + 1,
       );
+
+  /// Cet état, les coups que ses ennemis ont pris depuis [before] comptés.
+  CombatState countingHitsSince(CombatState before) {
+    if (identical(enemies, before.enemies)) return this;
+    final known = {for (final enemy in before.enemies) enemy.id: enemy.stats};
+    var dealt = 0;
+    var biggest = biggestHit;
+    for (final EnemyInstance(:id, :stats) in enemies) {
+      final lost = stats.hitLosses - (known[id]?.hitLosses ?? stats.hitLosses);
+      if (lost <= 0) continue;
+      dealt += lost;
+      biggest = max(biggest, stats.biggestHit);
+    }
+    return dealt == 0
+        ? this
+        : copyWith(damageDealt: damageDealt + dealt, biggestHit: biggest);
+  }
 
   /// Dans combien de tours joueur la signature [id] revient : 0 si elle est
   /// prête. Ne bouge pas pendant le tour ennemi.

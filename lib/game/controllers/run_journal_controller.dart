@@ -29,7 +29,7 @@ import 'run_location_providers.dart';
 import 'shop_controller.dart';
 
 /// Pourquoi une run se clot dans le journal.
-enum RunEndCause { death, abandoned, reloaded }
+enum RunEndCause { death, abandoned, reloaded, won }
 
 /// Une ligne de la vue du combat en cours : un acteur et son état.
 @immutable
@@ -231,7 +231,8 @@ class RunJournalController extends Notifier<RunJournalState> {
     _emit('run_start', fields);
   }
 
-  /// Écrit `run_end` puis ferme le journal ; sans effet s'il est déjà fermé.
+  /// Écrit `run_end` puis ferme le journal ; sans effet s'il est déjà fermé. Une
+  /// run gagnée y écrit son score et ses statistiques (biomes, vague 6, M154).
   void closeRun(RunEndCause cause) {
     if (!state.active) return;
     final run = ref.read(runProvider);
@@ -239,6 +240,10 @@ class RunJournalController extends Notifier<RunJournalState> {
       'cause': cause.name,
       'act': run.act,
       'level': run.heroStats.level,
+      if (cause == RunEndCause.won) ...{
+        'score': run.score!.toJson(),
+        'stats': run.stats.toJson(),
+      },
     });
     _combat = null;
     state = state.copyWith(active: false, clearCombat: true);
@@ -403,6 +408,20 @@ class RunJournalController extends Notifier<RunJournalState> {
     });
   }
 
+  /// Le choix de fin de boucle (biomes, vague 6, M154) : entrer dans la finale,
+  /// ou repartir. Il s'écrit après l'`act_end` de l'acte qui l'a ouvert.
+  void loopChosen({required bool enters}) {
+    if (!state.active) return;
+    _emit('choice', {
+      'kind': 'loop',
+      'offered': [
+        {'id': 'continue'},
+        {'id': 'enter'},
+      ],
+      'taken': [enters ? 'enter' : 'continue'],
+    });
+  }
+
   /// L'acte se termine : son point, partiel s'il a été repris en cours.
   void actEnded() {
     if (!state.active) return;
@@ -427,27 +446,44 @@ class RunJournalController extends Notifier<RunJournalState> {
     _economy = const EconomyTally();
   }
 
-  /// La mort du héros : le combat ouvert se clôt en défaite, puis le point
-  /// partiel de l'acte, puis la fin de la run.
-  void _onDeath() {
-    final tally = _openCombat;
-    if (tally != null) {
-      final combat = ref.read(combatProvider);
-      _closeInterval(tally, combat, combat);
-      tally.finish(turns: combat.turnCount);
+  /// Une résolution du combat vient de finir, morts comprises des deux côtés :
+  /// la run gagnée ou perdue se clôt ici, une fois, et la victoire l'emporte
+  /// (biomes, vague 6, W26).
+  void combatJudged() {
+    if (!state.active) return;
+    final run = ref.read(runProvider);
+    if (run.isWon) {
+      _endRun(victory: true);
+    } else if (run.isDead) {
+      _endRun(victory: false);
+    }
+  }
+
+  /// La fin de la run en combat : son combat se clôt, puis l'acte, partiel après
+  /// une mort, puis la run.
+  void _endRun({required bool victory}) {
+    final tally = _combat;
+    if (tally != null && tally.started) {
+      if (!tally.finished) {
+        final combat = ref.read(combatProvider);
+        _closeInterval(tally, combat, combat);
+        tally.finish(turns: combat.turnCount);
+      }
       _combat = null;
       _emit(
         'combat_end',
         tally.endFields(
-          victory: false,
+          victory: victory,
           hpEnd: ref.read(runProvider).heroStats.currentPv,
           rewards: null,
         ),
       );
-      _actCombats.add(tally.toRecord(victory: false));
+      _actCombats.add(tally.toRecord(victory: victory));
     }
-    _endAct(partial: true);
-    closeRun(RunEndCause.death);
+    _endAct(
+      partial: !victory || ref.read(runProvider).act == _resumedAct,
+    );
+    closeRun(victory ? RunEndCause.won : RunEndCause.death);
   }
 
   /// Ferme le combat de la dernière rencontre à la fin de [node]. Gagné sur
@@ -582,7 +618,7 @@ class RunJournalController extends Notifier<RunJournalState> {
   /// Une écriture de la run : la photo d'un nœud où l'on entre ; pendant un
   /// combat ouvert, PV du héros perdus ou rendus, Mana dépensé pendant son
   /// tour ; hors combat, un mouvement de PV ou de PV max ; puis la mort du
-  /// héros.
+  /// héros, que la résolution en cours laisse juger à sa fin ([combatJudged]).
   void _onRunWrite(RunState? prev, RunState next) {
     if (!state.active || prev == null) return;
     if (prev.currentNodeId != next.currentNodeId) _node = _snapshot();
@@ -601,7 +637,11 @@ class RunJournalController extends Notifier<RunJournalState> {
         _refreshView(combat, run: next);
       }
     }
-    if (!prev.isDead && next.isDead) _onDeath();
+    if (!prev.isDead &&
+        next.isDead &&
+        !ref.read(combatProvider.notifier).isResolving) {
+      _endRun(victory: false);
+    }
   }
 
   /// Des PV ou des PV max qui bougent hors d'un combat ouvert : repos,

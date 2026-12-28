@@ -27,6 +27,9 @@ final checkpointProvider =
 /// `select` ne notifie qu'un changement de valeur : passer à `true` est donc
 /// toujours la transition vivant → mort.
 ///
+/// La victoire de la run l'efface de même, à l'instant où elle s'écrit et avant
+/// toute scène (biomes, vague 6, W25).
+///
 /// Aucune condition ici : c'est `SaveService` qui refuse de persister — ou
 /// d'effacer — une run debug, pour que la garantie tienne aussi sur les
 /// autres appelants.
@@ -36,5 +39,8 @@ final autosaveOrchestratorProvider = Provider<void>((ref) {
   });
   ref.listen<bool>(runProvider.select((run) => run.isDead), (wasDead, isDead) {
     if (isDead) SaveService.clear(ref.read);
+  });
+  ref.listen<bool>(runProvider.select((run) => run.isWon), (wasWon, isWon) {
+    if (isWon) SaveService.clear(ref.read);
   });
 });

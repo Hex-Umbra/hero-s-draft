@@ -35,7 +35,8 @@ MARQUE_CONSOLE = "[journal] "
 
 TYPES_NOEUD = ("combat", "elite", "boss")
 NOM_TYPE = {"combat": "Combat", "elite": "Élite", "boss": "Boss"}
-FIN_RUN = {"death": "mort", "abandoned": "abandon", "reloaded": "rechargée"}
+FIN_RUN = {"death": "mort", "abandoned": "abandon", "reloaded": "rechargée",
+           "won": "gagnée"}
 
 
 # --------------------------------------------------------------------------
@@ -676,6 +677,13 @@ def _trous(evenements: list[dict]) -> str:
     return ", ".join(plages)
 
 
+def _fin_de(fin: dict) -> str:
+    """Comment la run finit ; gagnée, avec son score."""
+    texte = f"{FIN_RUN.get(fin.get('cause'), fin.get('cause'))} à l'acte {fin.get('act')}"
+    score = fin.get("score")
+    return f"{texte}, {nombre(score.get('total'), 0)} points" if score else texte
+
+
 def _resume_run(evenements: list[dict], noms: dict) -> dict:
     debut = next((ev for ev in evenements if ev["type"] == "run_start"), {})
     fin = next((ev for ev in reversed(evenements) if ev["type"] == "run_end"), None)
@@ -684,7 +692,7 @@ def _resume_run(evenements: list[dict], noms: dict) -> dict:
         "passif": nom(noms, debut.get("passive")), "version": debut.get("version") or "—",
         "pv": debut.get("maxHp"),
         "actes": max((ev.get("act") or 0 for ev in evenements), default=0),
-        "fin": FIN_RUN.get(fin.get("cause"), fin.get("cause")) + f" à l'acte {fin.get('act')}" if fin else "en cours ou interrompue",
+        "fin": _fin_de(fin) if fin else "en cours ou interrompue",
         "evenements": len(evenements), "trous": _trous(evenements),
         "date": (debut.get("t") or evenements[0].get("t", ""))[:16].replace("T", " "),
     }

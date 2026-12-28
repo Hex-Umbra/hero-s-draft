@@ -127,7 +127,7 @@ class EventController extends Notifier<EventState> {
           inventoryController.spendGold(action.value as int);
           break;
         case 'take_damage':
-          runController.takeDamage(action.value as int);
+          runController.takeDamage(action.value as int, inCombat: false);
           break;
         case 'heal':
           runController.heal(action.value as int);
@@ -152,8 +152,10 @@ class EventController extends Notifier<EventState> {
               .hpPercentOf(runController.currentState.heroStats.maxPv));
           break;
         case 'lose_hp_percent':
-          runController.takeDamage(action
-              .hpPercentOf(runController.currentState.heroStats.maxPv));
+          runController.takeDamage(
+            action.hpPercentOf(runController.currentState.heroStats.maxPv),
+            inCombat: false,
+          );
           break;
         // La paire que le joueur a choisie (A21), montée sans or.
         case 'sharpen_rune':

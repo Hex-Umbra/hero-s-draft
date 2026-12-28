@@ -342,13 +342,11 @@ class DebugActions {
   static void winCombat(RefReader read) {
     if (!_allowed(read)) return;
     final combat = read(combatProvider.notifier);
-    combat.updateState(
+    combat.winCombat(
       combat.currentState.copyWith(
         enemies: const [],
         pendingEnemies: const [],
         divided: const [],
-        isCombatEnded: true,
-        isVictory: true,
       ),
     );
   }

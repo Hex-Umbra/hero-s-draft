@@ -298,6 +298,12 @@ class Rapport(unittest.TestCase):
         self.assertIn("Rat", page)
         self.assertEqual(page.count("<svg"), 2)
 
+    def test_une_run_gagnee_dit_son_score(self):
+        gagnee = json.loads(ligne(9, "run_end", act=6, cause="won",
+                                  score={"total": 1525, "lines": []}, stats={"turns": 40}))
+        self.assertEqual(aj._fin_de(gagnee), f"gagnée à l'acte 6, {aj.nombre(1525, 0)} points")
+        self.assertEqual(aj._fin_de(json.loads(ligne(9, "run_end", cause="death"))), "mort à l'acte 1")
+
 
 if __name__ == "__main__":
     unittest.main()

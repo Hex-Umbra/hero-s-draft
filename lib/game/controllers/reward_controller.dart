@@ -98,7 +98,8 @@ class RewardController extends Notifier<RewardState> {
   /// [random] : le tirage de la trouvaille — combien de cartes, lesquelles.
   /// Passé par les tests pour connaître ses jets (spec P-43 E3, §4.1) ; en
   /// jeu, un `Random` neuf. Les autres tirages de la victoire n'en dépendent
-  /// pas.
+  /// pas. Sans effet sur une run gagnée : elle n'a pas de récompense (biomes,
+  /// vague 6, W27).
   void handleVictory({
     required List<EnemyInstance> defeatedEnemies,
     required MapNode currentNode,
@@ -108,6 +109,8 @@ class RewardController extends Notifier<RewardState> {
     required int act,
     Random? random,
   }) {
+    if (ref.read(runProvider).isWon) return;
+
     // 1. L'XP et l'or : la somme de ce que chaque ennemi vaincu porte, sa
     // part de la récompense du nœud posée à la composition (vague 7, lot 2,
     // C13). Un invoqué ne porte rien.

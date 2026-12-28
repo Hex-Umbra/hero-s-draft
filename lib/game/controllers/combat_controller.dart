@@ -76,11 +76,13 @@ class CombatController extends Notifier<CombatState> {
   /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
   /// seul, par celui des coups annulés. Une phase ne coupe l'intention annoncée
   /// que tant que les ennemis n'ont pas commencé à agir, et jamais pendant la
-  /// fermeture de leur phase (biomes, vague 3, M66).
+  /// fermeture de leur phase (biomes, vague 3, M66). Avant tout, les coups
+  /// qu'elle porte se comptent (vague 6, M149).
   @override
   @protected
   @visibleForTesting
-  set state(CombatState value) {
+  set state(CombatState written) {
+    final value = written.countingHitsSince(super.state);
     final passed = PhaseRules.settle(
       value.enemies,
       cuts: value.phaseActorIds == null && value.phaseClosing == null,
@@ -288,6 +290,39 @@ class CombatController extends Notifier<CombatState> {
   /// Plus aucun tour ne s'ouvre, aucune invocation n'a lieu (ADR-122).
   bool get isCombatOver =>
       state.isCombatEnded || ref.read(runProvider).isDead;
+
+  /// Vrai pendant qu'une carte, une signature ou la fin du combat se résout : le
+  /// héros et le dernier ennemi peuvent y tomber tous les deux.
+  bool get isResolving => _isResolving;
+  bool _isResolving = false;
+
+  /// Joue [resolution], puis fait juger le combat, morts comprises des deux
+  /// côtés (biomes, vague 6, W26). Une résolution dans une autre n'est pas jugée
+  /// à part.
+  T _judgedAfter<T>(T Function() resolution) {
+    if (_isResolving) return resolution();
+    _isResolving = true;
+    final T result;
+    try {
+      result = resolution();
+    } finally {
+      _isResolving = false;
+    }
+    ref.read(runJournalProvider.notifier).combatJudged();
+    return result;
+  }
+
+  /// Gagne le combat dans l'état [won] : le seul chemin qui le fasse (biomes,
+  /// vague 6, W24). La run compte d'abord sa victoire, et la sienne si c'était
+  /// le boss de la finale : qui apprend la fin du combat la trouve écrite. Sans
+  /// effet sur un combat déjà fini.
+  void winCombat(CombatState won) {
+    if (state.isCombatEnded) return;
+    _judgedAfter(() {
+      ref.read(runProvider.notifier).combatWon(won);
+      state = won.copyWith(isCombatEnded: true, isVictory: true);
+    });
+  }
 
   /// Invoque un ennemi à côté de [summonerId] (spec §5.4), le trait de meute
   /// de l'invocateur en plus des siens ; faux si la garde le refuse : combat
@@ -810,7 +845,10 @@ class CombatController extends Notifier<CombatState> {
   /// jouée : rien n'est payé, rien ne l'entend, et elle reste volable ;
   /// retournée, elle est jouée, mais ne touche que le héros, et rien ne la suit
   /// s'il en meurt (vague 5, V16, V17).
-  void applyPlayerCardPlay(CardInstance card) {
+  void applyPlayerCardPlay(CardInstance card) =>
+      _judgedAfter(() => _playCard(card));
+
+  void _playCard(CardInstance card) {
     if (isCombatOver || !canPlay(card, state.selectedEnemyId)) return;
     final runController = ref.read(runProvider.notifier);
     final deckController = ref.read(deckProvider.notifier);
@@ -873,7 +911,10 @@ class CombatController extends Notifier<CombatState> {
   /// restante d'une carte précédente —, ou si [canPlay] la refuse. Séduite, elle
   /// suit la règle d'une carte ([applyPlayerCardPlay]) ; refusée, elle part quand
   /// même en recharge, et rend `true` (biomes, vague 5, V16).
-  bool playSignature(SignatureInstance signature, {String? enemyId}) {
+  bool playSignature(SignatureInstance signature, {String? enemyId}) =>
+      _judgedAfter(() => _playSignature(signature, enemyId));
+
+  bool _playSignature(SignatureInstance signature, String? enemyId) {
     final runController = ref.read(runProvider.notifier);
     final runState = runController.currentState;
     final id = signature.data.id;
@@ -1217,17 +1258,20 @@ class CombatController extends Notifier<CombatState> {
         remainingEnemies.isEmpty && nextPending.isEmpty && divided.isEmpty;
     if (!isCombatEnded) returnStolenCards(goneIds);
 
-    state = state.copyWith(
+    final cleaned = state.copyWith(
       enemies: PackRules.refresh(remainingEnemies),
       pendingEnemies: nextPending,
       defeatedEnemies: [...state.defeatedEnemies, ...defeated],
       divided: divided,
       selectedEnemyId: nextSelected,
       clearSelectedEnemy: nextSelected == null,
-      isCombatEnded: isCombatEnded,
-      isVictory: isCombatEnded,
       pit: isCombatEnded ? null : _pitOnceGone(goneIds),
     );
+    if (isCombatEnded) {
+      winCombat(cleaned);
+    } else {
+      state = cleaned;
+    }
   }
 
   /// L'or du sac de [enemy], qui meurt, revient au héros (biomes, vague 3, M57,
