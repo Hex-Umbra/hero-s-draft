@@ -14,11 +14,15 @@ class MapNodeGenerator {
     return MapNodeType.elite; // 5% Elite
   }
 
+  /// The raw nodes, floor by floor. [finaleSummit] is the number of boss nodes
+  /// at the top of a finale, which announce no reward; null, the three bosses of
+  /// an act of the loop, one per reward.
   static List<List<MapNode>> generateRawNodes({
     required int floors,
     required int maxWidth,
     required int middleFloor,
     required Random random,
+    int? finaleSummit,
   }) {
     List<List<MapNode>> nodesByFloor = [];
 
@@ -31,9 +35,9 @@ class MapNodeGenerator {
         rowWidth = 1;
       }
 
-      // Special case: Boss floor always has 3 nodes
+      // Special case: Boss floor has 3 nodes, except in a finale
       if (y == floors - 1) {
-        rowWidth = 3;
+        rowWidth = finaleSummit ?? 3;
       }
 
       for (int x = 0; x < rowWidth; x++) {
@@ -50,7 +54,9 @@ class MapNodeGenerator {
           type = MapNodeType.rest;
         } else if (y == floors - 1) {
           type = MapNodeType.boss;
-          if (x == 0) {
+          if (finaleSummit != null) {
+            bossRewardType = null;
+          } else if (x == 0) {
             bossRewardType = BossRewardType.cards;
           } else if (x == 1) {
             bossRewardType = BossRewardType.doubleXp;

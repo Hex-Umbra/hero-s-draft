@@ -27,6 +27,7 @@ import '../../../models/signature_instance.dart';
 import '../../../models/stolen_card.dart';
 import '../../services/game_data_service.dart';
 import '../services/combat_debug_logger.dart';
+import '../systems/biome_rules.dart';
 import '../systems/cancel_rules.dart';
 import '../systems/collapse_rules.dart';
 import '../systems/contract_rules.dart';
@@ -194,7 +195,7 @@ class CombatController extends Notifier<CombatState> {
   }
 
   /// Compose la rencontre du nœud (vague 7, lot 2, C3 à C5, C13) et ouvre le
-  /// combat : la force d'un ennemi ne lit que l'acte, son tier et le nœud,
+  /// combat : la force d'un ennemi ne lit que l'acte, son lieu, son tier et le nœud,
   /// jamais le héros. [bossId] est le boss que le nœud de boss nomme ; nul,
   /// inconnu ou d'un autre lieu que [location], il se tire parmi ceux du lieu.
   /// La main d'ouverture est déjà piochée : le porteur de la fosse y marque sa
@@ -211,10 +212,11 @@ class CombatController extends Notifier<CombatState> {
     final bool isElite = nodeType == MapNodeType.elite;
 
     final rules = ref.read(encounterRulesProvider);
+    final stage = BiomeRules.stageOf(rules, act, location: location);
     final encounter = EncounterSystem.compose(
       rules: rules,
       pool: availableEnemies,
-      act: act,
+      stage: stage,
       isBoss: isBoss,
       isElite: isElite,
       bossId: bossId,
@@ -223,8 +225,7 @@ class CombatController extends Notifier<CombatState> {
     );
 
     CombatDebugLogger.logCombatInitialization(
-      rules: rules,
-      act: act,
+      stage: stage,
       nodeType: nodeType,
       encounter: encounter,
     );
@@ -276,7 +277,7 @@ class CombatController extends Notifier<CombatState> {
       selectedEnemyId: null,
       isCombatEnded: false,
       isVictory: false,
-      scale: CombatScale(act: act, isBoss: isBoss, isElite: isElite),
+      scale: CombatScale(stage: stage, isBoss: isBoss, isElite: isElite),
     );
     guard.raise();
     markCard();

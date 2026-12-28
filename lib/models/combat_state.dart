@@ -1,6 +1,7 @@
 import 'dart:math' show max;
 
 import 'package:meta/meta.dart';
+import 'act_stage.dart';
 import 'data/card_data.dart' show CardType;
 import 'enemy_instance.dart';
 import 'fallen_enemy.dart';
@@ -10,18 +11,19 @@ import 'seduced_play.dart';
 
 enum TurnPhase { player, enemy }
 
-/// Le nœud d'un combat : l'acte et le type de nœud, d'où se lisent la
+/// Le nœud d'un combat : l'acte, son niveau et le type de nœud, d'où se lisent la
 /// récompense et, avec son tier, la force d'un ennemi (vague 7, lot 2, C12 ;
 /// biomes, M22). Écrit à l'ouverture, lu par l'ennemi du debug, qui prend
 /// l'échelle d'un ennemi seul à ce nœud (C17).
 @immutable
 class CombatScale {
-  final int act;
+  /// L'acte situé dans la run, son niveau compris.
+  final ActStage stage;
   final bool isBoss;
   final bool isElite;
 
   const CombatScale({
-    this.act = 1,
+    this.stage = const ActStage(act: 1, loop: 1, place: 1, level: 1),
     this.isBoss = false,
     this.isElite = false,
   });
@@ -29,12 +31,12 @@ class CombatScale {
   @override
   bool operator ==(Object other) =>
       other is CombatScale &&
-      other.act == act &&
+      other.stage == stage &&
       other.isBoss == isBoss &&
       other.isElite == isElite;
 
   @override
-  int get hashCode => Object.hash(act, isBoss, isElite);
+  int get hashCode => Object.hash(stage, isBoss, isElite);
 }
 
 /// La fermeture de la phase ennemie, jouée (biomes, vague 3, M60) : une neuve à

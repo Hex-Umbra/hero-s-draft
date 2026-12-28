@@ -192,7 +192,7 @@ void main() {
       final share = EncounterSystem.alone(
         shippedEncounterRules(),
         hydra().last,
-        act: 4,
+        stage: stageAt(shippedEncounterRules(), 4),
         isBoss: true,
       );
 
@@ -274,7 +274,7 @@ void main() {
       final alone = EncounterSystem.alone(
         shippedEncounterRules(),
         hydra().last,
-        act: 1,
+        stage: stageAt(shippedEncounterRules(), 1),
         isBoss: true,
       );
       expect(state().isCombatEnded, isTrue, reason: cause);
@@ -451,7 +451,7 @@ void main() {
         EncounterSystem.compose(
           rules: shippedEncounterRules(),
           pool: pool,
-          act: 30,
+          stage: stageAt(shippedEncounterRules(), 30),
           isElite: true,
           random: Random(seed),
         ).enemies;

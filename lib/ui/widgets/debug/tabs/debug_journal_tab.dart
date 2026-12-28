@@ -228,7 +228,8 @@ class _CombatBlock extends StatelessWidget {
         ),
         if (act != null)
           Text(
-            'niveau ${act.level} · boucle ${act.loop}, place ${act.loopPlace}',
+            'niveau ${act.level} · boucle ${act.loop}, '
+            '${act.loopPlace == null ? 'finale' : 'place ${act.loopPlace}'}',
             style: const TextStyle(fontSize: 11),
           ),
         for (final actor in combat.actors)

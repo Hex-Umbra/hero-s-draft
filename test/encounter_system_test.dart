@@ -236,7 +236,7 @@ void main() {
       EncounterSystem.compose(
         rules: custom ?? rules,
         pool: pool,
-        act: act,
+        stage: stageAt(custom ?? rules, act),
         isBoss: type == MapNodeType.boss,
         isElite: type == MapNodeType.elite,
         location: location,
@@ -286,7 +286,7 @@ void main() {
   /// [from] (M22), avant le noeud et le champion.
   double strength(EncounterRulesData from, int act, int tier) {
     final weights = from.strength;
-    return (weights.levelWeight * TierRules.levelAt(from, act) +
+    return (weights.levelWeight * stageAt(from, act).level +
             weights.tierWeight * tier +
             weights.actWeight * act) /
         weights.divisor;
@@ -294,7 +294,7 @@ void main() {
 
   /// Celle d un boss a l acte [act] (M29).
   double bossStrength(EncounterRulesData from, int act) =>
-      (from.boss.levelWeight * TierRules.levelAt(from, act) +
+      (from.boss.levelWeight * stageAt(from, act).level +
           from.boss.actWeight * act) /
       from.boss.divisor;
 
@@ -306,7 +306,7 @@ void main() {
       double m(int act, int tier) => EncounterSystem.scale(
             posed,
             [(enemy: slimeData, tier: tier)],
-            act: act,
+            stage: stageAt(posed, act),
           ).single.coefficient;
 
       // Au combat, fois 1,1. Acte 2, niveau 2 : (4 + 3 × tier + 1) / 4.
@@ -325,7 +325,7 @@ void main() {
       final crowned = EncounterSystem.scale(
         posed,
         [(enemy: squeletteData, tier: 4), (enemy: squeletteData, tier: 4)],
-        act: 4,
+        stage: stageAt(posed, 4),
         isElite: true,
         champion: 1,
       );
@@ -349,7 +349,7 @@ void main() {
           (enemy: squeletteData, tier: 3),
           (enemy: squeletteData, tier: 2),
         ],
-        act: 4,
+        stage: stageAt(posed, 4),
       );
       expect(promoted.promotion.tiers, 2);
       expect(promoted.promotion.hp, closeTo(1.2 * 1.2, 1e-9));
@@ -379,7 +379,7 @@ void main() {
         final node = isElite ? 1.6 : 1.1;
         for (var act = 1; act <= 9; act++) {
           final wanted =
-              TierRules.tierSharesAt(posed, act, isElite: isElite).keys;
+              TierRules.tierSharesAt(posed, stageAt(posed, act), isElite: isElite).keys;
           for (var i = 0; i < 30; i++) {
             final encounter = compose(
               [slimeData, goblinData, squeletteData],
@@ -532,7 +532,7 @@ void main() {
           EncounterSystem.scale(
             posed,
             [(enemy: data, tier: tier ?? data.tier)],
-            act: act,
+            stage: stageAt(posed, act),
             isElite: isElite,
           ).single.softSteps;
 
@@ -698,7 +698,7 @@ void main() {
       final scaled = EncounterSystem.scale(
         posed,
         [(enemy: slimeData, tier: 3), (enemy: squeletteData, tier: 3)],
-        act: 4,
+        stage: stageAt(posed, 4),
         isElite: true,
         champion: 1,
       );
@@ -720,7 +720,7 @@ void main() {
       final heavy = EncounterRulesData.fromJson(json);
 
       EncounterShare elite(EncounterRulesData custom) =>
-          EncounterSystem.alone(custom, slimeData, act: 5, isElite: true);
+          EncounterSystem.alone(custom, slimeData, stage: stageAt(custom, 5), isElite: true);
       Encounter boss(EncounterRulesData custom) =>
           compose([bossTest], act: 5, type: MapNodeType.boss, custom: custom);
 
@@ -747,7 +747,7 @@ void main() {
       final gobelin =
           registry.enemies.firstWhere((enemy) => enemy.id == 'gobelin');
 
-      final alone = EncounterSystem.alone(rules, gobelin, act: 1);
+      final alone = EncounterSystem.alone(rules, gobelin, stage: stageAt(rules, 1));
       expect(alone.coefficient, closeTo(1, 1e-9));
       expect(alone.promotion.tiers, 0);
       expect(alone.softSteps, 0);
@@ -783,7 +783,7 @@ void main() {
       // Acte 4, niveau 3 : le combat tire les tiers 3 et 4.
       for (final (isElite, node) in [(false, 1.1), (true, 1.6)]) {
         final raised =
-            EncounterSystem.alone(posed, slimeData, act: 4, isElite: isElite);
+            EncounterSystem.alone(posed, slimeData, stage: stageAt(posed, 4), isElite: isElite);
         expect(drawnTier(raised), 3);
         expect(raised.coefficient, closeTo(4.25 * node, 1e-9));
         expect(raised.promotion.hp, closeTo(1.2 * 1.2, 1e-9));
@@ -794,7 +794,7 @@ void main() {
         );
 
         final natural =
-            EncounterSystem.alone(posed, giant, act: 4, isElite: isElite);
+            EncounterSystem.alone(posed, giant, stage: stageAt(posed, 4), isElite: isElite);
         expect(natural.promotion.tiers, 0);
         // (6 + 15 + 2) / 4.
         expect(natural.coefficient, closeTo(5.75 * node, 1e-9));
@@ -1102,7 +1102,7 @@ void main() {
       }
       expect(
         state.scale,
-        const CombatScale(act: 6, isElite: true),
+        CombatScale(stage: stageAt(rules, 6), isElite: true),
       );
     });
   });
@@ -1134,7 +1134,7 @@ void main() {
       expect(vitality(7, 1), 7, reason: 'a 1, les PV suivent m entier');
 
       // A l acte 4, la brute du tier 1 est promue : sa hausse s y ajoute.
-      final drawn = EncounterSystem.alone(rules, brute, act: 4);
+      final drawn = EncounterSystem.alone(rules, brute, stage: stageAt(rules, 4));
       final m = drawn.coefficient;
       final raise = drawn.promotion;
       expect(drawn.hpCoefficient, closeTo(m * raise.hp, 1e-9));
@@ -1215,7 +1215,7 @@ void main() {
           ]),
         ],
       );
-      final drawn = EncounterSystem.alone(rules, burner, act: 4, isElite: true);
+      final drawn = EncounterSystem.alone(rules, burner, stage: stageAt(rules, 4), isElite: true);
       final m = drawn.coefficient;
       final raise = drawn.promotion.attack;
       expect(drawn.attackCoefficient, closeTo(0.8 * m * raise, 1e-9));
@@ -1321,7 +1321,7 @@ void main() {
         final isElite = type == MapNodeType.elite;
         for (var tier = 1; tier <= top; tier++) {
           bool wants(int act) =>
-              TierRules.tierSharesAt(rules, act, isElite: isElite)
+              TierRules.tierSharesAt(rules, stageAt(rules, act), isElite: isElite)
                   .containsKey(tier);
           final opening =
               [for (var act = 1; act <= 25; act++) act].where(wants).firstOrNull;

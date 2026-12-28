@@ -1,3 +1,4 @@
+import '../game/systems/biome_rules.dart';
 import '../game/systems/encounter_system.dart';
 import '../game/systems/passive_availability.dart';
 import '../game/systems/starter_draft.dart';
@@ -61,7 +62,11 @@ class TutorialFixtures {
         'rencontres (assets/data/encounters.json)',
       );
     }
-    return EncounterSystem.alone(rules, goblin, act: 1).xp;
+    return EncounterSystem.alone(
+      rules,
+      goblin,
+      stage: BiomeRules.stageOf(rules, 1, location: null),
+    ).xp;
   }
 
   RelicData get sampleRelic =>

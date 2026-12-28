@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:roguelike_card_game/game/systems/biome_rules.dart';
+import 'package:roguelike_card_game/models/act_stage.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/charge_data.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
@@ -71,6 +73,10 @@ Map<String, dynamic> shippedEncounterRulesJson({
     'finale': ?finale,
   };
 }
+
+/// L'acte [act] de [rules], situé hors de toute finale.
+ActStage stageAt(EncounterRulesData rules, int act) =>
+    BiomeRules.stageOf(rules, act, location: null);
 
 /// La surcharge qui donne les règles livrées à un test qui ouvre un combat :
 /// sans elle, `encounterRulesProvider` lit un registre qu'un conteneur nu ne

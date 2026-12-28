@@ -524,10 +524,11 @@ def _tier_de(naturel: int | None, tire: int | None) -> str:
 
 
 def _acte_de(c: Combat) -> str:
-    """Le niveau de l'acte, sa boucle et sa place, au format des biomes."""
+    """Le niveau de l'acte, sa boucle et sa place, au format des biomes ; la finale n'a pas de place."""
     if c.niveau_acte is None:
         return "—"
-    return f"{c.niveau_acte} (boucle {c.boucle}, place {c.place})"
+    ou = "finale" if c.place is None else f"place {c.place}"
+    return f"{c.niveau_acte} (boucle {c.boucle}, {ou})"
 
 
 def _issue(c: Combat) -> str:

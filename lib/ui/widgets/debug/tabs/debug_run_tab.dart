@@ -22,9 +22,11 @@ class DebugRunTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final run = ref.watch(runProvider);
     final gold = ref.watch(inventoryProvider).gold;
-    final loop =
-        ref.watch(gameDataLoaderProvider).valueOrNull?.encounterRules?.loop;
-    final position = loop == null ? null : BiomeRules.positionAt(run.act, loop);
+    final rules =
+        ref.watch(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    final stage = rules == null
+        ? null
+        : BiomeRules.stageOf(rules, run.act, location: run.biome);
     final bosses = [
       for (final id in ref.watch(currentBossIdsProvider))
         ?ref.watch(gameDataLoaderProvider).valueOrNull?.enemies
@@ -98,33 +100,36 @@ class DebugRunTab extends ConsumerWidget {
             );
           },
         ),
-        if (position != null && run.biomeOrder.isNotEmpty) ...[
+        if (stage != null && run.biomeOrder.isNotEmpty) ...[
           const Divider(),
           Text(
-            'Boucle ${position.loop}, place ${position.place} — biome '
+            'Boucle ${stage.loop}, '
+            '${stage.isFinale ? 'finale' : 'place ${stage.place}'} — biome '
             '${run.biome}, joue a ${ref.watch(currentLocationProvider)?.id}',
           ),
-          const Text('Biome de l\'acte (regenere la carte)'),
-          Wrap(
-            spacing: 4,
-            children: [
-              for (final biome in run.biomeOrder)
-                TextButton(
-                  onPressed: () {
-                    DebugActions.chooseBiome(ref.read, biome);
-                    context.showNotification(
-                      'Biome $biome — carte regeneree',
-                      type: NotificationType.success,
-                    );
-                  },
-                  child: Text(biome),
-                ),
-            ],
-          ),
+          if (!stage.isFinale) ...[
+            const Text('Biome de l\'acte (regenere la carte)'),
+            Wrap(
+              spacing: 4,
+              children: [
+                for (final biome in run.biomeOrder)
+                  TextButton(
+                    onPressed: () {
+                      DebugActions.chooseBiome(ref.read, biome);
+                      context.showNotification(
+                        'Biome $biome — carte regeneree',
+                        type: NotificationType.success,
+                      );
+                    },
+                    child: Text(biome),
+                  ),
+              ],
+            ),
+          ],
         ],
         if (bosses.isNotEmpty) ...[
           const Divider(),
-          const Text('Boss de fin d\'acte (sur les trois noeuds)'),
+          const Text('Boss de fin d\'acte (sur tous ses noeuds)'),
           Wrap(
             spacing: 4,
             children: [

@@ -89,13 +89,14 @@ class _MapNodeWidgetState extends State<MapNodeWidget> {
             l10n.tooltipBossDesc,
           );
         }
-        return (l10n.tooltipBossTitle, l10n.tooltipBossDesc);
+        return (name ?? l10n.tooltipBossTitle, l10n.tooltipBossDesc);
     }
   }
 
   /// La tête du boss sur son nœud (A40, B314) : 84 px, 102 au survol, en
   /// pleine opacité dès le début de l'acte ; l'anneau seul dit l'accès. La
-  /// pastille de la récompense est à son coin bas droit.
+  /// pastille de la récompense est à son coin bas droit ; un nœud qui n'en
+  /// annonce pas n'en a pas.
   Widget _head(EnemyData boss, IconData icon, Color color) {
     final lifted = _isHovered && widget.isAvailable;
     final ring = widget.isCurrent
@@ -143,7 +144,7 @@ class _MapNodeWidgetState extends State<MapNodeWidget> {
               ),
             ),
           ),
-          AnimatedPositioned(
+          if (widget.node.bossRewardType != null) AnimatedPositioned(
             duration: const Duration(milliseconds: 200),
             left: 51 + size * 0.405 - badge / 2,
             top: 51 + size * 0.381 - badge / 2,

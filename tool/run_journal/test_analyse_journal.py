@@ -163,6 +163,11 @@ class Combats(unittest.TestCase):
         self.assertEqual((c.recompense, c.places), (60.0, 2))
         self.assertIsNone(c.m_acte)
 
+    def test_la_finale_n_a_pas_de_place(self):
+        c = self.rencontre_biomes({"id": "orc", "tier": 2, "drawnTier": 3},
+                                  loop=1, loopPlace=None, actLevel=5)
+        self.assertEqual(aj._acte_de(c), "5 (boucle 1, finale)")
+
     def test_le_format_des_biomes_se_reconnait_a_une_cle_nulle(self):
         c = self.rencontre_biomes({"id": "orc", "tier": 2, "drawnTier": 3},
                                   loop=None, loopPlace=None, actLevel=None)

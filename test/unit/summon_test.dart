@@ -457,7 +457,7 @@ void main() {
       expect(rat.stats.maxPv, (8 * opened.hpCoefficient).round());
       expect(
         combat.currentState.scale,
-        const CombatScale(act: 6, isElite: true),
+        CombatScale(stage: stageAt(shippedEncounterRules(), 6), isElite: true),
       );
     });
 
@@ -485,7 +485,7 @@ void main() {
         () {
       // Un petit invoque dans un combat de boss a le rang ordinaire : la
       // charge le lit (charge_rules, porteur ennemi).
-      pose([leader()], scale: const CombatScale(act: 10, isBoss: true));
+      pose([leader()], scale: CombatScale(stage: stageAt(shippedEncounterRules(), 10), isBoss: true));
       expect(combat.summon('S'), isTrue);
       expect(byId(ids()[1]).isBoss, isFalse);
 

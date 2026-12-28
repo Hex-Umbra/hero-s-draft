@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../models/data/encounter_rules_data.dart';
+import '../../../models/data/game_data_registry.dart';
 import '../../../models/map_node.dart';
 import '../../../services/game_data_service.dart';
 import '../../../services/map_generator_service.dart';
@@ -67,7 +69,7 @@ class MapProgressionManager {
   void _enterAct(int act, List<String> order) {
     final opened = openAct(
       act,
-      from: controller.currentState.act,
+      fromLoop: _currentLoop,
       order: order,
     );
     controller.updateState(
@@ -83,22 +85,32 @@ class MapProgressionManager {
     );
   }
 
-  /// Ce qu'ouvre l'acte [act] d'une run qui quitte l'acte [from], nul pour une
-  /// run neuve, et dont la boucle en cours suit [order] : l'ordre de sa boucle,
-  /// son biome, et sa carte, dont les boss sont ceux du lieu qui joue ce biome
-  /// (biomes, vague 1, L8). À écrire en une fois.
+  /// La boucle de l'acte en cours : celle accomplie dans la finale, d'où l'acte
+  /// suivant ouvre une boucle neuve.
+  int? get _currentLoop {
+    final rules = ref.read(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    final run = controller.currentState;
+    return rules == null
+        ? null
+        : BiomeRules.stageOf(rules, run.act, location: run.biome).loop;
+  }
+
+  /// Ce qu'ouvre l'acte [act] d'une run qui quitte la boucle [fromLoop], nulle
+  /// pour une run neuve, et dont la boucle en cours suit [order] : l'ordre de sa
+  /// boucle, son biome, et sa carte, dont les boss sont ceux du lieu qui joue ce
+  /// biome (biomes, vague 1, L8). À écrire en une fois.
   ///
   /// Les boss se demandent au registre, jamais à `currentBossIdsProvider`, qui
   /// décrit encore l'acte quitté. Sans registre chargé, sans lieu ou sans
   /// règles de rencontre, [order] est rendu tel quel, sans biome ni boss (L9).
   ({List<String> order, String? biome, List<MapNode> map}) openAct(
     int act, {
-    int? from,
+    int? fromLoop,
     List<String> order = const [],
   }) {
     final registry = ref.read(gameDataLoaderProvider).valueOrNull;
-    final loop = registry?.encounterRules?.loop;
-    if (registry == null || loop == null || registry.locations.locations.isEmpty) {
+    final rules = registry?.encounterRules;
+    if (registry == null || rules == null || registry.locations.locations.isEmpty) {
       return (
         order: order,
         biome: null,
@@ -108,23 +120,36 @@ class MapProgressionManager {
 
     final opened = BiomeRules.openAct(
       act,
-      loop,
-      from: from,
+      rules.loop,
+      fromLoop: fromLoop,
       order: order,
       random: ref.read(biomeRandomProvider),
-    );
-    final location = BiomeRules.locationOf(
-      opened.biome,
-      loop: loop,
-      locations: registry.locations,
     );
     return (
       order: opened.order,
       biome: opened.biome,
-      map: MapGeneratorService.generateMap(
-        act: act,
-        bossIds: registry.bossIdsOf(location?.id),
-      ),
+      map: _mapOf(act, opened.biome, registry, rules),
+    );
+  }
+
+  /// La carte de l'acte [act] joué au biome [biome], aux boss de son lieu. Celle
+  /// de la finale a son propre sommet (biomes, vague 6, W5).
+  List<MapNode> _mapOf(
+    int act,
+    String biome,
+    GameDataRegistry registry,
+    EncounterRulesData rules,
+  ) {
+    final location = BiomeRules.locationOf(
+      biome,
+      loop: rules.loop,
+      locations: registry.locations,
+    );
+    final finale = rules.finale;
+    return MapGeneratorService.generateMap(
+      act: act,
+      bossIds: registry.bossIdsOf(location?.id),
+      finaleSummit: biome == finale?.location ? finale?.summitNodes : null,
     );
   }
 

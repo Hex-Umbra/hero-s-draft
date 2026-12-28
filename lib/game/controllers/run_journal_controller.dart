@@ -19,7 +19,6 @@ import '../systems/journal/act_report_rules.dart';
 import '../systems/journal/combat_tally.dart';
 import '../systems/journal/encounter_record.dart';
 import '../systems/journal/node_snapshot.dart';
-import '../systems/tier_rules.dart';
 import 'combat_controller.dart';
 import 'deck_controller.dart';
 import 'event_controller.dart';
@@ -284,13 +283,13 @@ class RunJournalController extends Notifier<RunJournalState> {
     final location = ref.read(currentLocationProvider);
     if (rules == null || location == null) return null;
     final run = ref.read(runProvider);
-    final (:loop, :place) = BiomeRules.positionAt(run.act, rules.loop);
+    final stage = BiomeRules.stageOf(rules, run.act, location: run.biome);
     return EncounterAct(
       biome: run.biome,
       location: location.id,
-      loop: loop,
-      loopPlace: place,
-      level: TierRules.levelAt(rules, run.act),
+      loop: stage.loop,
+      loopPlace: stage.place,
+      level: stage.level,
     );
   }
 

@@ -388,7 +388,10 @@ void main() {
       container.read(combatProvider.notifier).updateState(
             CombatState(
               enemies: [a],
-              scale: const CombatScale(act: 4, isElite: true),
+              scale: CombatScale(
+                stage: stageAt(shippedEncounterRules(), 4),
+                isElite: true,
+              ),
             ),
           );
 
@@ -404,11 +407,11 @@ void main() {
       final rules = shippedEncounterRules();
       final tier = TierRules.effectiveTier(
         goblinData.tier,
-        floor: TierRules.floorAt(rules, 4),
+        floor: TierRules.floorAt(rules, stageAt(rules, 4)),
       );
       expect(goblinData.tier + spawned.promotion.tiers, tier);
       final weights = rules.strength;
-      final m = (weights.levelWeight * TierRules.levelAt(rules, 4) +
+      final m = (weights.levelWeight * stageAt(rules, 4).level +
               weights.tierWeight * tier +
               weights.actWeight * 4) /
           weights.divisor *

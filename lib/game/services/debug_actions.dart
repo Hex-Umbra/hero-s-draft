@@ -90,14 +90,17 @@ class DebugActions {
 
   /// Joue l'acte en cours au biome [biome], qui échange sa place avec celui de
   /// l'acte dans l'ordre de la boucle, et régénère la carte (biomes, vague 1,
-  /// L13). Rien pour un biome hors de cet ordre. A ne proposer que hors combat.
+  /// L13). Rien pour un biome hors de cet ordre, ni dans la finale, ou l'ordre
+  /// est celui de la boucle accomplie. A ne proposer que hors combat.
   static void chooseBiome(RefReader read, String biome) {
     if (!_allowed(read)) return;
     final run = read(runProvider);
     final order = run.biomeOrder;
-    final loop = read(gameDataLoaderProvider).valueOrNull?.encounterRules?.loop;
-    if (loop == null || !order.contains(biome)) return;
-    final replaced = order[BiomeRules.positionAt(run.act, loop).place - 1];
+    final rules = read(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    if (rules == null || !order.contains(biome)) return;
+    final place = BiomeRules.stageOf(rules, run.act, location: run.biome).place;
+    if (place == null) return;
+    final replaced = order[place - 1];
     read(runProvider.notifier).reopenAct([
       for (final id in order)
         if (id == biome) replaced else if (id == replaced) biome else id,
@@ -370,7 +373,7 @@ class DebugActions {
     final alone = EncounterSystem.alone(
       rules,
       data,
-      act: node.act,
+      stage: node.stage,
       isBoss: node.isBoss,
       isElite: node.isElite,
     );
