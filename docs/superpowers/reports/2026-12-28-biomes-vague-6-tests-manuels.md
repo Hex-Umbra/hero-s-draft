@@ -133,7 +133,7 @@ Avec le Mage, flashs « Désactivés ». Allume « Premier retour ».
 |:---|:---:|:---|:--:|
 | **Ronce** | 264 | 30 × 2. La frapper t'empoisonne parfois (20 %) | ☐ |
 | **Pleureuse** | 203 | 53 et 1 Faiblesse, puis 74 | ☐ |
-| **Heaume vide** | 273 | Seul, 72 à chaque tour. Avec un autre : 52 d'Armure pour l'autre, puis 72 | ☐ |
+| **Heaume vide** | 273 | Seul, 73 à chaque tour. Avec un autre : 52 d'Armure pour l'autre, puis 73 | ☐ |
 | **Cornu** | 280 | Il prend son élan, puis 100 et du Feu | ☐ |
 | **Noyé** | 352 | 75 et 5 Gel, puis 85 ; il se soigne de la moitié | ☐ |
 
@@ -163,7 +163,7 @@ Le menu DEBUG n'enregistre rien : ces deux tests demandent une partie ordinaire 
 9. **M154** — une partie de debug voit tout et ne laisse rien :
 10. **M156** — les mots, français et anglais :
 11. **M159** — le Noyé tiré sous son tier garde ses valeurs, environ 6 % de moins :
-12. **M163** — l'écran très large, et la musique du combat qui dure jusqu'à l'accueil :
+12. **M163** — les six détails, dont l'écran très large (la musique ne s'entend pas : le jeu n'a encore aucun fichier de musique) :
 
 **À l'usage**
 
