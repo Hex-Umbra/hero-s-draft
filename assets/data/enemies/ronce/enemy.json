@@ -1,0 +1,42 @@
+{
+  "id": "ronce",
+  "name_en": "Bramble",
+  "name_fr": "Ronce",
+  "feminine_fr": true,
+  "maxHp": 24,
+  "baseDamage": 2,
+  "spritePath": "assets/data/enemies/ronce/sprite.png",
+  "shadowPath": "assets/data/enemies/ronce/sprite_shadow.png",
+  "tier": 1,
+  "locations": ["void"],
+  "critChance": 5,
+  "intents": [
+    {
+      "name_fr": "Fouets",
+      "name_en": "Lashes",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 2,
+          "hits": 2,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "traits": [
+    {
+      "type": "riposte",
+      "chance": { "normal": 20, "elite": 30, "champion": 40 },
+      "effects": [
+        {
+          "type": "apply_status",
+          "statusId": "poison",
+          "value": 1,
+          "duration": 3,
+          "target": "hero"
+        }
+      ]
+    }
+  ]
+}
