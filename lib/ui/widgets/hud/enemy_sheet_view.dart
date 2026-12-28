@@ -99,6 +99,7 @@ class EnemySheetView {
     final readouts = StatusReadout.of(stats, charges, l10n, locale);
     final sentence = switch (intent) {
       _ when owner is FallenEnemy => l10n.sheetIntentNone,
+      _ when enemy.isStunned => l10n.stunnedHint,
       null => l10n.sheetIntentWaiting,
       _ when skippingCharge != null => l10n.intentSkipped(
           charges[skippingCharge]?.brokenName(locale) ?? ''),
@@ -145,11 +146,16 @@ class EnemySheetView {
                 skipped: enemy.losesAction,
                 l10n: l10n,
                 burial: burial,
+                stunned: enemy.isStunned,
               ),
               ...MechanismPips.of(enemy, l10n),
             ],
-      intentName: intent == null ? '' : IntentTexts.title(l10n, intent),
-      intentSentence: intent == null
+      intentName: enemy.isStunned
+          ? l10n.stunned
+          : intent == null
+              ? ''
+              : IntentTexts.title(l10n, intent),
+      intentSentence: intent == null || enemy.isStunned
           ? sentence
           : IntentTexts.withStanding(
               l10n,

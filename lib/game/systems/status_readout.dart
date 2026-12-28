@@ -521,8 +521,8 @@ class StatusReadout {
       ];
 
   /// L'abri où est [enemy], par son intention annoncée ou par ceux qui le gardent
-  /// (biomes, vague 3, M64 ; vague 6, W15) ; nul
-  /// hors de l'abri.
+  /// (biomes, vague 3, M64 ; vague 6, W15), chacun ses mots : la garde ne tombe
+  /// pas à la fin de son tour. Nul hors de l'abri.
   static StatusReadout? ofShelter(EnemyInstance enemy, AppLocalizations l10n) =>
       enemy.isSheltered
           ? StatusReadout(
@@ -530,8 +530,8 @@ class StatusReadout {
               emoji: '🔒',
               restValue: '',
               tone: ReadoutTone.buff,
-              title: l10n.sheltered,
-              hint: l10n.shelteredHint,
+              title: enemy.isGuarded ? l10n.guarded : l10n.sheltered,
+              hint: enemy.isGuarded ? l10n.guardedHint : l10n.shelteredHint,
             )
           : null;
 

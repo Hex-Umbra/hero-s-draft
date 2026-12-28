@@ -21,7 +21,7 @@ bool intentTooltipFitsAbove({
 /// L'infobulle d'une intention (spec P-05 vague 3 bis, A10, §7.4) : le
 /// libellé dans la couleur de la première pastille, barré pour un ennemi
 /// gelé ou un coup annulé, qui le grise (bestiaire, vague 10, B315), puis sa
-/// phrase ; 280 de large au plus, au-dessus des pastilles s'il y a la place,
+/// phrase ; d'un ennemi étourdi, ce seul état (biomes, vague 6, M148) ; 280 de large au plus, au-dessus des pastilles s'il y a la place,
 /// sinon dessous. Aucun appui.
 class IntentTooltip extends StatelessWidget {
   const IntentTooltip({
@@ -51,13 +51,19 @@ class IntentTooltip extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final intent = enemy.effectiveIntent;
-    final skippingCharge = enemy.skippingCharge;
+    final stunned = enemy.isStunned;
+    final skippingCharge = stunned ? null : enemy.skippingCharge;
     final skippedState = skippingCharge == null
         ? null
         : charges[skippingCharge]?.brokenName(locale);
     final skipped = intent != null && skippedState != null;
-    final cancelled = enemy.isCancelled && !skipped;
-    final pipList = IntentPips.of(intent, skipped: false, l10n: l10n);
+    final cancelled = enemy.isCancelled && !skipped && !stunned;
+    final pipList = IntentPips.of(
+      intent,
+      skipped: false,
+      l10n: l10n,
+      stunned: stunned,
+    );
     final borderColor = IntentPips.frameColorOf(enemy, pipList);
     return IgnorePointer(
       child: CustomSingleChildLayout(
@@ -82,9 +88,11 @@ class IntentTooltip extends StatelessWidget {
               style: const TextStyle(color: Colors.white, fontSize: 12, height: 1.3),
               children: [
                 TextSpan(
-                  text: '${IntentTexts.label(l10n, intent)}\n',
+                  text: stunned
+                      ? '${l10n.stunned}\n'
+                      : '${IntentTexts.label(l10n, intent)}\n',
                   style: TextStyle(
-                    color: intent == null
+                    color: intent == null && !stunned
                         ? Colors.white70
                         : cancelled
                             ? IntentPips.countColor
@@ -97,7 +105,9 @@ class IntentTooltip extends StatelessWidget {
                   ),
                 ),
                 TextSpan(
-                  text: IntentTexts.explanation(
+                  text: stunned
+                      ? l10n.stunnedHint
+                      : IntentTexts.explanation(
                     l10n,
                     intent: intent,
                     enemyName: enemy.data.getName(locale),
