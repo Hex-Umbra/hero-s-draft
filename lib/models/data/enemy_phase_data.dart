@@ -1,5 +1,6 @@
 import '../enemy_intent.dart';
 import 'bilingual_pair.dart';
+import 'enemy_call.dart';
 import 'enemy_values.dart';
 import 'sprite_facing.dart';
 
@@ -69,6 +70,10 @@ class EnemyPhaseData {
   /// valeurs propres (bestiaire, vague 10, A18) ; vide sans la clé `onEnter`.
   final List<EnemyValues> onEnter;
 
+  /// Les ennemis tirés au sort que son passage fait entrer, après [onEnter]
+  /// (biomes, vague 6, W18) ; nul sans la clé `call`.
+  final EnemyCall? call;
+
   /// Son émoji, montré au passage et dans la ligne des statuts. Nul, avec ses
   /// trois textes, sur une phase muette (vague 10, A37).
   final String? icon;
@@ -103,6 +108,7 @@ class EnemyPhaseData {
     required this.intents,
     this.share = 100,
     this.onEnter = const [],
+    this.call,
     this.icon,
     this.nameFr,
     this.nameEn,
@@ -147,6 +153,7 @@ class EnemyPhaseData {
     'shadowPath',
     'facing',
     'onEnter',
+    'call',
     'opening',
     'intents',
   ];
@@ -159,7 +166,8 @@ class EnemyPhaseData {
   /// `stun` fautif ([readStun]), `intents` absente, vide ou aux intentions refusées (nommées par
   /// leur indice, compté depuis 0), `opening` vide, à l'intention fautive ou qui
   /// pourrait ne pas se jouer, ou absente à côté d'un `when: has_minion`,
-  /// `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un seul de
+  /// `onEnter` vide, à l'entrée fautive ou à côté d'un `when`, un `call` fautif
+  /// ([EnemyCall.read]) ou à côté d'un `when`, un seul de
   /// `spritePath` et `shadowPath`, ou l'un d'eux vide, un `facing` inconnu ou
   /// sans eux, et, hors d'une phase muette, sans aucune des [_voiceKeys],
   /// `icon` absente ou vide, ou une paire de textes incomplète ou vide.
@@ -244,10 +252,11 @@ class EnemyPhaseData {
       }
     }
     final onEnter = _readEntrants(json);
-    if (when != null && onEnter.isNotEmpty) {
-      throw const FormatException(
-        '`onEnter` ne va pas avec `when` : une phase sœur se quitte sans '
-        'franchir de seuil',
+    final call = EnemyCall.read(json);
+    if (when != null && (onEnter.isNotEmpty || call != null)) {
+      throw FormatException(
+        '`${call == null ? 'onEnter' : 'call'}` ne va pas avec `when` : une '
+        'phase sœur se quitte sans franchir de seuil',
       );
     }
     final mute = !_voiceKeys.any(json.containsKey);
@@ -289,6 +298,7 @@ class EnemyPhaseData {
       intents: intents,
       share: share,
       onEnter: onEnter,
+      call: call,
       icon: icon as String?,
       nameFr: nameFr,
       nameEn: nameEn,
@@ -401,6 +411,7 @@ class EnemyPhaseData {
         if (facing != SpriteFacing.front) 'facing': facing.name,
         if (onEnter.isNotEmpty)
           'onEnter': [for (final values in onEnter) values.toJson()],
+        'call': ?call?.toJson(),
         if (opening.isNotEmpty)
           'opening': [for (final intent in opening) intent.toJson()],
         'intents': [for (final intent in intents) intent.toJson()],

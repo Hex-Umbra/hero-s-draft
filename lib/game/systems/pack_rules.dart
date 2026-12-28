@@ -55,12 +55,14 @@ abstract final class PackRules {
 
   /// La Puissance de meute de [enemy] sur [board] (spec §5.5) : `value` par
   /// invoqué vivant pour l'invocateur au trait, `value` pour l'invoqué au
-  /// trait dont l'invocateur est sur [board], 0 sinon.
+  /// trait dont l'invocateur est sur [board], 0 sinon. Un invocateur au trait,
+  /// invoqué lui-même par un `call`, reste le chef de la sienne (biomes, vague 6,
+  /// W19).
   static int auraOf(EnemyInstance enemy, Iterable<EnemyInstance> board) {
     final pack = packOf(enemy.data);
     if (pack == null) return 0;
     final summonerId = enemy.summonerId;
-    if (summonerId != null) {
+    if (summonerId != null && enemy.data.summon == null) {
       return board.any((e) => e.id == summonerId) ? pack.value : 0;
     }
     return pack.value * livingSummonsOf(enemy.id, board);
@@ -79,13 +81,14 @@ abstract final class PackRules {
   /// trait, membre ou orphelin pour un invoqué au trait, nul sinon.
   static PackRole? _roleOn(EnemyInstance enemy, Iterable<EnemyInstance> board) {
     if (packOf(enemy.data) == null) return null;
+    if (enemy.data.summon != null) return PackRole.leader;
     final summonerId = enemy.summonerId;
     if (summonerId != null) {
       return board.any((e) => e.id == summonerId)
           ? PackRole.member
           : PackRole.orphan;
     }
-    return enemy.data.summon != null ? PackRole.leader : null;
+    return null;
   }
 
   /// [board], chaque instance à son compte d'invoqués vivants, sa Puissance

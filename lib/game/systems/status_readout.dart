@@ -240,6 +240,8 @@ class StatusReadout {
           ?switch (trait) {
             // Son bouclier se dit quand il tient ([ofShelter]).
             GuardedTrait() => null,
+            // Son acte se dit à côté de son intention.
+            RewindTrait() => null,
             DodgeTrait() => StatusReadout(
                 key: 'trait:${trait.kind.name}',
                 emoji: '💨',

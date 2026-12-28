@@ -4,6 +4,7 @@ import '../../services/audio/audio_source.dart';
 import '../enemy_intent.dart';
 import '../enemy_trait.dart';
 import 'contract_data.dart';
+import 'enemy_call.dart';
 import 'enemy_collapse.dart';
 import 'enemy_dialogues.dart';
 import 'enemy_hatching.dart';
@@ -110,6 +111,10 @@ class EnemyData implements AudioSource {
   /// clé `stun`. Chaque phase écrit les siens.
   final int stun;
 
+  /// Les ennemis tirés au sort qu'il fait entrer avec lui (biomes, vague 6, W18,
+  /// W20) ; nul sans la clé `call`. Chaque phase écrit les siens.
+  final EnemyCall? call;
+
   /// Ses phases après la première, dans l'ordre de leurs seuils décroissants
   /// (bestiaire, vague 6, A1) : la phase 0 est la racine [intents], la phase
   /// `i` est `phases[i - 1]`. Vide pour l'ennemi d'aujourd'hui. Deux phases
@@ -180,6 +185,7 @@ class EnemyData implements AudioSource {
     this.intents = const [],
     this.share = 100,
     this.stun = 0,
+    this.call,
     this.phases = const [],
     this.hatching,
     this.collapse,
@@ -224,6 +230,7 @@ class EnemyData implements AudioSource {
         intents = source.intents,
         share = source.share,
         stun = source.stun,
+        call = source.call,
         phases = source.phases,
         hatching = source.hatching,
         collapse = source.collapse,
@@ -379,6 +386,9 @@ class EnemyData implements AudioSource {
   SeductionTrait? get seduction =>
       traits.whereType<SeductionTrait>().firstOrNull;
 
+  /// Son Recommencement ; nul sans trait `rewind`.
+  RewindTrait? get rewind => traits.whereType<RewindTrait>().firstOrNull;
+
   /// Vrai s'il porte le trait `guarded`.
   bool get bearsGuard => traits.any((trait) => trait is GuardedTrait);
 
@@ -410,11 +420,12 @@ class EnemyData implements AudioSource {
       };
 
   /// Vrai s'il en fait venir d'autres, par une intention, par le passage d'une
-  /// phase ou par ses parties : un tel ennemi n'est jamais invoqué lui-même.
+  /// phase, par un `call` ou par ses parties : un tel ennemi n'est jamais invoqué lui-même.
   bool get callsEnemies =>
       summonSpec != null ||
       parts != null ||
-      phases.any((phase) => phase.onEnter.isNotEmpty);
+      call != null ||
+      phases.any((phase) => phase.onEnter.isNotEmpty || phase.call != null);
 
   /// Comment il choisit son intention dans la phase [phase] : le mode se
   /// déduit de cette seule liste (A9).
@@ -456,7 +467,7 @@ class EnemyData implements AudioSource {
   /// pluriels, ou un pluriel vide.
   /// Refuse encore des allures par classe fautives (`_readLooks`,
   /// `_checkLooks`).
-  /// Refuse enfin un `share` ou un `stun` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
+  /// Refuse enfin un `share`, un `stun` ou un `call` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
   /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
   /// `_checkContracts`), un miroir, un vol ou une traversée incomplets
   /// (`_checkMirror`, `_checkTheft`, `_checkCrossing`), des `pieces` fautives (`_readPieces`), un `toll` dont
@@ -639,8 +650,10 @@ class EnemyData implements AudioSource {
     final SpriteFacing facing;
     final int share;
     final int stun;
+    final EnemyCall? call;
     try {
       stun = EnemyPhaseData.readStun(json);
+      call = EnemyCall.read(json);
       share = EnemyPhaseData.readShare(json);
       facing = SpriteFacing.read(json);
     } on FormatException catch (e) {
@@ -711,6 +724,7 @@ class EnemyData implements AudioSource {
       intents: intents,
       share: share,
       stun: stun,
+      call: call,
       phases: phases,
       hatching: hatching,
       collapse: collapse,
@@ -803,6 +817,7 @@ class EnemyData implements AudioSource {
     'baseDamage',
     'share',
     'stun',
+    'call',
     'phases',
     'traits',
     'collapse',

@@ -674,6 +674,7 @@ void main() {
       'seduction',
       'crossing',
       'guarded',
+      'rewind',
     ]);
     // La rive d une traversee : un coup vers le heros, et ce qui le suit.
     for (final key in const ['type', 'target', 'statusId']) {
