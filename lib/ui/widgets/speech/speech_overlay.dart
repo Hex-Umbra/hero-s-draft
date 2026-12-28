@@ -74,6 +74,18 @@ class _SpeechOverlayState extends State<SpeechOverlay>
   SpeechText? _text;
   (int, Size, double)? _textKey;
 
+  /// Le plateau garde le focus et toutes ses touches : `autofocus` ne le lui
+  /// reprendrait pas.
+  final FocusNode _focus = FocusNode(debugLabel: 'dialogue');
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _focus.requestFocus();
+    });
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -90,6 +102,7 @@ class _SpeechOverlayState extends State<SpeechOverlay>
   @override
   void dispose() {
     _ticker.dispose();
+    _focus.dispose();
     _ms.dispose();
     _text?.dispose();
     super.dispose();
@@ -211,7 +224,7 @@ class _SpeechOverlayState extends State<SpeechOverlay>
     final text = _textFor(place, unit);
 
     return Focus(
-      autofocus: true,
+      focusNode: _focus,
       onKeyEvent: _onKey,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

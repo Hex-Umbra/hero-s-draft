@@ -1177,6 +1177,10 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   @protected
   void vanish() {
     if (_stage case final stage? when stage.has(SceneMoment.endLoop)) {
+      // Il reste à l'écran : rien de ce qui le désignait ne doit y rester.
+      setSelection(false);
+      setHighlight(false);
+      silhouette.setChargeHalo(false);
       stage
         ..play([SceneMoment.endFall], kneeling: instance.isStunned)
         ..rest(SceneMoment.endLoop);

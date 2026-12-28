@@ -47,8 +47,11 @@ class PortalChoice extends StatelessWidget {
   void _tapped(TapUpDetails details) {
     final aims = details.kind == PointerDeviceKind.mouse ||
         details.kind == PointerDeviceKind.trackpad;
-    aims || isShown ? onEnter() : onShow();
+    aims ? onEnter() : _pressed();
   }
+
+  /// Le premier appui montre la plaque, le second entre.
+  void _pressed() => isShown ? onEnter() : onShow();
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -79,9 +82,14 @@ class PortalChoice extends StatelessWidget {
                   child: FocusableActionDetector(
                     onShowFocusHighlight: (focused) =>
                         focused ? onShow() : onHide(),
+                    // Sur le web, Entrée envoie sa propre intention.
                     actions: {
                       ActivateIntent: CallbackAction<ActivateIntent>(
-                        onInvoke: (_) => isShown ? onEnter() : onShow(),
+                        onInvoke: (_) => _pressed(),
+                      ),
+                      ButtonActivateIntent:
+                          CallbackAction<ButtonActivateIntent>(
+                        onInvoke: (_) => _pressed(),
                       ),
                     },
                     // Un lecteur d'écran dit tout, risques compris, avant
