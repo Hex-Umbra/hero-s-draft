@@ -7,7 +7,7 @@ description: "The final boss as data — a guard while others live, a floor at e
 ### Statut
 
 ✅ Accepté — 2026-12-28 (P-10, la condition de victoire). Décisions du propriétaire **M112, M115 à M119, M125,
-M127 à M129, M131, M134, M135, M137, M139 et M144** au
+M127 à M129, M131, M134, M135, M137, M139, M144 et M165** au
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3, et choix A15, §4.
 **M147, M148, M151, M152, M156, M157, M160, M162, M163 et M164 ont été prises en continu, à juger par le
 propriétaire** ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md)).
@@ -44,7 +44,8 @@ flashs ont un seul traducteur.**
 2. **Le plancher** (`stopsBlow` sur une phase, `EntityStats.hpFloor`) : un coup s'arrête au seuil, le surplus
    est perdu ; jamais deux seuils d'un coup.
 3. **L'étourdissement** (`stun`, à la racine ou sur une phase) : l'ennemi passe ses tours, garde son attaque
-   pour le réveil. Deux seuils dans le même tour ne font qu'un tour (M163).
+   pour le réveil. Deux seuils dans le même tour ne font qu'un tour (M163). Le Premier Héros ne l'écrit que sur
+   ses phases : son appel d'ouverture ne l'étourdit pas (M165).
 4. **L'appel tiré** (`call` : tier, nombre, part de force) : des ennemis ordinaires des lieux visités, de
    deux lieux différents, jamais une espèce déjà appelée. Ils ne rapportent ni or, ni XP, ni points.
 5. **Le Recommencement** (trait `rewind`, ses actes en donnée) : Déjà-vu, puis Encore, en alternance, repris à

@@ -3,7 +3,7 @@
 *Vague 6 du chantier des biomes —
 [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md) pour le boss,
 [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) pour le Vide ; M112 à M120, M134 à M139, M144 et M145 au
-[cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3, M147 à M164 aux
+[cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3, M147 à M165 aux
 [décisions en continu](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md).*
 Comment on y entre : [`_rules/02-1`](02-1-generation-procedurale-de-carte.md) ; la force de ses ennemis :
 [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3 bis.
@@ -26,8 +26,9 @@ Elles ne vivent que dans le Vide, et elles y sont seules. Chacune répond à **t
 1 239 PV, 17, 15 et 44. Son cycle est celui des trois signatures du joueur : [damage 6] « Châtiment »,
 [damage 5] « Projectile Magique », [damage 15] « Frappe Téméraire ». Quatre seuils : 80, 60, 40 et 20 %.
 
-**Un tour type** : ses invoqués vivent, on ne peut pas le toucher ; ils tombent, il perd un tour ; il se
-réveille et frappe, Encore ou Déjà-vu avec lui ; un seuil franchi rappelle deux ennemis.
+**Un tour type** : ses invoqués vivent, on ne peut pas le toucher, mais lui frappe, Encore ou Déjà-vu avec lui ;
+ils tombent, il est à découvert ; un seuil franchi l'étourdit un tour et rappelle deux ennemis. **Il n'est pas
+étourdi à l'ouverture** : il frappe dès le premier tour (M165).
 
 #### Ce que ses clés savent faire
 
@@ -37,7 +38,7 @@ Tout est une donnée, ouverte à un autre ennemi.
 |:---|:---|
 | `guarded` (trait) | **Le bouclier.** Rien ne le blesse, ni carte, ni altération, tant qu'un autre ennemi est au combat, réserve comprise. **Les autres ne l'aident pas non plus** : ni soin, ni Puissance, ni Armure (M157) |
 | `stopsBlow` (phase) | **Un coup s'arrête au seuil**, le surplus est perdu ; vaut aussi pour le Feu, le Poison et la marque. Les coups suivants de la même carte tombent sur le bouclier |
-| `stun` (racine, phase) | **Étourdi** : il ne joue pas ce tour-là, et l'attaque coupée revient au réveil. Deux seuils dans un tour n'étourdissent qu'un tour (M163) ; étourdi et gelé, un tour chacun (M148) |
+| `stun` (racine, phase) | **Étourdi**, à l'entrée ou au seuil ; le Premier Héros, aux seuils seulement (M165) : il ne joue pas ce tour-là, et l'attaque coupée revient au réveil. Deux seuils dans un tour n'étourdissent qu'un tour (M163) ; étourdi et gelé, un tour chacun (M148) |
 | `call` (racine, phase) : `tier`, `count`, `share` | **L'appel** : des ennemis ordinaires de ce tier naturel, tirés dans les lieux de la boucle, de deux lieux différents, jamais une espèce déjà appelée dans ce combat (M135). Leur force est celle d'un ennemi de ce tier, × `share`. Ni or, ni XP, ni points |
 | `rewind` (trait), `acts` | **Le Recommencement**, ci-dessous |
 

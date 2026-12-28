@@ -15,8 +15,10 @@ import 'package:roguelike_card_game/models/data/enemy_call.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
+import 'package:roguelike_card_game/models/enemy_action.dart';
 import 'package:roguelike_card_game/models/enemy_instance.dart';
 import 'package:roguelike_card_game/models/enemy_trait.dart';
+import 'package:roguelike_card_game/models/rewind_state.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'enemy_phase_helper.dart';
@@ -265,10 +267,28 @@ void main() {
           for (final enemy in called) {
             expect(seen.add(enemy.id), isTrue);
           }
-          expect((bearer().isGuarded, bearer().isStunned), (true, true));
+          expect((bearer().isGuarded, bearer().isStunned), (true, tier > 1));
         }
         expect(combat.currentState.calledSpecies, seen);
       }
+    });
+
+    test('l appel d entree ne l etourdit pas : il frappe des son premier tour, '
+        'Deja-vu annonce', () async {
+      await open(species: [
+        plain('a'),
+        plain('b', locations: ['hell']),
+      ]);
+      fight();
+      expect(bearer().rewind.act, RewindAct.dejaVu);
+      runEnemyPhaseStart(combat);
+      final own = combat
+          .enemyActions()
+          .singleWhere((action) => action.enemyId == bearer().id);
+      expect(own.cue, EnemyActionCue.strike);
+      final before = run.currentState.heroStats.currentPv;
+      combat.resolveEnemyIntent(own.enemyId);
+      expect(run.currentState.heroStats.currentPv, lessThan(before));
     });
 
     test('une autre ecriture n en rappelle pas', () async {

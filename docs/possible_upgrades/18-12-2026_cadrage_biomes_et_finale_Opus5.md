@@ -245,6 +245,7 @@ Toutes prises par le propriétaire le 18/12/2026, sauf M37 à M63, des 19, 20 et
 | **M162** | *Prise en continu, sur recommandation, le 28/12 ; [fichier des décisions](../chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md).* Précise M147 et M156. **Gelé, le boss perd Encore et annonce Déjà-vu ; le gel n'annule pas Déjà-vu. L'infobulle du boss final dit l'enjeu.** |
 | **M163** | *Prise en continu, sur recommandation, le 28/12 ; [fichier des décisions](../chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md).* Précise M117, M132, M150 et M153. **Six détails visibles** : deux seuils franchis dans un tour n'étourdissent qu'un tour ; le portail attend ses deux ouvertures ; fenêtre étroite, écran large, pastilles du Recommencement, livre des scores. |
 | **M164** | *Prise en continu, sur recommandation, le 28/12 ; [fichier des décisions](../chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md).* Précise M137. **Pas de menu de pause pendant l'ouverture et la fin du boss final** ; la transformation, environ 16 s, se joue à chaque combat. |
+| **M165** | *Du propriétaire, en testant la vague 6, le 28/12.* Amende M117. **L'appel d'ouverture n'étourdit pas le boss final** : seul un seuil franchi l'étourdit. Il frappe donc dès le premier tour, Déjà-vu annoncé (M147). |
 
 ## 4. Les choix de l'agent, à relire
 

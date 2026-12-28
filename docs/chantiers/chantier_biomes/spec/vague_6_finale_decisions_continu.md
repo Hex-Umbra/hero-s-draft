@@ -224,3 +224,11 @@
 - **Raison.** Le joueur est sans prise pendant la scène, comme sur la maquette, et une pause au milieu laisserait les images et les mots décalés.
 - **Autres options.** Une pause qui fige la scène ; « Passer » qui saute aussi la transformation après la première fois.
 - **Renverser.** La seconde option est simple : une condition sur la mémoire du boss. La première demande d'arrêter l'horloge des scènes.
+
+## M165 — L'appel d'ouverture n'étourdit pas le boss
+
+*Amende M117. **Du propriétaire**, en testant la vague, le 28/12 : à ne pas juger.*
+
+- **Constat.** Le boss était étourdi dès le premier tour : le jeu suivait M117, où chaque invocation l'étourdit, celle de l'ouverture comprise.
+- **Retenu.** Seul un seuil franchi l'étourdit. À l'ouverture, ses deux invoqués arrivent et le protègent, et il joue dès le premier tour : son premier coup, avec Déjà-vu (M147).
+- **Renverser.** Une ligne à la racine de son fichier, `"stun": 1`.

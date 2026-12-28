@@ -60,15 +60,16 @@ Avec le Paladin, flashs « Normaux ».
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
-| **4a** | Attaque le boss, puis passe la souris sur sa pastille et ouvre sa fiche | Un cocon arrête le coup, il ne perd rien. La pastille dit « Étourdi » ; la fiche ajoute « Protégé » et leurs phrases | ☐ |
-| **4b** | « 0 PV » sur les deux invoqués, puis finis ton tour | Le cocon s'ouvre au second. Le boss ne frappe pas, puis se réveille : arène assombrie, rayons, 3 s environ. **Tu as déjà la main** : joue une carte pendant ce temps, rien ne doit se figer ni sauter | ☐ |
-| **4c** | Il annonce 14 et « Déjà-vu ». Retiens ta main, joue tes cartes (Concentration si tu l'as), finis ton tour | 14 dégâts, à l'instant où la lame touche. La **même main** revient ; une carte pioche la place de Concentration, partie pour le combat | ☐ |
+| **4a** | Retiens ta main. Attaque le boss, puis passe la souris sur ses pastilles et ouvre sa fiche | Un cocon arrête le coup, il ne perd rien. Il est **debout, pas étourdi** (M165) : il annonce 14 et « Déjà-vu ». La fiche dit « Protégé » et ses phrases | ☐ |
+| **4b** | « 0 PV » sur les deux invoqués | Le cocon s'ouvre au second. Il annonce toujours 14 et « Déjà-vu » | ☐ |
+| **4c** | Joue tes cartes (Concentration si tu l'as), finis ton tour | 14 dégâts **dès ce premier tour**, à l'instant où la lame touche. La **main du début** revient ; une carte pioche la place de Concentration, partie pour le combat | ☐ |
 | **4d** | Il annonce 12 et « Encore ». Finis ton tour | Le sort se joue **en entier, deux fois de suite** : 12, puis 12. Aucun temps mort bizarre entre les deux | ☐ |
 | **4e** | Il annonce 35 et « Déjà-vu ». « +1 Gel » six fois sur lui, finis ton tour | Il ne frappe pas, mais ta main revient quand même | ☐ |
 | **4f** | Il annonce 14 et « Encore ». « +1 Gel » sept fois, regarde ses pastilles, sa fiche, puis finis ton tour | « Encore » devient gris et barré. Il ne joue rien. Il annonce ensuite 12 et « Déjà-vu » : Encore est perdu | ☐ |
 | **4g** | Écris 516 dans son champ de PV, puis joue Fléau béni (deux coups) sur lui | Il s'arrête à **515** : le second coup tombe sur le cocon. Il tombe à genoux, « Étourdi », et deux nouveaux ennemis entrent | ☐ |
 | **4h** | Laisse les deux ennemis en vie et finis ton tour, deux fois | La main ne revient pas : l'étourdissement a annulé Déjà-vu. Puis il se réveille **sous son cocon** et reprend son attaque à 12. Il sort du cocon pour frapper et le referme | ☐ |
 | **4i** | Écris 500 dans son champ, « + Chaman orc (tier 4) », et finis deux tours | Le boss reste à 500 : le Chaman ne le soigne pas, ne lui donne ni Armure ni Puissance | ☐ |
+| **4j** | « 0 PV » sur tous les autres, écris 387 dans son champ et frappe-le. Puis « 0 PV » sur les deux nouveaux, et finis ton tour | Il s'arrête à 386, à genoux, « Étourdi ». Il ne frappe pas, puis se réveille à découvert : arène assombrie, rayons, 3 s environ. **Tu as déjà la main** : joue une carte pendant ce temps, rien ne doit se figer ni sauter | ☐ |
 
 | N° | Faire | Tu dois voir | |
 |:--|:---|:---|:--:|
@@ -169,13 +170,12 @@ Le menu DEBUG n'enregistre rien : ces deux tests demandent une partie ordinaire 
 
 13. Les deux ouvertures donnent-elles autant envie l'une que l'autre ?
 14. **M164** — pas de menu de pause pendant l'ouverture et la fin, et seize secondes de transformation à chaque combat : est-ce trop ?
-15. **La force du boss (M144)** — à l'essai, le Paladin du test 15 a perdu deux fois sur deux, aux tours 11 et 9 ; au banc, un héros moyen gagne 55 à 57 fois sur 100, contre 87 à la simulation :
+15. **La force du boss (M144)** — à l'essai, le Paladin du test 15 a perdu deux fois sur deux, aux tours 11 et 9 ; au banc, un héros moyen gagne 55 à 57 fois sur 100, contre 87 à la simulation ; mesuré avant M165, qui lui donne une attaque de plus :
 16. **Le contour jaune du boss choisi** suit aussi ses fils, quand il est au repos :
 17. La note de version te vouvoie, comme les précédentes ; les textes de la finale te tutoient :
 
 ## À ne pas noter comme un défaut
 
-- Le boss qui ne fait rien au premier tour : il commence étourdi.
 - Des poses fixes et des phrases écrites d'un bloc, si les effets d'animation de Windows sont coupés : c'est voulu. Rallume-les pour ces tests.
 - Un total de 1 000 tout rond quand tu n'as fait que « Gagner le combat ».
 - Le boss et toi tombés **du même coup** : aucun ennemi de la finale ne peut le provoquer aujourd'hui. La règle (M142, une victoire) est tenue par les tests automatiques ; le test 10 en est le plus proche.

@@ -72,6 +72,8 @@ Chacun est expliqué, avec ses options et la façon de le renverser, au [fichier
 | **M159** | Une ombre tirée sous son tier garde ses valeurs |
 | **M164** | Pas de pause pendant l'ouverture et la fin |
 
+**Du propriétaire, à son test : M165.** L'appel d'ouverture n'étourdit plus le boss, qui frappe dès le premier tour ; seuls les seuils l'étourdissent. Le jeu suivait M117, amendée. Au banc, sur 1 200 finales rejouées avec les mêmes graines, il porte une attaque de plus par combat ; les victoires, tous decks confondus, passent de 21 à 18 % à l'acte 6 et de 66 à 64 % à l'acte 11. La suite entière est verte, 3 276 tests ; le nouveau départ n'a pas été revu à l'écran.
+
 ### 2.2. À l'implémentation
 
 **Cinq décisions ont manqué au lot** : M159, M161 à M164. Toutes sont petites ; M163 en réunit six.

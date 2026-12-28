@@ -21,7 +21,6 @@
       ]
     }
   ],
-  "stun": 1,
   "call": {
     "tier": 1,
     "count": 2,
