@@ -53,6 +53,7 @@ import 'systems/layout_system.dart';
 import 'systems/hand_frame.dart';
 import 'systems/hand_geometry.dart';
 import 'systems/entity_hover.dart';
+import 'systems/decor_composition.dart';
 import 'systems/decor_fit.dart';
 import 'components/entities/status_drawer.dart';
 import 'systems/board_unit.dart';
@@ -376,6 +377,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// le fond reste la couleur du jeu.
   final LocationAssets? location;
 
+  /// Les biomes de la boucle, dans l'ordre où la run les a visités : ce que
+  /// montre un décor par calques.
+  final List<String> visitedBiomes;
+
   /// Pixels physiques par pixel logique, lu sur la vue qui porte le jeu ; 1
   /// quand il n'est pas attaché (tests sur cartes non montées).
   double get devicePixelRatio =>
@@ -607,6 +612,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     this.tierMarks = const TierMarkCatalog.empty(),
     this.creatureSprites = const [],
     this.location,
+    this.visitedBiomes = const [],
     this.onEnemiesSpawned,
     this.onAnimationStateChanged,
     this.onEnemyTargetCancelled,
@@ -894,7 +900,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
     final decorPath = location?.decorFor(DecorScreen.combat);
     if (decorPath != null) {
-      final decor = decorSpriteFor(await images.load(decorPath));
+      final decor = decorSpriteFor(await _decorImage(decorPath));
       _decor = decor;
       if (location?.animationFor(DecorScreen.combat)
           case (:final sheetPath, :final animation)) {
@@ -908,6 +914,20 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
     }
     add(_inspectionVeil = InspectionVeil(size: size.clone()));
     addAll([statusDrawer, gravePit, FaultScaleBoard(), contractBoard, shake]);
+  }
+
+  /// L'image du décor [path] : la sienne, ou la composition de ses calques, que
+  /// le cache du jeu garde à la place de leurs pièces.
+  Future<Image> _decorImage(String path) async {
+    final pieces = location?.decorPiecesFor(visitedBiomes) ?? const [];
+    if (pieces.isEmpty) return images.load(path);
+    final composed =
+        await composeDecor(base: path, pieces: pieces, load: images.load);
+    images.add('$path+layers', composed);
+    for (final loaded in [path, for (final piece in pieces) piece.path]) {
+      images.clear(loaded);
+    }
+    return composed;
   }
 
   /// Une secousse décale tout le plateau ; le décor, peint une fois de plus

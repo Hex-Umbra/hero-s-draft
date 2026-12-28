@@ -50,18 +50,27 @@ EncounterRulesData shippedEncounterRules({Map<String, dynamic>? loop}) =>
     EncounterRulesData.fromJson(shippedEncounterRulesJson(loop: loop));
 
 /// Le JSON de [shippedEncounterRules]. Une boucle fabriquée y vient avec ses
-/// niveaux, 1 à chaque place : le bloc `levels` en veut un par biome.
-Map<String, dynamic> shippedEncounterRulesJson({Map<String, dynamic>? loop}) => {
-      ...jsonDecode(File('assets/data/encounters.json').readAsStringSync())
-          as Map<String, dynamic>,
-      if (loop != null) ...{
-        'loop': loop,
-        'levels': {
-          'places': [for (final _ in loop['order'] as List) 1],
-          'perLoop': 1,
-        },
+/// niveaux, 1 à chaque place : le bloc `levels` en veut un par biome. [finale] y
+/// écrit son bloc ; une boucle fabriquée n'a pas celui du jeu livré.
+Map<String, dynamic> shippedEncounterRulesJson({
+  Map<String, dynamic>? loop,
+  Map<String, dynamic>? finale,
+}) {
+  final json = jsonDecode(File('assets/data/encounters.json').readAsStringSync())
+      as Map<String, dynamic>;
+  if (loop != null) json.remove('finale');
+  return {
+    ...json,
+    if (loop != null) ...{
+      'loop': loop,
+      'levels': {
+        'places': [for (final _ in loop['order'] as List) 1],
+        'perLoop': 1,
       },
-    };
+    },
+    'finale': ?finale,
+  };
+}
 
 /// La surcharge qui donne les règles livrées à un test qui ouvre un combat :
 /// sans elle, `encounterRulesProvider` lit un registre qu'un conteneur nu ne

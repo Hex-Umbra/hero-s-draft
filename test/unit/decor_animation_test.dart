@@ -7,6 +7,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 
 import 'fake_bundle.dart';
 import 'shipped_data.dart';
+import 'test_portal.dart';
 
 /// L'animation d'un décor de lieu (biomes, vague 5, V21, M107).
 const _forest = 'assets/data/locations/forest';
@@ -81,10 +82,14 @@ FakeBundle _bundle({
           'name_fr': 'Forêt',
           'name_en': 'Forest',
           'animations': ?animations,
+          'portal': testPortal(),
         }),
         'assets/data/locations/dungeon/combat.png': '',
-        'assets/data/locations/dungeon/location.json':
-            '{"name_fr":"Donjon","name_en":"Dungeon"}',
+        'assets/data/locations/dungeon/location.json': jsonEncode({
+          'name_fr': 'Donjon',
+          'name_en': 'Dungeon',
+          'portal': testPortal(),
+        }),
         'assets/data/enemies/cornu/enemy.json': _bossOf('forest'),
         'assets/data/enemies/geolier/enemy.json': _bossOf('dungeon'),
       },

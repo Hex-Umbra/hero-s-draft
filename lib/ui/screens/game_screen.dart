@@ -353,6 +353,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       creatureSprites:
           ref.read(gameDataLoaderProvider).requireValue.creatureSprites,
       location: ref.read(currentLocationProvider),
+      visitedBiomes: ref.read(runProvider).biomeOrder,
       isCombatEnded: () => ref.read(combatProvider).isCombatEnded,
       onEnemiesDead: _onCombatWon,
       onPhaseChanged: (phase) {

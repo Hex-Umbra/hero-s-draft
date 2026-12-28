@@ -80,6 +80,13 @@ abstract final class TierRules {
     return min(1.0, start + (loop - 1) * perLoop);
   }
 
+  /// Vrai si [enemy] ne vit que dans le lieu de [finale] : il n'en sort jamais
+  /// (biomes, vague 6, W3).
+  static bool belongsToFinale(EnemyData enemy, FinaleRules? finale) =>
+      finale != null &&
+      enemy.locations.isNotEmpty &&
+      enemy.locations.every((id) => id == finale.location);
+
   /// L'ennemi d'une place à un nœud de l'acte [act], joué à [location], et le
   /// tier voulu sous lequel il est tiré ; nul si rien ne tient dans
   /// [placesLeft].
