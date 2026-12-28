@@ -15,12 +15,14 @@ import 'data/gesture_table.dart';
 import 'enemy_intent.dart';
 import 'enemy_trait.dart';
 import 'ferry_boat.dart';
+import 'rewind_state.dart';
 import 'stolen_card.dart';
 import 'toll_bell.dart';
 
 /// La promotion d'un ennemi (biomes, M16, M26) : les tiers qu'il a gravis
-/// au-dessus du sien, et ce que cette montée ajoute à sa force. Un invoqué, un
-/// entrant de phase ou un éclos prend celle d'où il vient (M35).
+/// au-dessus du sien, et ce que cette montée ajoute à sa force, ou la part de ses
+/// valeurs qu'un `call` lui laisse (vague 6, W18). Un invoqué, un entrant de
+/// phase ou un éclos prend celle d'où il vient (M35).
 @immutable
 class EnemyPromotion {
   /// Les tiers gravis : son tier naturel plus eux, le tier sous lequel il
@@ -38,6 +40,13 @@ class EnemyPromotion {
     required this.hp,
     required this.attack,
   });
+
+  /// Elle, à [share] % : ses PV et ses coups, avant leur seul arrondi.
+  EnemyPromotion at(int share) => EnemyPromotion(
+        tiers: tiers,
+        hp: hp * share / 100,
+        attack: attack * share / 100,
+      );
 
   /// Celle d'un ennemi tiré à son tier : elle ne change rien.
   static const none = EnemyPromotion(tiers: 0, hp: 1, attack: 1);
@@ -127,6 +136,25 @@ class EnemyInstance {
   final int stunTurns;
 
   bool get isStunned => stunTurns > 0;
+
+  /// Son Recommencement (biomes, vague 6, W21) ; à neuf à jamais sans trait
+  /// `rewind`.
+  final RewindState rewind;
+
+  /// Lui, un tour étourdi de moins : au dernier, il s'éveille, son intention
+  /// restée annoncée, et le premier acte de son Recommencement à côté.
+  EnemyInstance withStunSpent() {
+    final awake = copyWith(stunTurns: stunTurns - 1);
+    return awake.copyWith(rewind: awake._nextRewind);
+  }
+
+  /// Son Recommencement, l'acte suivant annoncé ; à neuf étourdi ou sans trait.
+  RewindState get _nextRewind {
+    final trait = data.rewind;
+    return trait == null || isStunned
+        ? const RewindState()
+        : rewind.announced(trait.acts);
+  }
 
   /// L'indice de sa phase (bestiaire, vague 6, A4) : 0 pour la racine
   /// `intents`, `i` pour `data.phases[i - 1]`.
@@ -703,7 +731,8 @@ class EnemyInstance {
   /// coupe. Elle prend la part de sa phase (biomes, vague 5, V4) et les gestes
   /// qu'il retient, dont le compte repart à vide (V7) ; sa barque, à un cran de
   /// l'autre rive, l'annonce à la place d'[intent], sa rame, et n'est plus
-  /// retenue (V18, V20). Rien ne reste de l'annonce d'avant.
+  /// retenue (V18, V20) ; l'acte de son Recommencement s'y choisit (vague 6, W21).
+  /// Rien ne reste de l'annonce d'avant.
   EnemyInstance announcing(
     EnemyIntent intent, {
     required int step,
@@ -722,6 +751,7 @@ class EnemyInstance {
       intentTargetId: targetId,
       clearIntentTarget: targetId == null,
       isCancelled: false,
+      rewind: _nextRewind,
     );
   }
 
@@ -747,6 +777,7 @@ class EnemyInstance {
     this.isCancelled = false,
     this.isGuarded = false,
     this.stunTurns = 0,
+    this.rewind = const RewindState(),
     this.phaseIndex = 0,
     this.turnsPlayed = 0,
     this.isBoss = false,
@@ -795,6 +826,7 @@ class EnemyInstance {
     bool? isCancelled,
     bool? isGuarded,
     int? stunTurns,
+    RewindState? rewind,
     int? phaseIndex,
     int? turnsPlayed,
     bool? isBoss,
@@ -848,6 +880,7 @@ class EnemyInstance {
       isCancelled: isCancelled ?? this.isCancelled,
       isGuarded: isGuarded ?? this.isGuarded,
       stunTurns: stunTurns ?? this.stunTurns,
+      rewind: rewind ?? this.rewind,
       phaseIndex: phaseIndex ?? this.phaseIndex,
       turnsPlayed: turnsPlayed ?? this.turnsPlayed,
       isBoss: isBoss ?? this.isBoss,

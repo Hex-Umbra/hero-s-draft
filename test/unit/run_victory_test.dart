@@ -1,11 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/checkpoint_controller.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
 import 'package:roguelike_card_game/game/controllers/debug_run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/deck_controller.dart';
+import 'package:roguelike_card_game/game/controllers/event_controller.dart';
 import 'package:roguelike_card_game/game/controllers/inventory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/reward_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
@@ -19,6 +21,7 @@ import 'package:roguelike_card_game/models/combat_state.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/encounter_rules_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/event_data.dart';
 import 'package:roguelike_card_game/models/data/game_data_registry.dart';
 import 'package:roguelike_card_game/models/data/hero_data.dart';
 import 'package:roguelike_card_game/models/data/location_data.dart';
@@ -36,6 +39,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'enemy_phase_helper.dart';
 import 'intent_fixtures.dart';
 import 'journal/journal_test_support.dart';
+import 'parts_fixtures.dart';
 import 'shipped_data.dart';
 
 /// La fin gagnante et les statistiques de la run (biomes, vague 6, W24 à W29).
@@ -368,8 +372,9 @@ void main() {
 
       DebugActions.winCombat(game.container.read);
 
+      // Il est mort hors de toute résolution : la défaite s'est jugée avant.
       expect(game.state.isWon, isTrue);
-      expect(game.journal('run_end'), hasLength(1));
+      expect(game.journal('run_end').single['cause'], 'death');
     });
 
     for (final name in ['le Feu', 'le Poison', 'une marque']) {
@@ -422,6 +427,47 @@ void main() {
       expect(game.state.isWon, isFalse);
       expect(game.journal('run_end').single['cause'], 'death');
       expect(game.journal('combat_end').single['outcome'], 'defeat');
+    });
+  });
+
+  group('la sauvegarde attend la fin de la carte (W26)', () {
+    /// Une run sauvée, son combat ouvert contre un ennemi à la riposte mortelle.
+    Future<_Game> condemned() async {
+      final game = await _open();
+      game.run.startNewRun(_paladin);
+      await SaveService.save(game.container.read);
+      game.fight(MapNodeType.combat, hp: 90);
+      game.combat.updateEnemy(
+        game.enemy.copyWith(data: game.enemy.data.withTraits([_riposte(999)])),
+      );
+      return game;
+    }
+
+    test('tombé puis relevé par son Vol de vie, le héros la garde', () async {
+      final game = await condemned();
+      game.run.applyLifestealBuff(value: 100, duration: 2);
+      final fell = <bool>[];
+      game.container.listen(
+        runProvider.select((run) => run.isDead),
+        (_, isDead) => fell.add(isDead),
+      );
+
+      game.playCard();
+      await _settle();
+
+      expect(fell, contains(true));
+      expect(game.state.isDead, isFalse);
+      expect(await SaveService.hasSave(), isTrue);
+    });
+
+    test('tombé pour de bon, il la perd', () async {
+      final game = await condemned();
+
+      game.playCard();
+      await _settle();
+
+      expect(game.state.isDead, isTrue);
+      expect(await SaveService.hasSave(), isFalse);
     });
   });
 
@@ -615,6 +661,60 @@ void main() {
       expect(game.state.stats.enemies, foes);
     });
 
+    test('un ennemi en plusieurs parties, ou qui se relève, ne compte qu une '
+        'fois', () async {
+      final hydra = resolveSummons([
+        for (final json in hydraJson(boss: false)) EnemyData.fromJson(json),
+      ]).enemies.last;
+      final riser = EnemyData.fromJson({
+        'id': 'relevant',
+        'maxHp': 20,
+        'baseDamage': 1,
+        'spritePath': 'x.png',
+        'shadowPath': 'x_shadow.png',
+        'intents': [
+          {'effects': [blowJson(1)]},
+        ],
+        'collapse': {
+          'afterTurns': 2,
+          'share': 50,
+          'pieces': [
+            for (final id in ['gauche', 'milieu'])
+              {
+                'enemyId': id,
+                'armor': 1,
+                'broken_fr': 'Brisé',
+                'broken_en': 'Broken',
+              },
+          ],
+          'rise_fr': 'Debout',
+          'rise_en': 'Up',
+          'defeat_fr': 'Vaincu',
+          'defeat_en': 'Defeated',
+        },
+      }).withEntrants(hydra.entrants);
+
+      for (final (i, species) in [hydra, riser].indexed) {
+        final game = await started();
+        game.fight(MapNodeType.combat);
+        final (:enemies, :bearers) = CombatController.opened([
+          CombatController.scaledEnemy(species, families: _rules.families),
+        ]);
+        game.combat.updateState(
+          game.combat.currentState.copyWith(
+            enemies: enemies,
+            pendingEnemies: const [],
+            divided: bearers,
+          ),
+        );
+        expect(game.combat.currentState.enemies, hasLength([3, 1][i]));
+
+        game.clear();
+
+        expect(game.state.stats.enemies, 1, reason: species.id);
+      }
+    });
+
     test('le boss final n est pas compté parmi les boss', () async {
       final game = await _inFinale();
       game
@@ -667,7 +767,17 @@ void main() {
         ..strikeNextMark();
       expect(game.state.stats.damageTaken, 15);
 
-      game.run.takeDamage(20, inCombat: false);
+      final before = game.state.heroStats.currentPv;
+      final event = game.container.read(eventProvider.notifier);
+      event.selectChoice(
+        EventChoice(
+          textEn: 'Bleed',
+          textFr: 'Saigner',
+          actions: [EventAction(type: 'take_damage', value: 20)],
+        ),
+        const [],
+      );
+      expect(game.state.heroStats.currentPv, before - 20);
       expect(game.state.stats.damageTaken, 15);
     });
 
@@ -758,6 +868,53 @@ void main() {
 
       expect(again.state.stats.playTime, const Duration(minutes: 5));
       expect(again.run.timedState.stats.playTime, const Duration(minutes: 5));
+    });
+
+    test('recharger dans la même application ne compte que le temps sauvé',
+        () async {
+      final game = await _inFinale();
+      game.clock.time = const Duration(minutes: 3);
+      game.container.read(checkpointProvider.notifier).bump();
+      await _settle();
+      game.clock.time = const Duration(minutes: 30);
+
+      await SaveService.load(game.container.read);
+      expect(
+        game.run.timedState.stats.playTime,
+        const Duration(minutes: 3),
+      );
+
+      game.clock.time = const Duration(minutes: 30);
+      game.run.startNewRun(_paladin);
+      expect(game.run.timedState.stats.playTime, Duration.zero);
+    });
+
+    test('le temps passé en arrière-plan ne compte pas', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(runClockLifecycleProvider);
+      final clock = container.read(runClockProvider);
+      void pass(List<AppLifecycleState> states) =>
+          states.forEach(TestWidgetsFlutterBinding
+              .instance.handleAppLifecycleStateChanged);
+      const wait = Duration(milliseconds: 20);
+
+      pass(const [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+      ]);
+      final left = clock.elapsed;
+      await Future<void>.delayed(wait);
+      expect(clock.elapsed, left);
+
+      pass(const [
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]);
+      await Future<void>.delayed(wait);
+      expect(clock.elapsed, greaterThan(left));
     });
   });
 }

@@ -63,6 +63,7 @@ import 'systems/hud_layout.dart';
 import 'systems/intent_texts.dart';
 import 'systems/ornament_layout.dart';
 import 'systems/player_agency.dart';
+import 'systems/score_rules.dart';
 import 'systems/seduction_rules.dart';
 import 'systems/signature_state.dart';
 import 'systems/sprite_metrics.dart';
@@ -1625,6 +1626,13 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       wave = onResolveFireWave();
     }
     onResolveEnemyStatuses();
+
+    // Le Feu ou le Poison qui achève le boss final quitte aussitôt cet écran
+    // (biomes, vague 6, W24) : plus rien ne se joue derrière lui.
+    if (isCombatEnded() &&
+        ScoreRules.endsRun(currentCombatState ?? CombatState())) {
+      return;
+    }
 
     await Future.delayed(const Duration(milliseconds: GameConstants.combatDelayAfterTicksMs));
 
