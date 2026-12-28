@@ -1278,7 +1278,7 @@ class CombatController extends Notifier<CombatState> {
   /// M65), sans bonus de gain ; celui d'un voleur sans sac est perdu (B57).
   void _returnSack(EnemyInstance enemy) {
     final gold = SackRules.returnedOnDeath(enemy);
-    if (gold > 0) ref.read(inventoryProvider.notifier).gainGold(gold);
+    if (gold > 0) ref.read(inventoryProvider.notifier).returnGold(gold);
   }
 
   /// Les pièces de [enemy], qui tombe (biomes, vague 2, C19, C20), dans l'ordre

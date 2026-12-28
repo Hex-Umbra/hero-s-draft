@@ -239,7 +239,7 @@ class BurstSackStrategy extends EnemyEffectStrategy {
     assert(effect.isSackBurst);
     final caster = cast.caster!;
     if (caster.loot == 0) return;
-    cast.inventory.gainGold(SackRules.returnedOnBurst(caster.loot));
+    cast.inventory.returnGold(SackRules.returnedOnBurst(caster.loot));
     cast.combat.updateEnemy(caster.copyWith(loot: 0));
   }
 }

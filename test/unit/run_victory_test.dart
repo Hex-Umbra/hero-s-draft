@@ -708,6 +708,37 @@ void main() {
       expect(game.state.stats.goldGained, 30);
     });
 
+    // M161 : l'or rendu par un sac était déjà celui du héros.
+    test('l or repris à un voleur n est pas un or gagné', () async {
+      final game = await started();
+      game.fight(MapNodeType.combat);
+      final before = game.container.read(inventoryProvider).gold;
+      void robWith(List<CardEffect> effects) => game.combat
+        ..updateEnemy(
+          game.enemy.copyWith(
+            data: game.enemy.data.withTraits(const [SackTrait()]),
+            currentIntent: EnemyIntent([
+              EnemyEffect(effects.first, EnemyEffectTarget.hero),
+              for (final effect in effects.skip(1))
+                EnemyEffect(effect, EnemyEffectTarget.self),
+            ]),
+          ),
+        )
+        ..resolveEnemyIntent(game.enemy.id);
+
+      robWith(const [CardEffect(type: 'steal_gold', value: 20)]);
+      robWith(const [
+        CardEffect(type: 'damage', value: 1),
+        CardEffect(type: 'burst_sack', value: 0),
+      ]);
+      expect(game.container.read(inventoryProvider).gold, before - 10);
+      robWith(const [CardEffect(type: 'steal_gold', value: 4)]);
+      game.clear();
+
+      expect(game.container.read(inventoryProvider).gold, before - 10);
+      expect(game.state.stats.goldGained, 0);
+    });
+
     test('le temps de jeu se sauve, reprend, et se fige à la victoire',
         () async {
       final game = await _inFinale();

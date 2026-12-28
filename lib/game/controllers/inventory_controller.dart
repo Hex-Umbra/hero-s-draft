@@ -20,6 +20,11 @@ class InventoryController extends Notifier<InventoryState> {
     state = state.copyWith(gold: state.gold + amount);
   }
 
+  /// Rend au héros [amount] d'or qu'un voleur lui avait pris : c'était déjà le
+  /// sien, et ce n'est pas un gain (biomes, vague 6, M161).
+  void returnGold(int amount) =>
+      state = state.copyWith(gold: state.gold + amount);
+
   bool spendGold(int amount) {
     if (state.gold < amount) return false;
     state = state.copyWith(gold: state.gold - amount);
