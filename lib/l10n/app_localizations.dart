@@ -3570,6 +3570,312 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'+1 per {per} missing HP on the target'**
   String cardScaleTargetMissingHpPer(int per);
+
+  /// No description provided for @guarded.
+  ///
+  /// In en, this message translates to:
+  /// **'Shielded'**
+  String get guarded;
+
+  /// No description provided for @guardedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing can hurt him while another enemy stands.'**
+  String get guardedHint;
+
+  /// No description provided for @stunned.
+  ///
+  /// In en, this message translates to:
+  /// **'Stunned'**
+  String get stunned;
+
+  /// No description provided for @stunnedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'He does nothing this turn.'**
+  String get stunnedHint;
+
+  /// No description provided for @rewindAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Again'**
+  String get rewindAgain;
+
+  /// No description provided for @rewindAgainHint.
+  ///
+  /// In en, this message translates to:
+  /// **'He will play his attack twice. If frozen, he does nothing.'**
+  String get rewindAgainHint;
+
+  /// No description provided for @rewindDejaVu.
+  ///
+  /// In en, this message translates to:
+  /// **'Déjà vu'**
+  String get rewindDejaVu;
+
+  /// No description provided for @rewindDejaVuHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Next turn, you draw this turn\'s hand again. Exhausted cards are replaced. If he is stunned before then, nothing comes back.'**
+  String get rewindDejaVuHint;
+
+  /// No description provided for @tooltipFinalBossDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The last fight. Beat him, and you leave the loop.'**
+  String get tooltipFinalBossDesc;
+
+  /// No description provided for @flashesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Flashes'**
+  String get flashesLabel;
+
+  /// No description provided for @flashesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get flashesOff;
+
+  /// No description provided for @flashesReduced.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduced'**
+  String get flashesReduced;
+
+  /// No description provided for @flashesNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get flashesNormal;
+
+  /// No description provided for @dialogueSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get dialogueSkip;
+
+  /// No description provided for @portalGains.
+  ///
+  /// In en, this message translates to:
+  /// **'Gains'**
+  String get portalGains;
+
+  /// No description provided for @portalRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'Risks'**
+  String get portalRisks;
+
+  /// No description provided for @portalContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get portalContinue;
+
+  /// No description provided for @portalContinueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One more loop, through {place}'**
+  String portalContinueHint(String place);
+
+  /// No description provided for @portalContinueGains.
+  ///
+  /// In en, this message translates to:
+  /// **'{places, select, 5{Five} other{{places}}} places to grow stronger. {points} more points if you beat the final boss.'**
+  String portalContinueGains(String places, int points);
+
+  /// No description provided for @portalContinueRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'The final boss will go from {hp} to {nextHp} HP and hit {percent}% harder.'**
+  String portalContinueRisks(int hp, int nextHp, int percent);
+
+  /// No description provided for @portalEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the Void'**
+  String get portalEnter;
+
+  /// No description provided for @portalEnterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Face what holds the loop'**
+  String get portalEnterHint;
+
+  /// No description provided for @portalEnterGains.
+  ///
+  /// In en, this message translates to:
+  /// **'Beat the final boss, and you leave the loop with your score.'**
+  String get portalEnterGains;
+
+  /// No description provided for @portalEnterRisks.
+  ///
+  /// In en, this message translates to:
+  /// **'{floors, select, 10{Ten} other{{floors}}} floors, a {hp} HP boss, no way back. If you die, you get no score.'**
+  String portalEnterRisks(String floors, int hp);
+
+  /// No description provided for @scoresTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'You leave the loop'**
+  String get scoresTitle;
+
+  /// No description provided for @scoresFreed.
+  ///
+  /// In en, this message translates to:
+  /// **'The {boss} is free.'**
+  String scoresFreed(String boss);
+
+  /// No description provided for @scoresHero.
+  ///
+  /// In en, this message translates to:
+  /// **'The {hero}'**
+  String scoresHero(String hero);
+
+  /// No description provided for @scoresLevel.
+  ///
+  /// In en, this message translates to:
+  /// **'level {level}'**
+  String scoresLevel(int level);
+
+  /// No description provided for @scoresPlayTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get scoresPlayTime;
+
+  /// No description provided for @scoresPlayTimeValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h {minutes}'**
+  String scoresPlayTimeValue(int hours, String minutes);
+
+  /// No description provided for @scoresPlayTimeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes} min'**
+  String scoresPlayTimeMinutes(int minutes);
+
+  /// No description provided for @scoresTurns.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns played'**
+  String get scoresTurns;
+
+  /// No description provided for @scoresCardsPlayed.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards played'**
+  String get scoresCardsPlayed;
+
+  /// No description provided for @scoresDamageDealt.
+  ///
+  /// In en, this message translates to:
+  /// **'Damage dealt'**
+  String get scoresDamageDealt;
+
+  /// No description provided for @scoresDamageTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Damage taken'**
+  String get scoresDamageTaken;
+
+  /// No description provided for @scoresBiggestHit.
+  ///
+  /// In en, this message translates to:
+  /// **'Biggest hit'**
+  String get scoresBiggestHit;
+
+  /// No description provided for @scoresGoldGained.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold earned'**
+  String get scoresGoldGained;
+
+  /// No description provided for @scoresRelics.
+  ///
+  /// In en, this message translates to:
+  /// **'Relics'**
+  String get scoresRelics;
+
+  /// No description provided for @scoresDeckSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Cards in deck'**
+  String get scoresDeckSize;
+
+  /// No description provided for @scoresPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'The places of the last loop'**
+  String get scoresPlaces;
+
+  /// No description provided for @scoresFinalBoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Final boss beaten'**
+  String get scoresFinalBoss;
+
+  /// No description provided for @scoresLoops.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra loops dared'**
+  String get scoresLoops;
+
+  /// No description provided for @scoresNoLoop.
+  ///
+  /// In en, this message translates to:
+  /// **'none'**
+  String get scoresNoLoop;
+
+  /// No description provided for @scoresBosses.
+  ///
+  /// In en, this message translates to:
+  /// **'Bosses beaten'**
+  String get scoresBosses;
+
+  /// No description provided for @scoresElites.
+  ///
+  /// In en, this message translates to:
+  /// **'Elites beaten'**
+  String get scoresElites;
+
+  /// No description provided for @scoresEnemies.
+  ///
+  /// In en, this message translates to:
+  /// **'Enemies beaten'**
+  String get scoresEnemies;
+
+  /// No description provided for @scoresCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} × {points}'**
+  String scoresCount(int count, int points);
+
+  /// No description provided for @scoresNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}'**
+  String scoresNumber(int value);
+
+  /// No description provided for @scoresTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'Score'**
+  String get scoresTotal;
+
+  /// No description provided for @scoresDebugRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug run'**
+  String get scoresDebugRun;
+
+  /// No description provided for @scoresClose.
+  ///
+  /// In en, this message translates to:
+  /// **'Close the book'**
+  String get scoresClose;
 }
 
 class _AppLocalizationsDelegate
