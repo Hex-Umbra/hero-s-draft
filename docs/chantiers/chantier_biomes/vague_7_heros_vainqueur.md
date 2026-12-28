@@ -7,26 +7,45 @@
 ## Ce qu'elle livre
 
 - **La succession du boss final** (M112, A14) : le héros qui gagne une run devient le boss final des suivantes. Seule une victoire change le boss ; il est fixé au début de la run et ne garde que la classe du vainqueur.
-- **Sa scène** (M126, M130) : à genoux il parle, les fils le soulèvent, puis il prend la même forme divine que le Premier Héros, avec le même sprite.
+- **Son combat** (M166) : celui du Premier Héros, mais il ne joue que sa propre signature, au cycle 6, 5 et 15.
+- **Son nom et sa tête** (M167, M168) : Paladin oublié, Mage oubliée, Berserker oublié ; son portrait terni, tenu par les fils ([page](../../presentations/2026-12-28_tete_du_heros_vainqueur/index.html)).
+- **Sa scène** (M126, M130, M170) : à genoux il parle, les fils l'arrachent du sol et le cambrent, puis il prend la même forme divine que le Premier Héros, avec le même sprite.
+- **Ses dialogues** (M126, M169), ci-dessous.
 - **La fin de l'écran des scores** qui l'annonce (M123) : « le prix » et « la suite ».
 
 ## Prérequis — avant l'ouverture
 
 1. ✅ **La vague 6 livrée**, close le 28/12.
-2. **Deux sprites par classe** (M130) : à genoux, et en l'air. Paladin, Mage et Berserker, soit six sprites. Aucun n'est commencé.
-3. **Les questions ci-dessous**, répondues par le propriétaire.
+2. **Deux sprites par classe** (M130, M170) : à genoux, et cambré en l'air, les yeux blancs. Paladin, Mage et Berserker, soit six sprites. Aucun n'est commencé.
+3. ✅ **Les questions du cadrage**, répondues par le propriétaire le 28/12 (M166 à M170).
 
-## Les questions qui attendent le propriétaire
+## Ses dialogues
 
-- **Ses attaques** : sa seule signature (M119), ou les trois, comme le Premier Héros (« le même combat », M130) ? Les deux décisions se contredisent.
-- **Son nom de boss et sa tête sur la carte.** M131 ne vaut que pour le Premier Héros.
-- **Ses mots quand il est vaincu**, et ceux d'un retour après une défaite contre lui. Seul son premier dialogue est écrit (M126) ; « Je m'appelle Umb… » ne va qu'au Premier Héros.
+En français, validés par le propriétaire. L'anglais s'écrit au fichier de lot.
+
+| Situation | Ses mots |
+|:---|:---|
+| **Premier combat** (M126) | « Tu m'as laissé ici… Nous avons gagné, mais moi, j'ai dû survivre à sa place. Et maintenant, tu reviens pour sacrifier un nouveau héros. Je refuse ! Ma tombe ne sera pas ici ! Je me libérerai par moi-même ! » |
+| **Premier retour**, après une défaite contre lui | « J'ai pris ta vie. Et te revoilà. » · « Je croyais que ta mort me libérerait. » · « Rien n'a changé. Il te ramène, et il me garde. » · « Alors on recommence. » |
+| **Les retours suivants** | « Combien de fois, maintenant ? » · « Moi, je ne compte plus. Lui, si. » · « Frappe plus fort, cette fois. » |
+| **Après un abandon** | « Partir… Ça, tu sais faire. » · « Tu m'avais déjà laissé derrière toi. » · « Cette fois, tu restes avec moi. » |
+| **Vaincu, à genoux** | « Les fils… Ils me lâchent. » · « C'est fini. Pour moi. » · « Regarde-les. Ils te cherchent déjà. » · « Cette fois… ne m'oubl… » |
+
+La Mage oubliée dit « laissée » au premier combat et après un abandon.
+
+## Ce que son fichier de lot doit fixer
+
+- **Une classe de boss, distincte de celle du joueur** : `byHeroClass` suit aujourd'hui la classe du héros joué ; ici, l'allure, le nom, les mots et les attaques suivent la classe du **vainqueur**.
+- **La scène de la Mage est « spell »**, celle du Projectile Magique ; les deux autres frappent avec « attack ».
+- **L'accord des textes communs** : « Le {boss} est libre » (`scoresFreed`) et « Il t'attendra… » ne vont pas à la Mage.
+- **Le poids des scènes** : la transformation se rend une fois par classe ; le build web fait déjà 82,4 Mo.
 
 ## Pièges
 
-- **Qui a gagné avant cette vague ?** La vague 6 peut retenir la classe du vainqueur sans rien en montrer, ou la succession peut partir de zéro ici : à fixer au fichier de lot de la vague 6.
+- **Qui a gagné avant cette vague ?** La `0.7.6` retient déjà la classe du dernier vainqueur (`FinalBossMemory.lastVictor`, M151) : la succession part de là, pas de zéro.
+- **La mémoire d'aujourd'hui compte pour tous les boss à la fois** : après une victoire, elle choisit « Le secret ». Elle doit repartir à neuf pour chaque vainqueur (M169).
 - **La victoire et le nouveau boss s'enregistrent à la mort du boss** (A18), avant l'animation, hors de la sauvegarde de la run.
-- **Une run de debug ne change pas le boss** (A14).
+- **Le boss est fixé au début de la run** (A14), et **une run de debug ne le change pas**.
 
 ## Ne pas absorber
 

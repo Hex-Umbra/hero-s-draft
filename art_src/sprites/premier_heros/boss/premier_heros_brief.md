@@ -8,7 +8,7 @@ Déjà décidé, au [cadrage](../../../../docs/possible_upgrades/18-12-2026_cadr
 
 - **L'idée** (M112) : le premier à avoir tenté de sortir de la boucle, sans y parvenir. Le Recommencement, une entité absente du plateau (M115), le tient. Le vaincre fait sortir de la boucle. Pour mémoire, ce brief ne décrit que le sprite.
 - **Sans classe** (M119) : il joue à tour de rôle les signatures des trois héros, Châtiment, Projectile Magique et Frappe Téméraire.
-- **Il est le premier d'une suite** (M112, M114) : après lui, le boss est le dernier héros vainqueur. **M130 :** chaque classe n'a que deux sprites à elle, à genoux puis en l'air, à faire plus tard ; elle se transforme ensuite dans la même forme divine, au même combat.
+- **Il est le premier d'une suite** (M112, M114) : après lui, le boss est le dernier héros vainqueur. **M130 :** chaque classe n'a que deux sprites à elle, à genoux puis en l'air, déjà cambré (M170), à faire ; elle se transforme ensuite dans la même forme divine, au même combat.
 - **Deux formes** (M125) : le vieil homme, puis l'être que le Recommencement fait de lui. « L'usé » décrit le premier.
 - **Le lieu :** le Vide seul, sur [son décor](../../../decors/void/arene/void_arene_statues_brief.md), très clair.
 
