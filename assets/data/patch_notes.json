@@ -1,5 +1,41 @@
 [
   {
+    "version": "0.7.6",
+    "date": "2026-12-28",
+    "title": "Au Bout de la Boucle",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Après le boss du cinquième lieu, un choix définitif s'ouvre : repartir pour une boucle plus dure, ou entrer dans le Vide.",
+          "Les gains et les risques des deux voies s'affichent, et le choix vous attend si vous fermez le jeu.",
+          "Le Vide est un nouveau lieu, sans retour, où les statues des lieux traversés se dressent dans l'ordre de votre voyage.",
+          "Cinq nouvelles créatures hantent le Vide : la Ronce, la Pleureuse, le Heaume vide, le Cornu et le Noyé.",
+          "Au bout du Vide attend le boss final, le Premier Héros : il parle, et il se souvient de vos combats.",
+          "Il est Protégé tant qu'un autre ennemi est debout ; à chaque seuil de PV, il est Étourdi un tour et deux ennemis des lieux visités arrivent.",
+          "Déjà-vu vous rend au tour suivant la main de ce tour ; Encore lui fait jouer son attaque deux fois.",
+          "Pour la première fois, une run se gagne : battez le boss final et le livre des scores s'ouvre."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Un nouveau réglage, « Flashs », permet de réduire ou de désactiver les éclats de lumière."
+        ]
+      },
+      {
+        "category": "Corrections",
+        "emoji": "🐛",
+        "entries": [
+          "Tomber en même temps que le dernier ennemi est bien une défaite : ni récompense, ni « VICTOIRE ! » sur l'écran de mort.",
+          "Un héros tombé puis relevé par le Vol de Vie de la même carte garde sa sauvegarde."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.5",
     "date": "2026-12-26",
     "title": "De l'Autre Côté, les Abysses",
