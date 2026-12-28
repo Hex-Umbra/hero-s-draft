@@ -185,6 +185,7 @@ class EnemySheetView {
       ],
       bonuses: [
         for (final entry in [
+          ?StatusReadout.ofRewind(enemy, l10n),
           ?StatusReadout.ofShelter(enemy, l10n),
           ...readouts.left,
           ...StatusReadout.ofLoot(

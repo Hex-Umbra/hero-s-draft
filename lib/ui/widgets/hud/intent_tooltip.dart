@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../game/systems/intent_texts.dart';
 import '../../../game/systems/pit_rules.dart';
+import '../../../game/systems/rewind_pips.dart';
 import '../../../game/systems/status_readout.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/data/charge_data.dart';
@@ -21,8 +22,10 @@ bool intentTooltipFitsAbove({
 /// L'infobulle d'une intention (spec P-05 vague 3 bis, A10, §7.4) : le
 /// libellé dans la couleur de la première pastille, barré pour un ennemi
 /// gelé ou un coup annulé, qui le grise (bestiaire, vague 10, B315), puis sa
-/// phrase ; d'un ennemi étourdi, ce seul état (biomes, vague 6, M148) ; 280 de large au plus, au-dessus des pastilles s'il y a la place,
-/// sinon dessous. Aucun appui.
+/// phrase ; d'un ennemi étourdi, ce seul état (biomes, vague 6, M148) ;
+/// l'acte du Recommencement à la suite, son nom et sa phrase (W21). 280 de large
+/// au plus, au-dessus des pastilles s'il y a la place, sinon dessous. Aucun
+/// appui.
 class IntentTooltip extends StatelessWidget {
   const IntentTooltip({
     super.key,
@@ -108,23 +111,23 @@ class IntentTooltip extends StatelessWidget {
                   text: stunned
                       ? l10n.stunnedHint
                       : IntentTexts.explanation(
-                    l10n,
-                    intent: intent,
-                    enemyName: enemy.data.getName(locale),
-                    skippedState: skippedState,
-                    cancelled: cancelled,
-                    statusName: (id) =>
-                        statusOrChargeName(id, charges, l10n, locale),
-                    summon: IntentTexts.summonOf(enemy, locale),
-                    hatchling: IntentTexts.hatchlingOf(enemy, locale),
-                    targetName:
-                        IntentTexts.targetNameOf(enemy, board, l10n),
-                    noPreyBlow: IntentTexts.noPreyBlowOf(enemy, l10n),
-                    burial: burial,
-                    coins: enemy.loot,
-                    faults: enemy.faults,
-                    faultCost: IntentTexts.faultCostOf(enemy, l10n),
-                  ),
+                            l10n,
+                            intent: intent,
+                            enemyName: enemy.data.getName(locale),
+                            skippedState: skippedState,
+                            cancelled: cancelled,
+                            statusName: (id) =>
+                                statusOrChargeName(id, charges, l10n, locale),
+                            summon: IntentTexts.summonOf(enemy, locale),
+                            hatchling: IntentTexts.hatchlingOf(enemy, locale),
+                            targetName:
+                                IntentTexts.targetNameOf(enemy, board, l10n),
+                            noPreyBlow: IntentTexts.noPreyBlowOf(enemy, l10n),
+                            burial: burial,
+                            coins: enemy.loot,
+                            faults: enemy.faults,
+                            faultCost: IntentTexts.faultCostOf(enemy, l10n),
+                          ),
                   style: skipped
                       ? const TextStyle(
                           color: Colors.lightBlueAccent,
@@ -132,6 +135,17 @@ class IntentTooltip extends StatelessWidget {
                         )
                       : null,
                 ),
+                if (enemy.rewind.act case final act?) ...[
+                  TextSpan(
+                    text: '\n${RewindPips.textsOf(act, l10n).title}\n',
+                    style: const TextStyle(
+                      color: RewindPips.color,
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  TextSpan(text: RewindPips.textsOf(act, l10n).hint),
+                ],
               ],
             ),
           ),
