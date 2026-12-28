@@ -75,11 +75,12 @@ class CombatController extends Notifier<CombatState> {
   /// A5), où il fait entrer ses ennemis (vague 10, A19), et où la cible d'un
   /// soutien se redésigne (vague 8, A10), où un coup s'annule (vague 10, A28) :
   /// toute écriture de l'état, d'ici, des managers, des effets ou du debug,
-  /// passe par le réglage des phases du plateau, puis par l'entrée, et l'oubli de
-  /// la main que Déjà-vu ne rendra plus (biomes, vague 6, W21), puis par la garde
-  /// et le plancher de PV des porteurs qui en ont (W15, W16), puis par le
-  /// remplacement de l'intention de qui reste seul (vague 4, F7), puis par la fosse, qui compte ici ce que son porteur perd au tour du joueur (biomes,
-  /// vague 2, C10), puis par le réglage des cibles, et enfin, au tour du joueur
+  /// passe par le réglage des phases du plateau, puis par l'entrée, et l'oubli
+  /// de la main que Déjà-vu ne rendra plus (biomes, vague 6, W21), puis par la
+  /// garde et le plancher de PV des porteurs qui en ont (W15, W16), puis par le
+  /// remplacement de l'intention de qui reste seul (vague 4, F7), puis par la
+  /// fosse, qui compte ici ce que son porteur perd au tour du joueur (vague 2,
+  /// C10), puis par le réglage des cibles, et enfin, au tour du joueur
   /// seul, par celui des coups annulés. Une phase ne coupe l'intention annoncée
   /// que tant que les ennemis n'ont pas commencé à agir, et jamais pendant la
   /// fermeture de leur phase (biomes, vague 3, M66). Avant tout, les coups
@@ -117,10 +118,11 @@ class CombatController extends Notifier<CombatState> {
   /// que chaque seuil franchi depuis [before], le plateau d'avant ce réglage,
   /// fait entrer (bestiaire, vague 10, A18 à A20) : dans l'ordre du plateau,
   /// puis des seuils, puis de `onEnter`. Viennent ensuite ceux que tirent les
-  /// `call`, de la racine pour qui arrive sur le plateau, puis des seuils (biomes,
-  /// vague 6, W18, W20) ; leurs espèces ne reviennent plus de ce combat. Un seuil
-  /// franchi l'est pour de bon : il n'en fait entrer qu'une fois, même refusé —
-  /// combat fini, héros mort, ou six ennemis sur le plateau. La meute se recompte une fois tous entrés.
+  /// `call`, de la racine pour qui arrive sur le plateau, puis des seuils
+  /// (biomes, vague 6, W18, W20) ; leurs espèces ne reviennent plus de ce
+  /// combat. Un seuil franchi l'est pour de bon : il n'en fait entrer qu'une
+  /// fois, même refusé — combat fini, héros mort, ou six ennemis sur le plateau.
+  /// La meute se recompte une fois tous entrés.
   CombatState _withEntrants(
     CombatState passed,
     List<EnemyInstance> before,

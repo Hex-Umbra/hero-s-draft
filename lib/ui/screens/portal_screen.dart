@@ -9,9 +9,11 @@ import '../../game/controllers/run_controller.dart';
 import '../../game/systems/flash_rules.dart';
 import '../../game/systems/hud_layout.dart';
 import '../../game/systems/portal_shape.dart';
+import '../../game/systems/reduced_motion.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/audio/audio_providers.dart';
 import '../../services/audio/game_moment.dart';
+import '../../services/game_data_service.dart';
 import '../widgets/debug/debug_drawer.dart';
 import '../widgets/map/dialogs/relics_dialog.dart';
 import '../widgets/portal/portal_choice.dart';
@@ -23,6 +25,7 @@ import 'deck_screen.dart';
 /// Le choix de fin de boucle, dans l'arène du boss vaincu (biomes, vague 6,
 /// W10, M153) : à gauche le lieu suivant, à droite la finale. Le choix s'écrit à
 /// l'appui, sans retour ; l'ouverture grandit ensuite jusqu'à remplir l'écran.
+/// Si une image manque, les plaques restent, sur fond noir, et l'on choisit.
 ///
 /// La carte le monte à sa place tant que le choix attend, et le retire.
 class PortalScreen extends ConsumerStatefulWidget {
@@ -57,11 +60,21 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
     duration: const Duration(milliseconds: 400),
   );
 
+  late final PortalOffer _offer;
   PortalStage? _stage;
   PortalLayout? _layout;
   PortalSide? _shown;
   bool _ready = false;
   bool _chosen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _offer = PortalOffer.of(
+      ref.read(gameDataLoaderProvider).requireValue,
+      ref.read(runProvider),
+    );
+  }
 
   @override
   void didChangeDependencies() {
@@ -84,7 +97,7 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
     final stage = PortalStage(
       scene: scene,
       alreadyOpen: widget.resumed,
-      still: MediaQuery.disableAnimationsOf(context),
+      still: reducesAnimationsIn(context),
       flash: flashPlayOf(FlashCue.portal, ref.read(flashSettingProvider)),
     )..advance(Duration.zero, _layout!);
     _ready = stage.isReady;
@@ -97,6 +110,10 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
     if (stage.isReady && !_ready) setState(() => _ready = true);
     if (!stage.isPassed) return;
     _ticker.stop();
+    _leave();
+  }
+
+  void _leave() {
     widget.onPassed();
     _leaving.forward().whenComplete(() {
       if (mounted) widget.onDone();
@@ -117,7 +134,7 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
     if (_chosen) return;
     setState(() => _chosen = true);
     ref.read(audioDirectorProvider).onMoment(GameMoment.mapNodeSelect);
-    _stage!.pass(side);
+    final stage = _stage?..pass(side);
     final run = ref.read(runProvider.notifier);
     switch (side) {
       case PortalSide.next:
@@ -125,19 +142,20 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
       case PortalSide.finale:
         run.enterFinale();
     }
+    if (stage == null) _leave();
   }
 
-  PortalTexts _textsOf(PortalSide side, PortalScene scene) {
+  PortalTexts _textsOf(PortalSide side) {
     final l10n = AppLocalizations.of(context)!;
-    final forecast = scene.forecast;
+    final forecast = _offer.forecast;
     // Le nom du lieu porte son article, en minuscule dans la phrase.
-    final name = scene.nextPlace.getName(l10n.localeName);
+    final name = _offer.next.getName(l10n.localeName);
     final place = name[0].toLowerCase() + name.substring(1);
     return switch (side) {
       PortalSide.next => (
           title: l10n.portalContinue,
           subtitle: l10n.portalContinueHint(place),
-          gains: l10n.portalContinueGains('${scene.places}', scene.loopPoints),
+          gains: l10n.portalContinueGains('${_offer.places}', _offer.loopPoints),
           risks: l10n.portalContinueRisks(
             forecast.bossHp,
             forecast.bossHpNextLoop,
@@ -203,8 +221,8 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
       if (!awaits && !_chosen) widget.onDone();
     });
 
-    final scene = ref.watch(portalSceneProvider).valueOrNull;
-    if (scene == null) {
+    final images = ref.watch(portalSceneProvider);
+    if (!images.hasValue && !images.hasError) {
       return PopScope(
         canPop: false,
         onPopInvokedWithResult: (didPop, _) {
@@ -214,10 +232,12 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
       );
     }
 
-    final stage = _stage ??= _open(scene);
+    if (images.valueOrNull case final scene?) _stage ??= _open(scene);
+    final stage = _stage;
+    final ready = stage == null || _ready;
     final layout = _layout!;
     final l10n = AppLocalizations.of(context)!;
-    final quick = MediaQuery.disableAnimationsOf(context);
+    final quick = reducesAnimationsIn(context);
 
     return PopScope(
       canPop: false,
@@ -235,22 +255,23 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
               body: Stack(
                 fit: StackFit.expand,
                 children: [
-                  RepaintBoundary(
-                    child: CustomPaint(
-                      painter: PortalPainter(
-                        stage: stage,
-                        layout: layout,
-                        devicePixelRatio:
-                            MediaQuery.devicePixelRatioOf(context),
+                  if (stage != null)
+                    RepaintBoundary(
+                      child: CustomPaint(
+                        painter: PortalPainter(
+                          stage: stage,
+                          layout: layout,
+                          devicePixelRatio:
+                              MediaQuery.devicePixelRatioOf(context),
+                        ),
                       ),
                     ),
-                  ),
                   IgnorePointer(
-                    ignoring: !_ready,
+                    ignoring: !ready,
                     child: ExcludeFocus(
-                      excluding: !_ready,
+                      excluding: !ready,
                       child: AnimatedOpacity(
-                        opacity: _ready ? 1 : 0,
+                        opacity: ready ? 1 : 0,
                         duration: quick
                             ? Duration.zero
                             : const Duration(milliseconds: 200),
@@ -260,8 +281,8 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
                               PortalChoice(
                                 layout: layout,
                                 isRight: side == PortalSide.finale,
-                                color: Color(stage.doorOf(side).look.light),
-                                texts: _textsOf(side, scene),
+                                color: Color(_offer.lookOf(side).light),
+                                texts: _textsOf(side),
                                 gainsLabel: l10n.portalGains,
                                 risksLabel: l10n.portalRisks,
                                 isShown: _shown == side,
@@ -280,12 +301,13 @@ class _PortalScreenState extends ConsumerState<PortalScreen>
                       inCombat: false,
                       debugRun: ref.watch(debugRunProvider).isDebugRun,
                     ),
-                  IgnorePointer(
-                    child: CustomPaint(
-                      painter:
-                          PortalPassagePainter(stage: stage, layout: layout),
+                  if (stage != null)
+                    IgnorePointer(
+                      child: CustomPaint(
+                        painter:
+                            PortalPassagePainter(stage: stage, layout: layout),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),

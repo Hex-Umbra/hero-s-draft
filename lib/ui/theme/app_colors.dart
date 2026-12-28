@@ -48,6 +48,10 @@ class AppColors {
   static const Color statGold = Color(0xFFFFD700);
   static const Color statArmor = Color(0xFF90A4AE);
 
+  // --- Finale ---
+  static const Color nightInk = Color(0xFF14162A);
+  static const Color voidWhite = Color(0xFFFBFAF6);
+
   // --- Semantic ---
   static const Color textPrimary = Color(0xFFECEFF1);
   static const Color textSecondary = Color(0xFF90A4AE);

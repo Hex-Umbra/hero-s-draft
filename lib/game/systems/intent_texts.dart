@@ -76,10 +76,11 @@ abstract final class IntentPips {
 
   /// Une pastille par effet montré ([EnemyIntent.shown]), dans leur ordre (B6),
   /// les deux premières seulement ; au-delà, une pastille de compte « +N »,
-  /// N = effets − 2 (A22). Sans intention, la pastille d'attente. [burial] : ce que dit
-  /// l'annonce d'un enterrement, dont la pastille grise si rien ne partira
-  /// (biomes, vague 2, C8). [stunned] : l'ennemi est étourdi, et son intention,
-  /// qui attend son réveil, laisse la place à ce seul mot (vague 6, M148).
+  /// N = effets − 2 (A22). Sans intention, la pastille d'attente. [burial] : ce
+  /// que dit l'annonce d'un enterrement, dont la pastille grise si rien ne
+  /// partira (biomes, vague 2, C8). [stunned] : l'ennemi est étourdi, et son
+  /// intention, qui attend son réveil, laisse la place à ce seul mot (vague 6,
+  /// M148).
   static List<IntentPip> of(
     EnemyIntent? intent, {
     required bool skipped,

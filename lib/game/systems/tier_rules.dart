@@ -7,8 +7,8 @@ import 'biome_rules.dart';
 import 'encounter_system.dart';
 
 /// Les règles pures du tirage (biomes, vague 1, L16 à L20, L30) : les tiers que
-/// veut un nœud, qui répond à un tier, et l'ennemi d'une place. Le tier voulu d'un ennemi moins son tier naturel : les tiers
-/// qu'il gravit, promu.
+/// veut un nœud, qui répond à un tier, et l'ennemi d'une place. Le tier voulu
+/// d'un ennemi moins son tier naturel : les tiers qu'il gravit, promu.
 abstract final class TierRules {
   /// La ligne de la table des tiers que lit l'acte [act] : celle de sa boucle,
   /// la dernière au-delà (M27). La finale compte comme un acte (A6) : son numéro

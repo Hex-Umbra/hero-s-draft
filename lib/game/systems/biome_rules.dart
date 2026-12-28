@@ -100,8 +100,6 @@ abstract final class BiomeRules {
     required LocationCatalog locations,
   }) {
     if (loop == null) return null;
-    LocationAssets? named(String? id) =>
-        locations.locations.where((location) => location.id == id).firstOrNull;
-    return named(biome) ?? named(loop.order.first);
+    return locations.byId(biome) ?? locations.byId(loop.order.first);
   }
 }

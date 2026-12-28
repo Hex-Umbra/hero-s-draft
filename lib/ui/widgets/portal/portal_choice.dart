@@ -4,6 +4,7 @@ import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../game/systems/portal_shape.dart';
+import '../../../game/systems/reduced_motion.dart';
 
 /// Ce que dit la plaque d'une ouverture (biomes, vague 6, M146).
 typedef PortalTexts = ({
@@ -16,7 +17,7 @@ typedef PortalTexts = ({
 /// Une ouverture à choisir et sa plaque, dépliée quand elle est [isShown]
 /// (biomes, vague 6, W13, A17) : à la souris, le survol la montre et un clic
 /// entre ; au doigt, un premier appui la montre, un second entre ; au clavier,
-/// elle se montre au focus.
+/// elle se montre au focus, et Entrée n'entre que si elle est montrée.
 class PortalChoice extends StatelessWidget {
   const PortalChoice({
     super.key,
@@ -80,7 +81,7 @@ class PortalChoice extends StatelessWidget {
                         focused ? onShow() : onHide(),
                     actions: {
                       ActivateIntent: CallbackAction<ActivateIntent>(
-                        onInvoke: (_) => onEnter(),
+                        onInvoke: (_) => isShown ? onEnter() : onShow(),
                       ),
                     },
                     // Un lecteur d'écran dit tout, risques compris, avant
@@ -224,7 +225,7 @@ class _Plaque extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quick = MediaQuery.disableAnimationsOf(context);
+    final quick = reducesAnimationsIn(context);
     final detail = !isOpen
         ? const SizedBox(width: double.infinity)
         : SingleChildScrollView(

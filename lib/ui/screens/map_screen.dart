@@ -170,7 +170,10 @@ class _MapScreenState extends ConsumerState<MapScreen>
 
   @override
   Widget build(BuildContext context) {
-    ref.read(musicConductorProvider).onScene(MusicScene.map);
+    // Couverte, la carte se tait : sa musique prendrait la place de l'écran.
+    if (ModalRoute.isCurrentOf(context) ?? true) {
+      ref.read(musicConductorProvider).onScene(MusicScene.map);
+    }
 
     final runState = ref.watch(runProvider);
     if (runState.awaitsLoopChoice) _showsPortal = true;

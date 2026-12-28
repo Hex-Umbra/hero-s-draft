@@ -148,29 +148,30 @@ class _MapNodeWidgetState extends State<MapNodeWidget> {
               ),
             ),
           ),
-          if (widget.node.bossRewardType != null) AnimatedPositioned(
-            duration: const Duration(milliseconds: 200),
-            left: 51 + size * 0.405 - badge / 2,
-            top: 51 + size * 0.381 - badge / 2,
-            child: AnimatedContainer(
+          if (widget.node.bossRewardType != null)
+            AnimatedPositioned(
               duration: const Duration(milliseconds: 200),
-              width: badge,
-              height: badge,
-              decoration: BoxDecoration(
-                color: const Color(0xFF1A1A2E),
-                shape: BoxShape.circle,
-                border: Border.all(
+              left: 51 + size * 0.405 - badge / 2,
+              top: 51 + size * 0.381 - badge / 2,
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: badge,
+                height: badge,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1A1A2E),
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: widget.isAvailable ? color : color.withAlpha(128),
+                    width: 2,
+                  ),
+                ),
+                child: Icon(
+                  icon,
                   color: widget.isAvailable ? color : color.withAlpha(128),
-                  width: 2,
+                  size: lifted ? 23 : 19,
                 ),
               ),
-              child: Icon(
-                icon,
-                color: widget.isAvailable ? color : color.withAlpha(128),
-                size: lifted ? 23 : 19,
-              ),
             ),
-          ),
         ],
       ),
     );

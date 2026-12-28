@@ -313,6 +313,10 @@ class LocationCatalog {
 
   const LocationCatalog._(this.locations, this.faults);
 
+  /// Le lieu [id] ; nul s'il n'existe pas.
+  LocationAssets? byId(String? id) =>
+      locations.where((location) => location.id == id).firstOrNull;
+
   static const String _root = 'assets/data/locations';
   static const String _dataFile = 'location.json';
   static final RegExp _idPattern = RegExp(r'^[a-z0-9_]+$');

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 
 /// Le livre des scores (biomes, vague 6, W37) se dessine en unités d'un écran de
@@ -35,9 +36,9 @@ abstract final class BookColors {
   static const Color photoEdge = Color(0xFF3A2A1C);
   static const Color photoMat = Color(0xFFE9DCBC);
 
-  static const Color voidLight = Color(0xFFFBFAF6);
-  static const Color castShadow = Color(0x7314162A);
-  static const Color groundShadow = Color(0x6614162A);
+  static const Color voidLight = AppColors.voidWhite;
+  static final Color castShadow = AppColors.nightInk.withValues(alpha: 0.45);
+  static final Color groundShadow = AppColors.nightInk.withValues(alpha: 0.4);
 }
 
 /// Les écritures du livre, en centièmes de largeur d'écran.

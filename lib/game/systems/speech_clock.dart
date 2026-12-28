@@ -51,15 +51,6 @@ class SpeechClock {
   static List<String> lettersOf(String line) =>
       [for (final rune in line.runes) String.fromCharCode(rune)];
 
-  /// Ce que la phrase en cours met à s'écrire, d'un bout à l'autre.
-  double get msToWrite {
-    var ms = _leadMs;
-    for (var i = 1; i < _letters.length; i++) {
-      ms += _msAfter(i);
-    }
-    return ms;
-  }
-
   /// Le temps qui suit la lettre [count], comptée depuis 1.
   double _msAfter(int count) => switch (_letters[count - 1]) {
         ' ' || '\u00a0' || '\n' => 0,

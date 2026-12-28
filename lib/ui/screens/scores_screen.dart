@@ -5,6 +5,7 @@ import '../../game/controllers/debug_run_controller.dart';
 import '../../game/controllers/deck_controller.dart';
 import '../../game/controllers/inventory_controller.dart';
 import '../../game/controllers/run_controller.dart';
+import '../../game/systems/reduced_motion.dart';
 import '../../game/systems/score_book_rules.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/data/game_data_registry.dart';
@@ -53,7 +54,7 @@ class _ScoresScreenState extends ConsumerState<ScoresScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) _showAll();
+    if (reducesAnimationsIn(context)) _showAll();
     // La page des lieux ne se construit qu'à mi-ouverture : ses images se
     // lisent dès la couverture, pour y être quand elle paraît.
     for (final location in _visitedLocations(ref.read(gameDataLoaderProvider))) {
@@ -98,10 +99,8 @@ class _ScoresScreenState extends ConsumerState<ScoresScreen>
     final hero = registry.heroes.firstWhere((h) => h.id == run.heroClassId);
     final l10n = AppLocalizations.of(context)!;
     final locale = Localizations.localeOf(context).languageCode;
-    final finale = ScoreBookRules.finaleLocation(
-      rules: registry.encounterRules,
-      locations: registry.locations,
-    );
+    final finale =
+        registry.locations.byId(registry.encounterRules?.finale?.location);
     final bossId = registry.bossIdsOf(finale?.id).firstOrNull;
     final boss =
         registry.enemies.where((enemy) => enemy.id == bossId).firstOrNull;

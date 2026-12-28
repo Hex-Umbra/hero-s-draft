@@ -5,8 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../game/systems/board_unit.dart';
+import '../../../game/systems/reduced_motion.dart';
 import '../../../game/systems/speech_clock.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../theme/app_colors.dart';
 import '../../theme/app_fonts.dart';
 import 'ink_band.dart';
 import 'speech_text.dart';
@@ -76,8 +78,7 @@ class _SpeechOverlayState extends State<SpeechOverlay>
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_clock != null) return;
-    _isStill = MediaQuery.disableAnimationsOf(context) ||
-        (MediaQuery.maybeReduceMotionOf(context) ?? false);
+    _isStill = reducesAnimationsIn(context);
     _clock = SpeechClock(
       _lines,
       isCutShort: widget.isFarewell,
@@ -133,7 +134,9 @@ class _SpeechOverlayState extends State<SpeechOverlay>
     _checkSaid();
   }
 
-  KeyEventResult _onKey(FocusNode _, KeyEvent event) {
+  /// « Passer », sous le focus, garde ses touches.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (!node.hasPrimaryFocus) return KeyEventResult.ignored;
     final isNext = event.logicalKey == LogicalKeyboardKey.space ||
         event.logicalKey == LogicalKeyboardKey.enter;
     if (!isNext) return KeyEventResult.ignored;
@@ -268,8 +271,8 @@ class _SpeechOverlayState extends State<SpeechOverlay>
                       child: TextButton(
                         onPressed: _skip,
                         style: TextButton.styleFrom(
-                          backgroundColor: const Color(0xCC14162A),
-                          foregroundColor: const Color(0xFFFBFAF6),
+                          backgroundColor: AppColors.nightInk.withValues(alpha: 0.8),
+                          foregroundColor: AppColors.voidWhite,
                           minimumSize: const Size(44, 44),
                           padding: EdgeInsets.symmetric(
                             horizontal: 26 * unit,

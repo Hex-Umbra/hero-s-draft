@@ -6,10 +6,17 @@ import '../../../game/systems/board_unit.dart';
 import '../../../game/systems/decor_fit.dart';
 import '../../../game/systems/portal_shape.dart';
 import '../../../game/systems/sprite_metrics.dart';
+import 'portal_scene.dart';
 import 'portal_stage.dart';
 
 /// Un décor de 640 × 360 posé à [fit].
-void _paintDecor(Canvas canvas, ui.Image decor, DecorFit fit, Paint paint) =>
+void _paintDecor(
+  Canvas canvas,
+  ui.Image decor,
+  DecorFit fit,
+  Paint paint, {
+  FilterQuality quality = FilterQuality.none,
+}) =>
     canvas.drawImageRect(
       decor,
       Offset.zero & const Size(decorWidth, decorHeight),
@@ -19,7 +26,7 @@ void _paintDecor(Canvas canvas, ui.Image decor, DecorFit fit, Paint paint) =>
         decorWidth * fit.scale,
         decorHeight * fit.scale,
       ),
-      paint..filterQuality = FilterQuality.none,
+      paint..filterQuality = quality,
     );
 
 /// L'arène du boss vaincu : son décor, les deux ouvertures, et le héros à sa
@@ -42,24 +49,20 @@ class PortalPainter extends CustomPainter {
     _paintDecor(canvas, stage.scene.backdrop, fit, Paint());
     _paintAnimation(canvas);
 
-    final u = size.height / 1080;
+    // Le flou, de 8 px sur un écran de 1080 de haut, en pixels de décor.
+    final haloSigma = 8 * size.height / 1080 / fit.scale;
     for (final opening in stage.openings.values) {
       final image = opening.image;
       if (image == null) continue;
       if (opening.glow > 0) {
         _paintDecor(
           canvas,
-          image,
+          opening.haloOf(haloSigma)!,
           fit,
           Paint()
-            ..color = Color.fromRGBO(0, 0, 0, 0.8 * opening.glow * opening.opacity)
-            ..colorFilter =
-                const ColorFilter.mode(Color(0xFFFFFFFF), BlendMode.srcIn)
-            ..imageFilter = ui.ImageFilter.blur(
-              sigmaX: 8 * u,
-              sigmaY: 8 * u,
-              tileMode: TileMode.decal,
-            ),
+            ..color =
+                Color.fromRGBO(0, 0, 0, 0.8 * opening.glow * opening.opacity),
+          quality: FilterQuality.low,
         );
       }
       final light = opening.light;
@@ -83,18 +86,9 @@ class PortalPainter extends CustomPainter {
   void _paintAnimation(Canvas canvas) {
     final sheet = stage.scene.sheet;
     final animation = stage.scene.animation;
-    // Sans fermeture, qui réduit les animations voit le décor fixe, comme en
-    // combat. Une fermeture s'est jouée là-bas, à la chute du boss (A17).
-    if (sheet == null ||
-        animation == null ||
-        (stage.still && animation.closing.isEmpty)) {
-      return;
-    }
-    final (left, top) = animation.cornerOf(
-      animation.closing.lastOrNull?.pose ??
-          animation.poseAt(stage.ms.toDouble()),
-      sheetWidth: sheet.width,
-    );
+    final pose = stage.decorPose;
+    if (sheet == null || animation == null || pose == null) return;
+    final (left, top) = animation.cornerOf(pose, sheetWidth: sheet.width);
     final size = Size(
       animation.poseWidth.toDouble(),
       animation.poseHeight.toDouble(),

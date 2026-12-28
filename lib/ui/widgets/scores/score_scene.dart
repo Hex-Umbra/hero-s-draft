@@ -86,10 +86,10 @@ class ScoreScene extends StatelessWidget {
                 top: _shadowTop,
                 width: width * _shadowShare,
                 height: _shadowHeight,
-                child: const DecoratedBox(
+                child: DecoratedBox(
                   decoration: ShapeDecoration(
                     color: BookColors.groundShadow,
-                    shape: OvalBorder(),
+                    shape: const OvalBorder(),
                   ),
                 ),
               ),

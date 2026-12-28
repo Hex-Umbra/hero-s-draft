@@ -438,7 +438,11 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     final opensPortal = ref.read(runProvider).awaitsLoopChoice;
     if (opensPortal) {
       ref.listenManual(portalSceneProvider, (_, _) {});
-      await ref.read(portalSceneProvider.future);
+      try {
+        await ref.read(portalSceneProvider.future);
+      } catch (_) {
+        // Sans ses images, le portail offre quand même le choix.
+      }
       if (!mounted) return;
     }
 

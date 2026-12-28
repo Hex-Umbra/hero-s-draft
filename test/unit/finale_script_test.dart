@@ -117,7 +117,16 @@ void main() {
     });
 
     test('l espace ne coute rien, la ponctuation retient', () {
-      double time(String line) => SpeechClock([line]).msToWrite;
+      int time(String line) {
+        final clock = SpeechClock([line]);
+        var ms = 0;
+        while (!clock.isWhole) {
+          clock.advance(1);
+          ms++;
+        }
+        return ms;
+      }
+
       expect(time('a b'), time('ab'));
       expect(time('a.b'), greaterThan(time('acb')));
       expect(time('a…b'), greaterThan(time('a.b')));

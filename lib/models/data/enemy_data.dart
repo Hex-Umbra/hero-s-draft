@@ -433,7 +433,8 @@ class EnemyData implements AudioSource {
       };
 
   /// Vrai s'il en fait venir d'autres, par une intention, par le passage d'une
-  /// phase, par un `call` ou par ses parties : un tel ennemi n'est jamais invoqué lui-même.
+  /// phase, par un `call` ou par ses parties : un tel ennemi n'est jamais
+  /// invoqué lui-même.
   bool get callsEnemies =>
       summonSpec != null ||
       parts != null ||
@@ -472,24 +473,24 @@ class EnemyData implements AudioSource {
   /// une faute d'intention remonte nommée par l'ennemi et l'indice de
   /// l'intention, compté depuis 0 comme le chemin `intents[0]` de l'éditeur.
   /// Refuse aussi `summon` et `scenes` à la racine, que le registre pose (A15 ;
-  /// biomes, vague 6, W32), un mélange des modes de choix
-  /// d'intention (A26), des phases fautives (`_readPhases`), un élan sans coup derrière lui (`_checkWindUps`), un compte à rebours sans
-  /// phase `afterTurns` (bestiaire, vague 10, A15), deux `summon` qui ne
-  /// nomment pas le même invoqué et le même `max`, toutes listes comprises
-  /// (A10) — les entrants d'une phase n'y comptent pas —, et un seul des deux
-  /// pluriels, ou un pluriel vide.
+  /// biomes, vague 6, W32), un mélange des modes de choix d'intention (A26), des
+  /// phases fautives (`_readPhases`), un élan sans coup derrière lui
+  /// (`_checkWindUps`), un compte à rebours sans phase `afterTurns` (bestiaire,
+  /// vague 10, A15), deux `summon` qui ne nomment pas le même invoqué et le même
+  /// `max`, toutes listes comprises (A10) — les entrants d'une phase n'y comptent
+  /// pas —, et un seul des deux pluriels, ou un pluriel vide.
   /// Refuse encore des allures par classe fautives (`_readLooks`,
   /// `_checkLooks`).
-  /// Refuse enfin un `share`, un `stun` ou un `call` fautif, un `facing` inconnu, une fosse, un sac, un prix des fautes ou
-  /// des Contrats fautifs (`_checkPit`, `_checkSack`, `_checkFaults`,
-  /// `_checkContracts`), un miroir, un vol ou une traversée incomplets
-  /// (`_checkMirror`, `_checkTheft`, `_checkCrossing`), des `pieces` fautives (`_readPieces`), un `toll` dont
+  /// Refuse enfin un `share`, un `stun` ou un `call` fautif, un `facing`
+  /// inconnu, une fosse, un sac, un prix des fautes ou des Contrats fautifs
+  /// (`_checkPit`, `_checkSack`, `_checkFaults`, `_checkContracts`), un miroir,
+  /// un vol ou une traversée incomplets (`_checkMirror`, `_checkTheft`,
+  /// `_checkCrossing`), des `pieces` fautives (`_readPieces`), un `toll` dont
   /// `every`, une traversée dont `turns`, une riposte ou une Séduction dont
-  /// `perPhase`, ou un coup dont `perFault`, écrit en
-  /// liste, n'a pas une valeur par phase, racine comprise, et un `collapse`
-  /// ou des `dialogues` fautifs. Un `summonedOnly` peut ne pas écrire `intents` : le
-  /// registre juge s'il est la pièce d'un `collapse` (biomes, vague 2, C2). Un
-  /// porteur de `parts` n'écrit rien de [_ofMembers] (vague 4, F3) ; tout autre
+  /// `perPhase`, ou un coup dont `perFault`, écrit en liste, n'a pas une valeur
+  /// par phase, racine comprise, et un `collapse` ou des `dialogues` fautifs. Un
+  /// `summonedOnly` peut ne pas écrire `intents` : le registre juge s'il est la
+  /// pièce d'un `collapse` (biomes, vague 2, C2). Un porteur de `parts` n'écrit rien de [_ofMembers] (vague 4, F3) ; tout autre
   /// ennemi écrit `maxHp` et `baseDamage`.
   factory EnemyData.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
@@ -1183,8 +1184,8 @@ class EnemyData implements AudioSource {
   /// de deux phases sœurs, `has_minion` puis `no_minion`, au même seuil (vague
   /// 10, A16), une sœur seule, un mélange des modes dans la liste d'une phase,
   /// et, sur un boss, une phase muette (A37), sauf si elle l'étourdit : c'est
-  /// alors l'étourdissement qui dit le passage (biomes, vague 6, W17). La dernière peut porter
-  /// `afterTurns` au lieu de `below` (A11) : c'est l'éclosion, rendue à part,
+  /// alors l'étourdissement qui dit le passage (biomes, vague 6, W17). La
+  /// dernière peut porter `afterTurns` au lieu de `below` (A11) : c'est l'éclosion, rendue à part,
   /// une part écrite par phase à quitter ; muette, elle est refusée sur un boss.
   /// [root], la liste de la racine, se compare à celle d'une phase `keepStep`
   /// (`_checkKeptStep`).

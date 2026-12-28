@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../game/systems/reduced_motion.dart';
 import 'editor_style.dart';
 
 /// Le poids d'un bouton de l'editeur.
@@ -87,7 +88,7 @@ class _EditorButtonState extends State<EditorButton> {
       onEnter: enabled ? (_) => setState(() => _hovered = true) : null,
       onExit: enabled ? (_) => setState(() => _hovered = false) : null,
       child: AnimatedScale(
-        scale: hovered && !MediaQuery.disableAnimationsOf(context) ? 1.03 : 1,
+        scale: hovered && !reducesAnimationsIn(context) ? 1.03 : 1,
         duration: const Duration(milliseconds: 150),
         child: Container(
           height: dense ? 32 : 40,

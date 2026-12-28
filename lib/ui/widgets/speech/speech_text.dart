@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../game/systems/speech_clock.dart';
+import '../../theme/app_colors.dart';
 
 /// Les mots d'une phrase mis en place (biomes, vague 6, W35) : au plus grand
 /// corps, jusqu'à [_size], qui tient dans la place donnée, en lignes de
@@ -17,7 +18,6 @@ class SpeechText {
 
   static const double _size = 84;
   static const double _least = 12;
-  static const Color _ink = Color(0xFF14162A);
 
   /// Sous ce nombre de lettres, deux phrases courtes prennent chacune la sienne.
   static const int _shortSentence = 41;
@@ -46,7 +46,7 @@ class SpeechText {
     var size = _size * unit;
     while (true) {
       final style = TextStyle(
-        color: _ink,
+        color: AppColors.nightInk,
         fontFamily: fontFamily,
         fontSize: size,
         height: 1.04,

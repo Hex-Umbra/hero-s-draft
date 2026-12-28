@@ -9,23 +9,59 @@ import '../../../game/systems/flash_rules.dart';
 import '../../../game/systems/portal_shape.dart';
 import 'portal_scene.dart';
 
-/// Le choix que porte une ouverture : repartir, à gauche, ou entrer dans la
-/// finale, à droite.
-enum PortalSide { next, finale }
-
 /// Une ouverture à l'instant : son image de 640 × 360, nulle avant sa naissance,
 /// son opacité, et sa lumière, 1 au repos.
 class PortalOpening {
-  ui.Image? image;
+  ui.Image? get image => _image;
+  ui.Image? _image;
+  ui.Image? _halo;
+  double _haloSigma = 0;
+
+  set image(ui.Image? image) {
+    _image?.dispose();
+    _halo?.dispose();
+    _halo = null;
+    _image = image;
+  }
+
+  /// La silhouette blanche de [image], floutée de [sigma] pixels de décor :
+  /// refaite avec elle, pas à chaque peinture.
+  ui.Image? haloOf(double sigma) {
+    final image = _image;
+    if (image == null || (_halo != null && _haloSigma == sigma)) return _halo;
+    final recorder = ui.PictureRecorder();
+    ui.Canvas(recorder).drawImage(
+      image,
+      ui.Offset.zero,
+      ui.Paint()
+        ..colorFilter =
+            const ui.ColorFilter.mode(ui.Color(0xFFFFFFFF), ui.BlendMode.srcIn)
+        ..imageFilter = ui.ImageFilter.blur(
+          sigmaX: sigma,
+          sigmaY: sigma,
+          tileMode: ui.TileMode.decal,
+        ),
+    );
+    final picture = recorder.endRecording();
+    _halo?.dispose();
+    _haloSigma = sigma;
+    _halo = picture.toImageSync(image.width, image.height);
+    picture.dispose();
+    return _halo;
+  }
+
   double opacity = 1;
   double light = 1;
   double glow = 0;
+
+  (double, double, double) get _lighting => (opacity, light, glow);
 
   late List<PortalGlowRun> _ground;
 }
 
 /// Le temps du portail : la naissance des ouvertures, l'ondulation de leurs
-/// bords, dessinée en direct, la lumière du survol et le passage.
+/// bords, dessinée en direct, la lumière du survol et le passage. Il ne prévient
+/// que si ce qu'il montre a changé.
 class PortalStage extends ChangeNotifier {
   PortalStage({
     required this.scene,
@@ -82,8 +118,23 @@ class PortalStage extends ChangeNotifier {
   bool get isReady => _startMs + _elapsedMs >= portalReadyMs;
   bool get isPassed => _passageStartMs != null && passage >= 1;
 
-  /// Les millisecondes depuis la chute du boss, pour le décor.
-  int get ms => _ms;
+  /// La pose de ce qui anime le décor ; nulle si rien ne l'anime. Sans
+  /// fermeture, qui réduit les animations voit le décor fixe, comme en combat.
+  /// Une fermeture s'est jouée là-bas, à la chute du boss (A17).
+  int? get decorPose => switch (scene.animation) {
+        null => null,
+        final animation when animation.closing.isNotEmpty =>
+          animation.closing.last.pose,
+        final animation => still ? null : animation.poseAt(_ms.toDouble()),
+      };
+
+  Object _snapshot() => (
+        _drawn,
+        decorPose,
+        passage,
+        openings[PortalSide.next]!._lighting,
+        openings[PortalSide.finale]!._lighting,
+      );
 
   void pass(PortalSide side) {
     _passing = side;
@@ -94,6 +145,7 @@ class PortalStage extends ChangeNotifier {
       side == PortalSide.next ? scene.next : scene.finale;
 
   void advance(Duration elapsed, PortalLayout layout) {
+    final before = _snapshot();
     final now = elapsed.inMilliseconds;
     final step = (now - _elapsedMs) / _hoverMs;
     _elapsedMs = now;
@@ -121,7 +173,7 @@ class PortalStage extends ChangeNotifier {
         _draw(side, layout, frame.$1);
       }
     }
-    notifyListeners();
+    if (_snapshot() != before) notifyListeners();
   }
 
   static double _toward(double from, double to, double step) =>
@@ -147,7 +199,6 @@ class PortalStage extends ChangeNotifier {
       frame * portalFrameMs / 1000,
     );
     final picture = recorder.endRecording();
-    opening.image?.dispose();
     opening.image =
         picture.toImageSync(decorWidth.toInt(), decorHeight.toInt());
     picture.dispose();
@@ -279,7 +330,7 @@ class PortalStage extends ChangeNotifier {
   @override
   void dispose() {
     for (final opening in openings.values) {
-      opening.image?.dispose();
+      opening.image = null;
     }
     super.dispose();
   }

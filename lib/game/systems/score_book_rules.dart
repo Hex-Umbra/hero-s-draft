@@ -16,18 +16,9 @@ abstract final class ScoreBookRules {
     return [
       for (final biome in order)
         ?BiomeRules.locationOf(biome, loop: rules.loop, locations: locations),
-      ?finaleLocation(rules: rules, locations: locations),
+      ?locations.byId(rules.finale?.location),
     ];
   }
-
-  /// Le lieu de la finale ; nul si le jeu n'en a pas.
-  static LocationAssets? finaleLocation({
-    required EncounterRulesData? rules,
-    required LocationCatalog locations,
-  }) =>
-      locations.locations
-          .where((location) => location.id == rules?.finale?.location)
-          .firstOrNull;
 
   /// Les heures et les minutes entières de [playTime].
   static ({int hours, int minutes}) hoursAndMinutes(Duration playTime) => (
