@@ -102,16 +102,14 @@
 - **Autres options.** Renvoyer une run de debug à l'accueil, sans écran.
 - **Renverser.** La mention et les boutons sont indépendants.
 
-## M155 — Quatre familles de lettres embarquées
+## M155 — La police du jeu partout, sans famille embarquée
 
-*Précise M123 et M129.*
+*Précise M123 et M129. **Tranchée par le propriétaire le 28/12/2026** ; elle remplace la recommandation, qui embarquait les quatre familles des maquettes.*
 
-- **Question.** Quelles lettres le jeu embarque-t-il ?
-- **Retenu.** Celles des maquettes : IM Fell English et IM Fell English SC (dialogues, scores), Grenze Gotisch 800, Grenze 600 et Caveat 700 (scores). **Leur licence se vérifie dans le dossier de chacune, avant de les ajouter**, et son texte s'embarque avec elles. Aucun chargement en ligne : le jeu se joue hors connexion.
-- **⚠️ Ce qui attend le propriétaire.** Les fichiers ne sont pas au dépôt : il faut les télécharger, ce qu'un agent ne fait pas sans son accord. Jusque-là, les écrans nomment ces familles, et la police du jeu prend leur place.
-- **Raison.** Les maquettes validées sont faites avec elles.
-- **Autres options.** Deux familles au lieu de quatre ; la police du jeu partout.
-- **Renverser.** Une ligne par style.
+- **Question.** Quelles lettres pour les dialogues et le livre des scores ?
+- **Retenu.** Pour le moment, celles que Flutter fournit, comme dans le reste du jeu. Aucun téléchargement, aucun changement de police.
+- **Écart avec les maquettes, voulu.** Elles emploient IM Fell English, Grenze Gotisch, Grenze et Caveat : la taille, la graisse et la place restent les leurs, le dessin des lettres non.
+- **Renverser.** Une ligne par style dans `AppFonts`, et les fichiers avec leur licence.
 
 ## M156 — Les mots qui manquaient
 

@@ -68,7 +68,7 @@ T : tranchée par les huit filtres. P : prise en continu, sous le numéro M cit�
 | W35 | Les dialogues | T | `dialogues` : par situation, des lignes `_fr` et `_en`, une variante par classe quand l'accord change (« tombée »). Le texte vient du brief, à la lettre. Aspect de la version H : vue `translateY(-80px) scale(2.1)` assis, `translateY(-135px) scale(1.9)` à genoux ; mots sous le visage à 715 et 735 ; 42 ms par lettre, 300 à la ponctuation, 520 aux points de suspension, 230 par lettre à la fin de « Umb… » | 2 |
 | W36 | Les flashs | **P** M152, M160 | Un réglage `flashes` à trois positions, dans les réglages du jeu, clé à part de l'audio. Une seule fonction traduit un repère et une position en ce qui se joue ; scènes et portail passent par elle | 4 |
 | W37 | Les scores | **P** M150 | Le premier temps de [la maquette](../../../presentations/2026-12-26_ecran_scores/index.html) : couverture de 0,45 à 1,55 s, lignes dès 1,75 s, une toutes les 0,55 s. Un appui montre tout. Le héros est le `portrait.png` de sa classe, comme sur la maquette | 2 |
-| W38 | Les lettres, les mots | **P** M155, M156 | Quatre familles embarquées, licences jointes ; les textes aux ARB et aux JSON | 1 |
+| W38 | Les lettres, les mots | **P** M155, M156 | La police du jeu, sans famille embarquée (propriétaire, 28/12) ; les textes aux ARB et aux JSON | 1 |
 
 ## 3. Ce qui ne doit pas changer
 
