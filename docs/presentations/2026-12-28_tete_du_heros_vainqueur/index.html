@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La tête du héros vainqueur</title>
+<meta name="claude:search" content="Maquette de jeu en pixel art : la tête du héros vainqueur sur la carte du Vide, en trois traitements (intacte, ternie, ternie et tenue par des fils) pour trois classes. On change la tête, le héros et la taille du nœud avec des boutons.">
+<meta name="description" content="Trois traitements pour la tête du héros oublié, sur la carte du Vide.">
+<style>
+:root{color-scheme:dark;--bg:#2d3244;--deep:#1f2230;--ink:#fbfaf6;--mut:#bfc5ce;--line:#626b84}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Bahnschrift,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(25px,3vw,36px)}h3{font-size:22px}
+p{margin:0;max-width:68ch}img{display:block;image-rendering:pixelated}
+.b{padding:clamp(26px,4vw,54px) max(16px,calc((100vw - 1240px)/2))}.b>*+*{margin-top:18px}
+header.b,.fonce{background:var(--deep)}header.b{padding-top:26px}
+.barre{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.barre span{color:var(--mut);width:8em}
+button{font:600 16px/1.2 "Segoe UI",system-ui,sans-serif;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:#14161f;border-color:var(--ink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{color:var(--mut);font-size:15px}
+dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px 12px;margin:0}dt{color:var(--mut)}dd{margin:0}
+@media(max-width:560px){dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}.barre span{width:100%}}
+.cadre{container-type:inline-size;width:100%}
+.carte{--u:calc(100cqw/1920);position:relative;aspect-ratio:1920/760;overflow:hidden;background:radial-gradient(circle,#f5deb3,#e8d5b5 55%,#d2b48c);color:#4a3728}
+.carte svg{position:absolute;inset:0;width:100%;height:100%}.carte line{stroke:#4a3728;stroke-opacity:.4;stroke-width:2.4;stroke-dasharray:9.6 6.4}
+.carte b{position:absolute;left:0;right:0;top:calc(var(--u)*24);text-align:center;font-size:max(12px,calc(var(--u)*24))}
+.n{position:absolute;translate:-50% -50%;border-radius:50%;background:#1a1a2e;border:calc(var(--u)*2) solid var(--c);width:calc(var(--u)*56);height:calc(var(--u)*56);overflow:hidden}
+.n.t{width:calc(var(--u)*67);height:calc(var(--u)*67)}.carte.gros .n.t{width:calc(var(--u)*201);height:calc(var(--u)*201)}.n img{width:100%;height:100%}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}.trois article>*+*{margin-top:12px}.trois img{image-rendering:pixelated;width:100%;max-width:320px;background:#1a1a2e}
+@media(max-width:760px){.trois{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<header class="b"><h1>La tête du héros vainqueur</h1>
+<p>Au sommet de la carte du Vide, le boss final est le héros qui a gagné la run d’avant. Les trois têtes viennent des portraits du jeu.</p>
+<div class="barre" id="tr"><span>Tête</span></div><div class="barre" id="cl"><span>Héros</span></div>
+<div class="barre"><span>Taille</span><button id="loupe" aria-pressed="false">Trois fois plus grand</button></div>
+<div class="cadre"><div class="carte" id="carte"><svg viewBox="0 0 1920 760" aria-hidden="true"><line x1="960" y1="260" x2="690" y2="480"/><line x1="960" y1="260" x2="960" y2="480"/><line x1="960" y1="260" x2="1230" y2="480"/><line x1="690" y1="480" x2="760" y2="690"/><line x1="960" y1="480" x2="960" y2="690"/><line x1="1230" y1="480" x2="1160" y2="690"/></svg><b>Le Vide</b><div class="n t" style="left:50%;top:34.2%;--c:#ffab40"><img id="tete" alt=""></div></div></div>
+<p class="note">Le nœud est à sa taille du jeu, 67 pixels sur un écran de 1920.</p></header>
+<section class="b"><h2>Son visage intact</h2><p>La tête de son portrait, sans retouche. On le reconnaît tout de suite, mais rien ne dit qu’il lui est arrivé quelque chose.</p><div class="trois"><article><img src="img/paladin_intact.png" alt="Paladin oublié, son visage intact"><h3>Paladin oublié</h3></article><article><img src="img/mage_intact.png" alt="Mage oubliée, son visage intact"><h3>Mage oubliée</h3></article><article><img src="img/berserker_intact.png" alt="Berserker oublié, son visage intact"><h3>Berserker oublié</h3></article></div></section><section class="b fonce"><h2>Terni</h2><p>Le même visage, ses couleurs presque éteintes, comme le Vide. Il est resté là trop longtemps.</p><div class="trois"><article><img src="img/paladin_terni.png" alt="Paladin oublié, terni"><h3>Paladin oublié</h3></article><article><img src="img/mage_terni.png" alt="Mage oubliée, terni"><h3>Mage oubliée</h3></article><article><img src="img/berserker_terni.png" alt="Berserker oublié, terni"><h3>Berserker oublié</h3></article></div></section><section class="b"><h2>Terni, tenu par les fils</h2><p>Les cinq fils du Recommencement passent derrière lui, un par lieu. La carte dit déjà ce qui le tient.</p><div class="trois"><article><img src="img/paladin_fils.png" alt="Paladin oublié, terni, tenu par les fils"><h3>Paladin oublié</h3></article><article><img src="img/mage_fils.png" alt="Mage oubliée, terni, tenu par les fils"><h3>Mage oubliée</h3></article><article><img src="img/berserker_fils.png" alt="Berserker oublié, terni, tenu par les fils"><h3>Berserker oublié</h3></article></div></section>
+<section class="b fonce"><h2>À côté des têtes en jeu</h2><div class="trois"><article><img src="img/vieil_homme.png" alt="Le Premier Héros"><h3>Le Premier Héros</h3></article><article><img src="img/passeur.png" alt="Le Passeur"><h3>Le Passeur</h3></article></div></section>
+<section class="b"><h2>Historique</h2><dl><dt>28/12</dt><dd>Trois traitements proposés. Le propriétaire retient la tête ternie, tenue par les fils (M168).</dd></dl></section>
+<script>{const $=i=>document.getElementById(i),T=[['intact', 'Son visage intact'], ['terni', 'Terni'], ['fils', 'Terni, tenu par les fils']],C=[['paladin', 'Paladin oublié'], ['mage', 'Mage oubliée'], ['berserker', 'Berserker oublié']];let t='fils',c='paladin';
+const put=(id,l)=>$(id).insertAdjacentHTML('beforeend',l.map(x=>`<button data-k="${x[0]}">${x[1]}</button>`).join(''));put('tr',T);put('cl',C);
+const f=()=>{$('tete').src=`img/${c}_${t}.png`;$('tete').alt=C.find(x=>x[0]===c)[1];for(const [i,v] of [['tr',t],['cl',c]])$(i).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===v))};
+$('tr').onclick=e=>{if(e.target.dataset.k){t=e.target.dataset.k;f()}};$('cl').onclick=e=>{if(e.target.dataset.k){c=e.target.dataset.k;f()}};
+$('loupe').onclick=()=>$('loupe').setAttribute('aria-pressed',$('carte').classList.toggle('gros'));f()}</script>
+</body></html>
