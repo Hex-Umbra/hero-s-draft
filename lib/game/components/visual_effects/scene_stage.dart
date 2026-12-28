@@ -40,6 +40,10 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
   bool _hasShown = false;
   bool _isGone = false;
 
+  /// Vrai une fois retirée du plateau : elle ne montre plus rien.
+  bool get hasLeft => _hasLeft;
+  bool _hasLeft = false;
+
   final SceneInkDecorator _decorInk = SceneInkDecorator();
   final List<PositionComponent> _inked = [];
   final _SceneDim _dim = _SceneDim();
@@ -120,7 +124,7 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
     void Function()? onHit,
     void Function()? onEnd,
   }) {
-    if (game.reducesAnimations) return const [];
+    if (_hasLeft || game.reducesAnimations) return const [];
     final shown = moments.where(has).toList();
     final striking = shown.indexWhere((m) => _scenes[m]!.hitMs != null);
     final hitAt = striking < 0 ? shown.length - 1 : striking;
@@ -157,7 +161,11 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
   }
 
   SceneFilms _follow(SceneRun run) => _filmsOf(run)
-    ..follow(run.ms, calm: game.flashSetting() != FlashSetting.normal);
+    ..follow(
+      run.ms,
+      lap: run.lap,
+      calm: game.flashSetting() != FlashSetting.normal,
+    );
 
   SceneReadiness _readinessOf(SceneRun run) {
     final readiness = _follow(run).readinessAt(run.ms);
@@ -249,7 +257,7 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
     if (run == null || look == null) return const [];
     final films = _filmsOf(run);
     ScenePicture? pictureOf(SceneClip clip, double opacity) {
-      final image = films.imageOf(clip, run.ms, run.lap);
+      final image = films.imageOf(clip, run.ms);
       if (image == null) return null;
       return (
         image: image,
@@ -281,7 +289,11 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
         ..translate(owner.restPosition.x, owner.restPosition.y)
         ..scale(s);
       for (final picture in _picturesOf((layers) => layers.front)) {
-        paintScenePicture(canvas, picture, owner.sprite.paint.filterQuality);
+        paintScenePicture(
+          canvas,
+          picture,
+          Paint()..filterQuality = owner.sprite.paint.filterQuality,
+        );
       }
       canvas.restore();
     }
@@ -299,7 +311,10 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
     _inkEveryone(null);
     _dim.removeFromParent();
     game.shake.scripted = Offset.zero;
-    // Sans dire ni coup ni fin : l'écran peut être en train de se démonter.
+    // Ce qui se jouait s'achève, coup et fin dits : personne n'attend une scène
+    // que plus rien ne montrera.
+    _hasLeft = true;
+    _reel.play(const []);
     for (final films in _films.values) {
       films.close();
     }
@@ -308,12 +323,9 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
   }
 }
 
-/// Peint [picture], l'origine de [canvas] aux pieds de l'ennemi.
-void paintScenePicture(
-  Canvas canvas,
-  ScenePicture picture,
-  FilterQuality filterQuality,
-) =>
+/// Peint [picture] avec [paint], à l'opacité de l'image, l'origine de [canvas]
+/// aux pieds de l'ennemi.
+void paintScenePicture(Canvas canvas, ScenePicture picture, Paint paint) =>
     canvas.drawImageRect(
       picture.image,
       Rect.fromLTWH(
@@ -323,9 +335,8 @@ void paintScenePicture(
         picture.image.height.toDouble(),
       ),
       picture.rect,
-      Paint()
-        ..color = Color.fromRGBO(255, 255, 255, picture.opacity)
-        ..filterQuality = filterQuality,
+      paint
+        ..color = paint.color.withValues(alpha: paint.color.a * picture.opacity),
     );
 
 /// Le voile sombre d'une scène, sur le décor seul.

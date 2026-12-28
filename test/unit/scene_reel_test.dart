@@ -120,6 +120,15 @@ void main() {
     expect(reel.current!.ms, 100);
   });
 
+  test('vidée, la suite dit la fin de tout ce qui se jouait ou attendait', () {
+    reel
+      ..play([run(SceneMoment.attack), run(SceneMoment.spell)])
+      ..advance(100)
+      ..play(const []);
+    expect(said, ['attack coup', 'attack fin', 'spell coup', 'spell fin']);
+    expect(reel.isActing, isFalse);
+  });
+
   test('la même scène jouée deux fois frappe deux fois', () {
     reel
       ..play([run(SceneMoment.attack)])
@@ -219,6 +228,56 @@ void main() {
       // Le voile blanc finit de s'éteindre après le repère du flash.
       expect(at(250, FlashSetting.reduced).veil, greaterThan(0));
       expect(at(400, FlashSetting.reduced).veil, 0);
+    });
+
+    test('l\'encre absente, le voile tient jusqu\'à ce qu\'il remonte', () {
+      final scene = EnemyScenes.fromJson({
+        'id': 'ombre',
+        'transform': _json(1000, {
+          'dim': [
+            [0, 102],
+            [100, 0],
+            [200, 51],
+            [300, 153],
+            [400, 0],
+          ],
+          'ink': [
+            [100, 50, 'impact', true],
+            [150, 50, 'flash', true],
+          ],
+        }),
+      })[SceneMoment.transform]!;
+      double dim(int ms, FlashSetting flashes) =>
+          SceneRules.lookAt(scene, ms, flashes).dim;
+
+      expect(dim(120, FlashSetting.normal), 0);
+      for (final setting in [FlashSetting.off, FlashSetting.reduced]) {
+        for (final ms in [50, 120, 160, 250]) {
+          expect(dim(ms, setting), closeTo(0.2, 1e-9), reason: '$ms ms');
+        }
+        expect(dim(300, setting), closeTo(0.3, 1e-9));
+        expect(dim(400, setting), 0);
+      }
+    });
+
+    test('un voile qui ne remonte pas ne tient que le temps de l\'encre', () {
+      final scene = EnemyScenes.fromJson({
+        'id': 'ombre',
+        'transform': _json(1000, {
+          'dim': [
+            [0, 102],
+            [100, 0],
+            [200, 51],
+          ],
+          'ink': [
+            [100, 50, 'impact', true],
+          ],
+        }),
+      })[SceneMoment.transform]!;
+      double dim(int ms) => SceneRules.lookAt(scene, ms, FlashSetting.off).dim;
+      expect(dim(149), closeTo(0.2, 1e-9));
+      expect(dim(150), 0);
+      expect(dim(200), closeTo(0.1, 1e-9));
     });
 
     test('hors d\'une plage sans éclat, rien ne change', () {

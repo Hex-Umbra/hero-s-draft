@@ -451,7 +451,8 @@ class EnemyCard extends CombatEntity with TapCallbacks {
   /// Joue son coup en images, à la place de l'élan (W33) : [hit] s'achève à
   /// l'instant où tombe celui de la règle, son son avec lui, et [end] quand il
   /// a repris sa pose. Rien ne garde trace d'un coup déjà joué : le rejouer
-  /// rejoue la scène entière. Nul s'il n'a pas la scène, ou si le système
+  /// rejoue la scène entière. Retiré en pleine scène, les deux s'achèvent, sans
+  /// un son. Nul s'il n'a pas la scène, ou si le système
   /// réduit les animations : il s'élance alors comme un autre.
   ({Future<void> hit, Future<void> end})? strikeScene() {
     final stage = _stage;
@@ -463,7 +464,9 @@ class EnemyCard extends CombatEntity with TapCallbacks {
     final end = stage.play(
       SceneRules.strikeOf(instance, scene),
       onHit: () {
-        game.audio.onMoment(GameMoment.enemyAttack, source: data);
+        if (!stage.hasLeft) {
+          game.audio.onMoment(GameMoment.enemyAttack, source: data);
+        }
         hit.complete();
       },
     );

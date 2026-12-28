@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import '../../models/data/enemy_scenes.dart';
 import '../../models/enemy_instance.dart';
 import '../../models/flash_setting.dart';
@@ -34,13 +36,35 @@ class SceneRules {
       over: strength > 0 && strength < 1 ? scene.layers : null,
       overOpacity: strength,
       ink: ink != null && play.inked ? ink : null,
-      dim: scene.dimAt(ms) / 255 * flashPlayOf(FlashCue.dim, flashes).strength,
+      dim: _dimAt(scene, ms, flashes) /
+          255 *
+          flashPlayOf(FlashCue.dim, flashes).strength,
       veil: _veilAt(scene, ms, flashes),
     );
   }
 
-  static FlashCue _cueOf(SceneInkCue cue) =>
-      FlashCue.ofInk(cue.ink.name, again: cue.again)!;
+  static FlashCue _cueOf(SceneInkCue cue) => switch (cue.ink) {
+        SceneInk.impact => FlashCue.impact,
+        SceneInk.flash => FlashCue.flash,
+        SceneInk.eye => cue.again ? FlashCue.eyeAgain : FlashCue.eye,
+      };
+
+  /// Le voile sombre, sur 255. Il se lève pour laisser voir l'encre : quand
+  /// elle ne se joue pas, il tient à son opacité d'avant elle, jusqu'à ce que
+  /// le voile remonte aussi haut, ou jusqu'à la fin de l'encre s'il n'y remonte
+  /// jamais.
+  static int _dimAt(SceneData scene, int ms, FlashSetting flashes) {
+    var alpha = scene.dimAt(ms);
+    for (final cue in scene.inks) {
+      if (ms < cue.startMs || flashPlayOf(_cueOf(cue), flashes).inked) continue;
+      final held = scene.dimAt(cue.startMs - 1);
+      final risen = scene.dims
+          .where((dim) => dim.startMs >= cue.startMs && dim.alpha >= held)
+          .firstOrNull;
+      if (ms < (risen?.startMs ?? cue.endMs)) alpha = max(alpha, held);
+    }
+    return alpha;
+  }
 
   /// Le voile blanc du dernier repère qui en porte un, qui s'éteint même après
   /// lui.

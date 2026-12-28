@@ -20,16 +20,7 @@ enum FlashCue {
   dim,
 
   /// La fente blanche et l'éclatement d'où naît une ouverture de fin de boucle.
-  portal;
-
-  /// Le moment que nomme un repère d'encre d'une scène, [again] s'il a déjà
-  /// sonné dans la même lecture ; nul pour un nom inconnu.
-  static FlashCue? ofInk(String name, {required bool again}) => switch (name) {
-        'impact' => impact,
-        'flash' => flash,
-        'eye' => again ? eyeAgain : eye,
-        _ => null,
-      };
+  portal,
 }
 
 /// Ce qui se joue d'un [FlashCue].

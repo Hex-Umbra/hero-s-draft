@@ -34,15 +34,21 @@ class _ClipFilm {
   /// Vrai dès que l'image attendue est là.
   bool get isReady => _frames.any((frame) => frame.index >= _wanted);
 
-  /// L'image de rang [index], compté sur tous les tours d'une boucle ; la plus
-  /// proche avant elle si le décodage est en retard.
-  Image? at(int index) {
+  /// Avance à l'image de rang [index], compté sur tous les tours d'une boucle.
+  void seek(int index) {
     _wanted = index;
     _trim();
     _fill();
-    final first = _frames.firstOrNull;
-    return first != null && first.index <= index ? first.image : null;
   }
+
+  /// L'image attendue ; la plus proche avant elle si le décodage est en retard,
+  /// nulle s'il n'y en a pas.
+  ({int index, Image image})? get shown {
+    final first = _frames.firstOrNull;
+    return first != null && first.index <= _wanted ? first : null;
+  }
+
+  bool isLate(({int index, Image image}) frame) => frame.index < _wanted;
 
   void _trim() {
     while (_frames.length > 1 && _frames.elementAt(1).index <= _wanted) {
@@ -102,12 +108,16 @@ class SceneFilms {
   final SceneData _scene;
   final SceneCodecOpener _open;
   final Map<SceneClip, _ClipFilm> _films = {};
+  bool _isCalm = false;
 
   bool get isBroken => _films.values.any((film) => film.isBroken);
 
-  /// Ouvre ce qui se montre à l'instant [ms] ou bientôt, et ferme ce qui est
-  /// passé ; [calm] : les plages sans éclat aussi.
-  void follow(int ms, {required bool calm}) {
+  /// Ouvre ce qui se montre à l'instant [ms] du tour [lap] ou bientôt, et ferme
+  /// ce qui est passé ; [calm] : les plages sans éclat aussi. Tout morceau ouvert
+  /// avance avec l'instant, même caché sous une plage sans éclat : il en sort à
+  /// la bonne image.
+  void follow(int ms, {required bool calm, int lap = 0}) {
+    _isCalm = calm;
     final clips = calm ? _scene.clips : _scene.layers.clips;
     for (final clip in clips) {
       if (_films.containsKey(clip)) continue;
@@ -118,6 +128,11 @@ class SceneFilms {
           loops: _scene.loops,
           from: clip.frameAt(ms) ?? 0,
         );
+      }
+    }
+    for (final MapEntry(key: clip, value: film) in _films.entries) {
+      if (clip.frameAt(ms) case final frame?) {
+        film.seek(lap * clip.frameCount + frame);
       }
     }
     if (_scene.loops) return;
@@ -137,13 +152,18 @@ class SceneFilms {
     return ready ? SceneReadiness.ready : SceneReadiness.waiting;
   }
 
-  /// L'image de [clip] à l'instant [ms] du tour [lap] ; nulle hors du morceau,
-  /// ou pas encore décodée.
-  Image? imageOf(SceneClip clip, int ms, int lap) {
-    final frame = clip.frameAt(ms);
-    return frame == null
-        ? null
-        : _films[clip]?.at(lap * clip.frameCount + frame);
+  /// L'image de [clip] à l'instant [ms], celui que [follow] a suivi ; nulle hors
+  /// du morceau, ou pas encore décodée. Un éclat que le réglage a caché ne
+  /// revient pas, en retard, après sa plage.
+  Image? imageOf(SceneClip clip, int ms) {
+    final film = _films[clip];
+    final shown = clip.frameAt(ms) == null ? null : film?.shown;
+    if (shown == null) return null;
+    final hidesGlow = _isCalm &&
+        film!.isLate(shown) &&
+        _scene.calmAt(ms) == null &&
+        _scene.calmAt(clip.startOf(shown.index % clip.frameCount)) != null;
+    return hidesGlow ? null : shown.image;
   }
 
   void close() {

@@ -69,6 +69,9 @@ class SceneClip {
   int get endMs => _bounds.last;
   int get frameCount => _bounds.length - 1;
 
+  /// L'instant où commence l'image [frame].
+  int startOf(int frame) => _bounds[frame];
+
   /// L'image à montrer à l'instant [ms] ; nulle hors du morceau.
   int? frameAt(int ms) {
     if (ms < startMs || ms >= endMs) return null;

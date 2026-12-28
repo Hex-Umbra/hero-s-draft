@@ -317,16 +317,16 @@ class SilhouetteFx extends SpriteComponent
 
   /// La créature peinte avec [paint], sa pièce à l'angle de son balancement :
   /// le corps et la pièce se composent d'abord, pour que teinte, contour et
-  /// voile ne voient qu'une silhouette.
-  void _paintCreature(Canvas canvas, Sprite creature, Paint paint) {
+  /// voile ne voient qu'une silhouette. [reach] : ce dont le filtre de [paint]
+  /// la déborde.
+  void _paintCreature(
+    Canvas canvas,
+    Sprite creature,
+    Paint paint, {
+    double reach = 0,
+  }) {
     if (_pictures case final pictures?) {
-      canvas
-        ..saveLayer(null, paint)
-        ..translate(_feet.dx, _feet.dy);
-      for (final picture in pictures) {
-        paintScenePicture(canvas, picture, paint.filterQuality);
-      }
-      canvas.restore();
+      _paintPictures(canvas, pictures, paint, reach);
       return;
     }
     final swinging = _swinging;
@@ -346,6 +346,41 @@ class SilhouetteFx extends SpriteComponent
     canvas.restore();
   }
 
+  /// Les images de la scène, qui se composent avant [paint] ; une seule, ou
+  /// sans rien à y faire, elles se peignent sans calque.
+  void _paintPictures(
+    Canvas canvas,
+    List<ScenePicture> pictures,
+    Paint paint,
+    double reach,
+  ) {
+    if (pictures.isEmpty) return;
+    canvas
+      ..save()
+      ..translate(_feet.dx, _feet.dy);
+    final isPlain = paint.color.a == 1 &&
+        paint.colorFilter == null &&
+        paint.imageFilter == null;
+    if (pictures.length == 1) {
+      paintScenePicture(canvas, pictures.single, Paint.from(paint));
+    } else {
+      if (!isPlain) {
+        final area = [for (final picture in pictures) picture.rect]
+            .reduce((all, rect) => all.expandToInclude(rect));
+        canvas.saveLayer(area.inflate(reach), paint);
+      }
+      for (final picture in pictures) {
+        paintScenePicture(
+          canvas,
+          picture,
+          Paint()..filterQuality = paint.filterQuality,
+        );
+      }
+      if (!isPlain) canvas.restore();
+    }
+    canvas.restore();
+  }
+
   /// La silhouette teinte, dilatée d'un carré : sous la créature, il n'en
   /// reste que l'anneau (A24).
   void _ring(Canvas canvas, Sprite creature, Color color, double opacity, double r) {
@@ -359,6 +394,7 @@ class SilhouetteFx extends SpriteComponent
         )
         ..imageFilter = ImageFilter.dilate(radiusX: r, radiusY: r)
         ..filterQuality = paint.filterQuality,
+      reach: r,
     );
   }
 
@@ -381,9 +417,15 @@ class SilhouetteFx extends SpriteComponent
           BlendMode.srcIn,
         )
         ..imageFilter = ImageFilter.compose(
-          outer: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+          // Sans ce mode, un calque borné à ses images y couperait le halo.
+          outer: ImageFilter.blur(
+            sigmaX: blur,
+            sigmaY: blur,
+            tileMode: TileMode.decal,
+          ),
           inner: ImageFilter.dilate(radiusX: dilate, radiusY: dilate),
         ),
+      reach: dilate + 3 * blur,
     );
   }
 

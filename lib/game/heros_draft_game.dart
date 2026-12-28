@@ -6,7 +6,7 @@ import 'package:flame/cache.dart';
 import 'package:flame/game.dart';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
-import 'package:flutter/widgets.dart' show IconData, MediaQuery, View;
+import 'package:flutter/widgets.dart' show IconData, View;
 import 'components/card_component.dart';
 import 'components/contract_card.dart';
 import 'components/decor_animation_sprite.dart';
@@ -65,6 +65,7 @@ import 'systems/hud_layout.dart';
 import 'systems/intent_texts.dart';
 import 'systems/ornament_layout.dart';
 import 'systems/player_agency.dart';
+import 'systems/reduced_motion.dart';
 import 'systems/seduction_rules.dart';
 import 'systems/signature_state.dart';
 import 'systems/sprite_metrics.dart';
@@ -419,13 +420,10 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
   /// Vrai si le joueur a demandé à son système de réduire les animations, lu à
   /// l'instant sur la vue qui porte le jeu ; faux quand il n'est pas attaché. La
   /// seule lecture du réglage en combat : ce qui bouge pour le décor s'arrête,
-  /// l'information reste (biomes, vague 5, V31). iOS a son propre réglage, que
-  /// Flutter dit à part.
+  /// l'information reste (biomes, vague 5, V31).
   bool get reducesAnimations {
     final context = buildContext;
-    if (context == null) return false;
-    return (MediaQuery.maybeDisableAnimationsOf(context) ?? false) ||
-        (MediaQuery.maybeReduceMotionOf(context) ?? false);
+    return context != null && reducesAnimationsIn(context);
   }
 
   /// Le décor du combat ; nul sans lieu.
@@ -1651,8 +1649,12 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
 
   /// Une pause de la phase ennemie ; sans fin si l'écran du combat est quitté
   /// entre-temps : rien ne répond plus à la suite.
-  Future<void> _pause(int ms) async {
-    await Future<void>.delayed(Duration(milliseconds: ms));
+  Future<void> _pause(int ms) =>
+      _whileHere(Future<void>.delayed(Duration(milliseconds: ms)));
+
+  /// Attend [event], sans fin si l'écran du combat est quitté entre-temps.
+  Future<void> _whileHere(Future<void> event) async {
+    await event;
     if (_hasLeft) await Completer<void>().future;
   }
 
@@ -1702,7 +1704,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       final scene =
           action.cue == EnemyActionCue.strike ? enemy?.strikeScene() : null;
       if (scene != null) {
-        await scene.hit;
+        await _whileHere(scene.hit);
       } else if (action.cue == EnemyActionCue.frozen) {
         // Un ennemi gelé ne fonce pas : son action est perdue, et le contrôleur
         // consomme le gel même sans intention (spec P-53, A13).
@@ -1733,7 +1735,7 @@ class HerosDraftGame extends FlameGame with TapCallbacks, PointerMoveCallbacks {
       onResolveEnemyIntent(action.enemyId);
 
       await _pause(GameConstants.combatDelayAfterIntentResolveMs);
-      await scene?.end;
+      if (scene != null) await _whileHere(scene.end);
     }
 
     await _pause(GameConstants.combatDelayEnemyTurnEndMs);

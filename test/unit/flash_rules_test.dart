@@ -55,13 +55,6 @@ void main() {
         (strength: 0.0, inked: false, veil: 0.0, fade: Duration.zero),
       );
     });
-
-    test('un repere d encre se lit a son nom, un nom inconnu ne dit rien', () {
-      expect(FlashCue.ofInk('eye', again: false), FlashCue.eye);
-      expect(FlashCue.ofInk('eye', again: true), FlashCue.eyeAgain);
-      expect(FlashCue.ofInk('impact', again: true), FlashCue.impact);
-      expect(FlashCue.ofInk('eclair', again: false), isNull);
-    });
   });
 
   group('le reglage', () {
