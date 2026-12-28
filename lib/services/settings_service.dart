@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/flash_setting.dart';
 import 'audio/audio_settings.dart';
 
 /// Persistance des preferences du joueur.
@@ -18,6 +19,7 @@ class SettingsService {
   static const String _settingsKey = 'settings_v1';
   static const int _schemaVersion = 1;
   static const String _journalRecordingKey = 'journal_recording_v1';
+  static const String _flashesKey = 'flashes_v1';
 
   static Future<void> save(AudioSettings settings) async {
     try {
@@ -68,6 +70,28 @@ class SettingsService {
       await prefs.setBool(_journalRecordingKey, enabled);
     } catch (e) {
       debugPrint('[settings] echec de l ecriture de l interrupteur du journal : $e');
+    }
+  }
+
+  /// Lit le reglage des flashs (biomes, vague 6, M139), garde par son nom.
+  /// Absent, inconnu ou en erreur : normaux.
+  static Future<FlashSetting> loadFlashes() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final value = prefs.get(_flashesKey);
+      return FlashSetting.values.where((s) => s.name == value).firstOrNull ??
+          FlashSetting.normal;
+    } catch (_) {
+      return FlashSetting.normal;
+    }
+  }
+
+  static Future<void> saveFlashes(FlashSetting setting) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_flashesKey, setting.name);
+    } catch (e) {
+      debugPrint('[settings] echec de l ecriture du reglage des flashs : $e');
     }
   }
 }
