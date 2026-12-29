@@ -758,6 +758,14 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **De petits glaçons disparaissent à la grille :** un détail qui dit un pouvoir se demande gros, ou se pose à la main.
 - **Les restes de fond pris dans des mèches se retirent du masque par zones,** au plus près : une zone trop large troue la peau et le tissu de même clarté.
 
+**Ce que le Paladin oublié a appris** (29/12/2026), un héros déjà connu dans deux autres poses, à genoux puis cambré en l'air :
+
+- **La taille d'une nouvelle pose se prend sur le même personnage debout,** jamais sur la créature dont on reprend la pose. Le cambré avait reçu les 275 pixels du Premier Héros ; le Paladin en fait 330 debout, et il paraissait rétrécir en quittant le sol. Le buste était juste, tout le manque était dans les jambes.
+- **L'esquisse se montre à côté du personnage debout et de ses autres poses, à la même échelle, avant toute génération.** Seule, ou seulement dans le décor, l'erreur de taille n'a pas été vue : elle a coûté un tour et un sprite.
+- **Une pose qui hésite se choisit sur des mannequins :** trois poses simples, à la bonne taille, côte à côte, ont suffi au propriétaire pour trancher. De face, un dos cambré se voit peu ; c'est la tête renversée qui le porte.
+- **Une esquisse repeinte sous Z-Image garde la tête renversée à 0.65, mais laisse le tissu en aplats ; à 0.8, le tissu devient vrai, mais la tête se redresse.** Vrai sur deux tours, à une graine près. Comme toutes les images partent de la même esquisse, le corps de l'une et la tête de l'autre s'alignent à deux pixels près : on les assemble par le code, avec le devant du col.
+- **Un objet lâché se tire du sprite d'avant, sans génération :** découpé dans la figure brute, ses parties cachées dessinées, puis tourné et écrasé (0.42) pour être à plat. Une ombre de créature le fait flotter : un filet de deux pixels contre lui le pose.
+
 ### 4. Vérifier l'anatomie, et corriger
 
 **Compter les membres, les mains et les armes.** Le générateur en ajoute volontiers un. Il laisse aussi une trace de ce qu'on retire : une manche vide, une moitié de main.
