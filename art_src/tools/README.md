@@ -106,6 +106,10 @@ Toutes se lancent depuis ce dossier.
 | `python creature_premier_heros_reveil.py <dossier> [--pose]` | Son réveil après l'étourdissement, à découvert et sous le cocon : les fils rallument ses couleurs lieu après lieu et le tirent debout. `--pose` écrit le sprite à genoux qui se rallume. |
 | `python creature_premier_heros_souleve.py <dossier> [--guide]` | L'esquisse des deux poses de sa transformation, soulevé puis cambré, montées avec les morceaux de la figure assise, et les mêmes dans l'arène. `--guide` écrit les deux images à repeindre, sans cornes, épée brisée ni fissures. |
 | `python creature_premier_heros_souleve_figure.py [--arene DOSSIER]` | Ses deux poses repeintes, retouchées et montées en sprites ; cornes, épée brisée et fissures sur leurs propres calques. `--arene` les montre dans l'arène. |
+| `python creature_paladin_oublie_genou.py` | Les corrections de la figure du Paladin oublié à genoux. |
+| `python creature_paladin_oublie_cambre.py` | L'esquisse du Paladin oublié cambré, à 330 pixels, à repeindre. |
+| `python creature_paladin_oublie_cambre_figure.py` | Sa figure : le corps d'une image repeinte et la tête d'une autre, assemblés. |
+| `python creature_paladin_oublie_epee.py [ombre]` | Son épée tombée, tirée de la figure à genoux et couchée au sol, avec son masque. `ombre`, après la grille, remplace l'ombre par un filet. |
 | `python creature_premier_heros_fils.py <dossier>` | Les fils du Recommencement sortent du trou comme des tentacules et se branchent un par un dans le dos du vieil homme assis. Le tracé des fils branchés sert aussi à ses deux poses soulevées. |
 | `python creature_premier_heros_transformation.py <dossier> [--pierres]` | La suite de la transformation : soulèvement, cinq décharges, image d'impact, forme transformée reposée au sol. `--pierres` montre son siège vide et le corps sans ses pierres. |
 | `python creature_premier_heros_fin.py <dossier> [--images MS ...]` | La fin du boss : à genoux, les fils rompus, la place du dialogue, puis la poussière emportée vers le haut à droite. `--images` ne rend que ces instants. |
