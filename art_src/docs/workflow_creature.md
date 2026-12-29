@@ -766,6 +766,14 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Une esquisse repeinte sous Z-Image garde la tête renversée à 0.65, mais laisse le tissu en aplats ; à 0.8, le tissu devient vrai, mais la tête se redresse.** Vrai sur deux tours, à une graine près. Comme toutes les images partent de la même esquisse, le corps de l'une et la tête de l'autre s'alignent à deux pixels près : on les assemble par le code, avec le devant du col.
 - **Un objet lâché se tire du sprite d'avant, sans génération :** découpé dans la figure brute, ses parties cachées dessinées, puis tourné et écrasé (0.42) pour être à plat. Une ombre de créature le fait flotter : un filet de deux pixels contre lui le pose.
 
+**Ce que la Mage oubliée a appris** (29/12/2026), la même demande que le Paladin, pour un personnage à visage découvert et à cape :
+
+- **Une pose déjà réussie en esquisse se tente aussi en génération libre.** Six images repeintes de l'esquisse et six libres, la tenue du personnage debout décrite pièce par pièce : les douze avaient la pose et la tête renversée. L'esquisse tenait mieux les couleurs, mais imposait la forme raide de sa cape ; les libres étaient plus vivantes, et le propriétaire en a retenu une.
+- **Les couleurs d'une image libre se ramènent par le code à celles de la première pose :** une teinte et une saturation par pièce, les clartés gardées, sur les masques SAM3 de chaque mot. La cape grise, le corsage violet et les galons dorés n'ont pas demandé un second tour.
+- **La figure corrigée se regarde à la taille du jeu avant de se montrer.** Des yeux blancs nets en grand se perdaient dans les joues claires une fois sur la grille : le visage est assombri et les orbites creusées pour que le blanc soit seul.
+- **Les cheveux de moins de 5 pixels se retirent du masque avant la grille,** sinon elle les casse en points isolés.
+- **Un objet rond lâché, un bâton, se tourne sans s'écraser ;** l'écrasement de 0.42 est pour un objet plat, comme une épée. Un chapeau vu d'un peu haut se pose sur son bord en le redressant.
+
 ### 4. Vérifier l'anatomie, et corriger
 
 **Compter les membres, les mains et les armes.** Le générateur en ajoute volontiers un. Il laisse aussi une trace de ce qu'on retire : une manche vide, une moitié de main.
