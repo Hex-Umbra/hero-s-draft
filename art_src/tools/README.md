@@ -110,6 +110,10 @@ Toutes se lancent depuis ce dossier.
 | `python creature_paladin_oublie_cambre.py` | L'esquisse du Paladin oublié cambré, à 330 pixels, à repeindre. |
 | `python creature_paladin_oublie_cambre_figure.py` | Sa figure : le corps d'une image repeinte et la tête d'une autre, assemblés. |
 | `python creature_paladin_oublie_epee.py [ombre]` | Son épée tombée, tirée de la figure à genoux et couchée au sol, avec son masque. `ombre`, après la grille, remplace l'ombre par un filet. |
+| `python creature_mage_oubliee_genou.py` | Les corrections de la figure de la Mage oubliée à genoux. |
+| `python creature_mage_oubliee_cambre.py` | L'esquisse de la Mage oubliée cambrée, à 330 pixels ; le sprite retenu vient d'une génération libre. |
+| `python creature_mage_oubliee_cambre_figure.py` | Les corrections de sa figure cambrée, et son masque sans les cheveux trop fins pour la grille. |
+| `python creature_mage_oubliee_objets.py [ombre baton\|chapeau]` | Son bâton et son chapeau tombés, tirés de la figure à genoux, avec leurs masques et leur largeur. `ombre`, après la grille, remplace l'ombre par un filet. |
 | `python creature_premier_heros_fils.py <dossier>` | Les fils du Recommencement sortent du trou comme des tentacules et se branchent un par un dans le dos du vieil homme assis. Le tracé des fils branchés sert aussi à ses deux poses soulevées. |
 | `python creature_premier_heros_transformation.py <dossier> [--pierres]` | La suite de la transformation : soulèvement, cinq décharges, image d'impact, forme transformée reposée au sol. `--pierres` montre son siège vide et le corps sans ses pierres. |
 | `python creature_premier_heros_fin.py <dossier> [--images MS ...]` | La fin du boss : à genoux, les fils rompus, la place du dialogue, puis la poussière emportée vers le haut à droite. `--images` ne rend que ces instants. |
