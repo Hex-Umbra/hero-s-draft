@@ -57,6 +57,7 @@ flutter:
     - assets/data/enemies/ange_dechu/
     - assets/data/enemies/araignee_venimeuse/
     - assets/data/enemies/archer/
+    - assets/data/enemies/berserker_oublie/
     - assets/data/enemies/bete_cage/
     - assets/data/enemies/bourreau/
     - assets/data/enemies/cavalier_mort/
@@ -98,6 +99,7 @@ flutter:
     - assets/data/enemies/kobold_eclaireur/
     - assets/data/enemies/liche_mineure/
     - assets/data/enemies/loup_ombres/
+    - assets/data/enemies/mage_oubliee/
     - assets/data/enemies/main_rampante/
     - assets/data/enemies/marchand_ames/
     - assets/data/enemies/meduse_luisante/
@@ -108,6 +110,7 @@ flutter:
     - assets/data/enemies/oeil_errant/
     - assets/data/enemies/ogre_bourrin/
     - assets/data/enemies/orc/
+    - assets/data/enemies/paladin_oublie/
     - assets/data/enemies/passeur/
     - assets/data/enemies/pleureuse/
     - assets/data/enemies/premier_heros/
