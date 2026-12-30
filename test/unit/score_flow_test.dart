@@ -110,9 +110,9 @@ void main() {
     expect(_written().pressed(ScorePress.anywhere).stage, ScoreStage.book);
   });
 
-  test('un appui pendant le prix mène à la suite, à tout moment', () {
+  test('un appui pendant le prix mène à la suite', () {
     for (final press in ScorePress.values) {
-      for (var t = 0.0; t < ScoreFlow.priceEnd; t += 0.1) {
+      for (var t = 1.0; t < ScoreFlow.priceEnd; t += 0.1) {
         final flow = _closed().after(t);
 
         expect(flow.stage, ScoreStage.price);
@@ -135,8 +135,16 @@ void main() {
     }
   });
 
-  test('un double appui sur le prix laisse voir la suite', () {
+  test('un double appui sur le livre laisse voir le prix (M180)', () {
+    for (final press in ScorePress.values) {
+      expect(_closed().pressed(press).stage, ScoreStage.price);
+      expect(_closed().after(0.1).pressed(press).stage, ScoreStage.price);
+    }
+  });
+
+  test('un double appui sur le prix laisse voir la suite (M180)', () {
     final flow = _closed()
+        .after(1)
         .pressed(ScorePress.leave)
         .after(0.1)
         .pressed(ScorePress.leave);

@@ -55,6 +55,9 @@ class ScoreFlow {
 
   static const double priceEnd = bookGone + ScorePriceMoment.end;
 
+  /// Les premiers instants du prix, sourds aux appuis (M180).
+  static const double _priceGuard = 0.3;
+
   static const double _pageDelay = 0.2;
   static const double _pageFade = 0.5;
 
@@ -111,13 +114,15 @@ class ScoreFlow {
   }
 
   /// Le premier appui sur le livre écrit tout ; le fermer mène au prix, tout
-  /// appui sur le prix à la suite. La suite ne se quitte qu'une fois lisible : le
-  /// second appui d'un double appui ne la fait pas manquer.
+  /// appui sur le prix à la suite, que l'on quitte. Un double appui ne fait jamais
+  /// manquer un temps (M180) : le prix est d'abord sourd, et la suite ne se quitte
+  /// qu'une fois lisible.
   ScoreFlow pressed(ScorePress press) => switch (stage) {
         ScoreStage.book when seconds < bookEnd => _at(stage, bookEnd),
         ScoreStage.book when press == ScorePress.leave =>
           _at(hasPrice && !still ? ScoreStage.price : ScoreStage.sequel),
-        ScoreStage.price => _at(ScoreStage.sequel),
+        ScoreStage.price when seconds >= _priceGuard =>
+          _at(ScoreStage.sequel),
         ScoreStage.sequel when press == ScorePress.leave && pageOpacity >= 1 =>
           _at(ScoreStage.home, seconds),
         _ => this,
