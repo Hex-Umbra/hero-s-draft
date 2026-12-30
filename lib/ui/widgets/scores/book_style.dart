@@ -22,6 +22,7 @@ abstract final class BookColors {
 
   static const Color paperLight = Color(0xFFF2E8CF);
   static const Color paperDark = Color(0xFFE2D1AB);
+  static const Color tornPaper = Color(0xFFDCC9A0);
   static const Color underPage = Color(0xFFD6C39B);
   static const Color lowerPage = Color(0xFFC7B288);
   static const Color binding = Color(0xFF3A2216);
