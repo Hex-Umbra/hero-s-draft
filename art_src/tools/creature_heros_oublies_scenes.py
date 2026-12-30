@@ -33,7 +33,8 @@ from creature_grille import MARGE
 
 SPRITES = os.path.join(arc.ART, "sprites", "heros")
 # dans chaque sprite : l'axe du corps, et ou chaque fil se branche, dans l'ordre de at.COULEURS (epaule, jambe, tete, epaule,
-# jambe) ; le coeur, d'ou partent les fissures ; les yeux qui blanchissent a genoux.
+# jambe) ; le coeur, d'ou partent les fissures ; les yeux qui blanchissent a genoux, un point par rang : deux
+# rangs, pour qu'il en reste un a 1280 x 720, ou l'image se reduit sans lissage.
 # Les objets laches : la place du milieu de leur bas depuis les pieds, celle d'ou ils tombent, et leur angle quand il les tenait.
 CLASSES = dict(
     paladin=dict(base="paladin/oublie/paladin_oublie", axes=dict(assis=120, cambre=147), coeur=(147, 90), yeux=(),
@@ -42,7 +43,7 @@ CLASSES = dict(
     mage=dict(base="mage/oublie/mage_oubliee", axes=dict(assis=112, cambre=155), coeur=(155, 80), yeux=(),
               attaches=dict(assis=((92, 133), (95, 225), (112, 62), (142, 115), (126, 250)), cambre=((120, 55), (146, 222), (155, 14), (192, 55), (164, 245))),
               objets=dict(chapeau=((127, 11), (0, -200), 0), baton=((-50, 50), (-63, -120), 100))),
-    berserker=dict(base="berserker/oublie/berserker_oublie", axes=dict(assis=100, cambre=152), coeur=(152, 95), yeux=((88, 63), (106, 63)),
+    berserker=dict(base="berserker/oublie/berserker_oublie", axes=dict(assis=100, cambre=152), coeur=(152, 95), yeux=((88, 62), (88, 63), (106, 62), (106, 63)),
                    attaches=dict(assis=((55, 65), (25, 200), (97, 30), (140, 65), (145, 190)), cambre=((100, 66), (130, 240), (152, 22), (200, 66), (178, 235))),
                    objets={}))
 CHUTE, REBOND, SAUT = 260, 120, 4                    # en ms, en ms, en pixels
