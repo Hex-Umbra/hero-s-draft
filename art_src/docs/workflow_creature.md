@@ -774,6 +774,12 @@ Le modèle retire le plus souvent l'ombre peinte au sol, que le code garde.
 - **Les cheveux de moins de 5 pixels se retirent du masque avant la grille,** sinon elle les casse en points isolés.
 - **Un objet rond lâché, un bâton, se tourne sans s'écraser ;** l'écrasement de 0.42 est pour un objet plat, comme une épée. Un chapeau vu d'un peu haut se pose sur son bord en le redressant.
 
+**Ce que le Berserker oublié a appris** (30/12/2026), le premier sprite livré d'après des images faites hors de ComfyUI :
+
+- **Quand Z-Image rate la même chose tour après tour, une image d'un autre modèle entre dans la chaîne à l'étape 5.** Après sept tours, les haches et les petits détails restaient faux ; deux images de Nano Banana, apportées par le propriétaire, ont suffi. Le masque, la grille et le contrôle dans le décor ne changent pas.
+- **Deux images faites séparément ne montrent pas tout à fait le même homme :** le casque, la carrure et le pantalon diffèrent d'une pose à l'autre. Le propriétaire l'a accepté.
+- **Le prompt d'une image faite ailleurs se note au brief le jour même :** ceux-ci sont perdus pour la chaîne.
+
 ### 4. Vérifier l'anatomie, et corriger
 
 **Compter les membres, les mains et les armes.** Le générateur en ajoute volontiers un. Il laisse aussi une trace de ce qu'on retire : une manche vide, une moitié de main.
