@@ -24,6 +24,9 @@ Livrée avec
 **et [ADR-152](ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md)** (les animations
 réduites se lisent en un seul point, en combat et sur les écrans). Aucun n'est amendé.
 
+**Complété le 2026-12-30 par [ADR-156](ADR-156-le-heros-vainqueur-devenu-boss.md)** (vague 7) : des scènes
+s'empruntent, la transformation a deux moments, la mémoire se renouvelle à chaque victoire.
+
 ### Contexte
 
 Le Premier Héros demandait ce qu'aucun boss ne faisait : être intouchable tant qu'un autre ennemi vit,

@@ -5,12 +5,13 @@ Index des **ADR** de **Hero's Draft**. Le corps de chaque décision — contexte
 > [!IMPORTANT]
 > **Index, jamais contenu.** Une ligne : numéro, titre court lié au fichier, statut, version, relations (remplace, amende, complète). Plafonds et contrôle : `.claude/skills/memory-bank-sync/check.mjs`. Un nouvel ADR prend le numéro `max(index) + 1` lu ici.
 
-**Vérifié le 2026-12-28** — 155 décisions, `ADR-001` à `ADR-155`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
+**Vérifié le 2026-12-30** — 156 décisions, `ADR-001` à `ADR-156`, sans doublon ni trou, en bijection avec `../_adr/`. Version longue de cet index, avec le résumé de chaque décision : [archive du 2026-12-09](../_archive/2026-12-09-decisionLog-avant-remise-au-format.md).
 
 | N° | Décision | Statut | Version | Relations |
 |:---|:---|:---:|:---:|:---|
-| ADR-155 | [Le Boss Final en Donnée : Garde, Plancher, Recommencement et Scènes en Images](../_adr/ADR-155-le-boss-final-en-donnee.md) | ✅ | — | complète ADR-131, ADR-140, ADR-147 et ADR-152 |
-| ADR-154 | [La Forme de la Run et sa Fin](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) | ✅ | — | amende ADR-143, ADR-144 et ADR-153 ; complète ADR-069 et ADR-146 |
+| ADR-156 | [Le Héros Vainqueur Devenu Boss : un Dossier par Héritier, des Scènes Empruntées](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md) | ✅ | — | amende ADR-154 ; complète ADR-155 |
+| ADR-155 | [Le Boss Final en Donnée : Garde, Plancher, Recommencement et Scènes en Images](../_adr/ADR-155-le-boss-final-en-donnee.md) | ✅ | — | complète ADR-131, ADR-140, ADR-147 et ADR-152 ; complété par ADR-156 |
+| ADR-154 | [La Forme de la Run et sa Fin](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) | ✅ | — | amende ADR-143, ADR-144 et ADR-153 ; complète ADR-069 et ADR-146 ; amendé par ADR-156 |
 | ADR-153 | [Chaque Biome a son Lieu : la Fin du Repli sur la Forêt](../_adr/ADR-153-chaque-biome-a-son-lieu.md) | ✅ | — | amende ADR-144 ; amendé par ADR-154 |
 | ADR-152 | [Le Décor Animé, les Animations Réduites et l'Allure par Classe](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md) | ✅ | — | complète ADR-125 et ADR-144 ; complété par ADR-155 |
 | ADR-151 | [Les Cartes du Héros Retournées : les Boss des Abysses en Donnée](../_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md) | ✅ | — | complète ADR-116, ADR-124, ADR-127, ADR-131, ADR-140 et ADR-145 |

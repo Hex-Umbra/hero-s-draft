@@ -1,8 +1,9 @@
 ### 5.18. Les Scènes en Images, le Portail et le Livre des Scores
 
-*Vague 6 du chantier des biomes —
+*Vagues 6 et 7 du chantier des biomes —
 [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md),
-[ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md). Les règles de jeu :
+[ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md),
+[ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md). Les règles de jeu :
 [`_rules/02-5-7`](../_rules/02-5-7-la-finale-ses-ombres-et-son-boss.md) et
 [`_rules/02-1`](../_rules/02-1-generation-procedurale-de-carte.md).*
 
@@ -25,6 +26,15 @@
 - **`HerosDraftGame.isStaged`** cache la main et les compteurs tant que l'ouverture ou la fin se joue. L'état du
   combat est composé avant la scène ; l'écran n'en montre que le boss.
 - **Animations réduites** : la première image de chaque pose, rien d'autre ne bouge.
+
+**Emprunter des scènes** : `"from": "<ennemi>"`, à la racine de `scenes.json`. `resolveScenes` prend chez lui tout
+moment absent, avant `sceneFaults` ; un inconnu, un ennemi sans scènes ou un emprunteur est une faute. Un héros
+vainqueur ne possède que `seize` et `transform`, le reste est au Premier Héros.
+
+**Une transformation, deux moments** : `transform`, jusqu'à la fin de l'éclair d'impact (6 155 ms), propre à
+chacun ; `divine`, la suite, commune. `FinaleView` enchaîne `seize`, `transform`, `divine`. Le voile sombre tenu et
+le voile blanc qui s'éteint débordent la coupe : `SceneRules.lookAt` reçoit la scène d'avant (`before`) et d'après
+(`after`) et lit les repères des deux. Les autres enchaînements ne lisent qu'une scène.
 
 > [!IMPORTANT]
 > **Un éclat passe par `flashPlayOf(FlashCue, FlashSetting)`** (`lib/game/systems/flash_rules.dart`), **la seule
@@ -49,8 +59,27 @@
 image**, les statues et les ombres des lieux dans l'ordre visité, pour le combat comme pour le portail.
 `DecorFrame` donne le cadre d'un décor, animé ou non ; `closing`, la fermeture de l'œil des Abysses.
 
-#### Le livre des scores
+#### Le boss final d'une run
+
+> [!IMPORTANT]
+> **`GameDataRegistry.finalBossOf(classe)` est le seul endroit qui fait un ennemi d'une classe.** La run ne garde que
+> `RunState.finalBossClass`, lue de `FinalBossMemory.lastVictor` par `startNewRun`. Carte (`bossIdsOf`,
+> `finalBossClass:` exigé), plaque du portail, vaincu et successeur des scores, debug : tous passent par lui ; le
+> combat ouvre le boss que nomme la carte. Ne jamais prendre « le boss du lieu » dans la finale : elle en a quatre.
+
+`gameReadyProvider` réunit les données et la mémoire : `SplashScreen` l'attend, donc aucune run ne naît avant la
+lecture. `FinalBossMemoryNotifier` compare le boss de la run à celui de la mémoire avant d'écrire une entrée ou une
+défaite ; une victoire s'écrit toujours.
+
+#### L'écran des scores
 
 `ScoresScreen` et `lib/ui/widgets/scores/` lisent `RunState.score`, déjà jugé : **l'écran ne calcule aucun
-point**. `ScoreBookRules` (`lib/game/systems/score_book_rules.dart`) tient le rythme des lignes. Un appui montre tout, le
-bouton ramène à l'accueil. La police reste celle du jeu, par `lib/ui/theme/app_fonts.dart` (M155).
+point**. `ScoreBookRules` (`lib/game/systems/score_book_rules.dart`) tient le rythme des lignes.
+
+**`ScoreFlow`** (`lib/game/systems/score_flow.dart`), une valeur sans widget, dit où l'on en est — `book`, `price`,
+`sequel`, `home` — et ce que fait un appui : `after(secondes)`, `pressed(ScorePress)`, `withStill(réduites)` rendent
+la suivante. Bouton, touche, Échap et « retour » passent tous par `pressed` ; `_show`, dans l'écran, est la seule
+porte vers l'accueil, passée une fois. La garde du double appui (M180) y vit, testée sans écran.
+`ScorePriceMoment` (`lib/game/systems/score_price_moment.dart`) donne la scène à un instant du prix ; l'image du héros
+et les attaches de ses fils viennent du `taken` de son héritier : l'écran ne connaît aucune classe. Le vaincu se
+nomme par `finalBossClass` de la run, la mémoire nommant déjà le vainqueur. La police reste celle du jeu, par `lib/ui/theme/app_fonts.dart` (M155).

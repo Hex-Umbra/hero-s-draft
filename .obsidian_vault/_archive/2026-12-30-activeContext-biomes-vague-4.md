@@ -1,0 +1,6 @@
+# Archive — livraison sortie de `activeContext.md` le 2026-12-30
+
+Rotation de la section « 3 dernières livraisons » de `_memory_bank/activeContext.md` : la vague 7 des
+biomes y est entrée, la vague 4 en est sortie. Ligne conservée **verbatim**, jamais réécrite.
+
+3. **Biomes, vague 4 — les Enfers** (2026-12-23 ; M73 à M90 ; dans `main` depuis le 2026-12-23) — **partie 1** : un ennemi fait de parties et sa rage, l'aide à tous les autres, la loi et ses fautes, les Contrats et leur dette, en donnée ; **partie 2** : le corps à trois têtes, les sceaux et la balance, les Contrats dans la main puis suspendus ; les Enfers à l'acte 4, 12 créatures, dont six neuves, et trois boss — 66 ennemis ; puis des corrections : plusieurs cartes en vol, un seul sursaut d'échelle à la fois. Méthode allégée en continu, [fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_4_enfers_lourd_spec.md) lourd — [ADR-149](../_adr/ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md), [ADR-150](../_adr/ADR-150-aider-tous-les-autres.md), [_rules/02-5-5](../_rules/02-5-5-les-mecanismes-des-boss-des-enfers.md), [_patterns/05-16](../_patterns/05-16-le-corps-la-balance-et-les-contrats.md).

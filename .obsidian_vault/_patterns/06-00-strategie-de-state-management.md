@@ -17,6 +17,7 @@
 | `deckRandomProvider` | `Provider<Random>` | — | Non | Aléatoire de pioche injectable, pour les tests de séquence (`deck_controller.dart`) |
 | `biomeRandomProvider` | `Provider<Random>` | — | Non | Aléatoire de l'ordre des biomes, injectable de même (`run_controller.dart`) |
 | `finalBossMemoryProvider` / `finalBossMemoryOrchestratorProvider` | `NotifierProvider` / `FutureProvider` | `FinalBossMemory` | Non | La mémoire du boss final, d'une run à l'autre, sous sa propre clé ([ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md)) |
+| `gameReadyProvider` | `FutureProvider<void>` | — | Non | Les données et la mémoire du boss final lues ; attendu par `SplashScreen` ([ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md)) |
 | `flashSettingProvider` / `flashSettingHydrationProvider` | `NotifierProvider` / `FutureProvider` | `FlashSetting` | Non | Le réglage des flashs ; traduit par `flashPlayOf` seul ([`_patterns/05-18`](05-18-les-scenes-en-images-le-portail-et-le-livre.md)) |
 | `portalSceneProvider` | `FutureProvider.autoDispose` | `PortalScene` | Oui | Les images du portail, le temps de l'écran |
 | `runClockProvider` | `Provider<RunClock>` | — | Non | Le temps de jeu, application au premier plan |

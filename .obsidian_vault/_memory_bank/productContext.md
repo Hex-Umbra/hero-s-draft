@@ -3,7 +3,7 @@
 > [!IMPORTANT]
 > **Plafond : 240 lignes.** Ce fichier est un index, jamais un contenu. Chaque règle métier vit dans sa fiche sous `../_rules/`. Les arbitrages qui les ont produites vivent dans `../_adr/`.
 
-**Vérifié le 2026-12-28** — 36 fiches, en bijection avec `../_rules/`, colonne « Lignes » re-mesurée par `wc -l`, découpées depuis un `productContext.md` de 807 lignes. La **§5 (Compétences Héroïques) a été retirée le 2026-09-05** : le système qu'elle décrivait est supprimé du jeu ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)), sa fiche est archivée verbatim dans `../_archive/2026-09-05-competences-heroiques.md`, et son numéro n'est pas réattribué.
+**Vérifié le 2026-12-30** — 36 fiches, en bijection avec `../_rules/`, colonne « Lignes » re-mesurée par `wc -l`, découpées depuis un `productContext.md` de 807 lignes. La **§5 (Compétences Héroïques) a été retirée le 2026-09-05** : le système qu'elle décrivait est supprimé du jeu ([ADR-084](../_adr/ADR-084-suppression-de-la-chaine-de-competences-heroiques.md)), sa fiche est archivée verbatim dans `../_archive/2026-09-05-competences-heroiques.md`, et son numéro n'est pas réattribué.
 
 ### 1. Boucle de Gameplay Principale (Core Loop)
 
@@ -15,18 +15,18 @@
 
 | Domaine | Fiche | Lignes |
 |:---|:---|---:|
-| 2.1. Génération Procédurale de Carte (`MapGeneratorService`) | [02-1-generation-procedurale-de-carte.md](../_rules/02-1-generation-procedurale-de-carte.md) | 92 |
+| 2.1. Génération Procédurale de Carte (`MapGeneratorService`) | [02-1-generation-procedurale-de-carte.md](../_rules/02-1-generation-procedurale-de-carte.md) | 99 |
 | 2.2. Système de Héros | [02-2-systeme-de-heros.md](../_rules/02-2-systeme-de-heros.md) | 183 |
 | 2.3. Catalogue de Cartes | [02-3-catalogue-de-cartes.md](../_rules/02-3-catalogue-de-cartes.md) | 128 |
 | 2.4. Progression de Rareté Dynamique et Fusion Interactive | [02-4-progression-de-rarete-dynamique-et-fusion-int.md](../_rules/02-4-progression-de-rarete-dynamique-et-fusion-int.md) | 33 |
 | 2.5. Bestiaire | [02-5-bestiaire.md](../_rules/02-5-bestiaire.md) | 117 |
 | 2.5.1. Les Mécanismes des Ennemis | [02-5-1-mecanismes-des-ennemis.md](../_rules/02-5-1-mecanismes-des-ennemis.md) | 182 |
-| 2.5.2. Les Boss | [02-5-2-les-boss.md](../_rules/02-5-2-les-boss.md) | 150 |
+| 2.5.2. Les Boss | [02-5-2-les-boss.md](../_rules/02-5-2-les-boss.md) | 151 |
 | 2.5.3. Les Mécanismes des Boss du Cimetière | [02-5-3-les-mecanismes-des-boss-du-cimetiere.md](../_rules/02-5-3-les-mecanismes-des-boss-du-cimetiere.md) | 96 |
 | 2.5.4. Les Mécanismes des Boss du Donjon | [02-5-4-les-mecanismes-des-boss-du-donjon.md](../_rules/02-5-4-les-mecanismes-des-boss-du-donjon.md) | 60 |
 | 2.5.5. Les Mécanismes des Boss des Enfers | [02-5-5-les-mecanismes-des-boss-des-enfers.md](../_rules/02-5-5-les-mecanismes-des-boss-des-enfers.md) | 68 |
 | 2.5.6. Les Mécanismes des Boss des Abysses | [02-5-6-les-mecanismes-des-boss-des-abysses.md](../_rules/02-5-6-les-mecanismes-des-boss-des-abysses.md) | 81 |
-| 2.5.7. La Finale : ses Ombres et son Boss | [02-5-7-la-finale-ses-ombres-et-son-boss.md](../_rules/02-5-7-la-finale-ses-ombres-et-son-boss.md) | 68 |
+| 2.5.7. La Finale : ses Ombres et son Boss | [02-5-7-la-finale-ses-ombres-et-son-boss.md](../_rules/02-5-7-la-finale-ses-ombres-et-son-boss.md) | 95 |
 | 2.6. La Force d'un Ennemi par Niveau, les Places, les Tiers, la Récompense et la Réserve de Vagues (`EncounterSystem`, `encounters.json`) | [02-6-equilibrage-hybride-budget-de-menace-et-reser.md](../_rules/02-6-equilibrage-hybride-budget-de-menace-et-reser.md) | 130 |
 | 2.7. 🔄 Autel d'Échange de Reliques (Relic Exchange Shrine) | [02-7-autel-d-echange-de-reliques.md](../_rules/02-7-autel-d-echange-de-reliques.md) | 24 |
 | 2.8. ✨ Évolutions de Signature | [02-8-evolutions-de-signature.md](../_rules/02-8-evolutions-de-signature.md) | 78 |
@@ -47,7 +47,7 @@
 | 3.10. 🃏 Poli Visuel et Sélection de Récompenses (Draft Screen Polish) | [03-10-poli-visuel-et-selection-de-recompenses.md](../_rules/03-10-poli-visuel-et-selection-de-recompenses.md) | 10 |
 | 3.11. 🎯 Système de Coup Critique (Critical Hit System) | [03-11-systeme-de-coup-critique.md](../_rules/03-11-systeme-de-coup-critique.md) | 21 |
 | 3.12. 🎨 Optimisations Visuelles, Fluidité & Animations de Combat | [03-12-optimisations-visuelles-fluidite-animations-d.md](../_rules/03-12-optimisations-visuelles-fluidite-animations-d.md) | 20 |
-| 3.13. 💾 Persistance de Run (Autosave) | [03-13-persistance-de-run.md](../_rules/03-13-persistance-de-run.md) | 18 |
+| 3.13. 💾 Persistance de Run (Autosave) | [03-13-persistance-de-run.md](../_rules/03-13-persistance-de-run.md) | 19 |
 | 3.14. 🩸 Coûts Combinés, Croissance et Multi-coups (P-44, lot 1) | [03-14-couts-combines-croissance-et-multi-coups.md](../_rules/03-14-couts-combines-croissance-et-multi-coups.md) | 135 |
 
 ### 4. Altérations d'État & Statuts (Status Effects)
@@ -66,7 +66,7 @@
 
 | Domaine | Fiche | Lignes |
 |:---|:---|---:|
-| 7. Architecture des Données (100% Data-Driven) | [07-00-architecture-des-donnees.md](../_rules/07-00-architecture-des-donnees.md) | 215 |
+| 7. Architecture des Données (100% Data-Driven) | [07-00-architecture-des-donnees.md](../_rules/07-00-architecture-des-donnees.md) | 219 |
 
 ### 8. Système de Tutoriel Autonome (Tutorial System)
 

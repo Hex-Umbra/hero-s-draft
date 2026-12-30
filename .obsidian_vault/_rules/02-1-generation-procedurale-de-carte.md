@@ -27,7 +27,8 @@ avance par boucles de cinq biomes, un par acte.
 - Un niveau gagné contre ce boss se choisit ensuite, sur la carte neuve.
 - **Le Vide** est une carte comme une autre, à dix étages (M136), au sommet d'**un seul nœud** : le boss final,
   sans récompense. On n'y croise que ses ombres ([`_rules/02-5-7`](02-5-7-la-finale-ses-ombres-et-son-boss.md)).
-- **Vaincre le boss final gagne la run**, même si le héros tombe avec lui (M142). Partout ailleurs, un héros qui
+- **Vaincre le boss final gagne la run**, même si le héros tombe avec lui (M142), et ce héros devient le boss final
+  des runs suivantes ([ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md)). Partout ailleurs, un héros qui
   tombe avec le dernier ennemi est mort, sans récompense.
 
 **Le score** (M9, M23, M149, M161 ; `finale.score`), compté à la victoire seulement :
@@ -42,6 +43,12 @@ avance par boucles de cinq biomes, un par acte.
 
 Un invoqué ne rapporte rien ; un combat rejoué compte une fois. Le livre montre aussi les chiffres de la run : durée
 au premier plan, tours, cartes et signatures jouées, dégâts, plus gros coup sans l'excédent, or gagné.
+
+**Trois temps** (M123, M176, M177, M180) : **le livre** ; **le prix**, le héros pris par les fils du Vide, en 6,55 s ;
+**la suite**, qui l'attend à la prochaine boucle, avec le score et un seul bouton, « Accueil ».
+- Le premier appui sur le livre écrit tout, « Fermer le livre » lance le prix, un appui sur le prix mène à la suite.
+- **Un double appui ne fait jamais manquer un temps** : le prix est sourd 0,5 s, la suite ne se quitte qu'à 0,7 s.
+- **Animations réduites**, ou classe sans héritier : le livre fermé donne la suite, sans le prix.
 
 **Phase 1 — Création des nœuds** :
 - Itère de l'étage 0 à `floors-1` (0 à 9).

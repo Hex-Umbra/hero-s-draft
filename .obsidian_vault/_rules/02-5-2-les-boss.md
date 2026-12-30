@@ -134,7 +134,8 @@ Tous trois durcissent en trois paliers, sous 67 puis 34 % de leurs PV.
 #### Le boss final
 
 **Le Premier Héros** garde le Vide, seul à son sommet : intouchable tant qu'un autre ennemi vit, il rappelle deux
-ennemis à chaque seuil, rejoue son attaque et rend au joueur sa main. Le vaincre gagne la run, sans récompense —
+ennemis à chaque seuil, rejoue son attaque et rend au joueur sa main. Le vaincre gagne la run, sans récompense, et
+**le héros vainqueur prend sa place** aux runs suivantes, avec le même combat ([ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md)) —
 [`_rules/02-5-7`](02-5-7-la-finale-ses-ombres-et-son-boss.md).
 
 #### À l'écran

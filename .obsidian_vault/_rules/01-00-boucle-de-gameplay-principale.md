@@ -41,7 +41,7 @@ La progression dans **Hero's Draft** est structurée autour d'une boucle classiq
       [Portail (PortalScreen)] ─► « Continuer » : une boucle de plus, plus dure
         │
         ▼ « Entrer dans le Vide »
-      [La finale] ─► le boss final vaincu : la run est GAGNÉE ─► [Livre des scores (ScoresScreen)] ─► Accueil
+      [La finale] ─► le boss final vaincu : la run est GAGNÉE ─► [Scores (ScoresScreen) : le livre, le prix, la suite] ─► Accueil
 ```
 
 **Une run finit de deux façons** : la mort, ou la victoire sur le boss final —

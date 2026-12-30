@@ -1,10 +1,12 @@
 ### 2.5.7. La Finale : ses Ombres et son Boss
 
-*Vague 6 du chantier des biomes —
+*Vagues 6 et 7 du chantier des biomes —
 [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md) pour le boss,
 [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) pour le Vide ; M112 à M120, M134 à M139, M144 et M145 au
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3, M147 à M165 aux
-[décisions en continu](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md).*
+[décisions en continu](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md). Les héros
+vainqueurs : [ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md), M166 à M170 au cadrage,
+M171 à M180 aux [décisions de la vague 7](../../docs/chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md).*
 Comment on y entre : [`_rules/02-1`](02-1-generation-procedurale-de-carte.md) ; la force de ses ennemis :
 [`_rules/02-6`](02-6-equilibrage-hybride-budget-de-menace-et-reser.md) §3 bis.
 
@@ -22,13 +24,30 @@ Elles ne vivent que dans le Vide, et elles y sont seules. Chacune répond à **t
 
 #### Le Premier Héros
 
-`premier_heros`, 50 PV écrits, le seul boss du Vide. À l'acte 6 : 645 PV, des coups de 14, 12 et 35 ; à l'acte 11 :
+`premier_heros`, 50 PV écrits, le boss du Vide tant qu'aucun héros n'a gagné. À l'acte 6 : 645 PV, des coups de 14, 12 et 35 ; à l'acte 11 :
 1 239 PV, 17, 15 et 44. Son cycle est celui des trois signatures du joueur : [damage 6] « Châtiment »,
 [damage 5] « Projectile Magique », [damage 15] « Frappe Téméraire ». Quatre seuils : 80, 60, 40 et 20 %.
 
 **Un tour type** : ses invoqués vivent, on ne peut pas le toucher, mais lui frappe, Encore ou Déjà-vu avec lui ;
 ils tombent, il est à découvert ; un seuil franchi l'étourdit un tour et rappelle deux ennemis. **Il n'est pas
 étourdi à l'ouverture** : il frappe dès le premier tour (M165).
+
+#### Les héros vainqueurs
+
+**Le héros qui bat le boss final prend sa place aux runs suivantes** (M112). Un boss par classe :
+
+| ID | Nom | Son héros | Sa seule signature |
+|:---|:---|:---|:---|
+| `paladin_oublie` | Paladin oublié | Paladin | « Châtiment » |
+| `mage_oubliee` | Mage oubliée | Mage | « Projectile Magique », par le geste du sort |
+| `berserker_oublie` | Berserker oublié | Berserker | « Frappe Téméraire » |
+
+- **Même combat que le Premier Héros** : PV, coups de 6, 5 puis 15, seuils, appels, traits, forme divine (M130,
+  M166). Seuls le nom des attaques, le héros à genoux, sa transformation jusqu'à l'impact, sa tête et ses mots sont
+  à lui. `heir_parity_test` garde cette parité.
+- **Le boss d'une run est fixé à sa naissance** (M171) : le dernier vainqueur, ou le Premier Héros. Il est
+  sauvegardé avec elle et ne change plus, quoi que devienne la mémoire. Une partie de la `0.7.6` garde le Premier
+  Héros.
 
 #### Ce que ses clés savent faire
 
@@ -54,10 +73,17 @@ Le boss appelle deux ennemis à l'ouverture, au tier 1, puis deux à chaque seui
 
 #### Sa mémoire et ses dialogues
 
-Il se souvient d'une run à l'autre. Quatre ouvertures, la première qui convient (M151) : le combat **abandonné**
+Le boss se souvient d'une run à l'autre. Quatre ouvertures, la première qui convient (M151) : le combat **abandonné**
 — quitté une fois commencé, puis repris par « Continuer » —, le **premier retour** après une défaite, le
 **secret** ensuite, le **premier combat**. Une cinquième, vaincu. Seule la mort du héros contre lui compte comme
-une défaite (M138). « Passer » saute le dialogue, jamais la transformation (M137).
+une défaite (M138). « Passer » saute le dialogue, jamais la transformation (M137). Chez un héros vainqueur, les mots
+du secret sont ceux des retours suivants (M169).
+
+- **Chaque victoire remet la mémoire à neuf**, au nom du nouveau vainqueur, même si la classe ne change pas (M172) :
+  il repart de son premier dialogue.
+- **Un boss qui n'est pas celui de la mémoire** — partie née avant la dernière victoire — dit son premier dialogue ;
+  mourir ou partir n'y écrit rien, gagner écrit toujours.
+- **Une mémoire de la `0.7.6`** avec un vainqueur donne ce vainqueur, neuf ; sans lui, elle garde ses défaites.
 
 #### Les flashs
 

@@ -64,7 +64,7 @@ graph TD
     P05 --> P15["P-15 Tiers 2-5 ✅ clos"]
     P06[P-06 P0 animations] --> P07[P-07 P1 juice]
     P06 --> P08["P-08 Cadre ennemi ✅ clos"]
-    P10[P-10 Finale + VictoryScreen] --> P11[P-11 Historique des runs]
+    P10["P-10 Finale + VictoryScreen ✅ clos"] --> P11[P-11 Historique des runs]
     P11 --> P13[P-13 Méta-progression]
     P09["P-09 Boss multi-phases ✅ clos"] -.mécanisme de seuil HP réutilisable.-> P10
     P40["P-40 Nettoyage héros & cartes ✅ clos"] -.annule un tiers de.-> P26[P-26 Lot d'hygiène]
@@ -172,7 +172,7 @@ Ouvert le 2026-12-18, **petit chantier à part, avant le remaniement des cartes*
 
 | ID | Chantier | Effort | Difficulté | Apport |
 |:---|:---|:---:|:---:|:---:|
-| **P-10** | **La finale** — le portail, le Vide et son boss final, l'écran des scores : la première condition de victoire du jeu · par le [chantier des biomes](chantiers/chantier_biomes/README.md) : vague 6 livrée (✅ `0.7.6`), vague 7 à faire — §4, P-10 | *par vagues* *(+ sprites et décor)* | ★★★☆☆ | 🔥🔥🔥 |
+| ~~**P-10**~~ | ~~**La finale**~~ ✅ **close le 2026-12-30** par la `0.7.7`, livrée sur branche — §4, P-10 | — | — | — |
 | **P-11** | **L'historique des runs** — l'archive des runs terminées et son écran · livré par le [chantier des biomes](chantiers/chantier_biomes/README.md), vague 8 — §4, P-11 | *par vagues* | ★★☆☆☆ | 🔥🔥 |
 | **P-12** | **Les biomes** — cinq lieux par boucle, leurs créatures, leurs boss, et la difficulté par niveau · **cadrés le 2026-12-18** ([cadrage](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md)), **les cinq lieux sont livrés**, le dernier par la `0.7.5` ; l'avancement se lit au [journal du chantier](chantiers/chantier_biomes/README.md), pas ici | *par vagues* *(+ sprites et décors)* | ★★★☆☆ | 🔥🔥🔥 |
 | **P-13** | **Méta-progression** : monnaie persistante inter-runs + boutique de méta-upgrades | **3-5 j** | ★★★☆☆ | 🔥🔥 |
@@ -187,7 +187,7 @@ Ouvert le 2026-12-18, **petit chantier à part, avant le remaniement des cartes*
 | ~~**P-48**~~ | ~~**Réorganisation des données**~~ ✅ **livré le 2026-09-05** — §4, P-48 | — | — | — |
 
 ### P-10 — La finale
-**Jusqu'à la `0.7.5`, seule la mort terminait une run.** La finale lui donne une sortie, sans supprimer le jeu sans fin. Deux vagues du [chantier des biomes](chantiers/chantier_biomes/README.md) : **la 6 est livrée (✅ `0.7.6`, 2026-12-28)** — le portail, le Vide, le Premier Héros, la victoire et les scores ([ADR-154](../.obsidian_vault/_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), [ADR-155](../.obsidian_vault/_adr/ADR-155-le-boss-final-en-donnee.md)) ; restent à juger M147 à M164 et la force du boss final ; **la 7 (`0.7.7`) clôt P-10** — le héros vainqueur devenu boss final, « le prix » et « la suite » de l'écran des scores ; elle attend ses sprites (M130) ; décisions au [cadrage](possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3.2.
+✅ **Close le 2026-12-30** par les vagues 6 (`0.7.6`) et 7 (`0.7.7`, livrée sur branche) du [chantier des biomes](chantiers/chantier_biomes/README.md) : une run se gagne, et son héros devient le boss final de la suivante — [ADR-154](../.obsidian_vault/_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), [ADR-155](../.obsidian_vault/_adr/ADR-155-le-boss-final-en-donnee.md), [ADR-156](../.obsidian_vault/_adr/ADR-156-le-heros-vainqueur-devenu-boss.md). **Reste ouvert** : le test et la fusion de la `0.7.7` ; le jugement du propriétaire sur M147 à M164 (sauf M155) et M171 à M180 ; la force du boss final, à calibrer.
 
 ### P-11 — L'historique des runs
 Livré par la vague 8 du [chantier des biomes](chantiers/chantier_biomes/README.md) ; décisions au même cadrage (M24, M124, M133, A13). Il dépend de P-10, dont il garde l'écran des scores, et prépare P-13.
@@ -540,7 +540,7 @@ gantt
     P-08 Cadre ennemi (clos)      :done, j2c, after j2a, 1d
     P-05 Bestiaire (clos)         :done, j2d, after j2c, 3d
     section Jalon 3 — Structure
-    P-10 Finale + Victoire        :j3a, after j2b, 5d
+    P-10 Finale + Victoire (clos) :done, j3a, after j2b, 5d
     P-11 Historique des runs      :j3b, after j3a, 3d
     P-16 Refonte probabilités     :j3c, after j3b, 3d
 ```
@@ -552,7 +552,7 @@ gantt
 ### Jalon 2 — Feel & contenu *(≈ 14 j)* → P-06, ~~P-08~~ ✅, P-07, ~~P-05~~ ✅
 L'ordre compte : P-06 crée `vfx_tokens.dart` dont P-07 dépend ; le prototype de P-08 tranche le pipeline d'assets dont dépendent les sprites de P-05, à lancer en production dès la décision prise. À la sortie de ce jalon, le jeu devrait être nettement plus agréable à jouer sans qu'aucun système n'ait changé de forme.
 
-### Jalon 3 — Structure *(≈ 11 j)* → P-10, P-11, P-16
+### Jalon 3 — Structure *(≈ 11 j)* → ~~P-10~~ ✅, P-11, P-16
 Donne une fin à une run, archive les résultats, puis recalibre l'économie **une fois** que P-02 et le nouveau contenu ont stabilisé la base. Intercaler **P-26 et P-25** (1,1 j de dette à faible risque ; la violation bilingue de `SkillData` qu'y comptait ce paragraphe est close depuis le 2026-09-04, P-40 ayant supprimé le modèle) selon l'humeur — c'est le couple qui remplace l'ancienne recommandation « P-23 et P-25 », P-23 ayant été rétrogradé après re-vérification.
 
 **Au-delà** : P-14 (Variantes d'Élite) et P-13 (méta-progression) sont les deux gros morceaux suivants ; P-12 (les biomes) se livre avec P-10 et P-11 par le [chantier des biomes](chantiers/chantier_biomes/README.md), dont l'art peut se produire dès maintenant, en parallèle de tout le reste.
@@ -592,7 +592,7 @@ le sort des sauvegardes d'une autre version, et l'articulation avec le stockage 
 
 ## 10. Ce qu'il faut retenir
 
-1. **Quatre chantiers font l'essentiel de la valeur** : audio (P-03), pioche (~~P-02~~ ✅), juice (P-07), et une condition de victoire (P-10). Le reste est de l'accumulation.
+1. **Quatre chantiers font l'essentiel de la valeur** : audio (P-03), pioche (~~P-02~~ ✅), juice (P-07), et une condition de victoire (~~P-10~~ ✅). Le reste est de l'accumulation.
 2. **Le chemin critique n'est presque jamais le code** — c'est le son (~~P-03~~ ✅ bruitages, P-46 musiques, P-47 couverture), les sprites (P-05, P-15), les décors, les créatures et les boss des biomes (P-12) et le playtest de calibration (P-16, P-17). Lancer ces productions en parallèle du développement, pas après.
 3. **P-02 avant tout ajout de contenu**, et **P-16 après P-02** — ✅ *les deux conditions sont remplies depuis le 2026-08-06 (code livré, playtest validé)*. P-16 peut désormais s'ouvrir sans risque de calibrer deux fois.
 4. La dette technique restante est réelle mais **nettement plus faible que ne le disent les anciens documents** : les deux god classes UI sont résolues, la persistance est livrée, et la re-vérification du Tier D le 2026-08-04 a montré que **six de ses huit fiches énonçaient des faits périmés** — deux chantiers y étaient même déjà livrés. Corollaire de méthode : **une fiche de dette non re-mesurée depuis plus d'une semaine doit être re-vérifiée contre le code avant d'être ouverte**, jamais crue sur parole. Les tiers A, B, C et E n'ont pas encore subi ce contrôle.
