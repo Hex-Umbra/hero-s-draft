@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/models/data/card_data.dart';
 import 'package:roguelike_card_game/models/data/enemy_data.dart';
+import 'package:roguelike_card_game/models/data/enemy_scenes.dart';
 import 'package:roguelike_card_game/services/content_editor/entity_descriptor.dart';
 import 'package:roguelike_card_game/services/content_editor/entity_draft.dart';
 import 'package:roguelike_card_game/services/game_data_service.dart';
@@ -369,6 +370,31 @@ void main() {
       {for (final enemy in registry.enemies) ?enemy.boss},
       {for (final location in registry.locations.locations) location.id},
     );
+  });
+
+  // Biomes, vague 7, H3 : un heritier ne dessine que ce qui montre son heros.
+  test('chaque heritier livre a sa saisie et sa transformation, et emprunte le '
+      'reste', () async {
+    final registry = await loadGameDataRegistry(rootBundle);
+    final byId = {for (final enemy in registry.enemies) enemy.id: enemy};
+    final heirs = registry.enemies.where((enemy) => enemy.heirOf != null);
+
+    expect(heirs, isNotEmpty);
+    for (final heir in heirs) {
+      final scenes = heir.scenes!;
+      final lender = byId[scenes.from]!.scenes!;
+      for (final moment in SceneMoment.values) {
+        final own =
+            moment == SceneMoment.seize || moment == SceneMoment.transform;
+        expect(
+          {for (final clip in scenes[moment]!.clips) clip.path},
+          own
+              ? everyElement(startsWith('${EnemyScenes.folderOf(heir.id)}/'))
+              : {for (final clip in lender[moment]!.clips) clip.path},
+          reason: '${heir.id}, ${moment.key}',
+        );
+      }
+    }
   });
 
   // 🔒 A10 : chaque ennemi tirable vit dans un biome au moins, un lieu fait.

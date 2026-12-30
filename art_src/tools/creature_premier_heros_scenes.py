@@ -6,7 +6,7 @@ Ecrit sprite.png et sprite_shadow.png, la premiere image du repos et son ombre, 
 transparents, et scenes.json. Avec des noms de scenes, seules celles-la sont refaites ; les autres restent dans scenes.json.
 Chaque image recomposee est comparee au film, et chaque WebP est relu ; un ecart de plus d'un niveau s'affiche.
 
-scenes.json, une scene par cle. Les instants sont en millisecondes depuis le debut de la scene, jamais des numeros d'image
+scenes.json, une scene par cle ; `from`, la seule autre cle, nomme l'ennemi chez qui se prend toute scene absente. Les instants sont en millisecondes depuis le debut de la scene, jamais des numeros d'image
 (l'encodeur fond en une seule deux images identiques) ; les places sont en pixels de l'arene de 1920 x 1080, depuis les pieds :
 
 - duration, loop : la duree, et si la scene se repete ;
@@ -120,17 +120,18 @@ def reveil_cocon():
     return scene(rv.vue_cocon, [(i, p, hauteurs) for i, p in film], [p[5] for _, p in film])
 
 
-def saisie():
-    s, temps = plat(os.path.join(fr.DOSSIER, "premier_heros_assis.aseprite")), range(0, fl.FIN, fl.PAS)
-    return scene(fl.vue, [(t, s) for t in temps], [fl.PAS] * len(temps), invoques=False, calmes=True)
+def saisie(sprite, attaches=fl.ASSIS, axe=fl.AXE):
+    s, temps = plat(sprite), range(0, fl.FIN, fl.PAS)
+    return scene(fl.vue, [(t, s, attaches, axe) for t in temps], [fl.PAS] * len(temps), invoques=False, calmes=True)
 
 
-def transformation():
-    art, corps, film = tf.preparer(), debout(), tf.FILM[:-1]
-    premier = next(k for k, p in enumerate(film) if p[0] == "apres")
+def transformation(art, film, moment):
+    """Le film en deux moments : `transform` jusqu'a la fin de l'eclair d'impact, `divine` ensuite."""
+    corps, premier = debout(), next((k for k, p in enumerate(film) if p[0] == "apres"), len(film))
     plans = [(k, p, art, corps, k - premier) for k, p in enumerate(film)]
     calmes = [plans[k - 1] if p[0] == "impact" else plans[k] for k, p in enumerate(film)]
-    return scene(tf.vue, plans, [p[2] for p in film], invoques=False, calmes=calmes)
+    part = slice(premier) if moment == "transform" else slice(premier, None)
+    return scene(tf.vue, plans[part], [p[2] for p in film[part]], invoques=False, calmes=calmes[part])
 
 
 def fin(debut, terme, **champs):
@@ -145,7 +146,8 @@ SCENES = dict(
     **{f"shield_{nom}_{moment}": (lambda pose=pose, a=a, b=b, c=c: cocon(pose, bo.film()[a:b], **c)) for pose, nom in (("genou", "kneeling"), ("debout", "standing"))
        for moment, a, b, c in (("close", 1, 9, {}), ("loop", 9, 33, dict(loop=True)), ("hit", 35, 41, dict(calmes=True)), ("open", 65, 70, {}))},
     shield_before_attack=lambda: cocon("debout", bo.AVANT), shield_after_attack=lambda: cocon("debout", bo.APRES),
-    wake=reveil, shield_wake=reveil_cocon, seize=saisie, transform=transformation,
+    wake=reveil, shield_wake=reveil_cocon, seize=lambda: saisie(os.path.join(fr.DOSSIER, "premier_heros_assis.aseprite")),
+    transform=lambda: transformation(tf.preparer(), tf.FILM[:-1], "transform"), divine=lambda: transformation(tf.preparer(), tf.FILM[:-1], "divine"),
     end_fall=lambda: fin(420, FIN_BOUCLE, kneeling=300), end_loop=lambda: fin(FIN_BOUCLE, FIN_BOUCLE + SOUFFLE * fi.PAS, loop=True),
     end_dust=lambda: fin(-(-fi.PART // fi.PAS) * fi.PAS, fi.FIN))
 
@@ -262,30 +264,24 @@ def fiches(dossier):
     print(f"sprite.png et sprite_shadow.png : {2 * demi} x {cadre[3] - cadre[1]}", flush=True)
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("dossier")
-    ap.add_argument("scenes", nargs="*", metavar="scene", help=", ".join(SCENES))
-    ap.add_argument("--sans-controle", action="store_true", help="ne pas comparer aux films")
-    ap.add_argument("--processus", type=int, default=6)
-    a = ap.parse_args()
-    if inconnues := set(a.scenes) - set(SCENES):
-        ap.error("scene inconnue : " + ", ".join(sorted(inconnues)))
-    dossier = os.path.join(a.dossier, "scenes")
+def exporter(dossier, table, noms=(), controle=True, processus=6, entete=None):
+    """Ecrit <dossier>/scenes : les scenes `noms` de la `table`, ou toutes. `entete` : les cles de scenes.json qui ne sont pas des scenes."""
+    dossier = os.path.join(dossier, "scenes")
     fichier = os.path.join(dossier, "scenes.json")
-    if not a.scenes:
+    if not noms:
         shutil.rmtree(dossier, ignore_errors=True)
     os.makedirs(dossier, exist_ok=True)
     donnee = {}
-    if a.scenes and os.path.isfile(fichier):
+    if noms and os.path.isfile(fichier):
         with open(fichier, encoding="utf-8") as f:
             donnee = json.load(f)
-    fiches(a.dossier)
-    with multiprocessing.Pool(a.processus) as salle:
-        for nom in a.scenes or SCENES:
-            s = SCENES[nom]()
+    donnee.update(entete or {})
+    ordre = [*(entete or {}), *table]
+    with multiprocessing.Pool(processus) as salle:
+        for nom in noms or table:
+            s = table[nom]()
             doux = s["calmes"] or [None] * len(s["plans"])
-            r = salle.map(rendre, [(s["vue"], p, c, s["invoques"], not a.sans_controle) for p, c in zip(s["plans"], doux)], chunksize=1)
+            r = salle.map(rendre, [(s["vue"], p, c, s["invoques"], controle) for p, c in zip(s["plans"], doux)], chunksize=1)
             for f in os.listdir(dossier):            # les morceaux d'un export precedent
                 if f.startswith((nom + "_back", nom + "_front", nom + "_calm")):
                     os.remove(os.path.join(dossier, f))
@@ -295,13 +291,27 @@ def main():
                 fiche["calm"] = calme
             donnee[nom] = fiche
             with open(fichier, "w", encoding="utf-8", newline="\n") as f:      # une scene par ligne
-                lignes = (f"  {json.dumps(n)}: {json.dumps(donnee[n], separators=(',', ':'))}" for n in SCENES if n in donnee)
+                lignes = (f"  {json.dumps(n)}: {json.dumps(donnee[n], separators=(',', ':'))}" for n in ordre if n in donnee)
                 f.write("{\n" + ",\n".join(lignes) + "\n}\n")
             poids = sum(os.path.getsize(os.path.join(dossier, f)) for f in os.listdir(dossier) if f.startswith((nom + "_back", nom + "_front", nom + "_calm")))
             print(f"{nom} : {len(r)} images, {sum(durees)} ms, {poids} octets", flush=True)
             for k, x in enumerate(r):
                 if x[3][0] > 1:
                     print(f"  image {k} {x[1]} : ecart {x[3][0]}, {x[3][1]} pixels")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("dossier")
+    ap.add_argument("scenes", nargs="*", metavar="scene", help=", ".join(SCENES))
+    ap.add_argument("--sans-controle", action="store_true", help="ne pas comparer aux films")
+    ap.add_argument("--processus", type=int, default=6)
+    a = ap.parse_args()
+    if inconnues := set(a.scenes) - set(SCENES):
+        ap.error("scene inconnue : " + ", ".join(sorted(inconnues)))
+    os.makedirs(a.dossier, exist_ok=True)
+    fiches(a.dossier)
+    exporter(a.dossier, SCENES, a.scenes, not a.sans_controle, a.processus)
 
 
 if __name__ == "__main__":
