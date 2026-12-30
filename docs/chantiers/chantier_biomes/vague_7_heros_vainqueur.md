@@ -9,14 +9,14 @@
 - **La succession du boss final** (M112, A14) : le héros qui gagne une run devient le boss final des suivantes. Seule une victoire change le boss ; il est fixé au début de la run et ne garde que la classe du vainqueur.
 - **Son combat** (M166) : celui du Premier Héros, mais il ne joue que sa propre signature, au cycle 6, 5 et 15.
 - **Son nom et sa tête** (M167, M168) : Paladin oublié, Mage oubliée, Berserker oublié ; son portrait terni, tenu par les fils ([page](../../presentations/2026-12-28_tete_du_heros_vainqueur/index.html)).
-- **Sa scène** (M126, M130, M170) : à genoux il parle, les fils l'arrachent du sol et le cambrent, puis il prend la même forme divine que le Premier Héros, avec le même sprite.
+- **Sa scène** (M126, M130, M170) : à genoux il parle, les fils l'arrachent du sol et le cambrent, puis il prend la même forme divine que le Premier Héros, avec le même sprite. **Le Berserker refuse d'être soulevé** : les fils se branchent sur lui à genoux, il se relève seul en s'appuyant sur sa grande hache, puis il se transforme.
 - **Ses dialogues** (M126, M169), ci-dessous.
 - **La fin de l'écran des scores** qui l'annonce (M123) : « le prix » et « la suite ».
 
 ## Prérequis — avant l'ouverture
 
 1. ✅ **La vague 6 livrée**, close le 28/12.
-2. **Deux sprites par classe** (M130, M170) : à genoux, et cambré en l'air, les yeux blancs. Paladin, Mage et Berserker, soit six sprites. Aucun n'est commencé.
+2. **Deux sprites par classe** (M130, M170) : à genoux, puis cambré en l'air, les yeux blancs, ou debout pour le Berserker ; soit six sprites. ✅ Le Paladin et la Mage, livrés le 29/12 avec leurs objets tombés. **Le Berserker, arrêté par le propriétaire le 30/12** : le modèle rate trop les haches et les petits détails ; le sprite à genoux est fini mais non validé, celui debout n'existe pas ([brief](../../../art_src/sprites/heros/berserker/oublie/berserker_oublie_brief.md)).
 3. ✅ **Les questions du cadrage**, répondues par le propriétaire le 28/12 (M166 à M170).
 
 ## Ses dialogues
