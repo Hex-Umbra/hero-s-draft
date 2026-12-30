@@ -131,7 +131,10 @@ def film(classe, art):
 def scenes(classe):
     def transformation():
         art = preparer(classe)
-        return sc.transformation(art, film(classe, art), "transform")
+        s = sc.transformation(art, film(classe, art), "transform")
+        k, (pose, haut, ms, e), *reste = s["calmes"][-1]      # sans eclair pour les cacher, les objets restent jusqu'a la fin
+        s["calmes"][-1] = k, (pose, haut, ms, dict(e, sol=au_sol(classe, art, CHUTE + REBOND))), *reste
+        return s
     c = CLASSES[classe]
     return dict(seize=lambda: sc.saisie(fichier(classe, "genou"), c["attaches"]["assis"], c["axes"]["assis"]), transform=transformation)
 
