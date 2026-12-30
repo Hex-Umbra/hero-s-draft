@@ -17,6 +17,9 @@ typedef SceneLook = ({
   double veil,
 });
 
+/// Les repères que lisent les deux voiles.
+typedef _SceneCues = ({List<SceneDim> dims, List<SceneInkCue> inks});
+
 /// Ce qu'un ennemi à scènes joue de son état (biomes, vague 6, W33), en calculs
 /// purs.
 class SceneRules {
@@ -24,8 +27,17 @@ class SceneRules {
 
   /// Ce que [scene] montre à l'instant [ms], ses éclats adoucis selon
   /// [flashes] (M152, M160). Hors d'une plage `calm`, elle se montre telle
-  /// quelle.
-  static SceneLook lookAt(SceneData scene, int ms, FlashSetting flashes) {
+  /// quelle. [before] est la scène que celle-ci continue, [after] celle qui la
+  /// continue : le voile sombre tenu et le voile blanc qui s'éteint passent de
+  /// l'une à l'autre, et se lisent sur les deux (biomes, vague 7, H4).
+  static SceneLook lookAt(
+    SceneData scene,
+    int ms,
+    FlashSetting flashes, {
+    SceneData? before,
+    SceneData? after,
+  }) {
+    final cues = _cuesOf(scene, before, after);
     final ink = scene.inkAt(ms);
     final calm = scene.calmAt(ms);
     final play =
@@ -36,10 +48,45 @@ class SceneRules {
       over: strength > 0 && strength < 1 ? scene.layers : null,
       overOpacity: strength,
       ink: ink != null && play.inked ? ink : null,
-      dim: _dimAt(scene, ms, flashes) /
+      dim: _dimAt(cues, ms, flashes) /
           255 *
           flashPlayOf(FlashCue.dim, flashes).strength,
-      veil: _veilAt(scene, ms, flashes),
+      veil: _veilAt(cues.inks, ms, flashes),
+    );
+  }
+
+  /// Les repères d'obscurité et d'encre de [scene], entre ceux de [before] et de
+  /// [after], à leurs instants comptés depuis son début.
+  static _SceneCues _cuesOf(
+    SceneData scene,
+    SceneData? before,
+    SceneData? after,
+  ) {
+    if (before == null && after == null) {
+      return (dims: scene.dims, inks: scene.inks);
+    }
+    final parts = [
+      if (before != null) (-before.durationMs, before),
+      (0, scene),
+      if (after != null) (scene.durationMs, after),
+    ];
+    return (
+      dims: [
+        for (final (shift, part) in parts)
+          for (final dim in part.dims)
+            (startMs: dim.startMs + shift, alpha: dim.alpha),
+      ],
+      inks: [
+        for (final (shift, part) in parts)
+          for (final cue in part.inks)
+            (
+              startMs: cue.startMs + shift,
+              endMs: cue.endMs + shift,
+              ink: cue.ink,
+              everyone: cue.everyone,
+              again: cue.again,
+            ),
+      ],
     );
   }
 
@@ -53,12 +100,12 @@ class SceneRules {
   /// elle ne se joue pas, il tient à son opacité d'avant elle, jusqu'à ce que
   /// le voile remonte aussi haut, ou jusqu'à la fin de l'encre s'il n'y remonte
   /// jamais.
-  static int _dimAt(SceneData scene, int ms, FlashSetting flashes) {
-    var alpha = scene.dimAt(ms);
-    for (final cue in scene.inks) {
+  static int _dimAt(_SceneCues cues, int ms, FlashSetting flashes) {
+    var alpha = cues.dims.alphaAt(ms);
+    for (final cue in cues.inks) {
       if (ms < cue.startMs || flashPlayOf(_cueOf(cue), flashes).inked) continue;
-      final held = scene.dimAt(cue.startMs - 1);
-      final risen = scene.dims
+      final held = cues.dims.alphaAt(cue.startMs - 1);
+      final risen = cues.dims
           .where((dim) => dim.startMs >= cue.startMs && dim.alpha >= held)
           .firstOrNull;
       if (ms < (risen?.startMs ?? cue.endMs)) alpha = max(alpha, held);
@@ -68,9 +115,13 @@ class SceneRules {
 
   /// Le voile blanc du dernier repère qui en porte un, qui s'éteint même après
   /// lui.
-  static double _veilAt(SceneData scene, int ms, FlashSetting flashes) {
+  static double _veilAt(
+    List<SceneInkCue> inks,
+    int ms,
+    FlashSetting flashes,
+  ) {
     var veil = 0.0;
-    for (final cue in scene.inks) {
+    for (final cue in inks) {
       final play = flashPlayOf(_cueOf(cue), flashes);
       final age = ms - cue.startMs;
       final fade = play.fade.inMilliseconds;

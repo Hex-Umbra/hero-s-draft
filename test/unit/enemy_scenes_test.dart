@@ -32,6 +32,16 @@ EnemyScenes _read(Map<String, dynamic> scenes) =>
 SceneData _only(Map<String, dynamic> extra) =>
     _read({'attack': _scene(extra)})[SceneMoment.attack]!;
 
+EnemyScenes _borrower(
+  String id, {
+  required String from,
+  Map<String, dynamic> scenes = const {},
+}) =>
+    EnemyScenes.fromJson({'id': id, 'from': from, ...scenes});
+
+EnemyData _enemyNamed(String id) =>
+    EnemyData.fromJson({..._enemyJson(const {}), 'id': id});
+
 EnemyData _enemy(Map<String, dynamic> extra) =>
     EnemyData.fromJson(_enemyJson(extra));
 
@@ -105,6 +115,73 @@ void main() {
       );
     });
 
+    test('un moment absent se prend chez l\'ennemi nommé, un présent reste le '
+        'sien', () {
+      final lender = _read({
+        'idle': _scene(const {'loop': true}),
+        'attack': _scene(),
+      });
+      final (:scenes, :faults) = resolveScenes(
+        {
+          'ombre': lender,
+          'reflet': _borrower(
+            'reflet',
+            from: 'ombre',
+            scenes: {
+              'attack': _scene(const {'duration': 400}),
+            },
+          ),
+        },
+        enemies: [_enemy(const {}), _enemyNamed('reflet')],
+      );
+
+      expect(faults, isEmpty);
+      final own = scenes['reflet']!;
+      expect(own[SceneMoment.idle], same(lender[SceneMoment.idle]));
+      expect(own[SceneMoment.attack]!.durationMs, 400);
+      expect(own[SceneMoment.spell], isNull);
+      expect(scenes['ombre'], same(lender));
+      // L'image qui manque chez le prêteur ne se dit qu'une fois.
+      expect(
+        sceneFaults(
+          scenes: scenes,
+          enemies: [_enemy(const {}), _enemyNamed('reflet')],
+          images: const {'assets/data/enemies/reflet/scenes/coup.webp'},
+        ),
+        [contains('enemies/ombre/scenes/coup.webp')],
+      );
+    });
+
+    test('emprunter à un inconnu, à un ennemi sans scènes ou à un emprunteur '
+        'est une faute', () {
+      for (final (from, why) in const [
+        ('absent', 'inconnu'),
+        ('muet', 'pas de scènes'),
+        ('reflet', 'emprunte lui-même'),
+        ('echo', 'emprunte lui-même'),
+      ]) {
+        final (:scenes, :faults) = resolveScenes(
+          {
+            'ombre': _read({'attack': _scene()}),
+            'reflet': _borrower('reflet', from: 'ombre'),
+            'echo': _borrower('echo', from: from),
+          },
+          enemies: [
+            _enemy(const {}),
+            for (final id in const ['muet', 'reflet', 'echo']) _enemyNamed(id),
+          ],
+        );
+        expect(
+          faults,
+          [allOf(contains('enemies/echo/'), contains('`$from`'), contains(why))],
+          reason: from,
+        );
+        expect(scenes['echo']![SceneMoment.attack], isNull);
+      }
+      expect(() => _read({'from': 3}), throwsFormatException);
+      expect(() => _read({'from': ''}), throwsFormatException);
+    });
+
     test('un moment inconnu, une clé inconnue, un morceau trop long', () {
       expect(() => _read({'danse': _scene()}), throwsFormatException);
       expect(() => _only({'son': 'a.mp3'}), throwsFormatException);
@@ -166,7 +243,7 @@ void main() {
           [300, 0],
         ],
       });
-      expect([0, 100, 299, 300].map(scene.dimAt), [0, 40, 40, 0]);
+      expect([0, 100, 299, 300].map(scene.dims.alphaAt), [0, 40, 40, 0]);
     });
 
     test('un ton repris dans la même scène se dit', () {

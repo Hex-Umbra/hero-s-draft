@@ -174,14 +174,15 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
 
   // Les scenes en images d un ennemi se lisent dans son sous-dossier (biomes,
   // vague 6, W32), avant les liens, qui gardent l ennemi lui-meme.
-  final scenes = {
+  final (:scenes, faults: borrowFaults) = resolveScenes({
     for (final entry in await loader.loadAll<EnemyScenes>([
       EntitySource('assets/data/enemies/*/scenes/scenes.json',
           EnemyScenes.fromJson,
           inject: (c) => {'id': c[0]}),
     ]))
       entry.id: entry,
-  };
+  }, enemies: loadedEnemies);
+  borrowFaults.forEach(loader.fault);
   sceneFaults(
     scenes: scenes,
     enemies: loadedEnemies,
@@ -273,6 +274,8 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   if (finale != null) {
     finaleFaults(finale: finale, enemies: enemies).forEach(loader.fault);
   }
+  heirFaults(enemies: enemies, heroes: heroes, finale: finale)
+      .forEach(loader.fault);
 
   heroClassLookFaults(enemies: enemies, heroes: heroes).forEach(loader.fault);
   dialogueClassFaults(enemies: enemies, heroes: heroes).forEach(loader.fault);
@@ -315,10 +318,44 @@ Future<GameDataRegistry> loadGameDataRegistry(AssetBundle bundle) async {
   );
 }
 
-/// Les fautes des scènes en images (biomes, vague 6, W32) : une image absente
-/// de [images], des scènes sans ennemi, un porteur à `facing`, que le plateau
-/// retournerait quand ses scènes ne se retournent pas, et une intention qui
-/// nomme une scène que son porteur n'a pas.
+/// Les scènes de chaque ennemi, tout moment absent pris chez celui que nomme leur
+/// `from` (biomes, vague 7, H3). Emprunter à un inconnu, à un ennemi sans scènes
+/// ou à un emprunteur est une faute ; l'emprunteur fautif garde les siennes.
+({Map<String, EnemyScenes> scenes, List<String> faults}) resolveScenes(
+  Map<String, EnemyScenes> written, {
+  required List<EnemyData> enemies,
+}) {
+  final faults = <String>[];
+  EnemyScenes resolve(EnemyScenes own) {
+    final from = own.from;
+    if (from == null) return own;
+    final lender = written[from];
+    final why = !enemies.any((enemy) => enemy.id == from)
+        ? 'un ennemi inconnu'
+        : lender == null
+            ? 'qui n\'a pas de scènes'
+            : lender.from != null
+                ? 'qui emprunte lui-même'
+                : null;
+    if (why == null) return own.borrowing(lender!);
+    faults.add('${EnemyScenes.folderOf(own.id)} : `from` nomme `$from`, $why');
+    return own;
+  }
+
+  return (
+    scenes: {
+      for (final MapEntry(key: id, value: own) in written.entries)
+        id: resolve(own),
+    },
+    faults: faults,
+  );
+}
+
+/// Les fautes des scènes en images (biomes, vague 6, W32), celles que leur `from`
+/// emprunte comprises ([resolveScenes]) : une image absente de [images], des
+/// scènes sans ennemi, un porteur à `facing`, que le plateau retournerait quand
+/// ses scènes ne se retournent pas, et une intention qui nomme une scène que son
+/// porteur n'a pas.
 List<String> sceneFaults({
   required Map<String, EnemyScenes> scenes,
   required List<EnemyData> enemies,
@@ -326,16 +363,15 @@ List<String> sceneFaults({
 }) {
   final byId = {for (final enemy in enemies) enemy.id: enemy};
   return [
-    for (final MapEntry(key: id, value: own) in scenes.entries) ...[
-      for (final path in own.imagePaths)
-        if (!images.contains(path)) '$path : image de scène absente',
+    for (final path in {for (final own in scenes.values) ...own.imagePaths})
+      if (!images.contains(path)) '$path : image de scène absente',
+    for (final id in scenes.keys)
       if (byId[id] case final enemy?) ...[
         if (enemy.facing != SpriteFacing.front)
           'assets/data/enemies/$id/enemy.json : `facing` ne va pas avec des '
               'scènes',
       ] else
         '${EnemyScenes.folderOf(id)} : des scènes sans ennemi',
-    ],
     for (final enemy in enemies)
       for (final moment in {
         for (final intent in enemy.allIntents)
@@ -539,9 +575,9 @@ List<String> biomeLoopFaults({
 }
 
 /// Les fautes de la finale face aux ennemis (biomes, vague 6, W1, W3) : un lieu
-/// qui a plus d'un boss ([bossLocationFaults] refuse celui qui n'en a aucun), ou
-/// aucune créature à elle qui tienne en une place, sans quoi ses combats
-/// seraient vides.
+/// dont les boss sans `heirOf` ne sont pas exactement un (vague 7, H2 ;
+/// [bossLocationFaults] refuse celui qui n'a aucun boss), ou aucune créature à
+/// elle qui tienne en une place, sans quoi ses combats seraient vides.
 List<String> finaleFaults({
   required FinaleRules finale,
   required List<EnemyData> enemies,
@@ -549,11 +585,19 @@ List<String> finaleFaults({
   final folder = 'assets/data/locations/${finale.location}';
   final bosses = [
     for (final enemy in enemies)
-      if (enemy.boss == finale.location) enemy.id,
+      if (enemy.boss == finale.location) enemy,
+  ];
+  final first = [
+    for (final boss in bosses)
+      if (boss.heirOf == null) boss.id,
   ];
   return [
-    if (bosses.length > 1)
-      '$folder : la finale a un seul boss, trouvés : ${bosses.join(', ')}',
+    if (first.length > 1)
+      '$folder : la finale a un seul boss sans `heirOf`, trouvés : '
+          '${first.join(', ')}',
+    if (first.isEmpty && bosses.isNotEmpty)
+      '$folder : la finale a un boss sans `heirOf`, celui d\'avant toute '
+          'victoire ; aucun trouvé',
     if (!enemies.any((enemy) =>
         EncounterSystem.isDrawable(enemy) &&
         enemy.locations.contains(finale.location) &&
@@ -561,6 +605,34 @@ List<String> finaleFaults({
       '$folder : aucun ennemi de la finale ne tient en une place, il en faut un '
           'au moins',
   ];
+}
+
+/// Les fautes des héros vainqueurs devenus boss (biomes, vague 7, H2) : un
+/// `heirOf` ailleurs que sur un boss du lieu de [finale], d'une classe inconnue,
+/// ou deux pour une même classe.
+List<String> heirFaults({
+  required List<EnemyData> enemies,
+  required List<HeroData> heroes,
+  required FinaleRules? finale,
+}) {
+  final known = {for (final hero in heroes) hero.id};
+  final seen = <String, String>{};
+  final faults = <String>[];
+  for (final EnemyData(:id, :boss, :heirOf) in enemies) {
+    if (heirOf == null) continue;
+    final file = 'assets/data/enemies/$id/enemy.json';
+    if (boss == null || boss != finale?.location) {
+      faults.add('$file : `heirOf` n\'a de sens que sur un boss de la finale');
+    }
+    if (!known.contains(heirOf)) {
+      faults.add('$file : `$heirOf`, dans `heirOf`, est une classe inconnue');
+    }
+    final first = seen.putIfAbsent(heirOf, () => id);
+    if (first != id) {
+      faults.add('$file : la classe `$heirOf` a déjà son boss, `$first`');
+    }
+  }
+  return faults;
 }
 
 /// Relie chaque invocateur de [enemies] a l ennemi qu il invoque (spec P-05
@@ -793,8 +865,8 @@ EnemyData? _speciesOf(
 
 /// Charge et met en cache toutes les donnees du jeu au demarrage.
 ///
-/// Reste l unique entree publique du chargement : `SplashScreen` le resout
-/// avant que le moindre ecran de jeu ne soit atteint.
+/// Reste l unique entree publique du chargement : `SplashScreen` le resout, par
+/// `gameReadyProvider`, avant que le moindre ecran de jeu ne soit atteint.
 final gameDataLoaderProvider = FutureProvider<GameDataRegistry>(
   (ref) => loadGameDataRegistry(rootBundle),
 );
