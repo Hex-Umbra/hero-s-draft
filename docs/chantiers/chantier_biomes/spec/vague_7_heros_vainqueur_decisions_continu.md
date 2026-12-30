@@ -4,10 +4,10 @@
 
 ## M171 — Le boss d'une run est fixé à sa naissance
 
-*Précise M112 et A14.*
+*Précise M112 et A14. Fait exception à M169 pour une partie de la `0.7.6`.*
 
 - **Question.** Quand le jeu décide-t-il qui attend dans le Vide, et que devient une partie commencée en `0.7.6` ?
-- **Retenu.** À la naissance de la run : le dernier héros vainqueur, ou le Premier Héros si personne n'a encore gagné. Ce boss est sauvegardé avec la partie et ne change plus. Une partie commencée en `0.7.6` garde le Premier Héros.
+- **Retenu.** À la naissance de la run : le dernier héros vainqueur, ou le Premier Héros si personne n'a encore gagné. Ce boss est sauvegardé avec la partie et ne change plus. Une partie commencée en `0.7.6` garde le Premier Héros, même si un héros a déjà gagné : c'est la seule exception à M169, qui veut qu'il ne revienne plus. Face à un autre boss que celui que la mémoire désigne, le joueur entend le premier dialogue ; mourir ou partir n'y écrit rien, gagner écrit toujours.
 - **Raison.** Le joueur voit sa tête sur la carte et ses PV au portail : rien de ce qui est annoncé ne doit changer en route.
 - **Autres options.** Le décider à l'entrée du Vide.
 - **Renverser.** Une lecture à déplacer, deux tests.
@@ -84,12 +84,12 @@
 
 ## M178 — Les mots
 
-*Complète M156, M167 et M169.*
+*Amende M156 et M162, complète M167 et M169.*
 
 - **Question.** Comment accorder les textes à la Mage, et que disent les dialogues en anglais ?
 - **Retenu.**
   - **Accords.** « Elle t'attendra au bout de la prochaine boucle. » pour la Mage. Au livre : « Le Paladin oublié est libre. », « La Mage oubliée est libre. », « Le Berserker oublié est libre. » À elle, les fils disent « laissée ». Sur elle, « Étourdie » et « Protégée ».
-  - **Infobulles sans « il ».** « Ne fait rien ce tour-ci. » ; « Rien ne peut le blesser… » devient « Aucun dégât tant qu'un autre ennemi est debout. » ; Encore : « Son attaque sera jouée deux fois. Gelé, le boss ne joue rien. » ; Déjà-vu finit par « Un étourdissement d'ici là l'annule. » ; sur la carte : « Le dernier combat. Gagne-le, et tu sors de la boucle. » L'anglais suit, sans *he*.
+  - **Infobulles sans « il »**, à la place des textes de M156 et M162 ; ce qu'elles annoncent ne change pas. « Ne fait rien ce tour-ci. » ; « Rien ne peut le blesser… » devient « Aucun dégât tant qu'un autre ennemi est debout. » ; Encore : « Son attaque sera jouée deux fois. Gelé, le boss ne joue rien. » ; Déjà-vu finit par « Un étourdissement d'ici là l'annule. » ; sur la carte : « Le dernier combat. Gagne-le, et tu sors de la boucle. » L'anglais suit, sans *he*.
   - **Le premier dialogue, découpé** en phrases de deux lignes au plus : « Tu m'as laissé ici… » · « Nous avons gagné, mais moi, j'ai dû survivre à sa place. » · « Et maintenant, tu reviens pour sacrifier un nouveau héros. » · « Je refuse ! Ma tombe ne sera pas ici ! » · « Je me libérerai par moi-même ! »
   - **L'écran.** « Rien n'échappe au Recommencement. » / *Nothing escapes the loop.*, le Recommencement n'ayant pas de nom anglais au jeu ; *He / She will be waiting at the end of the next loop.* ; « Accueil » / *Home*.
 

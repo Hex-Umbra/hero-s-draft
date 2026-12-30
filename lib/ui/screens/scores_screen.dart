@@ -101,9 +101,8 @@ class _ScoresScreenState extends ConsumerState<ScoresScreen>
     final locale = Localizations.localeOf(context).languageCode;
     final finale =
         registry.locations.byId(registry.encounterRules?.finale?.location);
-    final bossId = registry.bossIdsOf(finale?.id).firstOrNull;
-    final boss =
-        registry.enemies.where((enemy) => enemy.id == bossId).firstOrNull;
+    // Le vaincu, que garde la run : la mémoire nomme déjà le vainqueur.
+    final boss = registry.finalBossOf(run.finalBossClass);
     final isDebugRun = ref.watch(debugRunProvider).isDebugRun;
 
     return PopScope(
@@ -140,7 +139,7 @@ class _ScoresScreenState extends ConsumerState<ScoresScreen>
                         secondPage: ScoreTotalPage(
                           score: _score,
                           moment: moment,
-                          bossName: boss?.getName(locale),
+                          boss: boss,
                           isDebugRun: isDebugRun,
                           onClose: _close,
                         ),

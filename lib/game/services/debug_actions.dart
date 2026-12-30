@@ -181,6 +181,26 @@ class DebugActions {
     }
   }
 
+  /// Donne à la run le boss final d'un héros vainqueur de la classe [heroClass],
+  /// ou celui d'avant toute victoire si elle est nulle (biomes, vague 7, M179).
+  /// Déjà dans la finale, il s'écrit aussi sur sa carte, par [chooseBoss]. Rien
+  /// ne va à la mémoire. A ne proposer que hors combat.
+  static void chooseFinalBoss(RefReader read, String? heroClass) {
+    updateRun(
+      read,
+      (run) => run.copyWith(
+        finalBossClass: heroClass,
+        clearFinalBossClass: heroClass == null,
+      ),
+    );
+    final registry = read(gameDataLoaderProvider).valueOrNull;
+    final finale = registry?.encounterRules?.finale;
+    if (finale == null || read(runProvider).biome != finale.location) return;
+    if (registry?.finalBossOf(heroClass)?.id case final id?) {
+      chooseBoss(read, id);
+    }
+  }
+
   static MapNode _bossNode(RunState run) =>
       run.mapNodes.firstWhere((node) => node.type == MapNodeType.boss);
 
@@ -190,15 +210,17 @@ class DebugActions {
     read(debugRunProvider.notifier).chooseDialogue(dialogue);
   }
 
-  /// La run telle que le livre des scores la montrerait, gagnee a l'instant ;
-  /// elle-meme ne l'est pas. Nulle sans finale au jeu.
-  static RunState? scoredRun(RefReader read) {
+  /// La run telle que le livre des scores la montrerait, gagnee a l'instant par
+  /// un heros de la classe [heroClass], celle de la run sans elle (vague 7,
+  /// M179) ; elle-meme n'est ni gagnee ni changee. Nulle sans finale au jeu.
+  static RunState? scoredRun(RefReader read, {String? heroClass}) {
     if (!_allowed(read)) return null;
     final rules = read(gameDataLoaderProvider).valueOrNull?.encounterRules;
     final finale = rules?.finale;
     if (rules == null || finale == null) return null;
     final run = read(runProvider.notifier).timedState;
     return run.copyWith(
+      heroClassId: heroClass,
       score: ScoreRules.scoreOf(
         run.stats,
         loops: BiomeRules.stageOf(rules, run.act, location: run.biome).loop,

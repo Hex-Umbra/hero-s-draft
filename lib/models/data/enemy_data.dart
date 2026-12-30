@@ -14,6 +14,7 @@ import 'enemy_phase_data.dart';
 import 'enemy_piece.dart';
 import 'enemy_scenes.dart';
 import 'sprite_facing.dart';
+import 'taken_hero.dart';
 
 /// L'invocation résolue d'un invocateur (spec P-05 vague 5, A15) : l'ennemi
 /// qu'il invoque, et le plus d'invoqués vivants.
@@ -79,6 +80,15 @@ class EnemyData implements AudioSource {
   /// sur tout autre.
   final String? headPath;
 
+  /// La classe du héros vainqueur qu'il est devenu (biomes, vague 7, H1), la clé
+  /// `heirOf` : nulle pour tout autre ennemi. Le registre juge la classe et le
+  /// lieu (`heirFaults`).
+  final String? heirOf;
+
+  /// Ce héros au moment où les fils le prennent (biomes, vague 7, H17), le bloc
+  /// `taken` de son fichier : exigé avec [heirOf], refusé sans.
+  final TakenHero? taken;
+
   /// Les biomes où il vit, par l'id de leur lieu, distincts (biomes, vague 1,
   /// L10) : exigés au registre d'un ennemi ordinaire (`enemyLocationFaults`),
   /// vides pour un boss et pour un [summonedOnly], que rien ne tire.
@@ -90,6 +100,10 @@ class EnemyData implements AudioSource {
   /// Vrai si son nom français est féminin, la clé `feminine_fr` : « une » devant
   /// lui dans une phrase, « un » sinon (bestiaire, vague 10).
   final bool feminineFr;
+
+  /// Le genre que lisent les textes français qui s'accordent avec lui, leur
+  /// `{gender, select, …}`.
+  String get genderFr => feminineFr ? 'feminine' : 'other';
 
   /// La place qu'il prend sur le plateau : une entière, ou une demie (spec
   /// P-05 vague 4, A1). La composition et le plateau la comptent.
@@ -184,6 +198,8 @@ class EnemyData implements AudioSource {
     this.critChance = 0,
     this.boss,
     this.headPath,
+    this.heirOf,
+    this.taken,
     this.locations = const [],
     this.summonedOnly = false,
     this.feminineFr = false,
@@ -231,6 +247,8 @@ class EnemyData implements AudioSource {
         critChance = source.critChance,
         boss = source.boss,
         headPath = source.headPath,
+        heirOf = source.heirOf,
+        taken = source.taken,
         locations = source.locations,
         summonedOnly = source.summonedOnly,
         feminineFr = source.feminineFr,
@@ -479,7 +497,8 @@ class EnemyData implements AudioSource {
   /// vague 10, A15), deux `summon` qui ne nomment pas le même invoqué et le même
   /// `max`, toutes listes comprises (A10) — les entrants d'une phase n'y comptent
   /// pas —, et un seul des deux pluriels, ou un pluriel vide.
-  /// Refuse encore des allures par classe fautives (`_readLooks`,
+  /// Refuse encore un `heirOf` vide, et un `taken` fautif, sans `heirOf` ou absent
+  /// à côté de lui (`_readTaken`), des allures par classe fautives (`_readLooks`,
   /// `_checkLooks`).
   /// Refuse enfin un `share`, un `stun` ou un `call` fautif, un `facing`
   /// inconnu, une fosse, un sac, un prix des fautes ou des Contrats fautifs
@@ -546,6 +565,13 @@ class EnemyData implements AudioSource {
             : '`$id` : `headPath` n\'a de sens que sur un boss',
       );
     }
+    final heirOf = json['heirOf'];
+    if (json.containsKey('heirOf') && (heirOf is! String || heirOf.isEmpty)) {
+      throw FormatException(
+        '`$id` : `heirOf` est une classe de héros, un texte non vide',
+      );
+    }
+    final taken = _readTaken(id, json);
     for (final field in const ['summonedOnly', 'feminine_fr']) {
       if (json.containsKey(field) && json[field] is! bool) {
         throw FormatException('`$id` : `$field` est un booléen');
@@ -736,6 +762,8 @@ class EnemyData implements AudioSource {
       critChance: json['critChance'] as int? ?? 0,
       boss: boss as String?,
       headPath: head as String?,
+      heirOf: heirOf as String?,
+      taken: taken,
       locations: locations,
       summonedOnly: json['summonedOnly'] as bool? ?? false,
       feminineFr: json['feminine_fr'] as bool? ?? false,
@@ -762,6 +790,20 @@ class EnemyData implements AudioSource {
       return EnemyDialogues.fromJson(json['dialogues']);
     } on FormatException catch (e) {
       throw FormatException('`$id`, `dialogues` : ${e.message}');
+    }
+  }
+
+  /// Le héros pris de [json] : aucun sans la clé `heirOf`. Refuse un bloc fautif,
+  /// et l'une des deux clés sans l'autre.
+  static TakenHero? _readTaken(String id, Map<String, dynamic> json) {
+    if (json.containsKey('heirOf') != json.containsKey('taken')) {
+      throw FormatException('`$id` : `heirOf` et `taken` vont ensemble');
+    }
+    if (!json.containsKey('taken')) return null;
+    try {
+      return TakenHero.fromJson(json['taken']);
+    } on FormatException catch (e) {
+      throw FormatException('`$id`, `taken` : ${e.message}');
     }
   }
 

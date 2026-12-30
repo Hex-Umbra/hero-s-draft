@@ -2739,35 +2739,46 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get guarded => 'Protégé';
+  String guarded(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'Protégée',
+      'other': 'Protégé',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get guardedHint =>
-      'Rien ne le blesse tant qu\'un autre ennemi est debout.';
+  String get guardedHint => 'Aucun dégât tant qu\'un autre ennemi est debout.';
 
   @override
-  String get stunned => 'Étourdi';
+  String stunned(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'Étourdie',
+      'other': 'Étourdi',
+    });
+    return '$_temp0';
+  }
 
   @override
-  String get stunnedHint => 'Il ne fait rien ce tour-ci.';
+  String get stunnedHint => 'Ne fait rien ce tour-ci.';
 
   @override
   String get rewindAgain => 'Encore';
 
   @override
   String get rewindAgainHint =>
-      'Il jouera son attaque deux fois. S\'il est gelé, il ne joue rien.';
+      'Son attaque sera jouée deux fois. Gelé, le boss ne joue rien.';
 
   @override
   String get rewindDejaVu => 'Déjà-vu';
 
   @override
   String get rewindDejaVuHint =>
-      'Au prochain tour, tu reprends la main de ce tour. Les cartes épuisées sont remplacées. S\'il est étourdi d\'ici là, rien ne revient.';
+      'Au prochain tour, tu reprends la main de ce tour. Les cartes épuisées sont remplacées. Un étourdissement d\'ici là l\'annule.';
 
   @override
   String get tooltipFinalBossDesc =>
-      'Le dernier combat. Bats-le, et tu sors de la boucle.';
+      'Le dernier combat. Gagne-le, et tu sors de la boucle.';
 
   @override
   String get flashesLabel => 'Flashs';
@@ -2852,8 +2863,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get scoresTitle => 'Tu sors de la boucle';
 
   @override
-  String scoresFreed(String boss) {
-    return 'Le $boss est libre.';
+  String scoresFreed(String gender, String boss) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'La $boss est libre.',
+      'other': 'Le $boss est libre.',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -2953,4 +2968,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get scoresClose => 'Fermer le livre';
+
+  @override
+  String get scoresPrice => 'Rien n\'échappe au Recommencement.';
+
+  @override
+  String scoresNextBoss(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'Elle t\'attendra au bout de la prochaine boucle.',
+      'other': 'Il t\'attendra au bout de la prochaine boucle.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String scoresFinal(int score) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Score : $scoreString';
+  }
+
+  @override
+  String get scoresHome => 'Accueil';
 }

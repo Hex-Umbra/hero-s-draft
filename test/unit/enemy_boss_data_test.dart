@@ -220,6 +220,58 @@ void main() {
     });
   });
 
+  group('`heirOf` et `taken`', () {
+    Map<String, dynamic> taken([Map<String, dynamic> extra = const {}]) => {
+          'path': 'pris.png',
+          'threads': [
+            for (var i = 0; i < 7; i++) [i / 10, 1],
+          ],
+          ...extra,
+        };
+    Map<String, dynamic> heir(Object? block) =>
+        {'boss': 'foret', 'heirOf': 'mage', 'taken': block};
+
+    test('se lisent, et suivent les copies', () {
+      final read = load(heir(taken()));
+      final EnemyData(:heirOf, taken: hero) =
+          read.withTraits(const [PackTrait(1)]);
+      expect(heirOf, 'mage');
+      expect(hero, same(read.taken));
+      expect(hero!.path, 'pris.png');
+      expect(hero.threads.map((point) => point.x),
+          [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6]);
+      expect(load({}).taken, isNull);
+    });
+
+    test('`taken` est exigé avec `heirOf` et refusé sans lui', () {
+      for (final extra in [
+        {'boss': 'foret', 'heirOf': 'mage'},
+        {'boss': 'foret', 'taken': taken()},
+      ]) {
+        expect(() => load(extra), throwsFormatException, reason: '$extra');
+      }
+    });
+
+    test('un bloc fautif est refusé', () {
+      for (final block in [
+        null,
+        taken({'path': ''}),
+        taken({'tete': 'x.png'}),
+        taken({'threads': <Object>[]}),
+        taken({
+          'threads': [
+            for (var i = 0; i < 7; i++) [i, 0],
+          ],
+        }),
+      ]) {
+        expect(() => load(heir(block)), throwsFormatException,
+            reason: '$block');
+      }
+      expect(() => load({...heir(taken()), 'heirOf': ''}),
+          throwsFormatException);
+    });
+  });
+
   group('feminine_fr', () {
     test('absent, le nom est masculin ; ecrit, il dit le genre', () {
       expect(load({}).feminineFr, isFalse);

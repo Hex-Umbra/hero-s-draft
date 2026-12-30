@@ -2532,34 +2532,38 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get guarded => 'Shielded';
+  String guarded(String gender) {
+    return 'Shielded';
+  }
 
   @override
-  String get guardedHint => 'Nothing can hurt him while another enemy stands.';
+  String get guardedHint => 'Takes no damage while another enemy stands.';
 
   @override
-  String get stunned => 'Stunned';
+  String stunned(String gender) {
+    return 'Stunned';
+  }
 
   @override
-  String get stunnedHint => 'He does nothing this turn.';
+  String get stunnedHint => 'Does nothing this turn.';
 
   @override
   String get rewindAgain => 'Again';
 
   @override
   String get rewindAgainHint =>
-      'He will play his attack twice. If frozen, he does nothing.';
+      'The attack will be played twice. If frozen, the boss does nothing.';
 
   @override
   String get rewindDejaVu => 'Déjà vu';
 
   @override
   String get rewindDejaVuHint =>
-      'Next turn, you draw this turn\'s hand again. Exhausted cards are replaced. If he is stunned before then, nothing comes back.';
+      'Next turn, you draw this turn\'s hand again. Exhausted cards are replaced. A stun before then cancels it.';
 
   @override
   String get tooltipFinalBossDesc =>
-      'The last fight. Beat him, and you leave the loop.';
+      'The last fight. Win it, and you leave the loop.';
 
   @override
   String get flashesLabel => 'Flashes';
@@ -2644,7 +2648,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scoresTitle => 'You leave the loop';
 
   @override
-  String scoresFreed(String boss) {
+  String scoresFreed(String gender, String boss) {
     return 'The $boss is free.';
   }
 
@@ -2745,4 +2749,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scoresClose => 'Close the book';
+
+  @override
+  String get scoresPrice => 'Nothing escapes the loop.';
+
+  @override
+  String scoresNextBoss(String gender) {
+    String _temp0 = intl.Intl.selectLogic(gender, {
+      'feminine': 'She will be waiting at the end of the next loop.',
+      'other': 'He will be waiting at the end of the next loop.',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String scoresFinal(int score) {
+    final intl.NumberFormat scoreNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String scoreString = scoreNumberFormat.format(score);
+
+    return 'Score: $scoreString';
+  }
+
+  @override
+  String get scoresHome => 'Home';
 }

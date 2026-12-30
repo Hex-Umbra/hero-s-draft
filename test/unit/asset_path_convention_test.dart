@@ -73,6 +73,10 @@ void main() {
         ],
       );
     }
+    // Le heros pris, que montre l'ecran des scores (biomes, vague 7, H17).
+    check('enemies', 'path', within: (entry) => [
+      ?entry['taken'] as Map<String, dynamic>?,
+    ]);
     // Les pieces de decor, et le sac qui se lance (biomes, vague 3).
     List<Map<String, dynamic>> Function(Map<String, dynamic>) listed(
       String key,

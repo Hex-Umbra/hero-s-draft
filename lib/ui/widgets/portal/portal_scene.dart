@@ -46,7 +46,11 @@ class PortalOffer {
       finale: placeOf(rules.finale!.location),
       places: rules.loop.order.length,
       loopPoints: rules.finale!.score.loop,
-      forecast: PortalForecast.of(registry, act: run.act)!,
+      forecast: PortalForecast.of(
+        registry,
+        act: run.act,
+        finalBossClass: run.finalBossClass,
+      )!,
     );
   }
 
