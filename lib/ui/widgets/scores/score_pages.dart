@@ -7,6 +7,7 @@ import '../../../models/data/hero_data.dart';
 import '../../../models/data/location_data.dart';
 import '../../../models/run_score.dart';
 import '../../../models/run_stats.dart';
+import 'book_button.dart';
 import 'book_style.dart';
 import 'decor_picture.dart';
 import 'ink_line.dart';
@@ -238,17 +239,7 @@ class ScoreTotalPage extends StatelessWidget {
             if (isDebugRun)
               Text(l10n.scoresDebugRun, style: BookText.hand(1.8)),
             const Spacer(),
-            TextButton(
-              onPressed: onClose,
-              style: TextButton.styleFrom(
-                foregroundColor: BookColors.action,
-                padding: const EdgeInsets.all(bookUnit),
-              ),
-              child: Text(
-                l10n.scoresClose,
-                style: BookText.hand(2.3, color: BookColors.action),
-              ),
-            ),
+            BookButton(label: l10n.scoresClose, onPressed: onClose),
           ],
         ),
       ],

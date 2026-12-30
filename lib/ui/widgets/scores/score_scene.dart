@@ -1,70 +1,65 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../game/systems/decor_fit.dart';
+import '../../../game/systems/score_price_moment.dart';
 import '../../../models/data/hero_data.dart';
 import '../../../models/data/location_data.dart';
+import '../../../models/data/taken_hero.dart';
 import '../hero_selection/hero_portrait.dart';
 import 'book_style.dart';
 import 'decor_picture.dart';
+import 'score_price.dart';
 
-/// Ce qui se voit derrière le livre des scores (biomes, vague 6, W37) : le lieu
-/// de la finale, ses statues dans l'ordre de la run, et le héros debout.
+/// Ce qui se voit derrière le livre des scores et la suite (biomes, vague 6,
+/// W37 ; vague 7, M176) : le lieu de la finale, ses statues dans l'ordre de la
+/// run, et le héros, debout, puis pris par les fils. Une fenêtre qui ne montre
+/// qu'une part du décor suit le héros.
 class ScoreScene extends StatelessWidget {
   final LocationAssets? location;
   final List<String> order;
   final HeroData hero;
+
+  /// Le héros pris ; nul si sa classe n'a pas d'héritier.
+  final TakenHero? taken;
+  final ValueListenable<ScorePriceMoment> moment;
 
   const ScoreScene({
     super.key,
     required this.location,
     required this.order,
     required this.hero,
+    required this.taken,
+    required this.moment,
   });
-
-  /// La place du héros dans le décor, en pixels de décor.
-  static const double _heroCenter = 490 / 3;
-  static const double _heroFeet = 970 / 3;
-  static const double _heroHeight = 692 / 3;
-  static const double _shadowTop = 927 / 3;
-  static const double _shadowHeight = 34 / 3;
-  static const double _shadowShare = 0.92;
 
   @override
   Widget build(BuildContext context) {
     final pixelRatio = MediaQuery.devicePixelRatioOf(context);
-    final location = this.location;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final fit = decorFitFor(
-          screen: constraints.biggest,
-          devicePixelRatio: pixelRatio,
-        );
+        final window = constraints.biggest;
+        final scale =
+            decorFitFor(screen: window, devicePixelRatio: pixelRatio).scale;
         return ClipRect(
           child: ColoredBox(
             color: BookColors.voidLight,
             child: Stack(
               children: [
                 Positioned(
-                  left: fit.left,
-                  top: fit.top,
-                  width: decorWidth * fit.scale,
-                  height: decorHeight * fit.scale,
-                  child: FittedBox(
-                    child: SizedBox(
-                      width: decorWidth,
-                      height: decorHeight,
-                      child: Stack(
-                        children: [
-                          if (location != null)
-                            DecorPicture(
-                              location: location,
-                              order: order,
-                              filterQuality: FilterQuality.none,
-                            ),
-                          Positioned.fill(child: _hero()),
-                        ],
-                      ),
+                  left: 0,
+                  top: 0,
+                  width: decorWidth * scale,
+                  height: decorHeight * scale,
+                  child: ValueListenableBuilder(
+                    valueListenable: moment,
+                    builder: (context, now, world) => Transform.translate(
+                      offset: _cornerAt(now, window, scale, pixelRatio),
+                      child: world,
                     ),
+                    child: _world(),
                   ),
                 ),
               ],
@@ -75,37 +70,54 @@ class ScoreScene extends StatelessWidget {
     );
   }
 
-  Widget _hero() => SpriteImage(
-        asset: hero.menuSprite,
-        builder: (context, image) {
-          final width = _heroHeight * image.width / image.height;
-          return Stack(
-            children: [
-              Positioned(
-                left: _heroCenter - width * _shadowShare / 2,
-                top: _shadowTop,
-                width: width * _shadowShare,
-                height: _shadowHeight,
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: BookColors.groundShadow,
-                    shape: const OvalBorder(),
-                  ),
-                ),
+  /// Le coin haut gauche du décor dans la fenêtre, sur un pixel physique.
+  static Offset _cornerAt(
+    ScorePriceMoment now,
+    Size window,
+    double scale,
+    double pixelRatio,
+  ) {
+    final corner = window.center(Offset.zero) -
+        (now.viewCenter(window / scale) - now.shake) * scale;
+    double snapped(double value) =>
+        (value * pixelRatio).roundToDouble() / pixelRatio;
+    return Offset(snapped(corner.dx), snapped(corner.dy));
+  }
+
+  Widget _world() {
+    final location = this.location;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        if (location != null)
+          RepaintBoundary(
+            child: FittedBox(
+              child: DecorPicture(
+                location: location,
+                order: order,
+                filterQuality: FilterQuality.none,
               ),
-              Positioned(
-                left: _heroCenter - width / 2,
-                top: _heroFeet - _heroHeight,
-                width: width,
-                height: _heroHeight,
-                child: RawImage(
-                  image: image,
-                  fit: BoxFit.fill,
-                  filterQuality: FilterQuality.none,
-                ),
+            ),
+          ),
+        SpriteImage(
+          asset: hero.menuSprite,
+          builder: (context, image) => switch (taken) {
+            null => _hero(image, null),
+            final taken => SpriteImage(
+                asset: taken.path,
+                waiting: _hero(image, null),
+                builder: (context, pale) => _hero(image, (taken, pale)),
               ),
-            ],
-          );
-        },
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _hero(ui.Image image, (TakenHero, ui.Image)? taken) =>
+      RepaintBoundary(
+        child: CustomPaint(
+          painter: ScorePricePainter(moment: moment, hero: image, taken: taken),
+        ),
       );
 }
