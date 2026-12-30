@@ -2,7 +2,7 @@
 
 **Branche** : `feat/v0.7.7-heros-vainqueur` · **Cadrage** : [biomes et finale](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) (M112, M123, M126, M130, M166 à M170 ; M171 à M180, nées de cette vague) · **Fichier de lot** : [lourd — S1, S2, S4, S5, S7](../../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_lourd_spec.md) · **Fiche** : [vague 7](../../chantiers/chantier_biomes/vague_7_heros_vainqueur.md) · **Méthode** : la méthode allégée ([README du chantier](../../chantiers/chantier_biomes/README.md), §6), **en continu** (P12), en pistes parallèles (P16)
 
-**État** : livrée sur branche le 30/12/2026. Rien n'est poussé, fusionné ni tagué.
+**Clôture** : close le 30/12/2026, à l'[historique des releases](../../../.obsidian_vault/_memory_bank/progress.md#4-historique-des-releases-10-dernières) ; tests manuels et M171 à M180 validés en bloc ; le poids du jeu web reste sans réponse.
 
 ## 0. Pour le propriétaire
 

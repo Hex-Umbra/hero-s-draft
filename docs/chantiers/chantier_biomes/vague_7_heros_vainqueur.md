@@ -4,7 +4,7 @@
 
 **Poids** : lourd (S1, S2, S4, S5, S7) — [fichier de lot](spec/vague_7_heros_vainqueur_lourd_spec.md).
 
-**Livrée sur branche** le 30/12/2026 : [compte rendu](../../superpowers/reports/2026-12-30-biomes-vague-7-compte-rendu.md). Ce qui suit est la fiche d'avant l'ouverture.
+**Close** le 30/12/2026, `0.7.7` publiée : [compte rendu](../../superpowers/reports/2026-12-30-biomes-vague-7-compte-rendu.md). Ce qui suit est la fiche d'avant l'ouverture.
 
 ## Ce qu'elle livre
 
