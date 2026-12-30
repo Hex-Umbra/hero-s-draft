@@ -1,6 +1,8 @@
 # Brief — Le Berserker oublié (héros, berserker, boss final du Vide)
 
-**État :** **arrêté par le propriétaire le 30/12/2026, après un dernier essai du début, dont il n'a rien retenu :** douze images libres, six à genoux, six levé en l'air, les bras étendus vers l'extérieur, **sans être cambré** ; prompts réduits au plus court, nettement plus propres que les longs. Auparavant, arrêté par lui le même jour. Le modèle montre ses limites : trop de défauts sur les haches et les petits détails. Rien n'est livré : le sprite à genoux est fini mais jamais validé, le sprite debout n'existe pas. Pour reprendre, le journal garde les prompts et les graines. L'historique : Brief ouvert le 29/12/2026 ; les quatre blocs validés par le propriétaire le même jour. Brief complet et prompt à genoux validés aussi ; **à genoux :** la 337606 retenue par le propriétaire le 29/12/2026, sauf sa petite hache ; corrigée par le code ; **la petite hache retirée par lui le même jour, des deux sprites** ; mis à 240 pixels, le design et la taille à confirmer. **Cambré :** le prompt validé, six images libres générées, aucune retenue : **le 30/12/2026, le propriétaire remplace le cambré par un sprite debout** (§2), appuyé sur sa grande hache ; pose validée le même jour, prompt validé et six images libres générées, **aucune retenue ;** tour 2, le prompt corrigé : six images, aucune retenue.
+**État :** **livré le 30/12/2026, deux sprites : à genoux et cambré,** à 240 et à 330 pixels, validés par le propriétaire dans le Vide, sans retouche. Leurs images viennent de Nano Banana, à la place de celles de Z-Image. **Il est soulevé par les fils, comme le Paladin et la Mage** (le propriétaire, le 30/12/2026). Les écarts entre les deux images sont gardés tels quels (le propriétaire, le 30/12/2026). Pas de sprite de hache tombée : il n'en veut pas.
+
+**L'historique :** brief ouvert et validé le 29/12/2026. Z-Image, sept tours en deux jours : un seul sprite fini, à genoux (337606), jamais validé, aujourd'hui aux archives ; le modèle ratait trop les haches et les petits détails, et le propriétaire l'a arrêté le 30/12. Entre-temps il avait remplacé le cambré par un sprite debout, appuyé sur sa hache : abandonné le même jour.
 
 ## 1. Identité
 
@@ -29,29 +31,29 @@ Validé par le propriétaire le 29/12/2026 :
 
 ### À genoux
 
-- **Pose :** un genou à terre et l'autre pied à plat (la 337606, choisie par le propriétaire le 29/12/2026 ; le brief voulait d'abord les deux genoux au sol) ; le buste lourd penché en avant ; le poing droit appuyé au sol (à gauche de l'image), la main gauche serrée sur le manche de la grande hache, le fer au sol (à droite de l'image), comme s'il essayait encore de se relever ; la tête basse, les yeux dans l'ombre du casque, la barbe sur la poitrine.
+- **Pose :** les deux genoux au sol, comme le brief le voulait d'abord (l'image retenue le 30/12/2026 ; la 337606, avant elle, n'en avait qu'un) ; le buste lourd penché en avant ; le poing droit appuyé au sol (à gauche de l'image), la main gauche serrée sur le manche de la grande hache, le fer au sol (à droite de l'image), comme s'il essayait encore de se relever ; la tête basse, les yeux dans l'ombre du casque, la barbe sur la poitrine.
 - **Taille :** `H5`, 240 pixels cornes comprises, celle du Paladin oublié ; à vérifier sur la largeur du casque, qui doit être celle du Berserker debout.
 
-### Debout, à la place du cambré
+### Debout, à la place du cambré (abandonné le 30/12/2026)
 
-- **Demande du propriétaire, le 30/12/2026 ; pour lui seul, elle amende M130 et M170 :** il refuse de se faire lever. Les fils de l'entité se branchent sur lui pendant qu'il est à genoux ; il passe de genoux à debout, puis prend la forme divine. **Le sprite cambré est abandonné,** son esquisse et ses six images libres avec lui.
+- **Demande du propriétaire, le 30/12/2026, qui amendait M130 et M170 pour lui seul, puis abandonnée par lui le même jour :** il refuse de se faire lever. Les fils de l'entité se branchent sur lui pendant qu'il est à genoux ; il passe de genoux à debout, puis prend la forme divine. Le sprite cambré était alors abandonné, son esquisse et ses six images libres avec lui.
 - **Pose** (validée par le propriétaire le 30/12/2026) : de face, les deux pieds à plat, les jambes écartées et fléchies, le buste un peu penché en avant, comme s'il tirait contre les fils ; la tête relevée vers le joueur, les dents serrées, les yeux blancs.
 - **La grande hache :** il s'appuie dessus pour se relever, la main de droite sur le manche, le fer au sol, comme à genoux ; l'autre poing serré, le bras ouvert. **Aucune hache tombée à dessiner.**
 - **Tenue :** celle du sprite à genoux, bandoulière, corne cassée et bottes comprises.
 - **Taille :** à l'échelle de ses 330 pixels debout, un peu moins haut puisqu'il est courbé ; à régler sur la largeur du casque, 40 pixels.
 - **Les fils** ne sont pas dans le sprite : le jeu les trace.
 
-### Cambré (abandonné)
+### Cambré
 
 - **Pose :** celle du Paladin et de la Mage oubliés : suspendu, la poitrine en avant, la tête renversée, les bras écartés et tirés en arrière, les mains vides et ouvertes, les jambes pendantes, les pointes vers le bas.
 - **Le casque :** il le garde ; ouvert, il laisse voir les yeux blancs. La barbe et les tresses volent.
 - **Sans cape,** ce sont la fourrure du mantelet, le pan de cuir et les lanières qui flottent.
 - **Taille :** 330 pixels, celle du Berserker debout.
-- **L'esquisse,** par [`creature_berserker_oublie_cambre.py`](../../../../tools/creature_berserker_oublie_cambre.py) : la fourrure, les brassards, la ceinture et le pan de cuir du sprite à genoux, le pantalon de la figure debout ; la tête, le torse, les bras, les mains et les bottes dessinés.
+- **L'esquisse,** jamais repeinte, par [`creature_berserker_oublie_cambre.py`](../../../../archives/sprites/heros/berserker/oublie/2026-12-30_genou_zimage/creature_berserker_oublie_cambre.py), aux archives : la fourrure, les brassards, la ceinture et le pan de cuir du sprite à genoux, le pantalon de la figure debout ; la tête, le torse, les bras, les mains et les bottes dessinés.
 
 ## 3. Équipement
 
-**Une seule hache, la grande** (le propriétaire, le 29/12/2026 ; il avait d'abord voulu les deux au sol) : il la garde en main sur les deux sprites (le 30/12/2026) ; rien ne pend à sa ceinture.
+**Une seule hache, la grande** (le propriétaire, le 29/12/2026 ; il avait d'abord voulu les deux au sol) : il la tient à genoux ; soulevé, ses mains sont vides (l'image retenue le 30/12/2026), et **sa hache tombée n'a pas de sprite** (le propriétaire, le même jour). Rien ne pend à sa ceinture.
 
 Validé par le propriétaire le 29/12/2026 :
 
@@ -74,7 +76,9 @@ Validé par le propriétaire le 29/12/2026 :
 - **Les yeux :** dans l'ombre du casque à genoux ; blancs, sans pupille, debout.
 - **À ne pas être :** un nain, un mort-vivant, un barbare de cartoon ; ni sang, ni aura, ni lumière.
 
-## Le prompt en cours
+## Les prompts de Z-Image, pour mémoire
+
+Les deux images retenues viennent de Nano Banana ; leurs prompts ne sont pas notés ici.
 
 Validé par le propriétaire le 29/12/2026, avec le brief. **À genoux**, en génération libre, depuis `art_src/tools/`, en 1152 × 1408 comme le Paladin oublié :
 
@@ -110,7 +114,7 @@ Demande du propriétaire, le 30/12/2026 : trop de détails gênent le modèle. M
 
 > dark fantasy pixel art, a massive viking warrior floating in the air, seen from the front, body upright, both arms stretched out wide to the sides, empty open hands, legs hanging down, blank white eyes, bare-chested, pale skin, long rust red beard, open iron helmet with two horns, grey fur on his shoulders, leather bracers, wide leather belt, dark brown trousers, leather boots, full body, plain medium grey background, crisp pixels
 
-### Cambré (abandonné)
+### Cambré
 
 Validé par le propriétaire le 29/12/2026, **en génération libre seulement, six images** ; l'esquisse n'a servi à aucune génération. Depuis `art_src/tools/` :
 
@@ -128,13 +132,26 @@ Validé par le propriétaire le 29/12/2026, **en génération libre seulement, s
 | Debout, 2, libre (30/12) | six graines neuves : 502316, 509240, 606058, 694794, 685635, 252699 | le prompt du tour 2 : la pose, la hache en béquille | aucune : le Berserker arrêté par le propriétaire le 30/12/2026 | Six sur six courbé, une main sur le genou, l'autre pesant sur la hache, un seul fer, au sol. **Partout :** deux cornes entières, une ombre peinte, le manche plus court qu'à genoux. La fourrure sur une seule épaule sur 509240, 606058 et 694794. 502316 : le plus droit. 606058 : la peau et la barbe les plus proches du sprite à genoux. 685635 : la fourrure des deux côtés, les tresses, une bandoulière en croix. 252699 : des pupilles, un couteau |
 | Dernier essai, à genoux (30/12) | six graines neuves : 454750, 413440, 141377, 842048, 128385, 170747 | prompt court, en 1152 × 1408 | aucune : « aucune, on arrête » (le propriétaire, le 30/12/2026) | Six sur six un genou à terre, un seul fer au bon bout, beaucoup plus propres. **Partout :** aucun poing au sol, il est sur le genou ; la peau chaude, la barbe orange. **413440 :** de face, la hache droite sous le poing, à gauche. 454750 et 842048 : tournés de trois quarts. 141377 : le visage caché par le casque. 128385 : trois manches. Une cape sur 454750, 141377, 128385 et 170747 |
 | Dernier essai, levé (30/12) | six graines neuves : 157072, 991801, 874535, 354059, 925403, 499770 | prompt court, en 1600 × 1536 | aucune : « aucune, on arrête » (le propriétaire, le 30/12/2026) | Six sur six suspendu droit, de face, les bras étendus, les mains vides et entières, les yeux blancs, des bottes fermées. **Partout :** la tête plus petite et le corps plus mince qu'à genoux, la peau chaude. Une arme ou un outil à la ceinture, sauf sur 874535, dont les yeux sont ronds |
+| Nano Banana (30/12) | trois à genoux, deux cambrés, faits hors de la chaîne | un autre modèle, dans Antigravity | **genou v3** et **cambré v2** | Rangées par le propriétaire. Un seul fer à la hache, les mains entières, la corne cassée sur les deux |
 
 ## Après la génération
 
-**À genoux,** fichiers `berserker_oublie_genou*` :
+Fichiers `berserker_oublie_genou*` et `berserker_oublie_cambre*`, tous deux tirés de Nano Banana, en 864 × 1152 :
+
+- **L'image d'origine :** `_figure_brute.jpg` ; `_figure.png` en est la copie sans retouche.
+- **Le masque :** par le code, l'aplat du fond effacé depuis les bords et dans les creux ; pas de BiRefNet.
+- **La grille :** à genoux, 204 × 240, 34 couleurs, avec son ombre ; cambré, 296 × 330, 32 couleurs, sans ombre.
+- **L'anatomie (étape 4) :** juste sur les deux. Une tête, deux bras, deux mains, deux jambes, une seule hache.
+- **À genoux, l'écart au brief :** un ornement cuivré sur le casque.
+- **Cambré, les écarts avec le sprite à genoux,** gardés tels quels par le propriétaire le 30/12/2026 : la tête plus petite et le corps plus mince ; le casque en masque à lunettes ; la corne cassée en dents de couronne ; une bandoulière ; le pantalon brun, et non rouge sombre ; les brassards cloutés.
+- **Le contrôle dans le Vide (étape 7) :** les deux sprites validés par le propriétaire le 30/12/2026. À genoux, une petite tache gris clair reste entre le bras et la ceinture, à gauche de l'image ; soulevé, montré à 50 pixels du sol, une hauteur à régler en jeu.
+
+### L'ancien sprite à genoux, de Z-Image
+
+Aux [archives](../../../../archives/sprites/heros/berserker/oublie/2026-12-30_genou_zimage/) depuis le 30/12/2026, avec ses deux scripts.
 
 - **L'anatomie (étape 4) :** juste. Une tête, deux bras, deux mains, un genou à terre et un pied à plat.
-- **Les corrections,** par [`creature_berserker_oublie_genou.py`](../../../../tools/creature_berserker_oublie_genou.py), depuis `berserker_oublie_genou_figure_brute.png` et les masques SAM3 de `berserker_oublie_genou_teinte.png` (`beard` et `hair`, `skin`, `trousers`) : la fausse petite hache retirée, la paume et le pouce finis ; la corne de droite cassée ; les éclats de métal, les points blancs et un cheveu raide retirés ; le roux en rouille passée, la peau pâlie, le pantalon en brun ; le fond sombre entre les bras et le corps vidé.
+- **Les corrections,** par [`creature_berserker_oublie_genou.py`](../../../../archives/sprites/heros/berserker/oublie/2026-12-30_genou_zimage/creature_berserker_oublie_genou.py), depuis `berserker_oublie_genou_figure_brute.png` et les masques SAM3 de `berserker_oublie_genou_teinte.png` (`beard` et `hair`, `skin`, `trousers`) : la fausse petite hache retirée, la paume et le pouce finis ; la corne de droite cassée ; les éclats de métal, les points blancs et un cheveu raide retirés ; le roux en rouille passée, la peau pâlie, le pantalon en brun ; le fond sombre entre les bras et le corps vidé.
 - **La petite hache :** refaite à part d'après la 879469, puis abandonnée par le propriétaire le 29/12/2026 ; l'essai est aux [archives](../../../../archives/sprites/heros/berserker/oublie/2026-12-29_petite_hache/).
 - **Le masque (étape 5) :** `comfy_masque.py berserker_oublie_genou_figure.png berserker_oublie_genou_masque.png`.
 - **La grille (étape 6) :** `creature_grille.py berserker_oublie_genou_figure.png berserker_oublie_genou_masque.png berserker_oublie_genou.aseprite --taille-h 5 --couleurs 32 --ombre-corps --appui 14` : 210 × 240, 31 couleurs.
