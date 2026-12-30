@@ -25,7 +25,7 @@ class DebugRunTab extends ConsumerWidget {
     (null, 'Selon le passe'),
     (DialogueSituation.firstFight, 'Premier combat'),
     (DialogueSituation.firstReturn, 'Premier retour'),
-    (DialogueSituation.secret, 'Le secret'),
+    (DialogueSituation.secret, 'Le secret, ou retours suivants'),
     (DialogueSituation.abandoned, 'Abandon'),
     (DialogueSituation.defeated, 'Vaincu (gagne aussitot)'),
   ];
@@ -34,17 +34,16 @@ class DebugRunTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final run = ref.watch(runProvider);
     final gold = ref.watch(inventoryProvider).gold;
-    final rules =
-        ref.watch(gameDataLoaderProvider).valueOrNull?.encounterRules;
+    final registry = ref.watch(gameDataLoaderProvider).valueOrNull;
+    final rules = registry?.encounterRules;
     final stage = rules == null
         ? null
         : BiomeRules.stageOf(rules, run.act, location: run.biome);
     final bosses = [
       for (final id in ref.watch(currentBossIdsProvider))
-        ?ref.watch(gameDataLoaderProvider).valueOrNull?.enemies
-            .where((e) => e.id == id)
-            .firstOrNull,
+        ?registry?.enemies.where((e) => e.id == id).firstOrNull,
     ];
+    final finalBoss = registry?.finalBossOf(run.finalBossClass);
 
     return ListView(
       children: [
@@ -177,14 +176,39 @@ class DebugRunTab extends ConsumerWidget {
                 onPressed: () => DebugActions.faceFinalBoss(ref.read),
                 child: const Text('Devant le boss final'),
               ),
-              TextButton(
-                onPressed: () {
-                  final run = DebugActions.scoredRun(ref.read);
-                  if (run == null) return;
-                  Navigator.of(context).push(ScoresScreen.route(run));
-                },
-                child: const Text('Scores'),
-              ),
+            ],
+          ),
+          const Text('Boss final de la run (avant son combat)'),
+          Wrap(
+            spacing: 4,
+            children: [
+              for (final heroClass in [
+                null,
+                for (final hero in registry?.heroes ?? const []) hero.id,
+              ])
+                if (registry?.finalBossOf(heroClass) case final boss?)
+                  ChoiceChip(
+                    label: Text(boss.nameFr),
+                    selected: boss.id == finalBoss?.id,
+                    onSelected: (_) =>
+                        DebugActions.chooseFinalBoss(ref.read, heroClass),
+                  ),
+            ],
+          ),
+          const Text('Scores d\'une victoire de'),
+          Wrap(
+            spacing: 4,
+            children: [
+              for (final hero in registry?.heroes ?? const [])
+                TextButton(
+                  onPressed: () {
+                    final won =
+                        DebugActions.scoredRun(ref.read, heroClass: hero.id);
+                    if (won == null) return;
+                    Navigator.of(context).push(ScoresScreen.route(won));
+                  },
+                  child: Text(hero.nameFr),
+                ),
             ],
           ),
           const Text('Dialogue du boss final'),

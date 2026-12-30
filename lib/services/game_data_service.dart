@@ -609,7 +609,8 @@ List<String> finaleFaults({
 
 /// Les fautes des héros vainqueurs devenus boss (biomes, vague 7, H2) : un
 /// `heirOf` ailleurs que sur un boss du lieu de [finale], d'une classe inconnue,
-/// ou deux pour une même classe.
+/// ou deux pour une même classe ; et une classe sans le sien, dès que le jeu a
+/// une finale.
 List<String> heirFaults({
   required List<EnemyData> enemies,
   required List<HeroData> heroes,
@@ -630,6 +631,14 @@ List<String> heirFaults({
     final first = seen.putIfAbsent(heirOf, () => id);
     if (first != id) {
       faults.add('$file : la classe `$heirOf` a déjà son boss, `$first`');
+    }
+  }
+  if (finale != null) {
+    for (final id in known.difference(seen.keys.toSet())) {
+      faults.add(
+        'assets/data/locations/${finale.location} : la classe `$id` n\'a pas son '
+        'boss, celui dont `heirOf` la nomme',
+      );
     }
   }
   return faults;
