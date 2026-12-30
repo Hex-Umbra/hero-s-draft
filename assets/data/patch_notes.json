@@ -1,5 +1,31 @@
 [
   {
+    "version": "0.7.7",
+    "date": "2026-12-30",
+    "title": "La Place du Vainqueur",
+    "sections": [
+      {
+        "category": "Nouvelles Fonctionnalités",
+        "emoji": "✨",
+        "entries": [
+          "Le héros qui bat le boss final prend sa place : à la partie suivante, c'est lui qui vous attend au bout du Vide.",
+          "Trois nouveaux boss finaux : le Paladin oublié, la Mage oubliée et le Berserker oublié, chacun avec ses propres mots.",
+          "Ils ont les PV et les règles du Premier Héros, mais chacun n'attaque qu'avec une signature de sa classe.",
+          "Chaque victoire désigne un nouvel adversaire, qui ne se souvient de rien ; une victoire obtenue en 0.7.6 compte déjà.",
+          "Une partie commencée en 0.7.6 garde le Premier Héros.",
+          "Après le livre des scores, deux nouvelles scènes montrent ce que coûte la victoire, puis qui vous attendra ; un appui les passe."
+        ]
+      },
+      {
+        "category": "Améliorations",
+        "emoji": "⚡",
+        "entries": [
+          "Les infobulles « Protégé », « Étourdi », « Encore » et « Déjà-vu » du boss final sont reformulées."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.6",
     "date": "2026-12-28",
     "title": "Au Bout de la Boucle",
