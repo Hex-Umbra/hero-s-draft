@@ -104,16 +104,17 @@ def pencher(corps, dx):
 
 
 def vue(plan):
-    t, sprite = plan
+    """`attaches` et `axe` : ou les fils se branchent dans ce sprite, et son axe."""
+    t, sprite, attaches, axe = plan
     c = dg.load(ph.DECOR).convert("RGBA")
     fx, fy = arc.feet(2)
-    ox, oy = fx - AXE, fy - (sprite.height - 13)
+    ox, oy = fx - axe, fy - (sprite.height - 13)
     corps, traces, eclats, dx, sec = sprite, [()] * 5, [], 0.0, (0, 0)
     for rang, i in enumerate(ORDRE):
         sorti = doux((t - SORTIE - rang * 130) / 800)
         if not sorti:
             continue
-        a = ox + ASSIS[i][0], oy + ASSIS[i][1]
+        a = ox + attaches[i][0], oy + attaches[i][1]
         age = t - (SAISIE + rang * ECART)            # depuis qu'il s'arme
         f = libre(i, t, sorti * (1 - .3 * doux(age / RECUL)) if age < RECUL else .7)
         if age < RECUL:
@@ -125,7 +126,7 @@ def vue(plan):
         traces[i] = [(p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u) for p, q in zip(f, g)]
         if choc >= 0:
             n = choc // PAS
-            corps = teindre(corps, ASSIS[i], at.COULEURS[i], max(.0, .85 - n * .13), 20 if i == 2 else 30)
+            corps = teindre(corps, attaches[i], at.COULEURS[i], max(.0, .85 - n * .13), 20 if i == 2 else 30)
             if n < 5:
                 eclats.append((a, at.COULEURS[i], n))
                 dx += (-1, -1, 0, 1, 1)[i] * 4 * (1, .7, .2, -.3, 0)[n]
@@ -149,5 +150,5 @@ if __name__ == "__main__":
     sprite = dc.flat(os.path.join(fr.DOSSIER, "premier_heros_assis.aseprite"), "fils_assis")
     temps = list(range(0, FIN, PAS))
     with multiprocessing.Pool(6) as salle:
-        film = salle.map(vue, [(t, sprite) for t in temps], chunksize=2)
+        film = salle.map(vue, [(t, sprite, ASSIS, AXE) for t in temps], chunksize=2)
     bo.ecrire(os.path.join(a.dossier, "saisie.webp"), film, [PAS] * len(temps))
