@@ -78,7 +78,7 @@ abstract final class IntentPips {
   /// les deux premières seulement ; au-delà, une pastille de compte « +N »,
   /// N = effets − 2 (A22). Sans intention, la pastille d'attente. [burial] : ce
   /// que dit l'annonce d'un enterrement, dont la pastille grise si rien ne
-  /// partira (biomes, vague 2, C8). [stunned] : l'ennemi est étourdi, et son
+  /// partira (biomes, vague 2, C8). [stunned] : l'ennemi, s'il est étourdi ; son
   /// intention, qui attend son réveil, laisse la place à ce seul mot (vague 6,
   /// M148).
   static List<IntentPip> of(
@@ -86,14 +86,14 @@ abstract final class IntentPips {
     required bool skipped,
     required AppLocalizations l10n,
     Burial burial = Burial.marked,
-    bool stunned = false,
+    EnemyData? stunned,
   }) {
-    if (stunned) {
+    if (stunned != null) {
       return [
         IntentPip(
           icon: Icons.cyclone_rounded,
           color: countColor,
-          value: l10n.stunned,
+          value: l10n.stunned(stunned.genderFr),
           struck: false,
           waiting: false,
         ),
@@ -326,10 +326,6 @@ abstract final class IntentTexts {
         : '+$value';
   }
 
-  /// Le genre que lit l'article français devant le nom de [data].
-  static String _genderOf(EnemyData data) =>
-      data.feminineFr ? 'feminine' : 'other';
-
   /// L'invocation de [enemy], lue sur l'instance (spec P-05 vague 5, A23) ;
   /// nulle s'il n'invoque pas.
   static SummonLine? summonOf(EnemyInstance enemy, String locale) {
@@ -337,7 +333,7 @@ abstract final class IntentTexts {
     if (link == null) return null;
     return (
       name: link.enemy.getName(locale),
-      gender: _genderOf(link.enemy),
+      gender: link.enemy.genderFr,
       current: enemy.livingSummons,
       max: link.max,
     );
@@ -350,7 +346,7 @@ abstract final class IntentTexts {
     if (hatchling == null) return null;
     return (
       name: hatchling.species.getName(locale),
-      gender: _genderOf(hatchling.species),
+      gender: hatchling.species.genderFr,
       hp: hatchling.maxPv,
       attack: hatchling.attack,
     );

@@ -58,6 +58,12 @@ class RunState {
   /// ne passe qu'une fois par acte, partie rechargée comprise. Chaque
   /// ouverture d'acte le remet à faux.
   final bool actAnnounced;
+
+  /// La classe du héros vainqueur devenu le boss de la finale de cette run
+  /// (biomes, vague 7, M171), nulle pour le boss d'avant toute victoire. Fixée à
+  /// la naissance de la run, et sauvegardée avec elle ;
+  /// `GameDataRegistry.finalBossOf` en fait un ennemi.
+  final String? finalBossClass;
   final EntityStats heroStats;
   final String heroClassId;
   final List<MapNode> mapNodes;
@@ -176,6 +182,7 @@ class RunState {
     this.biome,
     this.nextLoopOrder,
     this.actAnnounced = false,
+    this.finalBossClass,
     required this.heroStats,
     required this.heroClassId,
     this.mapNodes = const [],
@@ -204,6 +211,8 @@ class RunState {
     List<String>? nextLoopOrder,
     bool clearNextLoopOrder = false,
     bool? actAnnounced,
+    String? finalBossClass,
+    bool clearFinalBossClass = false,
     EntityStats? heroStats,
     String? heroClassId,
     List<MapNode>? mapNodes,
@@ -231,6 +240,8 @@ class RunState {
       nextLoopOrder:
           clearNextLoopOrder ? null : (nextLoopOrder ?? this.nextLoopOrder),
       actAnnounced: actAnnounced ?? this.actAnnounced,
+      finalBossClass:
+          clearFinalBossClass ? null : (finalBossClass ?? this.finalBossClass),
       heroStats: heroStats ?? this.heroStats,
       heroClassId: heroClassId ?? this.heroClassId,
       mapNodes: mapNodes ?? this.mapNodes,
@@ -261,6 +272,7 @@ class RunState {
         'biome': biome,
         'nextLoopOrder': nextLoopOrder,
         'actAnnounced': actAnnounced,
+        'finalBossClass': finalBossClass,
         'heroStats': heroStats.toJson(),
         'heroClassId': heroClassId,
         'mapNodes': mapNodes.map((n) => n.toJson()).toList(),
@@ -317,6 +329,7 @@ class RunState {
       nextLoopOrder:
           (json['nextLoopOrder'] as List<dynamic>?)?.cast<String>().toList(),
       actAnnounced: json['actAnnounced'] as bool? ?? false,
+      finalBossClass: json['finalBossClass'] as String?,
       heroStats: EntityStats.fromJson(json['heroStats'] as Map<String, dynamic>),
       heroClassId: json['heroClassId'] as String,
       mapNodes: (json['mapNodes'] as List<dynamic>? ?? const [])
@@ -471,7 +484,9 @@ class RunController extends Notifier<RunState> {
     );
   }
 
-  /// Démarre une nouvelle partie avec la classe choisie
+  /// Démarre une nouvelle partie avec la classe choisie. Le dernier héros
+  /// vainqueur y tient la finale (biomes, vague 7, M171) : la mémoire est lue
+  /// avant que l'accueil ne paraisse (`gameReadyProvider`).
   void startNewRun(
     HeroData chosenClass, [
     PassiveData? activePassive,
@@ -484,6 +499,7 @@ class RunController extends Notifier<RunState> {
       act: 1,
       biomeOrder: opened.order,
       biome: opened.biome,
+      finalBossClass: ref.read(finalBossMemoryProvider).lastVictor,
       heroClassId: chosenClass.id,
       activePassive: activePassive,
       heroStats: EntityStats(

@@ -5,23 +5,23 @@
 
 ## Métriques
 
-**Vérifié le 2026-12-28**
+**Vérifié le 2026-12-30**
 
 | Métrique | Valeur | Commande |
 |:---|:---|:---|
-| Tests automatisés (jeu) | 3276 au vert | `flutter test` |
-| Fichiers de test | 272 | `find test -name "*.dart" \| wc -l` |
+| Tests automatisés (jeu) | 3311 au vert | `flutter test` |
+| Fichiers de test | 275 | `find test -name "*.dart" \| wc -l` |
 | Analyse statique | 0 erreur (`No issues found!`) | `dart analyze` |
-| Fichiers Dart (`lib/`) | 491 | `find lib -name "*.dart" \| wc -l` |
-| Lignes de code (`lib/`) | 107 728 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
-| Fichiers de données | 234 | `find assets/data -name '*.json' \| wc -l` |
-| Ennemis livrés | 83, dont seize boss, en six lieux | `ls assets/data/enemies/*/enemy.json \| wc -l` |
+| Fichiers Dart (`lib/`) | 499 | `find lib -name "*.dart" \| wc -l` |
+| Lignes de code (`lib/`) | 109 190 | `find lib -name "*.dart" -exec cat {} + \| wc -l` |
+| Fichiers de données | 240 | `find assets/data -name '*.json' \| wc -l` |
+| Ennemis livrés | 86, dont dix-neuf boss, en six lieux | `ls assets/data/enemies/*/enemy.json \| wc -l` |
 | Tests de la logique du site | 20 au vert | `cd site && node --test` |
 | Assertions du harnais CI | 57 au vert | `bash .github/scripts/test_scripts.sh` |
 | Fichiers suivis sous `site/` | 16 | `git ls-files site/ \| wc -l` |
 
 > [!NOTE]
-> **Métriques re-mesurées le 2026-12-28 à `564b6709`**, la fusion de la vague 6 des biomes ; les tests du jeu, à `5fad7ba7`, dernier commit de code.
+> **Métriques re-mesurées le 2026-12-30 à `3a4d4711`**, tête de `feat/v0.7.7-heros-vainqueur` ; les tests du jeu par la suite entière lancée le même jour en tête de branche, avant cette passe.
 > Une métrique n'a qu'une valeur, la dernière mesurée : ses valeurs intermédiaires ne s'écrivent pas ici.
 > L'état de chaque livraison (fusion, tag, CI, validation) est au §4.
 
@@ -44,7 +44,7 @@
 | Sauvegarde d'un build plus récent | `SaveFromNewerBuildException`, `SaveLoadResult.savedByNewerBuild` | Jamais effacée : conservée pour le build qui sait la lire, message dédié à l'accueil — [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puissances-et.md) |
 | Run debug sans persistance | `SaveService._isDebugRun`, `debugRunProvider` | `save` et `clear` inopérants pendant une run debug, mode rabaissé au chargement — [ADR-087](../_adr/ADR-087-run-debug-declaree-au-lancement-et-verrou-de-persis.md) |
 | Fin de run | `autosaveOrchestratorProvider` (`lib/game/controllers/checkpoint_controller.dart`) | Sauvegarde effacée à la mort du héros et à la victoire, avant tout clic, jugées à la fin de la résolution ; `SaveService.save` refuse une run finie — [ADR-119](../_adr/ADR-119-les-corrections-de-fin-de-vague-8.md), [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) |
-| Mémoire du boss final | `FinalBossMemory`, `FinalBossMemoryService`, `finalBossMemoryProvider` | *Biomes, vague 6* : d'une run à l'autre, sous sa propre clé — [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) |
+| Mémoire du boss final | `FinalBossMemory`, `FinalBossMemoryService`, `finalBossMemoryProvider` | D'une run à l'autre, sous sa propre clé ; remise à neuf à chaque victoire, au nom du vainqueur — [ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md) |
 
 Design complet — [ADR-069](../_adr/ADR-069-systeme-de-sauvegarde-de-run-checkpoint-carte-refr.md),
 amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puissances-et.md).
@@ -61,7 +61,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Rencontre d'Échange de Reliques | `MapGeneratorService`, `InventoryController`, `RelicExchangeScreen` | Nœud `relicExchange` (Acte 5+), offre déterministe par seeded random, échange 3 reliques R-1 → 1 rareté R |
 | Nœud Puits d'échange | `MapContentPlacer`, `MapNodeWidget`, `ForgeFusionScreen` | Nœud `forgeFusion` — il garde le nom de la Forge de Fusion qu'il remplace —, **garanti tous les trois actes** sur un combat ou un événement des étages 3 à 7 ; une rune d'une carte contre une autre,… — [ADR-106](../_adr/ADR-106-fusion-egale-forge.md), [ADR-074](../_adr/ADR-074-introduction-de-la-forge-de-fusion-procedurale-et.md) |
 | Boucle des biomes | `BiomeRules` (`lib/game/systems/biome_rules.dart`), `RunState.biomeOrder`/`.biome`, `MapProgressionManager.openAct`, `run_location_providers.dart` | Un biome par acte, cinq par boucle, l'ordre fixe puis tiré au hasard, gardé avec la run ; les cinq sont faits, chacun a son lieu — [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md), [ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md), [_rules/02-1](../_rules/02-1-generation-procedurale-de-carte.md) |
-| Fin de boucle, Vide et victoire | `RunState.nextLoopOrder`, `MapProgressionManager`, `ActStage`, `PortalScreen`, `ScoreRules`, `RunStats`, `ScoresScreen` | *Biomes, vague 6* : après le cinquième boss, une boucle de plus ou le Vide ; son boss vaincu, la run est gagnée et comptée — [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), [_rules/02-1](../_rules/02-1-generation-procedurale-de-carte.md), [_patterns/05-18](../_patterns/05-18-les-scenes-en-images-le-portail-et-le-livre.md) |
+| Fin de boucle, Vide et victoire | `RunState.nextLoopOrder`, `MapProgressionManager`, `ActStage`, `PortalScreen`, `ScoreRules`, `RunStats`, `ScoresScreen` | *Biomes, vague 6* : après le cinquième boss, une boucle de plus ou le Vide ; son boss vaincu, la run est gagnée et comptée ; *vague 7* : le livre, puis le prix et la suite (`ScoreFlow`) — [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), [_rules/02-1](../_rules/02-1-generation-procedurale-de-carte.md), [_patterns/05-18](../_patterns/05-18-les-scenes-en-images-le-portail-et-le-livre.md) |
 | Nom et annonce du lieu | `MapScreen`, `PlaceAnnouncement`, `RunState.actAnnounced`, `RunController.announceAct` | *Biomes, vague 2* : la carte se titre par le lieu joué et l'acte, et l'annonce une fois par acte — [ADR-146](../_adr/ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md) |
 | Navigation et rendu | `RunController.travelToNode()`, `MapScreen` | Validation d'accessibilité, caméra centrée, widgets dédiés par type, barre d'XP HUD |
 
@@ -120,7 +120,7 @@ amendé par [ADR-095](../_adr/ADR-095-passage-unique-des-gains-scission-des-puis
 | Boss | `EnemyData.boss`/`.hatching`, `BossCurve`, `EnemyValues`, `PhaseRules`, `CancelRules`, `DevourStrategy`, `CombatController.hatched`, `BossCard`, `BossCrest`, `BossBarLayout`, `placeAroundBoss` | *Bestiaire, vague 10* : une réserve de boss par lieu, une courbe de force à eux (amendée par [ADR-143](../_adr/ADR-143-la-difficulte-par-niveau.md)), des phases qui agissent quand elles commencent, l'éclosion, le Festin, le coup annulé, la barre en haut de l'écran — [ADR-140](../_adr/ADR-140-les-boss.md), [_rules/02-5-2](../_rules/02-5-2-les-boss.md) |
 | L'enterrement, le glas et la chute | `PitRules`, `GravePit`, `TollBell`, `CollapseRules`, `FallenEnemy`, `GravePitBoard`, `TollCounter`, `BoneCard`, `VictoryHold` | *Biomes, vague 2* : les boss du Cimetière volent des cartes, frappent pendant le tour du joueur, tombent en pièces et se relèvent ; tout est donnée — [ADR-145](../_adr/ADR-145-les-mecanismes-de-boss-portes-par-la-donnee.md), [_rules/02-5-3](../_rules/02-5-3-les-mecanismes-des-boss-du-cimetiere.md), [_patterns/05-14](../_patterns/05-14-la-fosse-la-cloche-et-la-chute.md) |
 | Le miroir, le vol, la Séduction et la traversée | `MirrorRules`, `TheftRules`, `SeductionRules`, `CrossingRules`, `GestureTable`, `EnemyInstance.announcing`, `MechanismBoard` | *Biomes, vague 5*, dans `main` depuis le 2026-12-26 : les boss des Abysses se servent des cartes et du mana du héros, en trois paliers (`share`) ; tout est donnée — [ADR-151](../_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md), [_rules/02-5-6](../_rules/02-5-6-les-mecanismes-des-boss-des-abysses.md), [_patterns/05-17](../_patterns/05-17-les-tableaux-des-mecanismes-et-le-decor-anime.md) |
-| Boss final | `GuardRules`, `CallRules`, `RewindRules`, `EntityStats.hpFloor`, `EnemyInstance.stunTurns`, `EnemyDialogues` | *Biomes, vague 6* : le Premier Héros, bouclier, coup arrêté au seuil, étourdissement, renforts tirés, Encore et Déjà-vu ; tout est donnée — [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md), [_rules/02-5-7](../_rules/02-5-7-la-finale-ses-ombres-et-son-boss.md) |
+| Boss final | `GuardRules`, `CallRules`, `RewindRules`, `EntityStats.hpFloor`, `EnemyInstance.stunTurns`, `EnemyDialogues` | *Biomes, vague 6* : le Premier Héros, bouclier, coup arrêté au seuil, étourdissement, renforts tirés, Encore et Déjà-vu ; tout est donnée ; *vague 7* : le dernier héros vainqueur prend sa place, un boss par classe (`heirOf`, `registry.finalBossOf`, `RunState.finalBossClass`) — [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md), [ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md), [_rules/02-5-7](../_rules/02-5-7-la-finale-ses-ombres-et-son-boss.md) |
 | Fin du tour du héros en une fonction | `TurnPhaseManager.endPlayerTurn` | *Même vague* : l'obole, les passifs, les reliques, la défausse, dans cet ordre, hors de l'écran — [ADR-151](../_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md) |
 | Allure d'un ennemi par classe | `EnemyLook`, `EnemyData.lookFor`, `byHeroClass` | *Même vague* : le Reflet a la silhouette du héros, ses images exigées pour chaque classe — [ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md) |
 | Coup refusé sur une cible partie | `CombatController.canPlay` | *Même vague* : une carte ou une signature vers un ennemi qui n'est plus au combat n'est ni jouée, ni payée — [_patterns/02-2](../_patterns/02-2-combatcontroller-pilote-de-combat.md) |
@@ -237,7 +237,7 @@ Chaîne de repli — [`_rules/09-00`](../_rules/09-00-systeme-audio.md), catalog
 
 | Fonctionnalité | Implémentation | Détails |
 |:---|:---|:---|
-| Une entité, un fichier | `assets/data/` | **228 entités**, lieux compris, re-comptées le 2026-12-28 (`find assets/data/<catégorie> -name '*.json'`) |
+| Une entité, un fichier | `assets/data/` | **231 entités**, lieux compris, re-comptées le 2026-12-30 (`find assets/data/<catégorie> -name '*.json'`) |
 | Marques de tier et lieux | `TierMarkCatalog` (`tier_marks/`), `LocationCatalog` (`locations/<id>/`, `location.json` et ses images), `GameDataLoader.assetsMatching`/`fault` | Un tier d'ennemi sans marque, un lieu sans boss, un biome sans lieu ou l'inverse, une planche de décor mal découpée : refusés au chargement — [_patterns/17-00](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md), [ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md) |
 | Documents plats chargés | `GameDataLoader.loadDocument`, `XpCurveData`, `EffectIconTable` | La courbe d'XP passe par le chargeur — [_patterns/17-00](../_patterns/17-00-chargeur-de-donnees-generique-et-motifs-de-che.md) |
 | Dossiers auto-suffisants | `classes/<id>/`, `enemies/<id>/` | JSON + image dans le même dossier ; ajouter un ennemi = créer un dossier. *Branche de la vague 4* : une classe range ses signatures sous `skills/`, plus ses cartes sous `cards/` |
@@ -269,12 +269,9 @@ dépôt ne la reproduit ni ne garde ce seuil** — une régression de démarrage
 Architecture — [`_patterns/18-00`](../_patterns/18-00-menu-de-debug-run-declaree-et-tiroir-ancre.md), [`_patterns/18-1`](../_patterns/18-1-journal-de-run.md),
 [`_patterns/19-00`](../_patterns/19-00-editeur-de-contenu-seam-disque-validation-ecriture.md) et [`_patterns/19-5`](../_patterns/19-5-editeur-de-contenu-interface.md).
 
-**Hors build** — `tool/simulations/d26_economy_sim.dart`, entré dans `main` le 2026-10-01 : la
-simulation de l'économie de deck, qui a mesuré les valeurs retenues par le brainstorm v3, avec sa
-dernière sortie complète à côté d'elle, `d26_reference_output.md`. **Figée depuis ADR-108
-(2026-10-13)** : aucune vague ne la relance ni ne la réaligne ; elle reste `dart analyze` propre —
-[`_patterns/20-00`](../_patterns/20-00-simulation-de-l-economie-de-deck.md). Elle ne tourne plus depuis la vague 4 et ne lit
-pas les cartes de lot de la vague 5 — accepté.
+**Hors build** — `tool/simulations/d26_economy_sim.dart`, la simulation de l'économie de deck, figée depuis
+[ADR-108](../_adr/ADR-108-methode-par-vagues-calibree-plans-de-decisions-sans-simulation.md) :
+[`_patterns/20-00`](../_patterns/20-00-simulation-de-l-economie-de-deck.md).
 
 ## 2. Dette métier assumée
 
@@ -310,6 +307,7 @@ sujet dans [`docs/INDEX.md`](../../docs/INDEX.md).
 
 | Version | Date | Titre | Clôture | Liens |
 |:---|:---|:---|:---|:---|
+| **0.7.7** | 2026-12-30 | La Place du Vainqueur | **Livrée sur branche**, `feat/v0.7.7-heros-vainqueur` : ni PR, ni fusion, ni tag ; 22 tests manuels validés ; M171 à M180, prises en continu, validées | Biomes, vague 7 ; [ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md) |
 | **0.7.6** | 2026-12-28 | Au Bout de la Boucle | PR #128, fusion `564b6709` (2026-12-28), tag `v0.7.6` ; CI verte sur la PR (run `52320621286`) et sur la fusion (run `52321662905`) ; release verte du premier coup (run `52324536248`) ; 25 tests manuels validés en bloc ; M147 à M164, prises en continu, à juger, sauf M155 | Biomes, vague 6 ; [ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md), [ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md) |
 | **0.7.5** | 2026-12-26 | De l'Autre Côté, les Abysses | PR #126, fusion `943656b4` (2026-12-26), tag `v0.7.5` ; CI verte sur la PR (run `51920799931`) et sur la fusion (run `51921374189`) ; release verte du premier coup (run `51921664165`) ; 20 tests manuels validés en bloc ; M103 à M109, prises en continu, validées en bloc | Biomes, vague 5 ; [ADR-151](../_adr/ADR-151-les-cartes-du-heros-retournees-les-boss-des-abysses-en-donnee.md), [ADR-152](../_adr/ADR-152-le-decor-anime-les-animations-reduites-et-l-allure-par-classe.md), [ADR-153](../_adr/ADR-153-chaque-biome-a-son-lieu.md) |
 | **0.7.4** | 2026-12-23 | Aux Portes du Soleil Noir | PR #120, fusion `34f6a6d2` (2026-12-23), tag `v0.7.4` ; CI verte sur la PR (run `51434421341`), annulée sur la fusion par le push suivant, `a799efcf`, où elle est verte (run `51437935964`) ; release verte du premier coup (run `51438083143`) ; 49 tests manuels validés en bloc ; M84 à M90 validées en bloc | Biomes, vague 4 ; [ADR-149](../_adr/ADR-149-les-tetes-la-loi-et-les-contrats-les-boss-des-enfers-en-donnee.md), [ADR-150](../_adr/ADR-150-aider-tous-les-autres.md) |
@@ -319,6 +317,5 @@ sujet dans [`docs/INDEX.md`](../../docs/INDEX.md).
 | **0.7.0** | 2026-12-17 | Les Rois de la Forêt | PR #91, fusion `4173f929` (2026-12-17), tag `v0.7.0` ; CI de `main` verte (run `50105122292`), release verte du premier coup (run `50112125929`) ; validée 19 sur 19. **Clôt le chantier du bestiaire** (dix vagues, depuis `0.6.1`) | Bestiaire, vague 10 ; [ADR-140](../_adr/ADR-140-les-boss.md), [ADR-141](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md) |
 | **0.6.9** | 2026-12-15 | Les Lourds Sortent de l'Ombre | PR #87, fusion `0d2c3d3d` (2026-12-16), tag `v0.6.9`, CI et release vertes ; cahier des 17 tests manuels non rempli | Bestiaire, vague 9 ; [ADR-139](../_adr/ADR-139-les-degats-differes-l-elan-et-la-marque.md) |
 | **0.6.8** | 2026-12-12 | Le Carnet des Testeurs | Première partie dans `main` (PR #81, `ebc938fd` : le journal chez les testeurs, la riposte des slimes par rang, Flutter 3.50 ; PR #82, `fe977a3c` : les sprites du tier 4). Vague 8 : PR #83, fusion `65374015` (2026-12-13), tag `v0.6.8`, CI verte ; validée 18 sur 18. Release : le build Windows du tag a échoué (l'image `windows-2025-vs2026` n'a plus `unzip`), réparé par la PR #84 (`46245e28`), release relancée à la main, neuf jobs verts | Bestiaire, vague 8 ; [ADR-138](../_adr/ADR-138-le-soutien-et-les-ennemis-du-tier-4.md) |
-| **0.6.7** | 2026-12-08 | La Difficulté Réinventée | PR #77, fusion `0654c655`, tag `v0.6.7`, CI et release vertes (2026-12-09) ; validée 29 sur 29 | Bestiaire, vague 7 ; [ADR-134](../_adr/ADR-134-le-moteur-de-la-difficulte.md), [ADR-135](../_adr/ADR-135-la-selection-du-champion-d-elite.md), [ADR-136](../_adr/ADR-136-la-difficulte-sans-budget.md) |
 
 Les versions longues de ces lignes, avec le récit de chaque livraison, sont à [l'archive du 2026-12-09](../_archive/2026-12-09-progress-avant-remise-au-format.md). Les releases plus anciennes sortent de ce tableau par rotation, verbatim, vers `../_archive/AAAA-MM-JJ-progress-releases.md` (une par rotation depuis le 2026-09-05). Le schéma `v3.x` est gelé, à l'archive du 2026-09-20 ; toute ligne est clée sur la version de `assets/data/patch_notes.json`.

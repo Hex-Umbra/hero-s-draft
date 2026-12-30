@@ -2266,6 +2266,7 @@ void main() {
             if (e.traits.isNotEmpty) e.id,
         },
         {
+          'berserker_oublie',
           'cavalier_mort',
           'damne',
           'etoile_tombee',
@@ -2273,8 +2274,10 @@ void main() {
           'gardien_gouffre',
           'hobgobelin_pillard',
           'kobold_eclaireur',
+          'mage_oubliee',
           'marchand_ames',
           'murene_etoiles',
+          'paladin_oublie',
           'passeur',
           'premier_heros',
           'rat_alpha',

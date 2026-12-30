@@ -6,12 +6,19 @@ import '../../../game/systems/hero_selection_layout.dart';
 import '../../../models/data/hero_data.dart';
 
 /// Une image d'asset résolue en `ui.Image`, pour qui doit connaître ses
-/// dimensions avant de la placer : rien tant qu'elle n'est pas là.
+/// dimensions avant de la placer : [waiting], rien par défaut, tant qu'elle n'est
+/// pas là.
 class SpriteImage extends StatefulWidget {
   final String asset;
   final Widget Function(BuildContext context, ui.Image image) builder;
+  final Widget waiting;
 
-  const SpriteImage({super.key, required this.asset, required this.builder});
+  const SpriteImage({
+    super.key,
+    required this.asset,
+    required this.builder,
+    this.waiting = const SizedBox.shrink(),
+  });
 
   @override
   State<SpriteImage> createState() => _SpriteImageState();
@@ -65,7 +72,7 @@ class _SpriteImageState extends State<SpriteImage> {
   Widget build(BuildContext context) {
     final info = _info;
     return info == null
-        ? const SizedBox.shrink()
+        ? widget.waiting
         : widget.builder(context, info.image);
   }
 }

@@ -2,10 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:roguelike_card_game/l10n/app_localizations.dart';
 
 import '../../../game/systems/score_book_rules.dart';
+import '../../../models/data/enemy_data.dart';
 import '../../../models/data/hero_data.dart';
 import '../../../models/data/location_data.dart';
 import '../../../models/run_score.dart';
 import '../../../models/run_stats.dart';
+import 'book_button.dart';
 import 'book_style.dart';
 import 'decor_picture.dart';
 import 'ink_line.dart';
@@ -166,8 +168,8 @@ class ScoreTotalPage extends StatelessWidget {
   final RunScore score;
   final ScoreBookMoment moment;
 
-  /// Le nom du boss vaincu, sans article ; nul si le jeu n'en a pas.
-  final String? bossName;
+  /// Le boss vaincu ; nul si le jeu n'en a pas.
+  final EnemyData? boss;
   final bool isDebugRun;
   final VoidCallback onClose;
 
@@ -175,7 +177,7 @@ class ScoreTotalPage extends StatelessWidget {
     super.key,
     required this.score,
     required this.moment,
-    required this.bossName,
+    required this.boss,
     required this.isDebugRun,
     required this.onClose,
   });
@@ -188,14 +190,17 @@ class ScoreTotalPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final bossName = this.bossName;
+    final locale = Localizations.localeOf(context).languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Fitted(l10n.scoresTitle, BookText.heading(3.1)),
         const SizedBox(height: 0.8 * bookUnit),
-        if (bossName != null)
-          _Fitted(l10n.scoresFreed(bossName), BookText.hand(1.8)),
+        if (boss case final boss?)
+          _Fitted(
+            l10n.scoresFreed(boss.genderFr, boss.getName(locale)),
+            BookText.hand(1.8),
+          ),
         const SizedBox(height: 2.4 * bookUnit),
         for (final (i, line) in score.lines.indexed)
           Padding(
@@ -234,17 +239,7 @@ class ScoreTotalPage extends StatelessWidget {
             if (isDebugRun)
               Text(l10n.scoresDebugRun, style: BookText.hand(1.8)),
             const Spacer(),
-            TextButton(
-              onPressed: onClose,
-              style: TextButton.styleFrom(
-                foregroundColor: BookColors.action,
-                padding: const EdgeInsets.all(bookUnit),
-              ),
-              child: Text(
-                l10n.scoresClose,
-                style: BookText.hand(2.3, color: BookColors.action),
-              ),
-            ),
+            BookButton(label: l10n.scoresClose, onPressed: onClose),
           ],
         ),
       ],

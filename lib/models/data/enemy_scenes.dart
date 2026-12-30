@@ -20,6 +20,9 @@ enum SceneMoment {
   shieldWake('shield_wake'),
   seize('seize'),
   transform('transform'),
+
+  /// La suite de [transform], dont elle reçoit les voiles en cours (vague 7, H4).
+  divine('divine'),
   endFall('end_fall'),
   endLoop('end_loop'),
   endDust('end_dust');
@@ -138,6 +141,12 @@ typedef SceneShake = ({int startMs, int endMs, int dx, int dy});
 /// Le voile sombre du décor, sur 255, tenu jusqu'au repère suivant.
 typedef SceneDim = ({int startMs, int alpha});
 
+extension SceneDims on List<SceneDim> {
+  /// L'opacité du voile à l'instant [ms], sur 255.
+  int alphaAt(int ms) =>
+      where((dim) => dim.startMs <= ms).lastOrNull?.alpha ?? 0;
+}
+
 /// Le décor en deux tons ; [everyone], le héros et les invoqués aussi ;
 /// [again], un ton que la scène a déjà pris.
 typedef SceneInkCue = ({
@@ -194,9 +203,6 @@ class SceneData {
 
   SceneInkCue? inkAt(int ms) =>
       inks.where((cue) => ms >= cue.startMs && ms < cue.endMs).firstOrNull;
-
-  int dimAt(int ms) =>
-      dims.where((dim) => dim.startMs <= ms).lastOrNull?.alpha ?? 0;
 
   static const Set<String> _allowedKeys = {
     'duration',
@@ -315,9 +321,20 @@ class SceneData {
 /// dossier impose l'[id].
 class EnemyScenes {
   final String id;
+
+  /// L'ennemi chez qui se prend tout moment absent (vague 7, H3), la clé `from` ;
+  /// nul, il n'emprunte rien.
+  final String? from;
   final Map<SceneMoment, SceneData> _byMoment;
 
-  const EnemyScenes._(this.id, this._byMoment);
+  const EnemyScenes._(this.id, this.from, this._byMoment);
+
+  /// Les mêmes, tout moment absent pris chez [lender].
+  EnemyScenes borrowing(EnemyScenes lender) => EnemyScenes._(
+        id,
+        from,
+        Map.unmodifiable({...lender._byMoment, ..._byMoment}),
+      );
 
   SceneData? operator [](SceneMoment moment) => _byMoment[moment];
 
@@ -328,12 +345,18 @@ class EnemyScenes {
           for (final clip in scene.clips) clip.path,
       };
 
-  /// Refuse un moment inconnu et une scène fautive, nommée par son moment.
+  /// Refuse un `from` qui n'est pas un id, un moment inconnu et une scène fautive, nommée par son moment.
   factory EnemyScenes.fromJson(Map<String, dynamic> json) {
     final id = json['id'] as String;
+    final from = json['from'];
+    if (json.containsKey('from') && (from is! String || from.isEmpty)) {
+      throw FormatException(
+        '`from` est l\'id d\'un ennemi, un texte non vide — reçu `$from`',
+      );
+    }
     final scenes = <SceneMoment, SceneData>{};
     for (final MapEntry(:key, :value) in json.entries) {
-      if (key == 'id') continue;
+      if (key == 'id' || key == 'from') continue;
       final moment = SceneMoment.ofKey(key);
       if (moment == null) {
         throw FormatException(
@@ -347,7 +370,7 @@ class EnemyScenes {
         throw FormatException('scène `$key` : ${e.message}');
       }
     }
-    return EnemyScenes._(id, Map.unmodifiable(scenes));
+    return EnemyScenes._(id, from as String?, Map.unmodifiable(scenes));
   }
 }
 

@@ -3,7 +3,7 @@
 **Chantier** : faire traverser à une run cinq lieux, chacun avec ses créatures et ses boss, et lui donner une fin — P-10, P-11 et P-12 dans `docs/ROADMAP.md`
 **Versions** : de `0.7.1` à `0.7.8`
 **Ouvert le** : 18/12/2026
-**Avancement** : 6 vagues livrées sur 8 — dernière : vague 6, le 28/12/2026
+**Avancement** : 7 vagues livrées sur 8 — dernière : vague 7, le 30/12/2026
 **Ce qui fait foi techniquement** : le [chantier des biomes](../chantiers/chantier_biomes/README.md) tient le journal de chaque vague ; les décisions de conception sont dans le [cadrage](../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4
 **Modèle** : [`_modele_suivi.md`](_modele_suivi.md)
 
@@ -76,3 +76,13 @@ Il avance en huit vagues. La première refait la difficulté, encore dans la seu
 **Pourquoi cette vague.** Une run traversait cinq lieux, puis recommençait, sans jamais finir autrement que par la mort du héros. Il manquait une raison d'aller au bout, et un dernier adversaire. Les cinq lieux étant tous ouverts, la run pouvait enfin recevoir sa fin.
 
 **Ce qu'elle apporte au jeu.** Quand le boss du cinquième lieu tombe, le décor s'ouvre en deux. À gauche, le premier lieu de la boucle suivante, plus dure ; à droite, le Vide, d'où l'on ne revient pas. Chaque côté annonce ce qu'on y gagne et ce qu'on y risque, et le choix est définitif. Le Vide est un lieu de pierre où se dressent les statues des lieux traversés, dans l'ordre du voyage. Cinq créatures y rôdent : la Ronce, la Pleureuse, le Heaume vide, le Cornu et le Noyé. Au bout attend le Premier Héros. Il parle, et ce qu'il dit change selon les combats déjà livrés contre lui. Deux ennemis l'accompagnent dès le début, et il frappe dès le premier tour. Tant qu'un autre ennemi est debout, il est Protégé ; à chaque cinquième de sa vie perdu, il reste Étourdi un tour et appelle deux ennemis des lieux visités. Il se joue aussi du temps : avec Déjà-vu, la main du tour revient au suivant ; avec Encore, il frappe deux fois. Le vaincre gagne la run, pour la première fois, et ouvre le livre des scores. Un nouveau réglage, « Flashs », réduit ou désactive les éclats de lumière. Enfin, tomber en même temps que le dernier ennemi ne donne plus de récompense, sauf face au boss final, où c'est une victoire. La force du boss vient d'un joueur automatique et attend l'avis du propriétaire, comme plusieurs choix d'écran. Les runs gagnées ne laissent pas encore de trace : le héros vainqueur et l'historique viennent avec les vagues suivantes.
+
+---
+
+## Vague 7 — version `0.7.7` — Le héros vainqueur
+
+*Livrée le 30/12/2026.*
+
+**Pourquoi cette vague.** On pouvait enfin gagner une run, mais la victoire ne laissait rien derrière elle : à la partie suivante, le même Premier Héros attendait au bout du Vide, comme s'il n'était jamais tombé. Son histoire disait pourtant autre chose. Il avait été un héros, lui aussi, et quelqu'un l'avait laissé là.
+
+**Ce qu'elle apporte au jeu.** Le héros qui bat le boss final prend sa place. À la partie suivante, c'est lui qui attend : le Paladin oublié, la Mage oubliée ou le Berserker oublié. Sa tête, ternie et tenue par les fils, se voit déjà au sommet de la carte du Vide. À genoux, le visage caché, il reproche au joueur de l'avoir abandonné ; ses mots changent s'il a déjà gagné contre lui, ou si le joueur s'est enfui. Puis les fils l'arrachent du sol, et il devient la même créature divine que le Premier Héros. Le combat garde ses règles, mais il n'attaque qu'avec une signature de sa classe. Chaque nouvelle victoire désigne un nouvel adversaire, qui ne se souvient de rien, même s'il est de la même classe. Une partie déjà commencée garde le Premier Héros jusqu'à sa fin. Après le livre des scores, deux scènes montrent ce que la victoire a coûté : les fils prennent le héros qui vient de gagner, puis une page déchirée annonce qui attendra au bout de la prochaine boucle. Le jeu pèse une dizaine de mégaoctets de plus. Dix choix faits en chemin attendent l'avis du propriétaire. La dernière vague gardera la trace des runs terminées.

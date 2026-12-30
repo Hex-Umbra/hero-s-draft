@@ -23,7 +23,7 @@ assets/data/
 ├── classes/<id>/{class.json, <id>.png, combat.png, combat_shadow.png, skills/<id>.json}
 ├── enemies/<id>/{enemy.json, sprite.png, sprite_shadow.png}   # un boss ajoute head.png ; une pièce qui
 │                                   #   balance, sprite_swing.png et sprite_still.png ; un ennemi mis en scène,
-│                                   #   scenes/scenes.json et ses planches .webp
+│                                   #   scenes/scenes.json et ses planches .webp ; un héros vainqueur, taken.png
 ├── tier_marks/tier_<n>.png         # les marques de tier, lues dans le manifeste, sans JSON
 └── locations/<id>/{location.json, combat.png}   # un lieu : ses noms, son décor de combat, son portail ;
                                     #   un décor par calques ajoute pieces/
@@ -59,7 +59,11 @@ trois images par Contrat. **Depuis les Abysses**
 du jeu, qui exclut celles de la racine et des phases, et `vortexPath`, posée sur le corps. **Depuis la finale**
 ([ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md), [`_rules/02-5-7`](02-5-7-la-finale-ses-ombres-et-son-boss.md)) : les traits
 `guarded` et `rewind` ; `stun` et `call`, à la racine et par phase ; `stopsBlow` d'une phase ; `scene` d'une
-intention ; `dialogues`, cinq situations en deux langues. `facing` et des scènes s'excluent.
+intention ; `dialogues`, cinq situations en deux langues. `facing` et des scènes s'excluent. **Depuis les héros
+vainqueurs** ([ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md)) : `heirOf`, la classe dont ce boss est le
+héros vainqueur, et `taken`, son image au moment où les fils le prennent (`path`) et leurs sept attaches (`threads`,
+en fractions de l'image), l'un jamais sans l'autre ; `from`, à la racine de `scenes.json`, l'ennemi à qui il
+emprunte ses moments absents. **Une classe neuve doit apporter son héritier.**
 
 > [!NOTE]
 > **Les lieux** ([ADR-144](../_adr/ADR-144-le-biome-donnee-de-la-run.md)) : `location.json` porte `name_fr` et

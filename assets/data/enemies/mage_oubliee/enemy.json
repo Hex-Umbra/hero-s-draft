@@ -1,0 +1,367 @@
+{
+  "id": "mage_oubliee",
+  "name_en": "Forgotten Mage",
+  "name_fr": "Mage oubliée",
+  "feminine_fr": true,
+  "boss": "void",
+  "heirOf": "mage",
+  "maxHp": 50,
+  "baseDamage": 5,
+  "critChance": 0,
+  "spritePath": "assets/data/enemies/mage_oubliee/sprite.png",
+  "shadowPath": "assets/data/enemies/mage_oubliee/sprite_shadow.png",
+  "headPath": "assets/data/enemies/mage_oubliee/head.png",
+  "taken": {
+    "path": "assets/data/enemies/mage_oubliee/taken.png",
+    "threads": [
+      [0.47, 0.02],
+      [0.36, 0.17],
+      [0.61, 0.2],
+      [0.2, 0.395],
+      [0.69, 0.55],
+      [0.38, 0.75],
+      [0.62, 0.75]
+    ]
+  },
+  "traits": [
+    {
+      "type": "guarded"
+    },
+    {
+      "type": "rewind",
+      "acts": [
+        "deja_vu",
+        "again"
+      ]
+    }
+  ],
+  "call": {
+    "tier": 1,
+    "count": 2,
+    "share": 25
+  },
+  "intents": [
+    {
+      "name_fr": "Projectile Magique",
+      "name_en": "Magic Missile",
+      "scene": "spell",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 6,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Projectile Magique",
+      "name_en": "Magic Missile",
+      "scene": "spell",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 5,
+          "target": "hero"
+        }
+      ]
+    },
+    {
+      "name_fr": "Projectile Magique",
+      "name_en": "Magic Missile",
+      "scene": "spell",
+      "effects": [
+        {
+          "type": "damage",
+          "value": 15,
+          "target": "hero"
+        }
+      ]
+    }
+  ],
+  "phases": [
+    {
+      "below": 80,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 2,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 60,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 3,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 40,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 4,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "below": 20,
+      "stopsBlow": true,
+      "stun": 1,
+      "call": {
+        "tier": 5,
+        "count": 2,
+        "share": 25
+      },
+      "keepStep": true,
+      "intents": [
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 6,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 5,
+              "target": "hero"
+            }
+          ]
+        },
+        {
+          "name_fr": "Projectile Magique",
+          "name_en": "Magic Missile",
+          "scene": "spell",
+          "effects": [
+            {
+              "type": "damage",
+              "value": 15,
+              "target": "hero"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "dialogues": {
+    "firstFight": [
+      {
+        "text_fr": "Tu m'as laissée ici…",
+        "text_en": "You left me here…"
+      },
+      {
+        "text_fr": "Nous avons gagné, mais moi, j'ai dû survivre à sa place.",
+        "text_en": "We won, but I had to survive in his place."
+      },
+      {
+        "text_fr": "Et maintenant, tu reviens pour sacrifier un nouveau héros.",
+        "text_en": "And now you come back to sacrifice another hero."
+      },
+      {
+        "text_fr": "Je refuse ! Ma tombe ne sera pas ici !",
+        "text_en": "I refuse! My grave will not be here!"
+      },
+      {
+        "text_fr": "Je me libérerai par moi-même !",
+        "text_en": "I will free myself on my own!"
+      }
+    ],
+    "abandoned": [
+      {
+        "text_fr": "Partir… Ça, tu sais faire.",
+        "text_en": "Leaving… That, you know how to do."
+      },
+      {
+        "text_fr": "Tu m'avais déjà laissée derrière toi.",
+        "text_en": "You had already left me behind."
+      },
+      {
+        "text_fr": "Cette fois, tu restes avec moi.",
+        "text_en": "This time, you stay with me."
+      }
+    ],
+    "firstReturn": [
+      {
+        "text_fr": "J'ai pris ta vie. Et te revoilà.",
+        "text_en": "I took your life. And here you are again."
+      },
+      {
+        "text_fr": "Je croyais que ta mort me libérerait.",
+        "text_en": "I thought your death would free me."
+      },
+      {
+        "text_fr": "Rien n'a changé. Il te ramène, et il me garde.",
+        "text_en": "Nothing has changed. It brings you back, and it keeps me."
+      },
+      {
+        "text_fr": "Alors on recommence.",
+        "text_en": "Then we begin again."
+      }
+    ],
+    "secret": [
+      {
+        "text_fr": "Combien de fois, maintenant ?",
+        "text_en": "How many times is it now?"
+      },
+      {
+        "text_fr": "Moi, je ne compte plus. Lui, si.",
+        "text_en": "I no longer count. It does."
+      },
+      {
+        "text_fr": "Frappe plus fort, cette fois.",
+        "text_en": "Strike harder this time."
+      }
+    ],
+    "defeated": [
+      {
+        "text_fr": "Les fils… Ils me lâchent.",
+        "text_en": "The threads… They are letting me go."
+      },
+      {
+        "text_fr": "C'est fini. Pour moi.",
+        "text_en": "It's over. For me."
+      },
+      {
+        "text_fr": "Regarde-les. Ils te cherchent déjà.",
+        "text_en": "Look at them. They are already searching for you."
+      },
+      {
+        "text_fr": "Cette fois… ne m'oubl…",
+        "text_en": "This time… don't forg…"
+      }
+    ]
+  }
+}

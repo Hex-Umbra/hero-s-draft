@@ -21,12 +21,17 @@ final currentLocationProvider = Provider<LocationAssets?>((ref) {
   );
 });
 
-/// Les boss du lieu où se joue l'acte ; vide sans lieu.
+/// Les boss du lieu où se joue l'acte, le seul de la run dans la finale ; vide
+/// sans lieu.
 final currentBossIdsProvider = Provider<List<String>>(
   (ref) =>
       ref
           .watch(gameDataLoaderProvider)
           .valueOrNull
-          ?.bossIdsOf(ref.watch(currentLocationProvider)?.id) ??
+          ?.bossIdsOf(
+            ref.watch(currentLocationProvider)?.id,
+            finalBossClass:
+                ref.watch(runProvider.select((run) => run.finalBossClass)),
+          ) ??
       const [],
 );

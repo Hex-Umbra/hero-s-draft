@@ -25,6 +25,9 @@ un lieu peut être hors de l'ordre de la boucle, s'il est celui de la finale. **
 [ADR-146](ADR-146-le-lieu-nomme-et-la-partie-sauvee-des-l-ouverture-d-un-acte.md)** : ce qui se sauve, et
 quand. Les uns et les autres ne changent que de Statut.
 
+**Amendé le 2026-12-30 par [ADR-156](ADR-156-le-heros-vainqueur-devenu-boss.md)** (vague 7) : la finale a le
+Premier Héros et un boss par classe, un seul par run ; la mémoire ne compte plus les victoires ; l'écran des scores a trois temps.
+
 ### Contexte
 
 Une run n'avait qu'une fin, la mort. Le boss de l'acte 5 ouvrait l'acte 6, et ainsi de suite : rien à gagner,

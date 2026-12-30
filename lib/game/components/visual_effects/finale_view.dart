@@ -110,7 +110,11 @@ class FinaleView extends Component with HasGameReference<HerosDraftGame> {
     final stage = game.sceneStage;
     if (stage == null || !stage.isMounted) return;
     stage.rest(null);
-    await stage.play(const [SceneMoment.seize, SceneMoment.transform]);
+    await stage.play(const [
+      SceneMoment.seize,
+      SceneMoment.transform,
+      SceneMoment.divine,
+    ]);
   }
 
   /// Le boss prend la pose de son état.

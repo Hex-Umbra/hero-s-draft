@@ -555,6 +555,7 @@ void main() {
         final forecast = PortalForecast.of(
           container.read(gameDataLoaderProvider).requireValue,
           act: act,
+          finalBossClass: _run(container).finalBossClass,
         )!;
 
         container.read(runProvider.notifier).enterFinale();
@@ -579,7 +580,11 @@ void main() {
 
     test('sans finale, rien à annoncer', () {
       expect(
-        PortalForecast.of(_registry(withFinale: false), act: 5),
+        PortalForecast.of(
+          _registry(withFinale: false),
+          act: 5,
+          finalBossClass: null,
+        ),
         isNull,
       );
     });

@@ -100,6 +100,9 @@ assets/data/
                                     #   root. An optional shared "vortexPath" at the root needs its place, "vortex": [x, y], in every block.
                                     #   An enemy played in image sequences adds a scenes/ folder: scenes.json and its .webp sheets, never described
                                     #   in enemy.json; an intent names its own scene ("scene"); not with "facing".
+                                    #   "from": "<enemy>" at the root of scenes.json borrows every moment the file lacks from that enemy.
+                                    #   A past winner turned final boss ("heirOf": "<class>", finale only, one per class) adds a "taken" block:
+                                    #   the hero seized on the scores screen ("path") and the seven points its threads hold ("threads")
                                     #   "dialogues": what a boss says, by situation. The final boss's keys (traits "guarded" and "rewind", "stun",
                                     #   "call", "stopsBlow") are open to any enemy
 ```
@@ -109,7 +112,7 @@ To add or modify a card, signature (a file under `classes/<id>/skills/`), enemy,
 1. **Create a file** in the right directory, shaped like a neighbouring entry. The filename **is** the `id` (`relics/iron_talisman.json` → `"id": "iron_talisman"`), in lowercase ASCII `snake_case` — enforced by `test/unit/entity_id_convention_test.dart`. For a class or an enemy it is a **folder** you create, image included, and the `id` comes from the folder name.
 2. **Run `dart run tool/sync_assets.dart`** to regenerate `pubspec.yaml`'s `assets:` section — a new class or enemy folder needs its own line, and an undeclared one fails silently at build time.
 
-A **location** (biome) is a folder too: `location.json` and `combat.png`, its `portal` block, at least one enemy whose `boss` names it, its pieces in the Void's backdrop (`locations/void/pieces/` depicts every biome of the loop, no more, no less), and its id added to `loop.order` in `encounters.json`, with its level at the same rank in `levels.places`: a folder that neither the order nor `finale.location` names fails the load, and so does an id without a folder. The finale's location stays out of the order, with exactly one boss.
+A **location** (biome) is a folder too: `location.json` and `combat.png`, its `portal` block, at least one enemy whose `boss` names it, its pieces in the Void's backdrop (`locations/void/pieces/` depicts every biome of the loop, no more, no less), and its id added to `loop.order` in `encounters.json`, with its level at the same rank in `levels.places`: a folder that neither the order nor `finale.location` names fails the load, and so does an id without a folder. The finale's location stays out of the order, with exactly one boss without `heirOf`, plus one heir per hero class: a new class needs its own heir, or the load fails.
 
 No business-logic code needs to change for pure content additions. Never write a field the directory imposes: `heroClass` in a signature file fails the load, and so do `heroClass`, `category` and `passive` in any card file. Only `id` may be restated, and only identically — it makes the file readable out of context.
 

@@ -213,7 +213,17 @@ class SceneStage extends Component with HasGameReference<HerosDraftGame> {
     if (run != null) _hasShown = true;
     final look = _look = run == null
         ? null
-        : SceneRules.lookAt(run.scene, run.ms, game.flashSetting());
+        : SceneRules.lookAt(
+            run.scene,
+            run.ms,
+            game.flashSetting(),
+            before: run.moment == SceneMoment.divine
+                ? _scenes[SceneMoment.transform]
+                : null,
+            after: run.moment == SceneMoment.transform
+                ? _scenes[SceneMoment.divine]
+                : null,
+          );
     final ink = look?.ink;
     _decorInk.ink = ink?.ink;
     _inkEveryone(ink != null && ink.everyone ? ink.ink : null);

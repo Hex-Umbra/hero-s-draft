@@ -99,10 +99,14 @@ void main() {
         FinalBossMemory(defeats: 1, returnHeard: true),
         DialogueSituation.secret,
       ),
-      ('une victoire', FinalBossMemory(victories: 1), DialogueSituation.secret),
+      (
+        'une victoire',
+        FinalBossMemory(lastVictor: 'mage'),
+        DialogueSituation.firstFight,
+      ),
       (
         'une victoire puis une defaite',
-        FinalBossMemory(victories: 1, defeats: 1),
+        FinalBossMemory(lastVictor: 'mage', defeats: 1),
         DialogueSituation.firstReturn,
       ),
       (
@@ -119,7 +123,7 @@ void main() {
         'un combat abandonne apres le secret',
         FinalBossMemory(
           defeats: 2,
-          victories: 1,
+          lastVictor: 'mage',
           returnHeard: true,
           fightOpen: true,
         ),
@@ -228,7 +232,7 @@ void main() {
 
       expect(memoryOf(container).fightOpen, isFalse);
       expect(memoryOf(container).defeats, 1);
-      expect(memoryOf(container).victories, 0);
+      expect(memoryOf(container).lastVictor, isNull);
     });
 
     test('se ferme a la mort pendant sa propre carte, une seule defaite',
@@ -250,8 +254,8 @@ void main() {
 
       final read = await FinalBossMemoryService.load();
       expect(read.fightOpen, isFalse);
-      expect(read.victories, 1);
       expect(read.lastVictor, 'mage');
+      expect(read.greeting, DialogueSituation.firstFight);
     });
 
     test('se ferme a une nouvelle run, sans rien compter', () async {
@@ -271,6 +275,49 @@ void main() {
     });
   });
 
+  test('chaque victoire rend une memoire neuve, meme gagnee par la meme classe '
+      '(M169, M172)', () async {
+    for (final victor in ['paladin', 'mage']) {
+      await FinalBossMemoryService.save(
+        FinalBossMemory(defeats: 3, returnHeard: true, lastVictor: victor),
+      );
+      final container = await open();
+      fight(container);
+      expect(memoryOf(container).greeting, DialogueSituation.abandoned);
+      final combat = container.read(combatProvider.notifier);
+      combat.winCombat(combat.currentState);
+      await pumpEventQueue();
+
+      expect(
+        (await FinalBossMemoryService.load()).toJson(),
+        const FinalBossMemory(lastVictor: 'mage').toJson(),
+        reason: victor,
+      );
+    }
+  });
+
+  test('une memoire de la 0.7.6 avec un vainqueur donne son premier dialogue ; '
+      'sans vainqueur, elle garde ses defaites', () {
+    FinalBossMemory read(String? lastVictor, {required int victories}) =>
+        FinalBossMemory.fromJson({
+          'defeats': 2,
+          'victories': victories,
+          'returnHeard': true,
+          'fightOpen': true,
+          'lastVictor': lastVictor,
+        });
+
+    expect(
+      read('mage', victories: 1).toJson(),
+      const FinalBossMemory(lastVictor: 'mage').toJson(),
+    );
+    expect(
+      read(null, victories: 0).toJson(),
+      const FinalBossMemory(defeats: 2, returnHeard: true, fightOpen: true)
+          .toJson(),
+    );
+  });
+
   test('a egalite, une victoire et aucune defaite (M142)', () async {
     final container = await open();
     fight(container);
@@ -279,7 +326,8 @@ void main() {
     expect(container.read(runProvider).isDead, isTrue);
     expect(container.read(runProvider).isWon, isTrue);
     expect(memoryOf(container).defeats, 0);
-    expect(memoryOf(container).victories, 1);
+    expect(memoryOf(container).lastVictor, 'mage');
+    expect(memoryOf(container).greeting, DialogueSituation.firstFight);
   });
 
   group('une run de debug (M154)', () {

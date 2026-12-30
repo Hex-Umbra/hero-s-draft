@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../services/game_data_service.dart';
+import '../../game/controllers/game_ready_provider.dart';
 import 'home_screen.dart';
 
 class SplashScreen extends ConsumerWidget {
@@ -8,13 +8,13 @@ class SplashScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final gameData = ref.watch(gameDataLoaderProvider);
+    final ready = ref.watch(gameReadyProvider);
 
     return Scaffold(
       body: Center(
-        child: gameData.when(
+        child: ready.when(
           data: (_) =>
-              const HomeScreen(), // Si les données sont chargées, on affiche l'écran d'accueil
+              const HomeScreen(), // Le jeu est prêt : l'écran d'accueil
           loading: () =>
               const CircularProgressIndicator(), // Pendant le chargement
           error: (error, stack) =>

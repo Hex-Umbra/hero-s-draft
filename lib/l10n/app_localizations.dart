@@ -3575,24 +3575,24 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'Shielded'**
-  String get guarded;
+  String guarded(String gender);
 
   /// No description provided for @guardedHint.
   ///
   /// In en, this message translates to:
-  /// **'Nothing can hurt him while another enemy stands.'**
+  /// **'Takes no damage while another enemy stands.'**
   String get guardedHint;
 
   /// No description provided for @stunned.
   ///
   /// In en, this message translates to:
   /// **'Stunned'**
-  String get stunned;
+  String stunned(String gender);
 
   /// No description provided for @stunnedHint.
   ///
   /// In en, this message translates to:
-  /// **'He does nothing this turn.'**
+  /// **'Does nothing this turn.'**
   String get stunnedHint;
 
   /// No description provided for @rewindAgain.
@@ -3604,7 +3604,7 @@ abstract class AppLocalizations {
   /// No description provided for @rewindAgainHint.
   ///
   /// In en, this message translates to:
-  /// **'He will play his attack twice. If frozen, he does nothing.'**
+  /// **'The attack will be played twice. If frozen, the boss does nothing.'**
   String get rewindAgainHint;
 
   /// No description provided for @rewindDejaVu.
@@ -3616,13 +3616,13 @@ abstract class AppLocalizations {
   /// No description provided for @rewindDejaVuHint.
   ///
   /// In en, this message translates to:
-  /// **'Next turn, you draw this turn\'s hand again. Exhausted cards are replaced. If he is stunned before then, nothing comes back.'**
+  /// **'Next turn, you draw this turn\'s hand again. Exhausted cards are replaced. A stun before then cancels it.'**
   String get rewindDejaVuHint;
 
   /// No description provided for @tooltipFinalBossDesc.
   ///
   /// In en, this message translates to:
-  /// **'The last fight. Beat him, and you leave the loop.'**
+  /// **'The last fight. Win it, and you leave the loop.'**
   String get tooltipFinalBossDesc;
 
   /// No description provided for @flashesLabel.
@@ -3725,7 +3725,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'The {boss} is free.'**
-  String scoresFreed(String boss);
+  String scoresFreed(String gender, String boss);
 
   /// No description provided for @scoresHero.
   ///
@@ -3876,6 +3876,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Close the book'**
   String get scoresClose;
+
+  /// No description provided for @scoresPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing escapes the loop.'**
+  String get scoresPrice;
+
+  /// No description provided for @scoresNextBoss.
+  ///
+  /// In en, this message translates to:
+  /// **'{gender, select, feminine{She will be waiting at the end of the next loop.} other{He will be waiting at the end of the next loop.}}'**
+  String scoresNextBoss(String gender);
+
+  /// No description provided for @scoresFinal.
+  ///
+  /// In en, this message translates to:
+  /// **'Score: {score}'**
+  String scoresFinal(int score);
+
+  /// No description provided for @scoresHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get scoresHome;
 }
 
 class _AppLocalizationsDelegate

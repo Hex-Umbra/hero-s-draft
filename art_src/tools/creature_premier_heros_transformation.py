@@ -80,7 +80,8 @@ def rocher(im, cx, cy, rx, ry, graine):
 
 
 def preparer():
-    """Le corps assis sans ses pierres, sa tete, le siege vide, et les deux poses soulevees, fissures a part."""
+    """Le corps assis sans ses pierres, sa tete, le siege vide, et les deux poses soulevees, fissures a part ; puis, par pose,
+    l'axe du corps et les attaches des fils, et le coeur du corps cambre."""
     assis = dc.flat(os.path.join(fr.DOSSIER, "premier_heros_assis.aseprite"), "transfo_assis")
     b, s = so.source().getchannel("A").getbbox(), assis.getchannel("A").getbbox()
 
@@ -108,7 +109,8 @@ def preparer():
     t.putalpha(ImageChops.darker(corps.getchannel("A"), tete))
     cambre = read_layers(sf.fichier("cambre", "sprite.aseprite").replace("_sprite", ""), "transfo_cambre")
     return dict(entier=assis, assis=corps, tete=t, yeux=[tuple(round(v) for v in place(q)) for q in YEUX], sieges=sieges,
-                souleve=dc.flat(sf.fichier("souleve", "sprite.aseprite").replace("_sprite", ""), "transfo_souleve"), cambre=cambre)
+                souleve=dc.flat(sf.fichier("souleve", "sprite.aseprite").replace("_sprite", ""), "transfo_souleve"), cambre=cambre,
+                axes=dict(sf.MILIEU, assis=fl.AXE), attaches=dict(sf.ATTACHES, assis=fl.ASSIS), coeur=COEUR)
 
 
 def fendu(calques, n):
@@ -157,7 +159,7 @@ def debris(c, x, y, age):
     at.dessus(c, dessin)
 
 
-# pose, hauteur, duree, effets : tete (pixels), yeux, dx, tremble, decharge (rang, place), touche (rang, age), fissures, coeur, gloire, secousse
+# pose, hauteur, duree, effets : tete (pixels), yeux, sol (objet, x, y depuis les pieds), dx, tremble, decharge (rang, place), touche (rang, age), fissures, coeur, gloire, secousse
 FILM = [("assis", 0, 60, {}) for _ in range(8)]
 FILM += [("assis", 0, 60, dict(dx=(-1, 1)[k % 2])) for k in range(4)]                                  # les fils tirent
 FILM += [("assis", 0, 90, dict(tete=1)), ("assis", 0, 90, dict(tete=2)), ("assis", 0, 90, dict(tete=3, yeux=1)), *[("assis", 0, 75, dict(tete=3, yeux=1)) for _ in range(7)]]
@@ -190,28 +192,27 @@ def vue(plan):
             debris(im, fx, fy, age)
         return im.convert("RGB")
     c, fx, fy = rv.fond_et_pieds()
-    s = art["sieges"][0 if pose == "assis" else e.get("eboule", 3)]
-    sx, sy = fx - fl.AXE, fy - (s.height - 13)
+    quoi = pose if pose in ("assis", "souleve") else "cambre"
+    attaches, axe, tete = art["attaches"][quoi], art["axes"][quoi], e.get("tete", 0)
     if pose == "assis":
-        corps, attaches, ox, oy = art["assis" if haut else "entier"], fl.ASSIS, sx, sy - haut
-        if e.get("tete"):
-            corps = corps.copy()
-            corps.alpha_composite(art["tete"], (0, 0), (0, e["tete"]))
-            for x, y in art["yeux"] if e.get("yeux") else ():
-                ImageDraw.Draw(corps).line([(x - 1, y - e["tete"]), (x + 1, y - e["tete"])], fill=tr.BLANC + (255,))
-    elif pose == "souleve":
-        corps, attaches = art["souleve"], sf.ATTACHES["souleve"]
-        ox, oy = fx - sf.MILIEU["souleve"], fy - haut - (corps.height - ai.MARGE)
+        corps = art["assis" if haut else "entier"].copy()
+        if tete:
+            corps.alpha_composite(art["tete"], (0, 0), (0, tete))
+        for x, y in art["yeux"] if e.get("yeux") else ():
+            ImageDraw.Draw(corps).line([(x - 1, y - tete), (x + 1, y - tete)], fill=tr.BLANC + (255,))
     else:
-        corps, attaches = fendu(art["cambre"], e.get("fissures", 5)), sf.ATTACHES["cambre"]
-        ox, oy = fx - sf.MILIEU["cambre"], fy - haut - (corps.height - ai.MARGE)
-    ox += e.get("dx", 0)
+        corps = art["souleve"] if pose == "souleve" else fendu(art["cambre"], e.get("fissures", 5))
+    ox, oy = fx - axe + e.get("dx", 0), fy - haut - (corps.height - (13 if pose == "assis" else ai.MARGE))
     fils = [fl.branche(k, (ox + x, oy + y)) for k, (x, y) in enumerate(attaches)]
-    coeur = ox + COEUR[0], oy + COEUR[1]
+    coeur = ox + art["coeur"][0], oy + art["coeur"][1]
     if e.get("gloire"):
         rv.gloire(c, fx, coeur[1], e["gloire"], i)
-    if haut:
-        rv.pose(c, s, sx, sy)
+    if haut:                                         # ce qu'il laisse au sol
+        if "sieges" in art:
+            s = art["sieges"][0 if pose == "assis" else e.get("eboule", 3)]
+            rv.pose(c, s, fx - art["axes"]["assis"], fy - (s.height - 13))
+        for nom, x, y in e.get("sol", ()):
+            rv.pose(c, art["objets"][nom], fx + x, fy + y)
     fl.dessiner(c, fils, i * .25)
     if "decharge" in e:
         k = fl.ORDRE[e["decharge"][0]]

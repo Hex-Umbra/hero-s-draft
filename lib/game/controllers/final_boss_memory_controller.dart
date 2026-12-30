@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../models/data/enemy_dialogues.dart';
 import '../../models/final_boss_memory.dart';
 import '../../services/final_boss_memory_service.dart';
+import '../../services/game_data_service.dart';
 import 'checkpoint_controller.dart';
 import 'combat_controller.dart';
 import 'debug_run_controller.dart';
@@ -19,18 +20,36 @@ class FinalBossMemoryNotifier extends Notifier<FinalBossMemory> {
     state = await FinalBossMemoryService.load();
   }
 
-  /// Le combat contre lui s'ouvre, noté avant toute scène (M138). Rend ce qu'il
-  /// dit : le dialogue que choisit le menu de debug, sinon celui du passé du
-  /// joueur.
+  /// Vrai si le boss de la run est celui dont cette mémoire garde le passé. Un
+  /// autre vient d'une partie née avant la dernière victoire, ou du menu de debug
+  /// (biomes, vague 7, H9 bis).
+  bool get _knowsBoss {
+    final registry = ref.read(gameDataLoaderProvider).valueOrNull;
+    return identical(
+      registry?.finalBossOf(ref.read(runProvider).finalBossClass),
+      registry?.finalBossOf(state.lastVictor),
+    );
+  }
+
+  /// Le combat contre le boss de la run s'ouvre, noté avant toute scène (M138).
+  /// Rend ce qu'il dit : le dialogue que choisit le menu de debug, sinon celui du
+  /// passé du joueur ; un autre boss que celui de la mémoire n'a pas de passé.
   DialogueSituation enterFight() {
-    final greeting = ref.read(debugRunProvider).dialogue ?? state.greeting;
+    final chosen = ref.read(debugRunProvider).dialogue;
+    if (!_knowsBoss) return chosen ?? DialogueSituation.firstFight;
+    final greeting = chosen ?? state.greeting;
     _write(state.entered());
     return greeting;
   }
 
-  void lost() => _write(state.lost());
+  void lost() {
+    if (_knowsBoss) _write(state.lost());
+  }
 
-  void won(String heroClass) => _write(state.won(heroClass));
+  /// Un héros de la classe [heroClass] a vaincu le boss final, quel qu'il soit :
+  /// il prend sa place, sans rien savoir du joueur (vague 7, M172).
+  void won(String heroClass) =>
+      _write(FinalBossMemory(lastVictor: heroClass));
 
   /// Une run naît : le combat laissé ouvert n'est plus à reprendre.
   void newRun() => _write(state.forNewRun());

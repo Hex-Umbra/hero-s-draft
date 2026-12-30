@@ -56,7 +56,7 @@ biome** — celui du premier de l'ordre pour une run sans biome ou au biome inco
 | `scale(rules, drawn, stage:, isBoss:, isElite:, champion:)` | la liste des `EncounterShare`, dans l'ordre, depuis des paires ennemi et tier voulu : M × nœud (× poids du champion), ratio d'attaque, k, promotion — **un boss** : sa force, ratio et bonus de PV à 1, les exposants de `BossCurve` —, XP et or = arrondi(récompense × taux × m / Σm), Σm sur tous les tirés, **hausse de promotion exclue** |
 | `alone(rules, data, stage:, isBoss:, isElite:)` | un ennemi seul, à son tier effectif, sans champion, toute la récompense du nœud (le debug, le tutoriel) |
 | `isDrawable(data)` | vrai si un combat ordinaire ou d'élite peut le tirer : ni boss, ni `summonedOnly` |
-| `compose(rules:, pool:, stage:, isBoss:, isElite:, bossId:, location:, random:)` | l'`Encounter` : la récompense du nœud, les places tirées, la liste ordonnée des `EncounterShare` — **aucun m de l'acte** : deux ennemis n'ont pas la même force |
+| `compose(rules:, pool:, stage:, isBoss:, isElite:, bossId:, location:, random:)` | l'`Encounter` : la récompense du nœud, les places tirées, la liste ordonnée des `EncounterShare` ; un boss non nommé se tire, jamais un `heirOf` — **aucun m de l'acte** : deux ennemis n'ont pas la même force |
 
 **`compose`** — au nœud de boss, un seul ennemi : celui de `bossId`, sinon un boss de `location` tiré
 uniforme. Ailleurs, sur les seuls ennemis `isDrawable`, en trois temps :
