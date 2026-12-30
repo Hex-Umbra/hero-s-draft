@@ -6,7 +6,7 @@
 
 ## 0. Pour le propriétaire
 
-**Les trois risques de la vague**, à tester d'abord ([tests manuels](2026-12-30-biomes-vague-7-tests-manuels.md)) :
+**Les trois risques de la vague**, écrits avant ton test ([tests manuels](2026-12-30-biomes-vague-7-tests-manuels.md)) :
 1. **Windows et un vrai téléphone.** Seul le jeu web a été joué, en mode debug.
 2. **La vraie succession** (tests 9 à 12). Elle marche sur le web, à partir d'une sauvegarde fabriquée devant le boss de l'acte 5 ; personne n'a enchaîné cinq actes, puis une seconde partie.
 3. **Dix décisions prises sans toi** (§2.1), que tu as validées en bloc le 30/12. Deux touchent à des décisions déjà prises : M171 et M178.
@@ -78,11 +78,11 @@ Chacun est expliqué, avec ses options et la façon de le renverser, au [fichier
 
 ## 3. Les tests manuels
 
-[Le cahier](2026-12-30-biomes-vague-7-tests-manuels.md) : vingt-deux tests, **en attente du propriétaire** ; onze points à juger, dont les dix premiers, M171 à M180, validés le 30/12. Deux agents l'ont joué sur le jeu web : tout passe. Un défaut mineur que ni les tests ni la revue n'avaient vu, corrigé : les yeux blancs du Berserker, hauts d'un pixel, clignotaient en petite fenêtre.
+[Le cahier](2026-12-30-biomes-vague-7-tests-manuels.md) : vingt-deux tests, **validés en bloc par le propriétaire le 30/12**, sans plateforme précisée ; onze points à juger, dont les dix premiers, M171 à M180, validés le 30/12. Deux agents l'ont joué sur le jeu web : tout passe. Un défaut mineur que ni les tests ni la revue n'avaient vu, corrigé : les yeux blancs du Berserker, hauts d'un pixel, clignotaient en petite fenêtre.
 
 L'écriture du cahier, elle, a trouvé un défaut avant l'essai : en animations réduites, un double appui faisait manquer la suite.
 
-**Pas joué** : Windows, Firefox, Safari, un vrai téléphone et son bouton « retour ».
+**Pas joué par les agents** : Windows, Firefox, Safari, un vrai téléphone et son bouton « retour ».
 
 ## 4. Laissé ouvert, et pour la file
 
