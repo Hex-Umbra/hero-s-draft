@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:roguelike_card_game/game/controllers/combat_controller.dart';
+import 'package:roguelike_card_game/game/controllers/debug_run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/final_boss_memory_controller.dart';
 import 'package:roguelike_card_game/game/controllers/game_ready_provider.dart';
 import 'package:roguelike_card_game/game/controllers/run_controller.dart';
 import 'package:roguelike_card_game/game/controllers/run_location_providers.dart';
+import 'package:roguelike_card_game/game/services/debug_actions.dart';
 import 'package:roguelike_card_game/game/systems/encounter_system.dart';
 import 'package:roguelike_card_game/game/systems/portal_forecast.dart';
 import 'package:roguelike_card_game/models/act_stage.dart';
@@ -288,6 +290,62 @@ void main() {
     _start(container);
 
     expect(_run(container).finalBossClass, 'mage');
+  });
+
+  group('le menu de debug (M179)', () {
+    const past = FinalBossMemory(defeats: 1, lastVictor: 'berserker');
+
+    Future<ProviderContainer> debugRun({bool debug = true}) async {
+      await _remember(past);
+      final container = await _open();
+      if (debug) container.read(debugRunProvider.notifier).requestDebugRun();
+      _start(container);
+      return container;
+    }
+
+    test('choisir le boss final change la carte et le combat, et n écrit pas la '
+        'mémoire', () async {
+      for (final inFinale in [false, true]) {
+        for (final (heroClass, id) in const [
+          ('paladin', 'ancien_paladin'),
+          (null, 'premier'),
+        ]) {
+          final container = await debugRun();
+          expect(_run(container).finalBossClass, 'berserker');
+          if (inFinale) DebugActions.enterFinale(container.read);
+          DebugActions.chooseFinalBoss(container.read, heroClass);
+          DebugActions.faceFinalBoss(container.read);
+
+          final reason = '$id, choisi ${inFinale ? 'dans' : 'avant'} le Vide';
+          expect(container.read(currentBossIdsProvider), [id], reason: reason);
+          expect(_summit(container).bossId, id, reason: reason);
+          container
+              .read(runProvider.notifier)
+              .travelToNode(_summit(container).id);
+          expect(_facing(_openFight(container)), id, reason: reason);
+          container.read(finalBossMemoryProvider.notifier).enterFight();
+          await pumpEventQueue();
+          expect((await FinalBossMemoryService.load()).toJson(), past.toJson());
+        }
+      }
+    });
+
+    test('hors d une run debug, le boss final ne se choisit pas', () async {
+      final container = await debugRun(debug: false);
+      DebugActions.chooseFinalBoss(container.read, 'paladin');
+      expect(_run(container).finalBossClass, 'berserker');
+    });
+
+    test('les scores montrent la classe demandée, sans changer la run',
+        () async {
+      final container = await debugRun();
+      final won =
+          DebugActions.scoredRun(container.read, heroClass: 'paladin')!;
+      expect(won.heroClassId, 'paladin');
+      expect(won.isWon, isTrue);
+      expect(_run(container).heroClassId, 'mage');
+      expect(_run(container).isWon, isFalse);
+    });
   });
 
   group('un autre boss que celui de la mémoire', () {
