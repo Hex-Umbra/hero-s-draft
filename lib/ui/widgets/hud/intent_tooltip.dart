@@ -65,7 +65,7 @@ class IntentTooltip extends StatelessWidget {
       intent,
       skipped: false,
       l10n: l10n,
-      stunned: stunned,
+      stunned: stunned ? enemy.data : null,
     );
     final borderColor = IntentPips.frameColorOf(enemy, pipList);
     return IgnorePointer(
@@ -92,7 +92,7 @@ class IntentTooltip extends StatelessWidget {
               children: [
                 TextSpan(
                   text: stunned
-                      ? '${l10n.stunned}\n'
+                      ? '${l10n.stunned(enemy.data.genderFr)}\n'
                       : '${IntentTexts.label(l10n, intent)}\n',
                   style: TextStyle(
                     color: intent == null && !stunned

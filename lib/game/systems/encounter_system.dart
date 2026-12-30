@@ -285,7 +285,8 @@ class EncounterSystem {
 
   /// Compose la rencontre d'un nœud de l'acte [stage] parmi [pool] (C3 à C5,
   /// C13) : au boss, le boss [bossId] du nœud, seul, avec toute la récompense
-  /// du nœud — un boss tiré parmi ceux de [location] s'il n'en est pas un (A5) ;
+  /// du nœud — un boss tiré parmi ceux de [location] s'il n'en est pas un (A5),
+  /// jamais un héros vainqueur, que seule la run nomme (biomes, vague 7, H8) ;
   /// sans [location], tous les boss du [pool] y sont, et le chargement refuse
   /// un lieu sans boss ; ailleurs, un nombre de places, puis un tier et un
   /// ennemi par place ([TierRules.drawOne], M19), et à l'élite un champion parmi
@@ -313,8 +314,12 @@ class EncounterSystem {
               (location == null || enemy.boss == location))
             enemy,
       ];
+      final drawable = [
+        for (final boss in bosses)
+          if (boss.heirOf == null) boss,
+      ];
       final boss = bosses.where((enemy) => enemy.id == bossId).firstOrNull ??
-          bosses[rng.nextInt(bosses.length)];
+          drawable[rng.nextInt(drawable.length)];
       return Encounter(
         reward: reward,
         places: 1,

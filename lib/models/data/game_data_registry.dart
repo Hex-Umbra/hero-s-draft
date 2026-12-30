@@ -95,11 +95,36 @@ class GameDataRegistry {
   }
 
   /// Les ids des boss du lieu [location] : la réserve dont un acte qui s'y
-  /// joue tire ses nœuds de boss. Vide sans lieu.
-  List<String> bossIdsOf(String? location) => [
-        for (final enemy in enemies)
-          if (location != null && enemy.boss == location) enemy.id,
-      ];
+  /// joue tire ses nœuds de boss. Vide sans lieu. La finale n'en a qu'un par run,
+  /// celui de [finalBossOf] pour [finalBossClass].
+  List<String> bossIdsOf(
+    String? location, {
+    required String? finalBossClass,
+  }) {
+    if (location == null) return const [];
+    if (location == encounterRules?.finale?.location) {
+      return [?finalBossOf(finalBossClass)?.id];
+    }
+    return [
+      for (final enemy in enemies)
+        if (enemy.boss == location) enemy.id,
+    ];
+  }
+
+  /// Le boss de la finale qu'est devenu le héros vainqueur de la classe
+  /// [heroClass] ; sans vainqueur, ou d'une classe sans héritier, celui d'avant
+  /// toute victoire (biomes, vague 7, H8). Nul sans finale. Le seul endroit qui
+  /// fait un ennemi d'une classe : la carte, le portail et les scores passent par
+  /// lui, et le combat ouvre le boss que nomme la carte.
+  EnemyData? finalBossOf(String? heroClass) {
+    final location = encounterRules?.finale?.location;
+    if (location == null) return null;
+    final bosses = enemies.where((enemy) => enemy.boss == location);
+    return bosses
+            .where((boss) => boss.heirOf != null && boss.heirOf == heroClass)
+            .firstOrNull ??
+        bosses.where((boss) => boss.heirOf == null).firstOrNull;
+  }
 
   /// Les chemins d'images référencés par les entités chargées.
   ///

@@ -146,12 +146,12 @@ class EnemySheetView {
                 skipped: enemy.losesAction,
                 l10n: l10n,
                 burial: burial,
-                stunned: enemy.isStunned,
+                stunned: enemy.isStunned ? enemy.data : null,
               ),
               ...MechanismPips.of(enemy, l10n),
             ],
       intentName: enemy.isStunned
-          ? l10n.stunned
+          ? l10n.stunned(enemy.data.genderFr)
           : intent == null
               ? ''
               : IntentTexts.title(l10n, intent),

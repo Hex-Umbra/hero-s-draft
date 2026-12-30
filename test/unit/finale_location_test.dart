@@ -35,6 +35,35 @@ Map<String, dynamic> _enemy(Map<String, dynamic> extra) => {
 String _bossOf(String place) =>
     jsonEncode(_enemy({'boss': place, 'headPath': 'tete.png'}));
 
+/// Un boss qu'est devenu un héros de la classe [heroClass].
+String _heirOf(String heroClass, {String place = 'void'}) => jsonEncode(_enemy({
+      'boss': place,
+      'headPath': 'tete.png',
+      'heirOf': heroClass,
+      'taken': {
+        'path': 'pris.png',
+        'threads': [
+          for (var i = 0; i < 7; i++) [i / 10, 0.5],
+        ],
+      },
+    }));
+
+/// Les classes du jeu d'essai.
+final Map<String, String> _classes = {
+  for (final id in ['mage', 'paladin'])
+    'assets/data/classes/$id/class.json': jsonEncode({
+      'name_fr': id,
+      'name_en': id,
+      'classCard': 'carte.png',
+      'combatSprite': 'corps.png',
+      'combatShadow': 'ombre.png',
+      'maxHp': 100,
+      'maxMana': 3,
+      'mightTargets': ['attack'],
+      'skills': <String>[],
+    }),
+};
+
 String _creature({required int tier, List<String> locations = const ['void']}) =>
     jsonEncode(_enemy({'tier': tier, 'locations': locations}));
 
@@ -233,6 +262,55 @@ void main() {
       await loadGameDataRegistry(_bundle(
         extra: {'assets/data/enemies/second/enemy.json': _bossOf('forest')},
       ));
+    });
+
+    test('un héros vainqueur y est boss, à côté de celui d avant toute victoire',
+        () async {
+      final registry = await loadGameDataRegistry(_bundle(extra: {
+        ..._classes,
+        'assets/data/enemies/ancien_mage/enemy.json': _heirOf('mage'),
+      }));
+
+      expect(registry.finalBossOf('mage')!.id, 'ancien_mage');
+      expect(registry.finalBossOf('paladin')!.id, 'boss_void');
+      expect(registry.finalBossOf(null)!.id, 'boss_void');
+    });
+
+    test('un héritier hors de la finale, d une classe inconnue ou en double est '
+        'refusé ; deux boss sans classe aussi', () async {
+      const file = 'assets/data/enemies/ancien/enemy.json';
+      for (final (extra, without, named) in <(
+        Map<String, String>,
+        Set<String>,
+        String,
+      )>[
+        (
+          {file: _heirOf('mage', place: 'forest')},
+          const {},
+          'boss de la finale',
+        ),
+        ({file: _heirOf('barde')}, const {}, 'classe inconnue'),
+        (
+          {
+            file: _heirOf('mage'),
+            'assets/data/enemies/double/enemy.json': _heirOf('mage'),
+          },
+          const {},
+          'a déjà son boss',
+        ),
+        ({file: _bossOf('void')}, const {}, 'un seul boss sans `heirOf`'),
+        (
+          {file: _heirOf('mage')},
+          const {'assets/data/enemies/boss_void/enemy.json'},
+          'aucun trouvé',
+        ),
+      ]) {
+        final message = await _refusalOf(
+          _bundle(extra: {..._classes, ...extra}, without: without),
+        );
+        expect(message, contains('1 erreur(s)'), reason: named);
+        expect(message, contains(named));
+      }
     });
 
     test('une finale sans créature à elle est une faute', () async {

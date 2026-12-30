@@ -231,12 +231,15 @@ void main() {
     }
 
     test('les boss d un lieu, et eux seuls', () {
-      expect(registry().bossIdsOf('foret'), unorderedEquals(['mere', 'roi']));
-      expect(registry().bossIdsOf('crypte'), ['liche']);
+      expect(
+        registry().bossIdsOf('foret', finalBossClass: null),
+        unorderedEquals(['mere', 'roi']),
+      );
+      expect(registry().bossIdsOf('crypte', finalBossClass: null), ['liche']);
     });
 
     test('sans lieu, aucun boss', () {
-      expect(registry().bossIdsOf(null), isEmpty);
+      expect(registry().bossIdsOf(null, finalBossClass: null), isEmpty);
     });
 
     test('la run neuve pose un boss par noeud, tires de la reserve', () async {

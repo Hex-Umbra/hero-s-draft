@@ -239,7 +239,10 @@ class MapProgressionManager {
     final finale = rules.finale;
     return MapGeneratorService.generateMap(
       act: act,
-      bossIds: registry.bossIdsOf(location?.id),
+      bossIds: registry.bossIdsOf(
+        location?.id,
+        finalBossClass: controller.currentState.finalBossClass,
+      ),
       finaleSummit: biome == finale?.location ? finale?.summitNodes : null,
     );
   }

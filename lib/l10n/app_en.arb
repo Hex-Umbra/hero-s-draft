@@ -2353,14 +2353,24 @@
     }
   },
   "guarded": "Shielded",
-  "guardedHint": "Nothing can hurt him while another enemy stands.",
+  "@guarded": {
+    "placeholders": {
+      "gender": { "type": "String", "description": "« feminine » or « other »: the enemy's French gender." }
+    }
+  },
+  "guardedHint": "Takes no damage while another enemy stands.",
   "stunned": "Stunned",
-  "stunnedHint": "He does nothing this turn.",
+  "@stunned": {
+    "placeholders": {
+      "gender": { "type": "String", "description": "« feminine » or « other »: the enemy's French gender." }
+    }
+  },
+  "stunnedHint": "Does nothing this turn.",
   "rewindAgain": "Again",
-  "rewindAgainHint": "He will play his attack twice. If frozen, he does nothing.",
+  "rewindAgainHint": "The attack will be played twice. If frozen, the boss does nothing.",
   "rewindDejaVu": "Déjà vu",
-  "rewindDejaVuHint": "Next turn, you draw this turn's hand again. Exhausted cards are replaced. If he is stunned before then, nothing comes back.",
-  "tooltipFinalBossDesc": "The last fight. Beat him, and you leave the loop.",
+  "rewindDejaVuHint": "Next turn, you draw this turn's hand again. Exhausted cards are replaced. A stun before then cancels it.",
+  "tooltipFinalBossDesc": "The last fight. Win it, and you leave the loop.",
   "flashesLabel": "Flashes",
   "flashesOff": "Off",
   "flashesReduced": "Reduced",
@@ -2404,6 +2414,7 @@
   "scoresFreed": "The {boss} is free.",
   "@scoresFreed": {
     "placeholders": {
+      "gender": { "type": "String", "description": "« feminine » or « other »: the final boss's French gender." },
       "boss": { "type": "String", "description": "The final boss's name, without its article." }
     }
   },
@@ -2463,5 +2474,19 @@
   },
   "scoresTotal": "Score",
   "scoresDebugRun": "Debug run",
-  "scoresClose": "Close the book"
+  "scoresClose": "Close the book",
+  "scoresPrice": "Nothing escapes the loop.",
+  "scoresNextBoss": "{gender, select, feminine{She will be waiting at the end of the next loop.} other{He will be waiting at the end of the next loop.}}",
+  "@scoresNextBoss": {
+    "placeholders": {
+      "gender": { "type": "String", "description": "« feminine » or « other »: the final boss's French gender." }
+    }
+  },
+  "scoresFinal": "Score: {score}",
+  "@scoresFinal": {
+    "placeholders": {
+      "score": { "type": "int", "format": "decimalPattern" }
+    }
+  },
+  "scoresHome": "Home"
 }

@@ -533,7 +533,9 @@ class StatusReadout {
               emoji: '🔒',
               restValue: '',
               tone: ReadoutTone.buff,
-              title: enemy.isGuarded ? l10n.guarded : l10n.sheltered,
+              title: enemy.isGuarded
+                  ? l10n.guarded(enemy.data.genderFr)
+                  : l10n.sheltered,
               hint: enemy.isGuarded ? l10n.guardedHint : l10n.shelteredHint,
             )
           : null;

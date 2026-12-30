@@ -30,14 +30,17 @@ class PortalForecast {
   /// Les étages de la carte de la finale, celui du boss compris.
   final int floors;
 
-  /// Les chiffres du choix qui suit l'acte [act], le dernier de sa boucle ; nul
-  /// sans finale dans [registry].
-  static PortalForecast? of(GameDataRegistry registry, {required int act}) {
+  /// Les chiffres du choix qui suit l'acte [act], le dernier de sa boucle, face au
+  /// boss que [finalBossClass] donne à la run ; nul sans finale dans [registry].
+  static PortalForecast? of(
+    GameDataRegistry registry, {
+    required int act,
+    required String? finalBossClass,
+  }) {
     final rules = registry.encounterRules;
     final finale = rules?.finale;
-    if (rules == null || finale == null) return null;
-    final boss =
-        registry.enemies.singleWhere((enemy) => enemy.boss == finale.location);
+    final boss = registry.finalBossOf(finalBossClass);
+    if (rules == null || finale == null || boss == null) return null;
 
     EncounterShare shareAt(int act) => EncounterSystem.alone(
           rules,
