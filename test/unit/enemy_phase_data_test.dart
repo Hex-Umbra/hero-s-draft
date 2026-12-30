@@ -737,7 +737,7 @@ void main() {
     // boss et la Couvée de la vague 10 (C3 à C6), deux des boss du
     // Cimetière (biomes, vague 2, M47), les trois du Donjon (vague 3), deux
     // de ceux des Enfers (vague 4), le Cultiste et les trois boss des Abysses
-    // (vague 5), le boss final (vague 6).
+    // (vague 5), le boss final (vague 6), les heros vainqueurs (vague 7).
     final registry = await loadGameDataRegistry(rootBundle);
     expect(registry.enemies, isNotEmpty);
     expect(
@@ -765,6 +765,9 @@ void main() {
         'reflet',
         'tentatrice',
         'premier_heros',
+        'berserker_oublie',
+        'mage_oubliee',
+        'paladin_oublie',
       },
     );
     for (final shipped in registry.enemies) {

@@ -28,7 +28,7 @@ import 'package:roguelike_card_game/services/game_data_service.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('le manifeste declare les 228 fichiers d entite, par categorie', () async {
+  test('le manifeste declare les 231 fichiers d entite, par categorie', () async {
     final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
     final json = manifest
         .listAssets()
@@ -67,7 +67,7 @@ void main() {
                 a.endsWith('/enemy.json'),
           )
           .length,
-      83,
+      86,
     );
     expect(
       json
@@ -109,6 +109,7 @@ void main() {
       'ange_dechu',
       'araignee_venimeuse',
       'archer',
+      'berserker_oublie',
       'bete_cage',
       'bourreau',
       'cavalier_mort',
@@ -150,6 +151,7 @@ void main() {
       'kobold_eclaireur',
       'liche_mineure',
       'loup_ombres',
+      'mage_oubliee',
       'main_rampante',
       'marchand_ames',
       'meduse_luisante',
@@ -160,6 +162,7 @@ void main() {
       'oeil_errant',
       'ogre_bourrin',
       'orc',
+      'paladin_oublie',
       'passeur',
       'pleureuse',
       'premier_heros',
@@ -243,14 +246,17 @@ void main() {
     expect(assets, contains('assets/data/enemies/reflet/vortex.png'));
     // Les tetes des boss, que la carte montre (A40).
     for (final id in [
+      'berserker_oublie',
       'bete_cage',
       'cerbere',
       'fossoyeur',
       'gardien_gouffre',
       'hobgobelin_pillard',
       'juge_damnes',
+      'mage_oubliee',
       'marchand_ames',
       'mere_araignees',
+      'paladin_oublie',
       'passeur',
       'premier_heros',
       'roi_exhume',
@@ -295,7 +301,13 @@ void main() {
     // W32) : le registre refuse une piece ou une scene absente du manifeste.
     for (final folder in [
       'locations/void/pieces/',
-      'enemies/premier_heros/scenes/',
+      for (final id in [
+        'berserker_oublie',
+        'mage_oubliee',
+        'paladin_oublie',
+        'premier_heros',
+      ])
+        'enemies/$id/scenes/',
     ]) {
       expect(
         assets.where((a) => a.startsWith('assets/data/$folder')),
@@ -321,7 +333,7 @@ void main() {
     );
     expect(registry.passives, hasLength(9));
     expect(registry.heroes, hasLength(3));
-    expect(registry.enemies, hasLength(83));
+    expect(registry.enemies, hasLength(86));
 
     // Les valeurs du proprietaire (spec P-43 E4, §1.2) et D28 :
     // `magic_missile` est une competence.
