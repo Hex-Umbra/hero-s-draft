@@ -48,20 +48,32 @@ class ScoreScene extends StatelessWidget {
             color: BookColors.voidLight,
             child: Stack(
               children: [
-                Positioned(
-                  left: 0,
-                  top: 0,
-                  width: decorWidth * scale,
-                  height: decorHeight * scale,
-                  child: ValueListenableBuilder(
-                    valueListenable: moment,
-                    builder: (context, now, world) => Transform.translate(
-                      offset: _cornerAt(now, window, scale, pixelRatio),
-                      child: world,
+                // Le même décor, immobile : ce que la secousse découvre aux
+                // bords de l'écran.
+                for (final (:layer, :shakes) in [
+                  (layer: _decor(), shakes: false),
+                  (layer: _world(), shakes: true),
+                ])
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    width: decorWidth * scale,
+                    height: decorHeight * scale,
+                    child: ValueListenableBuilder(
+                      valueListenable: moment,
+                      builder: (context, now, layer) => Transform.translate(
+                        offset: _cornerAt(
+                          now.viewCenter(window / scale) -
+                              (shakes ? now.shake : Offset.zero),
+                          window,
+                          scale,
+                          pixelRatio,
+                        ),
+                        child: layer,
+                      ),
+                      child: layer,
                     ),
-                    child: _world(),
                   ),
-                ),
               ],
             ),
           ),
@@ -70,27 +82,23 @@ class ScoreScene extends StatelessWidget {
     );
   }
 
-  /// Le coin haut gauche du décor dans la fenêtre, sur un pixel physique.
+  /// Le coin haut gauche du décor dans la fenêtre, sur un pixel physique, quand
+  /// [center] en est au milieu.
   static Offset _cornerAt(
-    ScorePriceMoment now,
+    Offset center,
     Size window,
     double scale,
     double pixelRatio,
   ) {
-    final corner = window.center(Offset.zero) -
-        (now.viewCenter(window / scale) - now.shake) * scale;
+    final corner = window.center(Offset.zero) - center * scale;
     double snapped(double value) =>
         (value * pixelRatio).roundToDouble() / pixelRatio;
     return Offset(snapped(corner.dx), snapped(corner.dy));
   }
 
-  Widget _world() {
-    final location = this.location;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        if (location != null)
-          RepaintBoundary(
+  Widget _decor() => switch (location) {
+        null => const SizedBox.shrink(),
+        final location => RepaintBoundary(
             child: FittedBox(
               child: DecorPicture(
                 location: location,
@@ -99,20 +107,25 @@ class ScoreScene extends StatelessWidget {
               ),
             ),
           ),
-        SpriteImage(
-          asset: hero.menuSprite,
-          builder: (context, image) => switch (taken) {
-            null => _hero(image, null),
-            final taken => SpriteImage(
-                asset: taken.path,
-                waiting: _hero(image, null),
-                builder: (context, pale) => _hero(image, (taken, pale)),
-              ),
-          },
-        ),
-      ],
-    );
-  }
+      };
+
+  Widget _world() => Stack(
+        fit: StackFit.expand,
+        children: [
+          _decor(),
+          SpriteImage(
+            asset: hero.menuSprite,
+            builder: (context, image) => switch (taken) {
+              null => _hero(image, null),
+              final taken => SpriteImage(
+                  asset: taken.path,
+                  waiting: _hero(image, null),
+                  builder: (context, pale) => _hero(image, (taken, pale)),
+                ),
+            },
+          ),
+        ],
+      );
 
   Widget _hero(ui.Image image, (TakenHero, ui.Image)? taken) =>
       RepaintBoundary(

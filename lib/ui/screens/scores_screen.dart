@@ -132,11 +132,46 @@ class _ScoresScreenState extends ConsumerState<ScoresScreen>
     }
   }
 
+  /// Les touches qui n'agissent pas : celles qui en modifient d'autres, le son et
+  /// les médias. Le « retour » d'Android vient à part, par [PopScope].
+  static final Set<LogicalKeyboardKey> _deafKeys = {
+    LogicalKeyboardKey.shift,
+    LogicalKeyboardKey.shiftLeft,
+    LogicalKeyboardKey.shiftRight,
+    LogicalKeyboardKey.control,
+    LogicalKeyboardKey.controlLeft,
+    LogicalKeyboardKey.controlRight,
+    LogicalKeyboardKey.alt,
+    LogicalKeyboardKey.altLeft,
+    LogicalKeyboardKey.altRight,
+    LogicalKeyboardKey.altGraph,
+    LogicalKeyboardKey.meta,
+    LogicalKeyboardKey.metaLeft,
+    LogicalKeyboardKey.metaRight,
+    LogicalKeyboardKey.fn,
+    LogicalKeyboardKey.fnLock,
+    LogicalKeyboardKey.capsLock,
+    LogicalKeyboardKey.numLock,
+    LogicalKeyboardKey.scrollLock,
+    LogicalKeyboardKey.audioVolumeUp,
+    LogicalKeyboardKey.audioVolumeDown,
+    LogicalKeyboardKey.audioVolumeMute,
+    LogicalKeyboardKey.mediaPlay,
+    LogicalKeyboardKey.mediaPause,
+    LogicalKeyboardKey.mediaPlayPause,
+    LogicalKeyboardKey.mediaStop,
+    LogicalKeyboardKey.mediaTrackNext,
+    LogicalKeyboardKey.mediaTrackPrevious,
+    LogicalKeyboardKey.mediaRewind,
+    LogicalKeyboardKey.mediaFastForward,
+    LogicalKeyboardKey.mediaRecord,
+    LogicalKeyboardKey.goBack,
+  };
+
   /// Une touche vaut un appui, Échap vaut « retour ». Le bouton qui a le focus
-  /// garde les siennes, et la touche « retour » d'Android vient à part.
+  /// garde les siennes.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyDownEvent ||
-        event.logicalKey == LogicalKeyboardKey.goBack) {
+    if (event is! KeyDownEvent || _deafKeys.contains(event.logicalKey)) {
       return KeyEventResult.ignored;
     }
     final before = _flow.value;
