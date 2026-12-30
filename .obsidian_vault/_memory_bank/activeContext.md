@@ -1,4 +1,4 @@
-<!-- last-sync: 2026-12-30 | commit: 3a4d4711 -->
+<!-- last-sync: 2026-12-30 | commit: c1db81d6 -->
 
 # 🧠 Contexte Actuel
 
@@ -7,13 +7,13 @@
 
 ## Focus courant
 
-**Le chantier des biomes : les vagues 1 à 6 sont closes ; la 7, le héros vainqueur, est livrée sur branche**, `feat/v0.7.7-heros-vainqueur`, depuis le 2026-12-30 : ni PR, ni fusion, ni tag, elle attend le test du propriétaire. Le héros qui bat le boss final prend sa place à la run suivante ; avec elle, P-10 est close. Faite **en continu** : ses [décisions M171 à M180](../../docs/chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md) sont à juger, comme les [M147 à M164](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md) de la vague 6, sauf M155 ; son [cahier](../../docs/superpowers/reports/2026-12-30-biomes-vague-7-tests-manuels.md) compte vingt-deux tests. Reste la vague 8, l'historique des runs (P-11). Vagues, portes et journal au [README du chantier](../../docs/chantiers/chantier_biomes/README.md) ; décisions au [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) ; méthode à [ADR-142](../_adr/ADR-142-dix-retouches-et-des-versions-sans-trou.md), qui complète [ADR-141](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md).
+**Le chantier des biomes : les vagues 1 à 6 sont closes ; la 7, le héros vainqueur, est livrée sur branche**, `feat/v0.7.7-heros-vainqueur`, depuis le 2026-12-30 : ni PR, ni fusion, ni tag, elle attend le test du propriétaire. Le héros qui bat le boss final prend sa place à la run suivante ; avec elle, P-10 est close. Faite **en continu** : ses [décisions M171 à M180](../../docs/chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md) sont validées en bloc ; restent à juger les [M147 à M164](../../docs/chantiers/chantier_biomes/spec/vague_6_finale_decisions_continu.md) de la vague 6, sauf M155 ; son [cahier](../../docs/superpowers/reports/2026-12-30-biomes-vague-7-tests-manuels.md) compte vingt-deux tests. Reste la vague 8, l'historique des runs (P-11). Vagues, portes et journal au [README du chantier](../../docs/chantiers/chantier_biomes/README.md) ; décisions au [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) ; méthode à [ADR-142](../_adr/ADR-142-dix-retouches-et-des-versions-sans-trou.md), qui complète [ADR-141](../_adr/ADR-141-ce-que-le-chantier-du-bestiaire-legue-a-la-methode.md).
 
 **Prêt à spécifier aussi : P-57, la face de carte en pixel art** ([`docs/ROADMAP.md`](../../docs/ROADMAP.md)), [cadrage](../../docs/possible_upgrades/17-12-2026_cadrage_illustrations_cartes_Opus5.md) clos le 2026-12-18.
 
 ## Réserves
 
-- **Ce que la vague 7 des biomes laisse ouvert** — Conséquences d'[ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md) : le combat du Premier Héros se règle désormais dans quatre fichiers ; une classe neuve devra apporter son héritier ; les images ajoutent 9,4 Mo ; la hache qui s'efface et le bâton sous la bande d'encre, à juger.
+- **Ce que la vague 7 des biomes laisse ouvert** — Conséquences d'[ADR-156](../_adr/ADR-156-le-heros-vainqueur-devenu-boss.md) : le combat du Premier Héros se règle désormais dans quatre fichiers ; une classe neuve devra apporter son héritier ; les images ajoutent 9,4 Mo ; « Gelé » reste au masculin sur la Mage.
 - **Ce que la vague 6 des biomes laisse ouvert** — Conséquences d'[ADR-154](../_adr/ADR-154-la-forme-de-la-run-et-sa-fin.md) et d'[ADR-155](../_adr/ADR-155-le-boss-final-en-donnee.md) :
   - **les valeurs du boss final sont de départ** : au banc, un deck moyen gagne 55 à 57 % des combats de l'acte 6, contre 87 % à la simulation, écart en partie inexpliqué ; M165, qui le fait frapper dès le premier tour, le durcit un peu ;
   - **le menu de pause est hors d'atteinte** pendant l'ouverture et la fin du combat final, une seizaine de secondes : à juger ;
@@ -52,4 +52,4 @@
 
 ## Prochaine étape
 
-**Le test de la vague 7 par le propriétaire**, son jugement sur M171 à M180, puis sa clôture. **Ensuite la vague 8, l'historique des runs** (P-11) : ses portes sont au [README du chantier](../../docs/chantiers/chantier_biomes/README.md) §4 et §5. P-57 attend sa spec et son plan ; l'ordre des deux revient au propriétaire. Ailleurs dans la ROADMAP : le calibrage des boss (B308) et de la difficulté attend les journaux des testeurs ; les dépendances à P-05 sont levées — les lots 2 à 4 de P-44 et leurs trois cartes dues, P-14 et ses affixes ; P-16 attend pour calibrer sur les neuf lots de cartes. **P-07 doit lire [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher aux animations.**
+**Le test de la vague 7 par le propriétaire**, puis sa clôture. **Ensuite la vague 8, l'historique des runs** (P-11) : ses portes sont au [README du chantier](../../docs/chantiers/chantier_biomes/README.md) §4 et §5. P-57 attend sa spec et son plan ; l'ordre des deux revient au propriétaire. Ailleurs dans la ROADMAP : le calibrage des boss (B308) et de la difficulté attend les journaux des testeurs ; les dépendances à P-05 sont levées — les lots 2 à 4 de P-44 et leurs trois cartes dues, P-14 et ses affixes ; P-16 attend pour calibrer sur les neuf lots de cartes. **P-07 doit lire [ADR-083](../_adr/ADR-083-latence-et-synchronisation-du-chemin-de-lecture.md) D6 avant de toucher aux animations.**

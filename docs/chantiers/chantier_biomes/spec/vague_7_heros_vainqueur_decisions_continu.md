@@ -1,6 +1,6 @@
 # Vague 7 — le héros vainqueur : les décisions prises en continu
 
-> La vague 7 se fait en continu (P12, [README](../README.md) §6.3), au choix du propriétaire le 30/12/2026. Chaque question qui lui revenait a reçu la recommandation de l'agent, appliquée au [fichier de lot](vague_7_heros_vainqueur_lourd_spec.md). Il les juge à la fin et renverse celles qu'il ne veut pas. Toutes portent la mention **« prise en continu, sur recommandation »**. Écrites le 30/12/2026, et reportées au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3. « L'héritier » est le boss qu'est devenu le héros vainqueur.
+> La vague 7 se fait en continu (P12, [README](../README.md) §6.3), au choix du propriétaire le 30/12/2026. Chaque question qui lui revenait a reçu la recommandation de l'agent, appliquée au [fichier de lot](vague_7_heros_vainqueur_lourd_spec.md). Il les juge à la fin : **M171 à M180 validées en bloc par lui le 30/12/2026**, aucune renversée. Toutes portent la mention **« prise en continu, sur recommandation »**. Écrites le 30/12/2026, et reportées au [cadrage](../../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md) §3. « L'héritier » est le boss qu'est devenu le héros vainqueur.
 
 ## M171 — Le boss d'une run est fixé à sa naissance
 

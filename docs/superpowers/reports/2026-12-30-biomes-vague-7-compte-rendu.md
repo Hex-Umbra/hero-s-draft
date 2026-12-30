@@ -9,7 +9,7 @@
 **Les trois risques de la vague**, à tester d'abord ([tests manuels](2026-12-30-biomes-vague-7-tests-manuels.md)) :
 1. **Windows et un vrai téléphone.** Seul le jeu web a été joué, en mode debug.
 2. **La vraie succession** (tests 9 à 12). Elle marche sur le web, à partir d'une sauvegarde fabriquée devant le boss de l'acte 5 ; personne n'a enchaîné cinq actes, puis une seconde partie.
-3. **Dix décisions prises sans toi** (§2.1). Deux touchent à des décisions déjà prises : M171 et M178.
+3. **Dix décisions prises sans toi** (§2.1), que tu as validées en bloc le 30/12. Deux touchent à des décisions déjà prises : M171 et M178.
 
 **À savoir**
 - **Le jeu web pèse 91,9 Mo**, contre 82,4 : ce sont les trois transformations.
@@ -44,7 +44,7 @@ Version `0.7.7`, base `be01d923` (`main`). `dart analyze` : aucun problème. Sup
 
 ADR né de la vague : [ADR-156](../../../.obsidian_vault/_adr/ADR-156-le-heros-vainqueur-devenu-boss.md). Les choix H1 à H22 sont au fichier de lot.
 
-### 2.1. Pris en continu, sur recommandation : à juger
+### 2.1. Pris en continu, sur recommandation : validé en bloc par le propriétaire le 30/12
 
 Chacun est expliqué, avec ses options et la façon de le renverser, au [fichier des décisions](../../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md).
 
@@ -78,7 +78,7 @@ Chacun est expliqué, avec ses options et la façon de le renverser, au [fichier
 
 ## 3. Les tests manuels
 
-[Le cahier](2026-12-30-biomes-vague-7-tests-manuels.md) : vingt-deux tests, onze points à juger, **en attente du propriétaire**. Deux agents l'ont joué sur le jeu web : tout passe. Un défaut mineur que ni les tests ni la revue n'avaient vu, corrigé : les yeux blancs du Berserker, hauts d'un pixel, clignotaient en petite fenêtre.
+[Le cahier](2026-12-30-biomes-vague-7-tests-manuels.md) : vingt-deux tests, **en attente du propriétaire** ; onze points à juger, dont les dix premiers, M171 à M180, validés le 30/12. Deux agents l'ont joué sur le jeu web : tout passe. Un défaut mineur que ni les tests ni la revue n'avaient vu, corrigé : les yeux blancs du Berserker, hauts d'un pixel, clignotaient en petite fenêtre.
 
 L'écriture du cahier, elle, a trouvé un défaut avant l'essai : en animations réduites, un double appui faisait manquer la suite.
 

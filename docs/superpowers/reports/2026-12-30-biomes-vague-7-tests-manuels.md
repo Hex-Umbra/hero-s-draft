@@ -112,7 +112,7 @@ Il faut une partie ordinaire gagnée. **Sur Windows** : dans Chrome, `flutter ru
 
 ## À juger
 
-**Les choix faits sans toi.** Dis « ok », ou lesquels renverser ; tous sont au [fichier des décisions](../../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md). **Deux touchent à des décisions déjà prises** : M171 et M178.
+**Les choix faits sans toi : M171 à M180 validées en bloc le 30/12/2026.** Reste le point 11, le poids. Tous sont au [fichier des décisions](../../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md). **Deux touchent à des décisions déjà prises** : M171 et M178.
 
 1. **M171** — le boss est fixé à la naissance de la partie. **Amende M169** : une partie de la `0.7.6` garde le Premier Héros, même après une victoire. Regarde le test 12 :
 2. **M172** — chaque victoire remet la mémoire à neuf, même avec la même classe. Regarde le test 11 :
