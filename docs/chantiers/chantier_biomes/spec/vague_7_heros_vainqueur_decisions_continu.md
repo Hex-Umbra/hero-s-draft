@@ -114,3 +114,13 @@
 - **Raison.** L'essai unique de la vague en dépend (P13).
 - **Autres options.** Modifier la mémoire depuis le menu.
 - **Renverser.** Un bouton à retirer.
+
+## M180 — Un double appui ne fait jamais manquer un temps des scores
+
+*Précise M176 et M177. Prise pendant l'implémentation : le lot n'en disait rien.*
+
+- **Question.** « Fermer le livre » lance le prix, et tout appui sur le prix mène à la suite. Que fait un double appui ?
+- **Retenu.** Rien de plus qu'un appui. Au début du prix, 0,3 s sans effet ; à la suite, « Accueil » ne répond qu'une fois la page lisible, à 0,7 s. Les touches de modification seules (Maj, Ctrl, Alt) et celles du volume ne passent rien.
+- **Raison.** Le prix est le moment de la vague : un doigt trop rapide ne doit pas le faire disparaître. Le reste de M176 tient.
+- **Autres options.** « À tout moment », à la lettre.
+- **Renverser.** Une condition à retirer.
