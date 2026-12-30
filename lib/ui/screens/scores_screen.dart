@@ -1,4 +1,4 @@
-import 'dart:math' show pi;
+import 'dart:math' show min, pi;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -101,10 +101,16 @@ class _ScoresScreenState extends ConsumerState<ScoresScreen>
     super.dispose();
   }
 
+  /// Le plus long pas entre deux images : un onglet quitté puis repris ne fait
+  /// pas manquer la scène.
+  static const double _longestStep = 0.1;
+
   void _tick(Duration elapsed) {
     final step = elapsed - _last;
     _last = elapsed;
-    _show(_flow.value.after(step.inMicroseconds / Duration.microsecondsPerSecond));
+    _show(_flow.value.after(
+      min(step.inMicroseconds / Duration.microsecondsPerSecond, _longestStep),
+    ));
   }
 
   void _press(ScorePress press) => _show(_flow.value.pressed(press));

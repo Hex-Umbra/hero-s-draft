@@ -55,8 +55,9 @@ class ScoreFlow {
 
   static const double priceEnd = bookGone + ScorePriceMoment.end;
 
-  /// Les premiers instants du prix, sourds aux appuis (M180).
-  static const double _priceGuard = 0.3;
+  /// Les premiers instants du prix, sourds aux appuis (M180) : le temps d'un
+  /// double clic lent.
+  static const double _priceGuard = 0.5;
 
   static const double _pageDelay = 0.2;
   static const double _pageFade = 0.5;
