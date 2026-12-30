@@ -85,10 +85,10 @@ Il faut une partie ordinaire gagnée. **Sur Windows** : dans Chrome, `flutter ru
 | **13c** | **Flashs « Désactivés ».** Partie 5 ; clique « Passer » dès la première phrase | Les mots sautent, **pas** la transformation. Aucun éclat ; à l'éclair, le héros laisse la place à la forme divine sans trou ni saut | |
 | **14** | **Animations réduites.** Windows, Accessibilité, Effets visuels, coupe « Effets d'animation », puis relance le jeu. Partie 1, dialogue « Vaincu (gagne aussitot) ». Au livre, ferme-le ; recommence avec Échap appuyé deux fois très vite. **Rallume l'effet après** | Droit à la fin du combat, quatre phrases écrites d'un bloc. Le livre fermé, la suite paraît aussitôt, sans prix, ni secousse, ni balancement. Même en appuyant deux fois, la suite reste à l'écran | |
 | **15a** | **Les appuis trop rapides.** « Scores d'une victoire de », « Le Mage ». Un appui pendant que le livre s'écrit | Tous les chiffres d'un coup ; le livre reste ouvert | |
-| **15b** | Double clic sur « Fermer le livre » | Le prix se joue quand même : ses 0,3 premières secondes n'écoutent rien (M180) | |
+| **15b** | Double clic sur « Fermer le livre » | Le prix se joue quand même : ses 0,5 premières secondes n'écoutent rien (M180) | |
 | **15c** | Attends une seconde, puis double-clique, là où « Accueil » va paraître | La suite vient, et elle **reste** : « Accueil » ne répond qu'une fois la page lisible, après 0,7 s. Un clic à côté du bouton ne fait rien | |
 | **15d** | Double clic sur « Accueil » | L'accueil, une seule fois, sans écran noir ni second retour | |
-| **16** | **Le clavier.** Même chose avec « Le Berserker ». Échap ferme le livre, une touche passe le prix, Échap sort. Essaie Maj, Ctrl et Alt pendant le prix. Sur Android, le bouton « retour » | Échap et « retour » valent le bouton du moment. Maj, Ctrl et Alt seules ne passent rien | |
+| **16** | **Le clavier.** Même chose avec « Le Berserker ». Une fois les chiffres écrits, Échap ferme le livre, une touche passe le prix, Échap sort. Essaie Maj, Ctrl et Alt pendant le prix. Sur Android, le bouton « retour » | Échap et « retour » valent le bouton du moment. Maj, Ctrl et Alt seules ne passent rien | |
 | **17** | **Fenêtre étroite.** Dans Chrome, F12 puis Ctrl+Maj+M : 1000 × 460, puis 500 × 900. Un dialogue, puis les scores | Tout se lit. En 500 × 900, le héros reste visible, la phrase du prix passe sous lui, la page de la suite se pose en bas, et « Accueil » se touche sans peine | |
 | **18** | **La fluidité**, en ouvrant chaque héritier une première fois, puis pendant le prix | Aucun arrêt au début de la saisie, ni à l'éclair, ni quand le livre tombe. Le mode debug est plus lent que le vrai jeu : note où cela accroche, et sur quoi | |
 
@@ -130,6 +130,7 @@ Il faut une partie ordinaire gagnée. **Sur Windows** : dans Chrome, `flutter ru
 
 - **« Gelé » reste au masculin** sur la Mage oubliée : ce mot vient du Gel, commun à tous les ennemis. Dis si tu veux l'accorder.
 - **Un total de 1 000 tout rond** après « Vaincu (gagne aussitot) » : ce raccourci ne compte aucun ennemi.
+- **Rouvrir la `0.7.6`** depuis le site après une victoire en `0.7.7` : elle oublie le vainqueur, et le Premier Héros revient. Les deux partagent le même stockage ; les sauvegardes ne se gardent pas d'une version à l'autre avant la `1.0`.
 - **Le livre perdu** quand tu fermes le jeu avant lui : la victoire, elle, est gardée.
 
 ## Défauts trouvés
@@ -140,7 +141,7 @@ Il faut une partie ordinaire gagnée. **Sur Windows** : dans Chrome, `flutter ru
 
 ## Annexe — pour l'agent testeur : la succession sans cinq actes
 
-*Lu dans le code, pas encore essayé.* Sur le web, garde le même port et le même profil ; modifie, puis **recharge la page**. Une valeur y est du JSON encodé deux fois. Sur Windows, jeu fermé : mêmes clés dans `%APPDATA%\com.example\roguelike_card_game\shared_preferences.json`, encodées une seule fois.
+*Lu dans le code, pas encore essayé.* Sur le web, garde le même port et le même profil ; modifie, puis **recharge la page**. Une valeur y est du JSON encodé deux fois. Sur Windows, jeu fermé, **copie d'abord le fichier** et modifie-le avec Python, jamais avec Node, qui écrit `200` pour `200.0` et ferait effacer la sauvegarde : mêmes clés dans `%APPDATA%\com.example\roguelike_card_game\shared_preferences.json`, encodées une seule fois.
 
 ```js
 // La mémoire. Pour une mémoire de la 0.7.6, ajoute victories: 1.

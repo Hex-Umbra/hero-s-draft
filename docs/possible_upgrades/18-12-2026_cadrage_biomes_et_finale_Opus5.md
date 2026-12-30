@@ -260,7 +260,7 @@ Toutes prises par le propriétaire le 18/12/2026, sauf M37 à M63, des 19, 20 et
 | **M177** | *Prise en continu, sur recommandation, le 30/12 ; [fichier des décisions](../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md).* Précise M123 et M143. **« La suite » n'a qu'un bouton, « Accueil »**, sans la « Nouvelle run » de la maquette. |
 | **M178** | *Prise en continu, sur recommandation, le 30/12 ; [fichier des décisions](../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md).* Amende M156 et M162, complète M167 et M169. **Les mots** : accords pour la Mage, infobulles du boss sans « il », premier dialogue découpé en cinq phrases, dialogues en anglais. |
 | **M179** | *Prise en continu, sur recommandation, le 30/12 ; [fichier des décisions](../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md).* Complète M154. **Le menu de debug choisit le boss final**, le Premier Héros ou l'un des trois héritiers, et rejoue le prix et la suite ; il n'écrit rien. |
-| **M180** | *Prise en continu, sur recommandation, le 30/12 ; [fichier des décisions](../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md).* Précise M176 et M177. **Un double appui ne fait jamais manquer un temps des scores** : 0,3 s sans effet au début du prix, « Accueil » actif une fois la page lisible. |
+| **M180** | *Prise en continu, sur recommandation, le 30/12 ; [fichier des décisions](../chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md).* Précise M176 et M177. **Un double appui ne fait jamais manquer un temps des scores** : 0,5 s sans effet au début du prix, « Accueil » actif une fois la page lisible. |
 
 ## 4. Les choix de l'agent, à relire
 
