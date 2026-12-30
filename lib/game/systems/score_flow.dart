@@ -61,6 +61,9 @@ class ScoreFlow {
   static const double _pageDelay = 0.2;
   static const double _pageFade = 0.5;
 
+  /// La page se quitte à partir de là, animations réduites comprises (M180).
+  static const double _pageReady = _pageDelay + _pageFade;
+
   /// Le boss de la prochaine run : celui que devient le héros de [run], et non
   /// celui qu'elle vient de vaincre.
   static EnemyData? nextBossOf(GameDataRegistry registry, RunState run) =>
@@ -92,10 +95,10 @@ class ScoreFlow {
     };
   }
 
-  /// Faux quand plus rien ne bouge tant que le joueur n'agit pas.
-  bool get isMoving =>
-      !still &&
-      switch (stage) {
+  /// Faux quand le temps n'apporte plus rien tant que le joueur n'agit pas.
+  bool get isMoving => switch (stage) {
+        ScoreStage.sequel when still => seconds < _pageReady,
+        _ when still => false,
         ScoreStage.book => seconds < bookEnd,
         ScoreStage.price || ScoreStage.sequel => true,
         ScoreStage.home => false,
@@ -123,7 +126,7 @@ class ScoreFlow {
           _at(hasPrice && !still ? ScoreStage.price : ScoreStage.sequel),
         ScoreStage.price when seconds >= _priceGuard =>
           _at(ScoreStage.sequel),
-        ScoreStage.sequel when press == ScorePress.leave && pageOpacity >= 1 =>
+        ScoreStage.sequel when press == ScorePress.leave && seconds >= _pageReady =>
           _at(ScoreStage.home, seconds),
         _ => this,
       };

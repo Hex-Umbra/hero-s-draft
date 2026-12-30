@@ -159,9 +159,13 @@ void main() {
 
     final flow = _closed(still: true);
     expect(flow.stage, ScoreStage.sequel);
-    expect(flow.isMoving, isFalse);
     expect(flow.pageOpacity, 1);
-    expect(flow.pressed(ScorePress.leave).stage, ScoreStage.home);
+    expect(flow.pressed(ScorePress.leave).stage, ScoreStage.sequel,
+        reason: 'un double appui ne la fait pas manquer (M180)');
+
+    final read = flow.after(5);
+    expect(read.isMoving, isFalse);
+    expect(read.pressed(ScorePress.leave).stage, ScoreStage.home);
 
     expect(_closed().after(2).withStill(true).stage, ScoreStage.sequel,
         reason: 'réduites en plein prix, il s\'achève');
