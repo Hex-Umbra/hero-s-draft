@@ -2,7 +2,9 @@
 
 > Fiche de vague du [chantier des biomes](README.md). Les décisions M et les choix A sont ceux du [cadrage](../../possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3 et §4. Écrite le 27/12/2026, quand le propriétaire a séparé cette vague de la [finale](vague_6_finale.md) (M133).
 
-**Poids** : à fixer au triage.
+**Poids** : lourd (S1, S2, S4, S5, S7) — [fichier de lot](spec/vague_7_heros_vainqueur_lourd_spec.md).
+
+**Livrée sur branche** le 30/12/2026 : [compte rendu](../../superpowers/reports/2026-12-30-biomes-vague-7-compte-rendu.md). Ce qui suit est la fiche d'avant l'ouverture.
 
 ## Ce qu'elle livre
 
