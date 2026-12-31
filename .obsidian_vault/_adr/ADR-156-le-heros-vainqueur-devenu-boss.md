@@ -6,10 +6,10 @@ description: "The winning hero becomes the final boss of the next runs — one e
 
 ### Statut
 
-✅ Accepté — 2026-12-30, **livré sur branche** (P-10, la condition de victoire). Décisions du propriétaire
+✅ Accepté — 2026-12-30, dans `main` depuis le même jour (P-10, la condition de victoire). Décisions du propriétaire
 **M112, M123, M130 et M166 à M170** au
 [cadrage](../../docs/possible_upgrades/18-12-2026_cadrage_biomes_et_finale_Opus5.md), §3. **M171 à M180 ont été
-prises en continu, à juger par le propriétaire**
+prises en continu, et validées en bloc par le propriétaire**
 ([décisions](../../docs/chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_decisions_continu.md)). Vague 7 du
 [chantier des biomes](../../docs/chantiers/chantier_biomes/README.md),
 [fichier de lot](../../docs/chantiers/chantier_biomes/spec/vague_7_heros_vainqueur_lourd_spec.md), H1 à H22. Sa
