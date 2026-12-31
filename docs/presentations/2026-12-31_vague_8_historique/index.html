@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biomes, vague 8 : maquette et questions de l'historique des runs</title>
+<meta name="claude:search" content="Maquette interactive et questions de cadrage pour la vague 8 du chantier des biomes de Hero's Draft (0.7.8, P-11) : l'historique des runs. Compare trois styles d'écran (tout en livre, liste sombre et détail en livre, tout sombre), montre quatre états d'archive (6 runs, archive vide, 100 runs, contenu disparu), l'entrée depuis l'accueil, le détail victoire et défaite avec deck et reliques, et pose huit questions de cadrage avec recommandations.">
+<style>
+:root {
+  --bg: #15141b;
+  --surface: #1d1c25;
+  --sunk: #25232e;
+  --ink: #ece6d8;
+  --muted: #a9a3b4;
+  --line: #353240;
+  --accent: #ffbf40;
+  --accent-soft: #2e2716;
+  --cyan: #4fe3f0;
+  --shot: #0c0b10;
+  --warn: #ff8a7a;
+  --warn-soft: #3a1d1a;
+  --ok: #5ee6a0;
+  --ok-soft: #143225;
+  --font-display: "Bahnschrift", "Segoe UI Semibold", "Arial Narrow", sans-serif;
+  --font-body: "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 17px;
+  line-height: 1.55;
+  overflow-x: clip;
+  padding: 0 max(16px, env(safe-area-inset-left, 0px)) 72px;
+}
+.page { max-width: 1260px; margin: 0 auto; }
+h1, h2, h3, h4 { font-family: var(--font-display); font-weight: 700; line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2rem, 4.4vw, 3rem); }
+h2 { font-size: clamp(1.55rem, 3vw, 2.05rem); }
+h3 { font-size: 1.2rem; font-weight: 600; }
+p { margin: 0; }
+code { font-family: var(--font-mono); font-size: 0.86em; background: var(--sunk); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--accent); }
+.eyebrow {
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  font-size: 0.92rem;
+}
+
+header.top { padding-block: 34px 22px; display: grid; gap: 15px; border-bottom: 1px solid var(--line); }
+ol.intro { margin: 0; padding-left: 1.4em; display: grid; gap: 6px; max-width: 92ch; }
+.assume {
+  border-left: 3px solid var(--cyan);
+  padding: 5px 0 5px 14px;
+  color: var(--muted);
+  font-size: 0.95rem;
+  max-width: 96ch;
+}
+.assume b { color: var(--ink); }
+
+nav.toc { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 6px; }
+nav.toc a {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.98rem;
+  text-decoration: none;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  background: var(--surface);
+  padding: 5px 12px;
+  border-radius: 6px;
+}
+nav.toc a:hover, nav.toc a:focus-visible { border-color: var(--accent); color: var(--accent); outline: none; }
+
+section.block, section.q {
+  padding-block: 30px 18px;
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 16px;
+  scroll-margin-top: 12px;
+}
+
+/* Tableaux */
+.tablewrap { overflow-x: auto; max-width: 100%; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.95rem;
+  background: var(--surface);
+  font-variant-numeric: tabular-nums;
+}
+th, td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+th {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  font-size: 0.92rem;
+  color: var(--muted);
+  background: var(--sunk);
+}
+td.num, th.num { text-align: right; white-space: nowrap; }
+tr.champ td { background: var(--accent-soft); font-weight: 600; }
+table.summary td:first-child { font-family: var(--font-display); font-weight: 700; color: var(--accent); white-space: nowrap; }
+table.summary a { text-decoration: none; }
+table.summary a:hover { text-decoration: underline; }
+
+/* Questions */
+.qhead { display: grid; gap: 6px; }
+.qnum { font-family: var(--font-display); font-weight: 700; color: var(--accent); font-size: 1.05rem; letter-spacing: 0.07em; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ask { font-size: 1.18rem; max-width: 82ch; }
+.context { color: var(--muted); max-width: 94ch; }
+.pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.pill.info { color: var(--cyan); border-color: var(--cyan); }
+.pill.warn { color: var(--warn); border-color: var(--warn); }
+
+.options { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; max-width: 102ch; }
+.options li {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: 10px;
+  align-items: baseline;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.options li:hover { border-color: #625b78; }
+.options li.picked { border-color: var(--accent); background: var(--accent-soft); }
+.letter {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  color: var(--accent);
+  font-size: 1rem;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 1px 0;
+  background: var(--sunk);
+}
+.options li.picked .letter { background: var(--accent); color: #16141c; border-color: var(--accent); }
+
+.reco {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 18px;
+  display: grid;
+  gap: 4px;
+  max-width: 102ch;
+}
+.reco .lab, .ecart .lab {
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+.ecart {
+  background: var(--warn-soft);
+  border: 1px solid var(--warn);
+  border-radius: 8px;
+  padding: 12px 18px;
+  display: grid;
+  gap: 4px;
+  max-width: 102ch;
+}
+.ecart .lab { color: var(--warn); }
+
+/* Contrôles de la maquette */
+.controls { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.barre { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.barre .lbl {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 0.92rem;
+  width: 6.2em;
+  flex: none;
+}
+.barre button {
+  font: 600 14px/1.2 var(--font-body);
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--sunk);
+  color: var(--ink);
+  cursor: pointer;
+}
+.barre button:hover { border-color: var(--accent); }
+.barre button[aria-pressed="true"] {
+  background: var(--accent);
+  color: #15141b;
+  border-color: var(--accent);
+}
+.barre button:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.statusline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 0.9rem; color: var(--muted); }
+.statusline b { color: var(--ink); }
+
+/* Cadre de l'écran simulé */
+.stage-wrap { display: flex; justify-content: center; background: var(--shot); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow: hidden; }
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #0d0d1a;
+  border: 1px solid #2b2a3e;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  font-family: "Segoe UI", Roboto, system-ui, sans-serif;
+  color: #eceff1;
+  box-shadow: 0 12px 34px rgba(0,0,0,.55);
+  transition: max-width .25s ease, aspect-ratio .25s ease;
+}
+.stage.tel-h { max-width: 844px; aspect-ratio: 844 / 390; font-size: 13px; }
+.stage.tel-v { max-width: 390px; aspect-ratio: 390 / 680; font-size: 13px; }
+.stage img.px { image-rendering: pixelated; }
+
+/* ====== ÉCRAN D'ACCUEIL (aperçu de l'entrée) ====== */
+.home-sim {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 28px 48px;
+  background: radial-gradient(circle at 75% 30%, #1b2242 0%, #0d0d1a 70%);
+  overflow-y: auto;
+}
+.stage.tel-v .home-sim { padding: 20px; align-items: flex-start; }
+.home-col { width: min(320px, 100%); display: grid; gap: 11px; }
+.home-title { font-size: 2.2em; font-weight: 800; color: #ffca28; letter-spacing: 3px; line-height: 1.05; }
+.home-sub { color: #b0bec5; font-size: 0.92em; margin-bottom: 14px; }
+.hbtn {
+  width: 100%;
+  padding: 10px 18px;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.92em;
+  letter-spacing: 0.6px;
+  text-align: center;
+  border: 1.5px solid rgba(255,255,255,.65);
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.hbtn.green { background: #2e7d32; border-color: #2e7d32; font-size: 1.05em; padding: 12px; }
+.hbtn.blue { background: #448aff; border-color: #448aff; font-size: 1.05em; padding: 12px; }
+.hbtn.amber { border-color: #ffd740; color: #ffd740; }
+.hbtn.new-entry {
+  border-color: #00d4ff;
+  color: #e6fbff;
+  background: rgba(0, 212, 255, 0.14);
+  box-shadow: 0 0 18px rgba(0, 212, 255, 0.25);
+  position: relative;
+}
+.hbtn.new-entry:hover { background: rgba(0, 212, 255, 0.26); }
+.hbtn .tag-new {
+  font-size: 0.68em;
+  background: #00d4ff;
+  color: #09131c;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 800;
+}
+.hbtn.red { border-color: #ff5252; color: #ff5252; }
+.home-side {
+  margin-left: auto;
+  max-width: 340px;
+  background: rgba(26,26,46,.82);
+  border: 1px solid #353b5c;
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 0.88em;
+  color: #cfd8dc;
+  display: grid;
+  gap: 8px;
+}
+.stage.tel-v .home-side { display: none; }
+
+/* ====== INTERFACE SOMBRE (Option B liste, Option C tout) ====== */
+.dark-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, #101224 0%, #0d0d1a 100%);
+}
+.appbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 18px;
+  background: rgba(22, 24, 44, 0.92);
+  border-bottom: 1px solid #2b2f4c;
+}
+.appbar .back {
+  background: #232642;
+  color: #eceff1;
+  border: 1px solid #3e446b;
+  border-radius: 6px;
+  padding: 5px 11px;
+  cursor: pointer;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.appbar .back:hover { border-color: #ffca28; color: #ffca28; }
+.appbar .title { font-weight: 700; font-size: 1.08em; letter-spacing: 0.4px; color: #ffca28; }
+.appbar .right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.btn-danger-ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 77, 109, .55);
+  color: #ff7a93;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 0.78em;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-danger-ghost:hover { background: rgba(255, 77, 109, .16); }
+
+.kpi-strip {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 9px 18px;
+  background: #15172b;
+  border-bottom: 1px solid #272b45;
+  font-size: 0.84em;
+  align-items: center;
+}
+.kpi { display: flex; align-items: baseline; gap: 6px; }
+.kpi span { color: #90a4ae; }
+.kpi b { color: #fff; font-variant-numeric: tabular-nums; }
+.kpi b.gold { color: #ffd740; }
+.kpi b.green { color: #00ff88; }
+
+.filter-bar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 18px;
+  background: #111324;
+  border-bottom: 1px solid #252842;
+  align-items: center;
+}
+.fchip {
+  font-size: 0.78em;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #353959;
+  background: #1a1d34;
+  color: #b8c2cc;
+  cursor: pointer;
+}
+.fchip.on { background: #ffca28; color: #12131f; border-color: #ffca28; }
+.fsep { width: 1px; height: 18px; background: #2d3252; margin: 0 4px; }
+.fsort { margin-left: auto; display: flex; gap: 5px; }
+
+.run-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px 18px 18px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.run-card {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1.4fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 9px 14px;
+  background: #1a1a2e;
+  border: 1px solid #2c3152;
+  border-left: 4px solid #ff4d6d;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+  transition: transform .1s, border-color .15s, background .15s;
+}
+.run-card.win { border-left-color: #ffd740; background: linear-gradient(90deg, rgba(255,215,0,.07), #1a1a2e 38%); }
+.run-card:hover { background: #22233d; border-color: #4f588a; }
+.stage.tel-v .run-card { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px; }
+.stage.tel-v .run-card .mid { display: none; }
+.run-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 6px;
+  background: #101222;
+  border: 1px solid #353959;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.stage.tel-v .run-avatar { width: 36px; height: 36px; }
+.run-avatar img { width: 92%; height: 92%; object-fit: contain; }
+.run-main { display: grid; gap: 2px; }
+.run-top { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-weight: 700; font-size: 0.94em; }
+.badge-win { font-size: 0.72em; padding: 1px 7px; border-radius: 4px; background: rgba(255,215,0,.18); color: #ffd740; border: 1px solid rgba(255,215,0,.45); text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-loss { font-size: 0.72em; padding: 1px 7px; border-radius: 4px; background: rgba(255,77,109,.15); color: #ff7a93; border: 1px solid rgba(255,77,109,.4); text-transform: uppercase; letter-spacing: 0.5px; }
+.badge-miss { font-size: 0.7em; padding: 1px 6px; border-radius: 4px; background: rgba(79,227,240,.14); color: #4fe3f0; border: 1px solid rgba(79,227,240,.4); }
+.run-sub { font-size: 0.8em; color: #9aa7b4; }
+.run-mid { font-size: 0.8em; color: #b0bec5; display: grid; gap: 2px; }
+.run-right { text-align: right; display: grid; gap: 2px; font-variant-numeric: tabular-nums; }
+.run-score { font-size: 1.08em; font-weight: 800; color: #ffd740; }
+.run-noscore { font-size: 0.84em; color: #78909c; font-style: italic; }
+.run-date { font-size: 0.74em; color: #7f8c9b; }
+
+/* État vide */
+.empty-state {
+  flex: 1;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px;
+}
+.empty-icon { font-size: 2.4em; opacity: 0.65; }
+.empty-state h4 { font-size: 1.15em; }
+.empty-state p { max-width: 44ch; font-size: 0.88em; color: #9aa7b4; margin: 0 auto; }
+
+/* ====== STYLE LIVRE (ScoreBook — M123) ====== */
+.book-stage {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: radial-gradient(ellipse at 50% 45%, #232030 0%, #10101a 82%);
+  padding: 12px 16px 14px;
+  overflow: hidden;
+}
+.stage.tel-v .book-stage { padding: 8px; overflow-y: auto; }
+.book-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  font-size: 0.84em;
+}
+.book-tabs { display: flex; gap: 6px; margin-left: auto; }
+.btab {
+  padding: 4px 11px;
+  border-radius: 5px;
+  border: 1px solid #6b5336;
+  background: #2c2119;
+  color: #e9dcbc;
+  cursor: pointer;
+  font-size: 0.84em;
+  font-weight: 600;
+}
+.btab.on { background: #e9c983; color: #2a0e0a; border-color: #e9c983; }
+
+.book-spread {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  border-radius: 6px;
+  box-shadow: 0 12px 30px rgba(0,0,0,.6), 0 0 0 4px #3a2216;
+  overflow: hidden;
+}
+.stage.tel-v .book-spread {
+  grid-template-columns: 1fr;
+  overflow: visible;
+  flex: none;
+}
+.bpage {
+  background: linear-gradient(175deg, #f2e8cf, #e2d1ab);
+  color: #2d1f14;
+  padding: 16px 20px 14px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  overflow-y: auto;
+}
+.bpage.left {
+  border-right: 1px solid rgba(60,40,20,.25);
+  box-shadow: inset -14px 0 18px -12px rgba(60,40,20,.32);
+}
+.bpage.right {
+  box-shadow: inset 14px 0 18px -12px rgba(60,40,20,.32);
+}
+.stage.tel-v .bpage.left {
+  border-right: 0;
+  border-bottom: 2px solid rgba(60,40,20,.25);
+  box-shadow: inset 0 -10px 14px -10px rgba(60,40,20,.25);
+}
+.bpage h3 {
+  font-family: Georgia, "Times New Roman", serif;
+  color: #6e1a10;
+  font-size: 1.18em;
+  letter-spacing: 0.4px;
+  margin: 0;
+}
+.bhd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1.5px solid rgba(80,50,20,.35);
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+}
+.bhand { font-style: italic; color: #4a3424; font-size: 0.88em; font-weight: 600; }
+.bduo { display: grid; grid-template-columns: 112px minmax(0,1fr); gap: 12px; align-items: center; margin-bottom: 10px; }
+.stage.tel-h .bduo { grid-template-columns: 78px minmax(0,1fr); }
+.bduo img { width: 100%; height: auto; }
+.bstats { display: grid; gap: 4px; font-size: 0.8em; }
+.inkline { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.inkline .dots { flex: 1; border-bottom: 1.5px dotted #7a6448; transform: translateY(-3px); min-width: 10px; }
+.inkline b { color: #6e1a10; font-weight: 700; }
+.inkline .note-m { color: #5b4331; font-size: 0.9em; font-style: italic; }
+
+.bplaces-title { font-family: Georgia, serif; color: #6e1a10; font-size: 0.94em; font-weight: 700; margin: 6px 0 6px; }
+.bplaces { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 6px; text-align: center; }
+.bplace img {
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: cover;
+  display: block;
+  border: 2px solid #e9dcbc;
+  outline: 1px solid #3a2a1c;
+}
+.bplace span { display: block; font-size: 0.68em; color: #4a3424; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bplace.missing-loc .miss-box {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: repeating-linear-gradient(45deg, #d7c7a5, #d7c7a5 5px, #cbb892 5px, #cbb892 10px);
+  border: 2px solid #e9dcbc;
+  outline: 1px solid #6e1a10;
+  display: grid;
+  place-items: center;
+  font-size: 0.75em;
+  color: #6e1a10;
+  font-weight: 700;
+}
+
+.btotal {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-top: 3px double rgba(80,50,20,.55);
+  padding-top: 10px;
+  margin-top: 10px;
+  color: #6e1a10;
+}
+.btotal span { font-family: Georgia, serif; font-size: 1.15em; font-weight: 700; }
+.btotal b { font-size: 2.35em; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.bdefeat-box {
+  background: rgba(110, 26, 16, 0.08);
+  border: 1px solid rgba(110, 26, 16, 0.35);
+  border-radius: 6px;
+  padding: 10px 12px;
+  margin: 8px 0 10px;
+  display: grid;
+  gap: 5px;
+  font-size: 0.86em;
+}
+.bdefeat-box b { color: #6e1a10; }
+.bfoot { margin-top: auto; padding-top: 10px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.blink {
+  background: none;
+  border: 0;
+  color: #8a2a1e;
+  font-weight: 700;
+  font-size: 0.9em;
+  cursor: pointer;
+  padding: 4px 6px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.blink.subtle { color: #7a5c47; font-size: 0.8em; font-weight: 600; text-decoration: none; }
+.blink.subtle:hover { color: #8a2a1e; text-decoration: underline; }
+
+/* Liste dans le livre (Option A) */
+.book-list-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 9px;
+  border-bottom: 1px dotted #9a8363;
+  background: transparent;
+  border-left: 3px solid transparent;
+  border-right: 0;
+  border-top: 0;
+  width: 100%;
+  text-align: left;
+  color: #2d1f14;
+  cursor: pointer;
+  font-size: 0.83em;
+}
+.book-list-item:hover { background: rgba(110, 26, 16, 0.07); }
+.book-list-item.sel { background: rgba(110, 26, 16, 0.13); border-left-color: #6e1a10; }
+.book-list-item img { width: 30px; height: 30px; object-fit: contain; flex: none; }
+.book-list-item .bl-score { margin-left: auto; font-weight: 800; color: #6e1a10; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.book-list-item .bl-loss { margin-left: auto; font-style: italic; color: #745c44; white-space: nowrap; }
+.book-filters { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.bfchip {
+  font-size: 0.72em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid #9a8363;
+  background: rgba(255,255,255,.35);
+  color: #3d2a1b;
+  cursor: pointer;
+  font-weight: 600;
+}
+.bfchip.on { background: #6e1a10; color: #f7ebd1; border-color: #6e1a10; }
+
+/* Deck & Reliques (dans livre ou sombre) */
+.chip-list { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+.rchip {
+  font-size: 0.76em;
+  padding: 3px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(80,50,20,.35);
+  background: rgba(255,255,255,.45);
+  color: #2d1f14;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.rchip.dark { background: #1a1d34; border-color: #373c61; color: #eceff1; }
+.rchip.gone { border-style: dashed; opacity: 0.85; }
+.rdot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.rar-common { background: #90a4ae; }
+.rar-uncommon { background: #66bb6a; }
+.rar-rare { background: #42a5f5; }
+.rar-epic { background: #ab47bc; }
+.rar-legendary { background: #ffb300; }
+
+.deck-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin-top: 6px; font-size: 0.78em; }
+.stage.tel-v .deck-grid { grid-template-columns: 1fr; }
+.drow { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 4px; background: rgba(255,255,255,.32); }
+.drow.dark { background: #191c31; }
+.drow .qty { font-weight: 700; color: #6e1a10; min-width: 1.5em; }
+.drow.dark .qty { color: #ffca28; }
+.drow .runes { margin-left: auto; font-size: 0.86em; color: #5d4430; font-style: italic; }
+.drow.dark .runes { color: #90a4ae; }
+
+/* Détail sombre (Option C) */
+.dark-detail {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 18px 18px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  align-content: start;
+}
+.stage.tel-v .dark-detail { grid-template-columns: 1fr; }
+.dpanel {
+  background: #17192d;
+  border: 1px solid #2c3152;
+  border-radius: 8px;
+  padding: 13px 15px;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+}
+.dpanel.span2 { grid-column: 1 / -1; }
+.dpanel h4 { color: #ffca28; font-size: 0.98em; letter-spacing: 0.4px; }
+.dstat-row { display: flex; justify-content: space-between; font-size: 0.84em; padding: 3px 0; border-bottom: 1px solid #232742; font-variant-numeric: tabular-nums; }
+.dstat-row span { color: #9aa7b4; }
+
+/* Modal de confirmation simulée */
+.modal-back {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 8, 16, 0.72);
+  display: grid;
+  place-items: center;
+  z-index: 20;
+  padding: 16px;
+}
+.modal-box {
+  background: #1b1d33;
+  border: 1.5px solid #49507c;
+  border-radius: 10px;
+  padding: 18px 20px;
+  max-width: 390px;
+  width: 100%;
+  display: grid;
+  gap: 12px;
+  box-shadow: 0 14px 36px rgba(0,0,0,.65);
+}
+.modal-box h4 { color: #ffca28; font-size: 1.05em; }
+.modal-box p { font-size: 0.88em; color: #cfd8dc; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.modal-actions button { padding: 7px 13px; border-radius: 6px; border: 1px solid #444b75; background: #262947; color: #fff; cursor: pointer; font-weight: 600; font-size: 0.84em; }
+.modal-actions button.danger { background: #c62828; border-color: #ef5350; }
+
+/* Bloc réponse rapide */
+.reply-box {
+  background: var(--surface);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  padding: 16px 20px;
+  display: grid;
+  gap: 12px;
+}
+.reply-out {
+  font-family: var(--font-mono);
+  font-size: 0.94rem;
+  background: var(--shot);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 10px 14px;
+  color: var(--accent);
+  overflow-wrap: anywhere;
+}
+.reply-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.reply-actions button {
+  font: 600 14px/1.2 var(--font-body);
+  padding: 8px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--sunk);
+  color: var(--ink);
+  cursor: pointer;
+}
+.reply-actions button.primary { background: var(--accent); color: #15141b; border-color: var(--accent); }
+
+footer { padding-block: 26px 0; color: var(--muted); font-size: 0.92rem; display: grid; gap: 8px; max-width: 100ch; }
+@media (max-width: 760px) {
+  .barre .lbl { width: 100%; }
+  .book-spread { grid-template-columns: 1fr; overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+<header class="top">
+  <p class="eyebrow">Hero's Draft · chantier des biomes · vague 8 · l'historique des runs · 0.7.8 · VALIDÉE (M181–M188)</p>
+  <h1>L'historique des runs : maquette retenue et décisions M181 à M188</h1>
+  <ol class="intro">
+    <li><b>Statut : validé le 31/12/2026.</b> Les huit décisions sont inscrites au cadrage sous <b>M181 à M188</b> : écran <b>tout en livre (« Le Livre des Chroniques »)</b>, détail complet + Deck &amp; Reliques, <b>runs abandonnées archivées</b>, combat perdu compté en défaite, archive sans limite, suppression avec confirmation, format conçu pour durer, compteurs + filtres + tri.</li>
+    <li><b>Ce qui était déjà acquis</b> : victoire comme défaite archivées, la défaite sans score (<b>M9</b>, <b>M24</b>, <b>A13</b>) ; le livre des scores (<b>M123</b>) ; le boss final fixé à la naissance de la run (<b>M171</b>) ; héros et boss final tombés ensemble = victoire (<b>M142</b>) ; une run de debug n'écrit rien.</li>
+    <li><b>Utilisation</b> : la maquette ci-dessous s'ouvre directement sur la configuration retenue (<b>Option A · Tout en livre</b>, avec les issues Victoire, Défaite et Abandonnée). Les options écartées restent consultables à titre d'archive.</li>
+  </ol>
+  <p class="assume"><b>Fidélité au code du 31/12 (<code>0.7.7</code>)</b> : les héros, lieux, reliques, cartes, statistiques et lignes de score de la maquette sont ceux du jeu réel (<code>lib/ui/widgets/scores/</code>, <code>lib/models/run_stats.dart</code>, <code>lib/models/run_score.dart</code>, <code>lib/ui/screens/home_screen.dart</code>). Conformément à <b>M155</b>, le livre en jeu utilise aujourd'hui la police du thème sans famille embarquée.</p>
+  <nav class="toc" aria-label="Sommaire">
+    <a href="#synthese">Récapitulatif</a>
+    <a href="#maquette">Maquette interactive</a>
+    <a href="#q1">Q1 · Style</a>
+    <a href="#q2">Q2 · Détail</a>
+    <a href="#q3">Q3 · Abandon</a>
+    <a href="#q4">Q4 · Combat perdu</a>
+    <a href="#q5">Q5 · Limite</a>
+    <a href="#q6">Q6 · Effacement</a>
+    <a href="#q7">Q7 · Durée &amp; format</a>
+    <a href="#q8">Q8 · Accueil &amp; 100 runs</a>
+    <a href="#repondre">Valider mes réponses</a>
+  </nav>
+</header>
+
+<section class="block" id="synthese">
+  <h2>Récapitulatif des huit questions</h2>
+  <div class="tablewrap">
+    <table class="summary">
+      <thead>
+        <tr><th></th><th>Question</th><th>Décision</th><th>Retenu (31/12)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><a href="#q1">Q1</a></td><td>Quel style et quel agencement pour la liste et le détail ?</td><td><b>M181</b></td><td><b>a</b> — tout en livre (« Le Livre des Chroniques »)</td></tr>
+        <tr><td><a href="#q2">Q2</a></td><td>Que montre le détail (deck final, reliques, panneau défaite/abandon) ?</td><td><b>M182</b></td><td><b>a</b> — stats, lieux, score/bilan d'arrêt + feuillet Deck &amp; Reliques</td></tr>
+        <tr><td><a href="#q3">Q3</a></td><td>Une run abandonnée (écrasée par « Jouer ») s'archive-t-elle ?</td><td><b>M183</b></td><td><b>b</b> — oui, marquée « Abandonnée » (sans score, au dernier checkpoint)</td></tr>
+        <tr><td><a href="#q4">Q4</a></td><td>Une défaite compte-t-elle les stats du combat perdu ?</td><td><b>M184</b></td><td><b>a</b> — oui (tours, cartes, dégâts infligés, plus gros coup), sans score</td></tr>
+        <tr><td><a href="#q5">Q5</a></td><td>L'archive a-t-elle une limite de nombre de runs ?</td><td><b>M185</b></td><td><b>a</b> — sans limite, format compact (~2 Ko / run)</td></tr>
+        <tr><td><a href="#q6">Q6</a></td><td>Le joueur peut-il effacer une run ou tout l'historique ?</td><td><b>M186</b></td><td><b>a</b> — supprimer une run (détail) et tout vider, avec confirmation</td></tr>
+        <tr><td><a href="#q7">Q7</a></td><td>Quelle durée de vie avant la <code>1.0.0</code>, et quoi faire d'une archive illisible ?</td><td><b>M187</b></td><td><b>a</b> — conçue pour durer (schéma versionné, snapshots, jamais d'écrasement silencieux)</td></tr>
+        <tr><td><a href="#q8">Q8</a></td><td>Entrée depuis l'accueil et navigation sur 100 runs</td><td><b>M188</b></td><td><b>a</b> — bouton « HISTORIQUE » + compteurs + filtres Issue/Héros + tri</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="block" id="maquette">
+  <h2>Maquette interactive de l'écran (Prérequis 2)</h2>
+  <p class="context">Testez les trois styles de <b>Q1</b>, les quatre états d'archive exigés par la fiche (<b>6 runs</b>, <b>archive vide</b>, <b>100 runs</b>, <b>contenu disparu</b>), l'entrée depuis l'accueil, le détail d'une victoire et d'une défaite, ainsi que le format ordinateur et téléphone. <b>Cliquez sur une run de la liste pour ouvrir son détail.</b></p>
+
+  <div class="controls">
+    <div class="barre" id="c-style">
+      <span class="lbl">Style (Q1)</span>
+      <button data-style="A" aria-pressed="true">A · Tout en livre (retenu · M181)</button>
+      <button data-style="B">B · Liste sombre + détail en livre</button>
+      <button data-style="C">C · Tout sombre</button>
+    </div>
+    <div class="barre" id="c-data">
+      <span class="lbl">Archive</span>
+      <button data-data="normal" aria-pressed="true">7 runs variées</button>
+      <button data-data="empty">Archive vide (0)</button>
+      <button data-data="hundred">100 runs</button>
+      <button data-data="missing">Contenu disparu</button>
+    </div>
+    <div class="barre" id="c-view">
+      <span class="lbl">Vue</span>
+      <button data-view="home">Accueil (entrée)</button>
+      <button data-view="list" aria-pressed="true">Liste</button>
+      <button data-view="detail-win">Détail · Victoire</button>
+      <button data-view="detail-loss">Détail · Défaite</button>
+      <button data-view="detail-abandoned">Détail · Abandon</button>
+    </div>
+    <div class="barre" id="c-size">
+      <span class="lbl">Écran</span>
+      <button data-size="pc" aria-pressed="true">Ordinateur (16:9)</button>
+      <button data-size="tel-h">Téléphone couché</button>
+      <button data-size="tel-v">Téléphone debout</button>
+    </div>
+    <div class="statusline" id="mock-status"></div>
+  </div>
+
+  <div class="stage-wrap">
+    <div class="stage" id="stage" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- ================= Q1 ================= -->
+<section class="q" id="q1" data-q="Q1">
+  <div class="qhead">
+    <p class="qnum">Q1 <span class="pill">Prérequis 2</span> <span class="pill info">M123 · A13</span></p>
+    <h2>Style et agencement de l'écran de l'historique</h2>
+    <p class="ask">L'historique reprend-il le livre des scores (M123), reste-t-il dans l'interface sombre actuelle (A13), ou marie-t-il les deux ?</p>
+  </div>
+  <p class="context">Aujourd'hui, l'accueil et ses écrans secondaires (<code>PatchNotesScreen</code>, <code>CardDictionaryScreen</code>, <code>SettingsScreen</code>) sont sur fond sombre, alors que l'écran des scores (vague 6, M123) utilise déjà le composant <code>ScoreBook</code> en double page de parchemin (<code>lib/ui/widgets/scores/</code>). Le cadrage §5 disait que l'historique suit l'interface d'aujourd'hui jusqu'à la refonte globale, avec exception pour les scores. Testez les trois options dans la <a href="#maquette">maquette ci-dessus</a>.</p>
+  <ul class="options">
+    <li data-opt="a">
+      <span class="letter">a</span>
+      <span><b>Tout en livre (« Le Livre des Chroniques »).</b> La liste vit dans la page de gauche d'un livre ouvert, et le détail de la run sélectionnée s'affiche directement sur la page de droite (ou ouvre la double page complète). Très cohérent avec la future refonte livre (I13–I15), mais demande un second layout de livre défilant (<code>ScoreBook</code> actuel est un <code>FittedBox</code> fixe 16:9) et est plus serré pour 100 runs sur téléphone.</span>
+    </li>
+    <li data-opt="b" class="picked">
+      <span class="letter">b</span>
+      <span><b>Liste sombre actuelle + détail dans le livre des scores existant.</b> <span class="pill">recommandé</span> La liste suit le style de l'accueil, des Patch Notes et du Dictionnaire (rapide à parcourir, filtres lisibles, fluide sur 100+ runs et sur téléphone). Cliquer sur une run ouvre le <code>ScoreBook</code> existant (page héros/stats/lieux à gauche, page score ou bilan d'arrêt à droite, plus un feuillet pour le deck et les reliques).</span>
+    </li>
+    <li data-opt="c">
+      <span class="letter">c</span>
+      <span><b>Tout en interface sombre actuelle.</b> Liste et détail en panneaux sombres, sans reprendre le livre des scores. Uniforme avec les écrans secondaires actuels, mais perd la continuité visuelle avec le livre de fin de run (M123) et duplique la mise en page des scores.</span>
+    </li>
+  </ul>
+  <div class="reco">
+    <p class="lab">Pourquoi b</p>
+    <p>On réutilise directement <code>ScoreBook</code>, <code>ScoreHeroPage</code> et <code>ScoreTotalPage</code> déjà livrés en 0.7.6, sans forcer une liste de 100 entrées + filtres dans un <code>FittedBox</code> de parchemin. La liste reste parfaitement cohérente avec <code>HomeScreen</code> aujourd'hui, et le jour où la refonte globale passera l'accueil en livre, seule la liste aura à s'habiller.</p>
+  </div>
+</section>
+
+<!-- ================= Q2 ================= -->
+<section class="q" id="q2" data-q="Q2">
+  <div class="qhead">
+    <p class="qnum">Q2 <span class="pill">Fiche §Lot #1</span> <span class="pill info">M9 · M123 · M171</span></p>
+    <h2>Contenu du détail d'une run (deck final, reliques et défaite)</h2>
+    <p class="ask">Au-delà des statistiques de l'écran des scores, le détail montre-t-il la liste du deck final et des reliques, et qu'affiche-t-il à la place du score sur une défaite ?</p>
+  </div>
+  <p class="context">En victoire, le livre des scores affiche déjà : héros, niveau, 9 statistiques (durée, tours, cartes jouées, dégâts infligés/subis, plus gros coup, or gagné, nb reliques, taille du deck), les lieux de la dernière boucle, le boss final libéré (<code>finalBossClass</code>, M171) et le score ligne par ligne. Le brainstorm du 27/07 (§3.2) proposait aussi d'archiver le <b>deck final</b> et les <b>reliques</b>. En défaite, il n'y a pas de score (M9).</p>
+  <ul class="options">
+    <li data-opt="a" class="picked">
+      <span class="letter">a</span>
+      <span><b>Bilan complet + onglet « Deck &amp; Reliques ».</b> <span class="pill">recommandé</span><br>
+      • <b>Page/vue 1 (« Bilan »)</b> : mêmes stats et lieux que les scores ; à droite en <b>victoire</b> : le score ligne par ligne + le boss final libéré ; à droite en <b>défaite</b> : le lieu, l'acte et l'étage d'arrêt, l'ennemi ou boss final du combat perdu, le passif joué, et les compteurs (boss / élites / ennemis vaincus) — sans aucun score.<br>
+      • <b>Page/vue 2 (« Deck &amp; Reliques »)</b> : le passif actif, la liste des reliques obtenues (avec rareté) et le deck final regroupé par carte (exemplaires, rareté, runes).</span>
+    </li>
+    <li data-opt="b">
+      <span class="letter">b</span>
+      <span><b>Statistiques seules (comme l'écran des scores), sans deck ni reliques détaillés.</b> Archive plus légère (~450 o/run au lieu de ~2 Ko), mais impossible de revoir le build d'une run mémorable.</span>
+    </li>
+  </ul>
+  <div class="reco">
+    <p class="lab">Pourquoi a</p>
+    <p>Dans un roguelike deckbuilder, le plaisir de rouvrir une ancienne run vient autant du deck et des reliques que des chiffres bruts. Stocker un snapshot compact (<code>id</code>, <code>name_fr</code>, <code>name_en</code>, rareté, runes) ne pèse que ~1,5 Ko par run et rend aussi la donnée prête pour la future méta-progression (P-13).</p>
+  </div>
+</section>
+
+<!-- ================= Q3 ================= -->
+<section class="q" id="q3" data-q="Q3">
+  <div class="qhead">
+    <p class="qnum">Q3 <span class="pill">Fiche §Questions #1</span> <span class="pill info">A13</span></p>
+    <h2>Une run abandonnée s'archive-t-elle ?</h2>
+    <p class="ask">Quand le joueur lance « JOUER » et confirme l'écrasement d'une partie en cours, cette run écrasée entre-t-elle dans l'historique ?</p>
+  </div>
+  <p class="context">Aujourd'hui, <code>HomeScreen._startNewGame</code> demande confirmation puis appelle <code>SaveService.clear</code> sans charger la sauvegarde. A13 parle de « toute run terminée, victoire comme défaite ».</p>
+  <ul class="options">
+    <li data-opt="a" class="picked">
+      <span class="letter">a</span>
+      <span><b>Non — seules les runs menées à terme (victoire ou défaite) s'archivent.</b> <span class="pill">recommandé</span> Fidèle à A13, évite de remplir l'historique de faux départs relancés à l'étage 1, et évite d'avoir à hydrater depuis l'accueil une sauvegarde potentiellement corrompue ou d'un build plus récent.</span>
+    </li>
+    <li data-opt="b">
+      <span class="letter">b</span>
+      <span><b>Oui — archivée comme « Abandonnée » (sans score).</b> L'accueil lit la sauvegarde avant de l'effacer et archive la run au dernier checkpoint (avec sa durée connue au dernier checkpoint). Si la sauvegarde est illisible ou d'un build plus récent, elle ne s'archive pas.</span>
+    </li>
+    <li data-opt="c">
+      <span class="letter">c</span>
+      <span><b>Oui, seulement si au moins un combat a été gagné.</b> Filtre les faux départs, mais introduit une règle implicite que le joueur peut ne pas comprendre.</span>
+    </li>
+  </ul>
+  <div class="reco">
+    <p class="lab">Pourquoi a</p>
+    <p>Propre, fidèle à A13, sans encombrer la chronique avec des relances d'acte 1. Si un vrai bouton « Abandonner la run » est ajouté plus tard au menu pause, ce sera alors un point de sortie explicite et sain.</p>
+  </div>
+</section>
+
+<!-- ================= Q4 ================= -->
+<section class="q" id="q4" data-q="Q4">
+  <div class="qhead">
+    <p class="qnum">Q4 <span class="pill">Code 31/12</span> <span class="pill info">ScoreRules</span></p>
+    <h2>Une défaite compte-t-elle le combat perdu ?</h2>
+    <p class="ask">À la mort du héros, ajoute-t-on les tours, cartes jouées, dégâts infligés et plus gros coup du combat en cours avant d'archiver ?</p>
+  </div>
+  <p class="context">Vérifié dans <code>lib/game/systems/score_rules.dart</code> : aujourd'hui <code>damageTaken</code> augmente en direct pendant le combat, alors que <code>turns</code>, <code>cardsPlayed</code>, <code>damageDealt</code>, <code>biggestHit</code>, <code>enemies</code>, <code>elites</code> et <code>bosses</code> ne s'ajoutent qu'à un combat <b>gagné</b> (<code>ScoreRules.afterCombat</code>). Sans ajustement, une mort au 1<sup>er</sup> combat (ou après 14 tours contre le boss final) montrerait les dégâts subis de ce combat, mais aucun des coups donnés ni des tours joués.</p>
+  <ul class="options">
+    <li data-opt="a" class="picked">
+      <span class="letter">a</span>
+      <span><b>Oui — compter tours, cartes jouées, dégâts infligés et plus gros coup du combat perdu.</b> <span class="pill">recommandé</span> Le combat perdu n'ajoute ni boss ni élite vaincu, et ne touche jamais au score (absent en défaite, M9).</span>
+    </li>
+    <li data-opt="b">
+      <span class="letter">b</span>
+      <span><b>Non — ne compter que les combats gagnés</b>, tel quel aujourd'hui. Une mort au combat 1 affiche « 0 tour, 0 dégât infligé, 62 dégâts subis ».</span>
+    </li>
+    <li data-opt="c">
+      <span class="letter">c</span>
+      <span><b>Oui, et compter aussi les ennemis ordinaires déjà abattus</b> pendant ce combat perdu (ex. 1 ennemi sur 2 avant de mourir).</span>
+    </li>
+  </ul>
+  <div class="reco">
+    <p class="lab">Pourquoi a</p>
+    <p>Les chiffres d'une défaite deviennent cohérents avec ce que le joueur vient de vivre (surtout s'il meurt sur le boss final !), sans changer d'un seul point le calcul d'une victoire.</p>
+  </div>
+</section>
+
+<!-- ================= Q5 ================= -->
+<section class="q" id="q5" data-q="Q5">
+  <div class="qhead">
+    <p class="qnum">Q5 <span class="pill">Fiche §Questions #2</span> <span class="pill info">Brainstorm 27/07</span></p>
+    <h2>L'archive a-t-elle une limite de taille ?</h2>
+    <p class="ask">Garde-t-on toutes les runs sans plafond, ou fixe-t-on une limite au stockage <code>shared_preferences</code> ?</p>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead>
+        <tr><th>Nombre de runs</th><th class="num">Sans deck (stats seules)</th><th class="num">Avec deck compact + reliques</th><th>Note web (<code>localStorage</code> ≈ 5 Mo)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>20 runs</td><td class="num">~9 Ko</td><td class="num">~40 Ko</td><td>Négligeable</td></tr>
+        <tr class="champ"><td>100 runs</td><td class="num">~45 Ko</td><td class="num">~200 Ko</td><td>Très confortable (&lt; 5 % du quota)</td></tr>
+        <tr><td>500 runs</td><td class="num">~225 Ko</td><td class="num">~1,0 Mo</td><td>Tient encore largement</td></tr>
+        <tr><td>2 000 runs</td><td class="num">~900 Ko</td><td class="num">~4,0 Mo</td><td>Approche le plafond navigateur → migration SQLite/IndexedDB alors</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul class="options">
+    <li data-opt="a" class="picked">
+      <span class="letter">a</span>
+      <span><b>Sans limite, avec format compact mesuré sur 100 et 500 runs.</b> <span class="pill">recommandé</span> Fidèle au brainstorm du 27/07 (§3.3) et à la fiche. Le deck stocke les champs utiles (id, noms bilingues, rareté, runes), jamais la définition complète de chaque carte.</span>
+    </li>
+    <li data-opt="b">
+      <span class="letter">b</span>
+      <span><b>Plafond fixe (ex. 200 runs)</b>, les plus anciennes retirées automatiquement.</span>
+    </li>
+    <li data-opt="c">
+      <span class="letter">c</span>
+      <span><b>Plafond à 200 runs, en protégeant toujours les victoires</b> (seules les défaites les plus anciennes sortent).</span>
+    </li>
+  </ul>
+  <div class="reco">
+    <p class="lab">Pourquoi a</p>
+    <p>Avec un snapshot compact, il faudrait plus de 2 000 runs complètes sur un même navigateur pour approcher la limite de <code>localStorage</code>. Aucune raison de supprimer silencieusement l'historique d'un joueur ; le banc de la vague 8 mesurera le poids et le temps de lecture sur 100 et 500 runs.</p>
+  </div>
+</section>
+
+<!-- ================= Q6 ================= -->
+<section class="q" id="q6" data-q="Q6">
+  <div class="qhead">
+    <p class="qnum">Q6 <span class="pill">Fiche §Questions #3</span></p>
+    <h2>Effacer une run, ou tout l'historique ?</h2>
+    <p class="ask">Le joueur doit-il pouvoir supprimer des entrées de son historique depuis le jeu ?</p>
+  </div>
+  <ul class="options">
+    <li data-opt="a" class="picked">
+      <span class="letter">a</span>
+      <span><b>Oui : supprimer une run depuis son détail, et vider tout l'historique depuis la liste</b> (toujours avec boîte de confirmation). <span class="pill">recommandé</span> Pratique pour nettoyer une run ratée ou repartir à zéro après un gros équilibrage, sans risque de fausse manœuvre.</span>
+    </li>
+    <li data-opt="b">
+      <span class="letter">b</span>
+      <span><b>Vider tout l'historique uniquement</b> (avec confirmation). Permet une remise à zéro complète, sans retoucher son palmarès run par run.</span>
+    </li>
+    <li data-opt="c">
+      <span class="letter">c</span>
+      <span><b>Aucun effacement depuis le jeu.</b> L'historique est un registre immuable (comme <i>Slay the Spire</i>).</span>
+    </li>
+  </ul>
+  <div class="reco">
+    <p class="lab">Pourquoi a</p>
+    <p>Simple à offrir, discret (bouton secondaire dans le détail et dans la barre de la liste, confirmés par <code>GameDialog</code>) et très apprécié en phase bêta/alpha quand les joueurs testent de nouvelles versions.</p>
+  </div>
+</section>
+
+<!-- ================= Q7 ================= -->
+<section class="q" id="q7" data-q="Q7">
+  <div class="qhead">
+    <p class="qnum">Q7 <span class="pill warn">Fiche §À arbitrer</span> <span class="pill info">Pièges #7, #10, #11</span></p>
+    <h2>Durée de vie de l'archive avant la <code>1.0.0</code> et garde-fous</h2>
+    <p class="ask">Quelle promesse fait-on sur la conservation de l'historique entre versions, et comment réagir à une archive illisible ou d'un build plus récent ?</p>
+  </div>
+  <p class="context">Une partie en cours est jetable avant la <code>1.0.0</code>, mais un historique effacé à chaque patch perd son sens. De plus, toutes les versions web partagent le même <code>localStorage</code> : ouvrir une ancienne version sur le site ne doit <b>jamais</b> écraser un historique écrit par une version plus récente, et contrairement à <code>FinalBossMemoryService</code>, une lecture ratée ne doit pas repartir silencieusement à vide (la run suivante détruirait alors tout l'historique).</p>
+  <ul class="options">
+    <li data-opt="a" class="picked">
+      <span class="letter">a</span>
+      <span><b>Conçue pour durer (meilleur effort, sans jamais écraser en silence).</b> <span class="pill">recommandé</span><br>
+      • Clé dédiée et <code>schemaVersion</code> indépendant de <code>SaveService</code>.<br>
+      • Snapshots bilingues (<code>name_fr</code>/<code>name_en</code>) pour le héros, les lieux, les reliques et les cartes : si un contenu disparaît ou change de nom, la run reste lisible (testez l'état « <b>Contenu disparu</b> » dans la maquette).<br>
+      • Archive d'un build plus récent → lecture refusée avec message clair, fichier conservé intact, aucune écriture par-dessus.<br>
+      • Entrée corrompue → ignorée à l'affichage sans détruire les autres ; blob global illisible → avertissement + choix explicite de réinitialiser, jamais d'écrasement automatique.</span>
+    </li>
+    <li data-opt="b">
+      <span class="letter">b</span>
+      <span><b>Même règle jetable que la sauvegarde en cours avant la <code>1.0.0</code>.</b> Plus simple, mais un changement de format repartirait d'un historique vide.</span>
+    </li>
+    <li data-opt="c">
+      <span class="letter">c</span>
+      <span><b>Engagement strict de migration dès <code>0.7.8</code>.</b> Toute future évolution du schéma oblige à maintenir une chaîne de migrations testée (comme <code>saveMigrator</code>).</span>
+    </li>
+  </ul>
+  <div class="reco">
+    <p class="lab">Pourquoi a</p>
+    <p>C'est le bon équilibre avant la <code>1.0.0</code> : le format additif + snapshots bilingues survit naturellement à 95 % des mises à jour sans coût lourd, et les verrous protègent le joueur contre toute perte accidentelle (notamment entre versions web).</p>
+  </div>
+</section>
+
+<!-- ================= Q8 ================= -->
+<section class="q" id="q8" data-q="Q8">
+  <div class="qhead">
+    <p class="qnum">Q8 <span class="pill">Prérequis 2</span> <span class="pill info">100 runs</span></p>
+    <h2>Entrée depuis l'accueil et navigation dans une longue archive</h2>
+    <p class="ask">Faut-il des filtres simples, un tri et un bandeau de compteurs pour rendre 100 runs lisibles, ou une liste chronologique brute ?</p>
+  </div>
+  <p class="context">Depuis <code>HomeScreen</code>, un bouton <code>HISTORIQUE</code> s'ajoute dans la colonne principale (entre <code>DICTIONNAIRE</code> et <code>PATCH NOTES</code> — voir la vue « <b>Accueil (entrée)</b> » dans la maquette). La fiche interdit les graphiques et la méta-progression (P-13), mais demande de valider l'usage sur <b>100 runs</b>.</p>
+  <ul class="options">
+    <li data-opt="a" class="picked">
+      <span class="letter">a</span>
+      <span><b>Bouton « HISTORIQUE » + bandeau de 3 compteurs + filtres Issue/Héros + tri (Récentes / Meilleur score).</b> <span class="pill">recommandé</span> En tête : <i>X runs · Y victoires · Meilleur score</i>. Filtres en une ligne (Tout / Victoires / Défaites · Tous / Paladin / Mage / Berserker) et bascule de tri (Plus récentes / Meilleur score). Zéro graphique, zéro méta-progression.</span>
+    </li>
+    <li data-opt="b">
+      <span class="letter">b</span>
+      <span><b>Liste chronologique brute uniquement</b> (plus récentes d'abord, sans filtres, ni tri, ni compteurs). Minimal, mais fastidieux dès 30–100 runs pour retrouver une victoire ou comparer ses scores.</span>
+    </li>
+  </ul>
+  <div class="reco">
+    <p class="lab">Pourquoi a</p>
+    <p>Testez l'état « <b>100 runs</b> » dans la maquette : sans filtre « Victoires » ni tri « Meilleur score », une centaine de runs devient vite un mur de lignes. Une barre de puces légère garde l'écran simple et instantanément utile.</p>
+  </div>
+  <div class="ecart">
+    <p class="lab">Déjà pris en compte pour le fichier de lot (sans question nécessaire)</p>
+    <p><b>Instant d'écriture</b> : dans <code>autosaveOrchestratorProvider</code>, à la transition vers mort (après verdict du combat) ou victoire, <i>avant</i> <code>SaveService.clear</code>, en lisant <code>RunController.timedState</code>. · <b>Déduplication</b> : un identifiant unique par run (<code>runId</code>, sauvegardé avec la partie en cours) empêche toute double écriture même si la mort survient par statut ou après une reprise. · <b>Égalité héros/boss final</b> : une seule entrée, en victoire (M142). · <b>Runs de debug</b> : jamais archivées, avec une action dédiée dans le menu DEBUG (ex. « Peupler des runs de test » ou mode essai) pour vérifier l'écran sans salir l'archive.</p>
+  </div>
+</section>
+
+<section class="block" id="repondre">
+  <h2>Vos réponses</h2>
+  <p class="context">Cliquez sur les options ci-dessus pour composer votre réponse, ou cliquez sur « Tout recommandé ».</p>
+  <div class="reply-box">
+    <div class="reply-out" id="reply-out">Q1 a, Q2 a, Q3 b, Q4 a, Q5 a, Q6 a, Q7 a, Q8 a</div>
+    <div class="reply-actions">
+      <button class="primary" id="btn-copy">Copier le récapitulatif</button>
+      <button id="btn-all-reco">Remettre les choix retenus (M181–M188)</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p><b>Hero's Draft</b> · Chantier des biomes, vague 8 (<code>0.7.8</code>, P-11) · Maquette préparée le 31/12/2026 sur l'état <code>0.7.7</code> de <code>main</code>.</p>
+  <p>Fichier : <code>docs/presentations/2026-12-31_vague_8_historique/index.html</code> · Fiche : <code>docs/chantiers/chantier_biomes/vague_8_historique.md</code>.</p>
+</footer>
+
+</div>
+
+<script>
+(() => {
+  const HEROES = {
+    paladin:   { id: 'paladin',   name: 'Paladin',   img: 'img/paladin.png',   passives: ['Bénédiction', 'Ferveur', "Régénération d'Armure"] },
+    mage:      { id: 'mage',      name: 'Mage',      img: 'img/mage.png',      passives: ['Canalisation', 'Marque du Mage', 'Flux de Mana'] },
+    berserker: { id: 'berserker', name: 'Berserker', img: 'img/berserker.png', passives: ['Soif de Sang', 'Frénésie', 'Rage'] }
+  };
+
+  const LOCS = {
+    forest:    { id: 'forest',    name: 'La Forêt',     short: 'Forêt',     img: 'img/forest.webp' },
+    graveyard: { id: 'graveyard', name: 'Le Cimetière', short: 'Cimetière', img: 'img/graveyard.webp' },
+    dungeon:   { id: 'dungeon',   name: 'Le Donjon',    short: 'Donjon',    img: 'img/dungeon.webp' },
+    hell:      { id: 'hell',      name: 'Les Enfers',   short: 'Enfers',    img: 'img/hell.webp' },
+    abyss:     { id: 'abyss',     name: 'Les Abysses',  short: 'Abysses',   img: 'img/abyss.webp' },
+    void:      { id: 'void',      name: 'Le Vide',      short: 'Vide',      img: 'img/vide.webp' }
+  };
+
+  const BOSS_FREED = {
+    first:     { label: 'Le Premier Héros est libre.', short: 'Premier Héros' },
+    paladin:   { label: 'Le Paladin oublié est libre.', short: 'Paladin oublié' },
+    mage:      { label: 'La Mage oubliée est libre.', short: 'Mage oubliée' },
+    berserker: { label: 'Le Berserker oublié est libre.', short: 'Berserker oublié' }
+  };
+
+  const RELIC_POOL = [
+    { name: 'Bouclier Ancestral', rar: 'uncommon' },
+    { name: 'Bandage de voyage', rar: 'common' },
+    { name: 'Registre des primes', rar: 'rare' },
+    { name: 'Lentille de Focalisation', rar: 'rare' },
+    { name: 'Couronne des Rois', rar: 'legendary' },
+    { name: 'Lame Maudite', rar: 'uncommon' },
+    { name: "Pierre d'Énergie", rar: 'epic' },
+    { name: 'Dé de Fortune', rar: 'legendary' },
+    { name: 'Sacoche du glaneur', rar: 'rare' },
+    { name: 'Meule', rar: 'legendary' },
+    { name: 'Encensoir', rar: 'rare' },
+    { name: 'Talisman de Fer', rar: 'common' }
+  ];
+
+  const CARD_POOL = [
+    { name: 'Frappe', rar: 'common', runes: '' },
+    { name: 'Défense', rar: 'common', runes: '' },
+    { name: 'Frappe Lourde', rar: 'uncommon', runes: 'Force II' },
+    { name: 'Mur de Fer', rar: 'rare', runes: 'Garde I' },
+    { name: 'Attaque Rapide', rar: 'common', runes: 'Vitesse I' },
+    { name: 'Balayage', rar: 'uncommon', runes: '' },
+    { name: 'Concentration', rar: 'common', runes: '' },
+    { name: 'Édit', rar: 'rare', runes: 'Écho I' },
+    { name: 'Métallisation', rar: 'epic', runes: 'Garde II' },
+    { name: 'Prière', rar: 'uncommon', runes: '' },
+    { name: 'Cataclysme', rar: 'legendary', runes: 'Puissance III' },
+    { name: 'Barrière', rar: 'rare', runes: '' },
+    { name: 'Morsure', rar: 'uncommon', runes: 'Sang II' },
+    { name: 'Curée', rar: 'epic', runes: 'Force II' },
+    { name: 'Lacération', rar: 'rare', runes: '' }
+  ];
+
+  const fr = n => Math.round(n).toLocaleString('fr-FR');
+  const fmtDur = mins => mins < 60 ? `${mins} min` : `${Math.floor(mins/60)} h ${String(mins%60).padStart(2,'0')}`;
+
+  function buildScore(run) {
+    if (!run.won) return null;
+    const lines = [
+      { label: 'Boss final vaincu', note: '', pts: 1000 },
+      { label: 'Boucles osées en plus', note: run.extraLoops ? `${run.extraLoops} × 1 000` : 'aucune', pts: run.extraLoops * 1000 },
+      { label: 'Boss vaincus', note: `${run.bosses} × 100`, pts: run.bosses * 100 },
+      { label: 'Élites vaincues', note: `${run.elites} × 25`, pts: run.elites * 25 },
+      { label: 'Ennemis vaincus', note: `${run.enemies} × 5`, pts: run.enemies * 5 }
+    ];
+    return { lines, total: lines.reduce((s, l) => s + l.pts, 0) };
+  }
+
+  const NORMAL_RUNS = [
+    {
+      id: 'run-1', date: '31/12/2026 · 19:42', won: true, hero: 'paladin', level: 13, passive: 'Bénédiction',
+      act: 6, floor: 10, loc: 'void', extraLoops: 0, finalBoss: 'mage',
+      killedBy: null, mins: 84, turns: 214, cardsPlayed: 731, dmgDealt: 9846, dmgTaken: 1037, biggestHit: 212, gold: 1285,
+      bosses: 5, elites: 14, enemies: 118,
+      order: ['forest','graveyard','dungeon','hell','abyss','void'],
+      relics: [RELIC_POOL[0], RELIC_POOL[2], RELIC_POOL[4], RELIC_POOL[6], RELIC_POOL[8], RELIC_POOL[10], RELIC_POOL[11], RELIC_POOL[1], RELIC_POOL[3]],
+      deck: [
+        { name: 'Frappe', qty: 3, rar: 'common', runes: '' },
+        { name: 'Défense', qty: 3, rar: 'common', runes: 'Garde I' },
+        { name: 'Édit', qty: 2, rar: 'rare', runes: 'Écho I' },
+        { name: 'Métallisation', qty: 2, rar: 'epic', runes: 'Garde II' },
+        { name: 'Prière', qty: 2, rar: 'uncommon', runes: '' },
+        { name: 'Mur de Fer', qty: 2, rar: 'rare', runes: '' },
+        { name: 'Frappe Lourde', qty: 2, rar: 'uncommon', runes: 'Force II' },
+        { name: 'Balayage', qty: 1, rar: 'uncommon', runes: '' }
+      ]
+    },
+    {
+      id: 'run-2', date: '30/12/2026 · 22:15', won: false, hero: 'mage', level: 11, passive: 'Canalisation',
+      act: 6, floor: 10, loc: 'void', extraLoops: 0, finalBoss: 'paladin',
+      killedBy: 'Paladin oublié (Boss final)', mins: 76, turns: 198, cardsPlayed: 689, dmgDealt: 8410, dmgTaken: 1142, biggestHit: 184, gold: 1120,
+      bosses: 5, elites: 11, enemies: 104,
+      order: ['forest','graveyard','dungeon','hell','abyss','void'],
+      relics: [RELIC_POOL[3], RELIC_POOL[6], RELIC_POOL[7], RELIC_POOL[10], RELIC_POOL[1], RELIC_POOL[2]],
+      deck: [
+        { name: 'Cataclysme', qty: 2, rar: 'legendary', runes: 'Puissance III' },
+        { name: 'Barrière', qty: 3, rar: 'rare', runes: '' },
+        { name: 'Concentration', qty: 3, rar: 'common', runes: '' },
+        { name: 'Attaque Rapide', qty: 3, rar: 'common', runes: 'Vitesse I' },
+        { name: 'Défense', qty: 3, rar: 'common', runes: '' }
+      ]
+    },
+    {
+      id: 'run-3', date: '29/12/2026 · 21:08', won: true, hero: 'mage', level: 39, passive: 'Flux de Mana',
+      act: 21, floor: 10, loc: 'void', extraLoops: 3, finalBoss: 'first',
+      killedBy: null, mins: 452, turns: 1280, cardsPlayed: 5340, dmgDealt: 204120, dmgTaken: 9120, biggestHit: 4180, gold: 11450,
+      bosses: 20, elites: 58, enemies: 590,
+      order: ['hell','forest','abyss','graveyard','dungeon','void'],
+      relics: RELIC_POOL.slice(0, 11),
+      deck: [
+        { name: 'Cataclysme', qty: 3, rar: 'legendary', runes: 'Puissance III' },
+        { name: 'Barrière', qty: 4, rar: 'rare', runes: 'Garde II' },
+        { name: 'Concentration', qty: 4, rar: 'uncommon', runes: '' },
+        { name: 'Balayage', qty: 3, rar: 'rare', runes: 'Force II' },
+        { name: 'Attaque Rapide', qty: 4, rar: 'epic', runes: 'Écho I' }
+      ]
+    },
+    {
+      id: 'run-4', date: '29/12/2026 · 15:30', won: false, hero: 'berserker', level: 8, passive: 'Soif de Sang',
+      act: 4, floor: 10, loc: 'hell', extraLoops: 0, finalBoss: 'first',
+      killedBy: "Marchand d'âmes (Boss)", mins: 47, turns: 122, cardsPlayed: 410, dmgDealt: 4920, dmgTaken: 780, biggestHit: 148, gold: 690,
+      bosses: 3, elites: 7, enemies: 64,
+      order: ['forest','graveyard','dungeon','hell'],
+      relics: [RELIC_POOL[5], RELIC_POOL[8], RELIC_POOL[11], RELIC_POOL[1]],
+      deck: [
+        { name: 'Morsure', qty: 3, rar: 'uncommon', runes: 'Sang II' },
+        { name: 'Curée', qty: 2, rar: 'epic', runes: 'Force II' },
+        { name: 'Lacération', qty: 3, rar: 'rare', runes: '' },
+        { name: 'Frappe Lourde', qty: 3, rar: 'common', runes: '' }
+      ]
+    },
+    {
+      id: 'run-5', date: '28/12/2026 · 18:04', won: false, hero: 'paladin', level: 5, passive: 'Ferveur',
+      act: 3, floor: 6, loc: 'dungeon', extraLoops: 0, finalBoss: 'first',
+      killedBy: 'Geôlier (Élite)', mins: 29, turns: 74, cardsPlayed: 230, dmgDealt: 2150, dmgTaken: 430, biggestHit: 76, gold: 410,
+      bosses: 2, elites: 4, enemies: 38,
+      order: ['forest','graveyard','dungeon'],
+      relics: [RELIC_POOL[0], RELIC_POOL[11]],
+      deck: [
+        { name: 'Frappe', qty: 4, rar: 'common', runes: '' },
+        { name: 'Défense', qty: 4, rar: 'common', runes: '' },
+        { name: 'Prière', qty: 2, rar: 'uncommon', runes: '' },
+        { name: 'Mur de Fer', qty: 1, rar: 'rare', runes: '' }
+      ]
+    },
+    {
+      id: 'run-6', date: '27/12/2026 · 11:20', won: false, outcome: 'defeat', hero: 'berserker', level: 1, passive: 'Rage',
+      act: 1, floor: 1, loc: 'forest', extraLoops: 0, finalBoss: 'first',
+      killedBy: 'Araignée venimeuse', mins: 4, turns: 6, cardsPlayed: 17, dmgDealt: 78, dmgTaken: 62, biggestHit: 18, gold: 0,
+      bosses: 0, elites: 0, enemies: 0,
+      order: ['forest'],
+      relics: [],
+      deck: [
+        { name: 'Frappe', qty: 5, rar: 'common', runes: '' },
+        { name: 'Défense', qty: 4, rar: 'common', runes: '' },
+        { name: 'Frappe Lourde', qty: 1, rar: 'common', runes: '' }
+      ]
+    },
+    {
+      id: 'run-7', date: '26/12/2026 · 17:45', won: false, outcome: 'abandoned', hero: 'paladin', level: 4, passive: "Régénération d'Armure",
+      act: 3, floor: 4, loc: 'dungeon', extraLoops: 0, finalBoss: 'first',
+      killedBy: null, mins: 22, turns: 54, cardsPlayed: 168, dmgDealt: 1620, dmgTaken: 245, biggestHit: 64, gold: 315,
+      bosses: 2, elites: 3, enemies: 29,
+      order: ['forest','graveyard','dungeon'],
+      relics: [RELIC_POOL[0], RELIC_POOL[1], RELIC_POOL[11]],
+      deck: [
+        { name: 'Frappe', qty: 4, rar: 'common', runes: '' },
+        { name: 'Défense', qty: 4, rar: 'common', runes: 'Garde I' },
+        { name: 'Mur de Fer', qty: 2, rar: 'rare', runes: '' },
+        { name: 'Prière', qty: 2, rar: 'uncommon', runes: '' }
+      ]
+    }
+  ];
+
+  const MISSING_RUNS = [
+    {
+      ...NORMAL_RUNS[0],
+      id: 'run-miss-1',
+      date: '14/01/2027 · 20:10',
+      hasMissing: true,
+      order: ['forest','graveyard','astral_old','hell','abyss','void'],
+      missingLocNames: { astral_old: 'Ciel Renversé (retiré)' },
+      relics: [
+        RELIC_POOL[0],
+        { name: 'Sablier Fendu', rar: 'epic', gone: true },
+        RELIC_POOL[4],
+        RELIC_POOL[8]
+      ],
+      deck: [
+        { name: 'Frappe', qty: 3, rar: 'common', runes: '' },
+        { name: 'Défense', qty: 3, rar: 'common', runes: '' },
+        { name: 'Sceau Oublié', qty: 2, rar: 'rare', runes: 'Écho I', gone: true },
+        { name: 'Édit', qty: 2, rar: 'rare', runes: '' },
+        { name: 'Métallisation', qty: 2, rar: 'epic', runes: 'Garde II' }
+      ]
+    },
+    NORMAL_RUNS[1],
+    NORMAL_RUNS[3]
+  ];
+
+  function make100Runs() {
+    const out = [];
+    const hKeys = ['paladin', 'mage', 'berserker'];
+    const lKeys = ['forest', 'graveyard', 'dungeon', 'hell', 'abyss'];
+    const bossesNames = ['Roi Slime', 'Fossoyeur', 'Gardien du gouffre', 'Cerbère', 'La Tentatrice', 'Premier Héros', 'Mage oubliée'];
+    let seed = 42;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 100; i++) {
+      const hero = hKeys[i % 3];
+      const roll = rnd();
+      const won = roll < 0.28;
+      const outcome = won ? 'victory' : (roll > 0.88 ? 'abandoned' : 'defeat');
+      const extraLoops = won ? (rnd() < 0.25 ? 1 + Math.floor(rnd() * 3) : 0) : 0;
+      const act = won ? (extraLoops + 1) * 5 + 1 : 1 + Math.floor(rnd() * 6);
+      const floor = won ? 10 : 1 + Math.floor(rnd() * 10);
+      const loc = won || act === 6 ? 'void' : lKeys[(act - 1) % 5];
+      const bosses = Math.max(0, act - 1);
+      const elites = Math.max(0, Math.round(bosses * 2.4 + rnd() * 3));
+      const enemies = Math.max(1, Math.round(bosses * 21 + floor * 2 + rnd() * 12));
+      const day = 31 - Math.floor(i / 4);
+      const month = day > 0 ? '12/2026' : '11/2026';
+      const dStr = String(day > 0 ? day : 30 + day).padStart(2, '0');
+      const hh = String(10 + ((i * 3) % 13)).padStart(2, '0');
+      const mm = String((i * 17) % 60).padStart(2, '0');
+      const pList = HEROES[hero].passives;
+      const order = won || act >= 6
+        ? ['forest','graveyard','dungeon','hell','abyss','void']
+        : lKeys.slice(0, Math.min(5, act));
+      out.push({
+        id: `run-100-${i}`,
+        date: `${dStr}/${month} · ${hh}:${mm}`,
+        won, outcome, hero,
+        level: Math.max(1, act * 2 + Math.floor(rnd() * 4)),
+        passive: pList[i % pList.length],
+        act, floor, loc, extraLoops,
+        finalBoss: i % 4 === 0 ? 'first' : hKeys[(i + 1) % 3],
+        killedBy: won ? null : bossesNames[Math.min(bossesNames.length - 1, act)],
+        mins: Math.max(5, act * 14 + Math.floor(rnd() * 18)),
+        turns: Math.max(6, act * 32 + floor * 3),
+        cardsPlayed: Math.max(18, act * 115 + floor * 11),
+        dmgDealt: Math.max(85, act * 1650 + Math.floor(rnd() * 1400)),
+        dmgTaken: Math.max(45, act * 175 + Math.floor(rnd() * 210)),
+        biggestHit: Math.max(18, act * 38 + Math.floor(rnd() * 80)),
+        gold: Math.max(25, act * 230 + Math.floor(rnd() * 190)),
+        bosses, elites, enemies, order,
+        relics: RELIC_POOL.slice(0, Math.min(10, act + 2)),
+        deck: CARD_POOL.slice(0, 7).map((c, idx) => ({ ...c, qty: 1 + (idx % 3) }))
+      });
+    }
+    return out;
+  }
+
+  const HUNDRED_RUNS = make100Runs();
+
+  const state = {
+    style: 'A',
+    dataset: 'normal',
+    view: 'list',
+    size: 'pc',
+    selectedId: 'run-1',
+    detailTab: 'summary', // 'summary' | 'build'
+    filterOutcome: 'all', // 'all' | 'win' | 'loss' | 'abandoned'
+    filterHero: 'all',    // 'all' | 'paladin' | 'mage' | 'berserker'
+    sortBy: 'recent',     // 'recent' | 'score'
+    deletedIds: new Set(),
+    modal: null           // null | { kind: 'one'|'all', id?: string }
+  };
+
+  function runOutcome(r) {
+    if (r.outcome) return r.outcome;
+    return r.won ? 'victory' : 'defeat';
+  }
+  function outcomeLabel(r) {
+    const o = runOutcome(r);
+    return o === 'victory' ? 'Victoire' : o === 'abandoned' ? 'Abandonnée' : 'Défaite';
+  }
+
+  function getRawRuns() {
+    if (state.dataset === 'empty') return [];
+    if (state.dataset === 'hundred') return HUNDRED_RUNS;
+    if (state.dataset === 'missing') return MISSING_RUNS;
+    return NORMAL_RUNS;
+  }
+
+  function getRuns() {
+    return getRawRuns().filter(r => !state.deletedIds.has(r.id));
+  }
+
+  function getFilteredRuns() {
+    let list = getRuns().slice();
+    if (state.filterOutcome === 'win') list = list.filter(r => runOutcome(r) === 'victory');
+    if (state.filterOutcome === 'loss') list = list.filter(r => runOutcome(r) === 'defeat');
+    if (state.filterOutcome === 'abandoned') list = list.filter(r => runOutcome(r) === 'abandoned');
+    if (state.filterHero !== 'all') list = list.filter(r => r.hero === state.filterHero);
+    if (state.sortBy === 'score') {
+      list.sort((a, b) => {
+        const sa = a.won ? buildScore(a).total : -1;
+        const sb = b.won ? buildScore(b).total : -1;
+        return sb - sa;
+      });
+    }
+    return list;
+  }
+
+  function getSelectedRun() {
+    const all = getRuns();
+    if (!all.length) return null;
+    if (state.view === 'detail-win') {
+      const cur = all.find(r => r.id === state.selectedId && r.won);
+      return cur || all.find(r => r.won) || all[0];
+    }
+    if (state.view === 'detail-loss') {
+      const cur = all.find(r => r.id === state.selectedId && runOutcome(r) === 'defeat');
+      return cur || all.find(r => runOutcome(r) === 'defeat') || all[0];
+    }
+    if (state.view === 'detail-abandoned') {
+      const cur = all.find(r => r.id === state.selectedId && runOutcome(r) === 'abandoned');
+      return cur || all.find(r => runOutcome(r) === 'abandoned') || all[0];
+    }
+    return all.find(r => r.id === state.selectedId) || all[0];
+  }
+
+  function locName(run, id) {
+    if (LOCS[id]) return LOCS[id].name;
+    if (run.missingLocNames && run.missingLocNames[id]) return run.missingLocNames[id];
+    return id;
+  }
+
+  function locShort(run, id) {
+    if (LOCS[id]) return LOCS[id].short;
+    if (run.missingLocNames && run.missingLocNames[id]) return 'Ancien lieu';
+    return id;
+  }
+
+  function renderHome() {
+    return `
+      <div class="home-sim">
+        <div class="home-col">
+          <div class="home-title">HERO'S DRAFT</div>
+          <div class="home-sub">Roguelike Deckbuilder MVP</div>
+          <button class="hbtn green" type="button">CONTINUER</button>
+          <button class="hbtn blue" type="button">JOUER</button>
+          <button class="hbtn" type="button">TUTORIEL</button>
+          <button class="hbtn" type="button">DICTIONNAIRE</button>
+          <button class="hbtn new-entry" type="button" data-action="open-history">
+            <span>📜 HISTORIQUE</span>
+            <span class="tag-new">NOUVEAU</span>
+          </button>
+          <button class="hbtn amber" type="button">PATCH NOTES</button>
+          <button class="hbtn" type="button">PARAMÈTRES</button>
+          <button class="hbtn red" type="button">QUITTER</button>
+        </div>
+        <div class="home-side">
+          <strong style="color:#00d4ff">Entrée depuis l'accueil (Q8)</strong>
+          <span>Le bouton <b>HISTORIQUE</b> s'insère dans la colonne principale existante, sans refondre l'accueil (hors périmètre, §5).</span>
+          <span>Cliquez sur <b>HISTORIQUE</b> à gauche pour ouvrir l'écran dans le style sélectionné.</span>
+        </div>
+      </div>`;
+  }
+
+  function renderDarkList() {
+    const all = getRuns();
+    const list = getFilteredRuns();
+    const wins = all.filter(r => r.won);
+    const best = wins.reduce((m, r) => Math.max(m, buildScore(r).total), 0);
+
+    const kpi = all.length ? `
+      <div class="kpi-strip">
+        <div class="kpi"><span>Runs</span><b>${fr(all.length)}</b></div>
+        <div class="kpi"><span>Victoires</span><b class="green">${fr(wins.length)}</b></div>
+        <div class="kpi"><span>Meilleur score</span><b class="gold">${best ? fr(best) : '—'}</b></div>
+      </div>
+      <div class="filter-bar">
+        ${[['all','Toutes'],['win','Victoires'],['loss','Défaites'],['abandoned','Abandonnées']].map(([k,l]) =>
+          `<button class="fchip ${state.filterOutcome===k?'on':''}" data-fo="${k}">${l}</button>`).join('')}
+        <span class="fsep"></span>
+        ${[['all','Tous'],['paladin','Paladin'],['mage','Mage'],['berserker','Berserker']].map(([k,l]) =>
+          `<button class="fchip ${state.filterHero===k?'on':''}" data-fh="${k}">${l}</button>`).join('')}
+        <span class="fsort">
+          <button class="fchip ${state.sortBy==='recent'?'on':''}" data-sort="recent">Récentes</button>
+          <button class="fchip ${state.sortBy==='score'?'on':''}" data-sort="score">Meilleur score</button>
+        </span>
+      </div>` : '';
+
+    let body = '';
+    if (!all.length) {
+      body = `
+        <div class="empty-state">
+          <div class="empty-icon">📖</div>
+          <h4>Aucune run archivée</h4>
+          <p>Terminez une partie — par une victoire au bout du Vide ou par une défaite — pour la voir apparaître ici.</p>
+        </div>`;
+    } else if (!list.length) {
+      body = `
+        <div class="empty-state">
+          <h4>Aucune run ne correspond à ces filtres</h4>
+          <p>Élargissez vos filtres pour retrouver vos autres parties.</p>
+        </div>`;
+    } else {
+      body = `<div class="run-list">${list.map(r => {
+        const h = HEROES[r.hero];
+        const sc = buildScore(r);
+        const where = `${locName(r, r.loc)} · Acte ${r.act}, Étage ${r.floor}`;
+        return `
+          <button class="run-card ${r.won?'win':''}" type="button" data-open-run="${r.id}">
+            <div class="run-avatar"><img class="px" src="${h.img}" alt="${h.name}"></div>
+            <div class="run-main">
+              <div class="run-top">
+                <span>${h.name}</span>
+                <span class="${r.won?'badge-win':'badge-loss'}">${outcomeLabel(r)}</span>
+                ${r.hasMissing ? '<span class="badge-miss">Ancien contenu</span>' : ''}
+              </div>
+              <div class="run-sub">${where} · Niv. ${r.level} · ${fmtDur(r.mins)}</div>
+            </div>
+            <div class="run-mid mid">
+              <span>${r.passive}</span>
+              <span>${r.deck.reduce((s,c)=>s+c.qty,0)} cartes · ${r.relics.length} reliques</span>
+            </div>
+            <div class="run-right">
+              ${r.won ? `<span class="run-score">${fr(sc.total)}</span>` : `<span class="run-noscore">Sans score</span>`}
+              <span class="run-date">${r.date}</span>
+            </div>
+          </button>`;
+      }).join('')}</div>`;
+    }
+
+    return `
+      <div class="dark-screen">
+        <div class="appbar">
+          <button class="back" type="button" data-action="go-home">← Accueil</button>
+          <span class="title">HISTORIQUE DES RUNS</span>
+          <div class="right">
+            ${all.length ? '<button class="btn-danger-ghost" type="button" data-action="ask-clear-all">Vider l\'historique</button>' : ''}
+          </div>
+        </div>
+        ${kpi}
+        ${body}
+      </div>`;
+  }
+
+  function renderBookPages(run, isBookListMode) {
+    if (!run) {
+      return `
+        <div class="bpage left" style="justify-content:center;text-align:center">
+          <h3>Chronique vierge</h3>
+          <p class="bhand" style="margin-top:8px">Aucune run terminée n'a encore été inscrite dans ce livre.</p>
+        </div>
+        <div class="bpage right" style="justify-content:center;text-align:center">
+          <p class="bhand">Gagnez la finale ou tombez au combat pour ouvrir la première page.</p>
+        </div>`;
+    }
+
+    const h = HEROES[run.hero];
+    const sc = buildScore(run);
+    const totalCards = run.deck.reduce((s, c) => s + c.qty, 0);
+
+    if (state.detailTab === 'build') {
+      return `
+        <div class="bpage left">
+          <div class="bhd">
+            <h3>${h.name} — Reliques (${run.relics.length})</h3>
+            <span class="bhand">${run.passive}</span>
+          </div>
+          ${run.relics.length ? `
+            <div class="chip-list">
+              ${run.relics.map(rel => `
+                <span class="rchip ${rel.gone?'gone':''}">
+                  <i class="rdot rar-${rel.rar}"></i>
+                  <span>${rel.name}${rel.gone ? ' <i>(retirée)</i>' : ''}</span>
+                </span>`).join('')}
+            </div>` : '<p class="bhand">Aucune relique obtenue.</p>'}
+          <div class="bplaces-title" style="margin-top:14px">Lieux de la dernière boucle</div>
+          <div class="bplaces">
+            ${run.order.map(lid => LOCS[lid]
+              ? `<div class="bplace"><img src="${LOCS[lid].img}" alt=""><span>${locShort(run, lid)}</span></div>`
+              : `<div class="bplace missing-loc"><div class="miss-box">?</div><span>${locShort(run, lid)}</span></div>`
+            ).join('')}
+          </div>
+          <div class="bfoot">
+            <button class="blink" type="button" data-tab="summary">← Revenir au bilan</button>
+          </div>
+        </div>
+        <div class="bpage right">
+          <div class="bhd">
+            <h3>Deck final (${totalCards} cartes)</h3>
+            <span class="bhand">${run.date}</span>
+          </div>
+          <div class="deck-grid">
+            ${run.deck.map(c => `
+              <div class="drow ${c.gone?'gone':''}">
+                <i class="rdot rar-${c.rar}"></i>
+                <span class="qty">${c.qty}×</span>
+                <span>${c.name}${c.gone ? ' <i>(retirée)</i>' : ''}</span>
+                ${c.runes ? `<span class="runes">${c.runes}</span>` : ''}
+              </div>`).join('')}
+          </div>
+          <div class="bfoot">
+            <button class="blink subtle" type="button" data-action="ask-delete-one" data-id="${run.id}">Supprimer cette run</button>
+            <button class="blink" type="button" data-action="back-list">Fermer</button>
+          </div>
+        </div>`;
+    }
+
+    const statsRows = [
+      ['Durée', fmtDur(run.mins)],
+      ['Tours joués', fr(run.turns)],
+      ['Cartes jouées', fr(run.cardsPlayed)],
+      ['Dégâts infligés', fr(run.dmgDealt)],
+      ['Dégâts subis', fr(run.dmgTaken)],
+      ['Plus gros coup', fr(run.biggestHit)],
+      ['Or gagné', fr(run.gold)],
+      ['Reliques', fr(run.relics.length)],
+      ['Cartes du deck', fr(totalCards)]
+    ];
+
+    const leftPage = `
+      <div class="bpage left">
+        <div class="bhd">
+          <h3>${h.name}</h3>
+          <span class="bhand">niveau ${run.level} · ${run.date}</span>
+        </div>
+        <div class="bduo">
+          <img class="px" src="${h.img}" alt="${h.name}">
+          <div class="bstats">
+            ${statsRows.map(([k,v]) => `<div class="inkline"><span>${k}</span><span class="dots"></span><b>${v}</b></div>`).join('')}
+          </div>
+        </div>
+        <div class="bplaces-title">Les lieux de la dernière boucle</div>
+        <div class="bplaces">
+          ${run.order.map(lid => LOCS[lid]
+            ? `<div class="bplace"><img src="${LOCS[lid].img}" alt=""><span>${locShort(run, lid)}</span></div>`
+            : `<div class="bplace missing-loc"><div class="miss-box">?</div><span>${locShort(run, lid)}</span></div>`
+          ).join('')}
+        </div>
+      </div>`;
+
+    const rightPage = run.won ? `
+      <div class="bpage right">
+        <div class="bhd">
+          <h3>Victoire — Tu sors de la boucle</h3>
+          <span class="bhand">Acte ${run.act}</span>
+        </div>
+        <p class="bhand" style="margin-bottom:10px">${BOSS_FREED[run.finalBoss].label}</p>
+        <div style="display:grid;gap:7px;font-size:0.9em">
+          ${sc.lines.map(l => `
+            <div class="inkline">
+              <span>${l.label}</span>
+              ${l.note ? `<span class="note-m">${l.note}</span>` : ''}
+              <span class="dots"></span>
+              <b>${fr(l.pts)}</b>
+            </div>`).join('')}
+        </div>
+        <div class="btotal">
+          <span>Score</span>
+          <b>${fr(sc.total)}</b>
+        </div>
+        <div class="bfoot">
+          <button class="blink subtle" type="button" data-action="ask-delete-one" data-id="${run.id}">Supprimer</button>
+          <button class="blink" type="button" data-tab="build">Deck &amp; Reliques →</button>
+        </div>
+      </div>` : `
+      <div class="bpage right">
+        <div class="bhd">
+          <h3>${runOutcome(run) === 'abandoned' ? 'Abandon — Partie écrasée' : 'Défaite — Fin de la route'}</h3>
+          <span class="bhand">Sans score (M9)</span>
+        </div>
+        <div class="bdefeat-box">
+          <div><b>${runOutcome(run) === 'abandoned' ? 'Dernier checkpoint :' : 'Arrêt :'}</b> ${locName(run, run.loc)} — Acte ${run.act}, Étage ${run.floor}</div>
+          <div><b>${runOutcome(run) === 'abandoned' ? 'Issue :' : 'Tombé face à :'}</b> ${runOutcome(run) === 'abandoned' ? 'Nouvelle partie lancée depuis l\'accueil (M183)' : (run.killedBy || 'Combat')}</div>
+          <div><b>Passif joué :</b> ${run.passive}</div>
+          <div><b>Boss final de la run :</b> ${BOSS_FREED[run.finalBoss].short}</div>
+        </div>
+        <div style="display:grid;gap:6px;font-size:0.86em;margin-top:4px">
+          <div class="inkline"><span>Boss vaincus</span><span class="dots"></span><b>${fr(run.bosses)}</b></div>
+          <div class="inkline"><span>Élites vaincues</span><span class="dots"></span><b>${fr(run.elites)}</b></div>
+          <div class="inkline"><span>Ennemis vaincus</span><span class="dots"></span><b>${fr(run.enemies)}</b></div>
+        </div>
+        <p class="bhand" style="margin-top:10px;font-size:0.78em">${runOutcome(run) === 'abandoned' ? 'M183 : durée et statistiques enregistrées au dernier checkpoint.' : 'M184 : les tours, cartes jouées et dégâts infligés du dernier combat sont inclus.'}</p>
+        <div class="bfoot">
+          <button class="blink subtle" type="button" data-action="ask-delete-one" data-id="${run.id}">Supprimer</button>
+          <button class="blink" type="button" data-tab="build">Deck &amp; Reliques →</button>
+        </div>
+      </div>`;
+
+    return isBookListMode ? rightPage : leftPage + rightPage;
+  }
+
+  function renderBookAllInOne() {
+    const all = getRuns();
+    const list = getFilteredRuns();
+    const sel = getSelectedRun();
+    const wins = all.filter(r => r.won);
+    const best = wins.reduce((m, r) => Math.max(m, buildScore(r).total), 0);
+    const isDetailView = state.view === 'detail-win' || state.view === 'detail-loss' || state.view === 'detail-abandoned';
+
+    if (isDetailView) {
+      return renderBookDetail(sel);
+    }
+
+    const leftListPage = `
+      <div class="bpage left">
+        <div class="bhd">
+          <h3>Chronique (${fr(all.length)})</h3>
+          <span class="bhand">${fr(wins.length)} vict.${best ? ` · Max ${fr(best)}` : ''}</span>
+        </div>
+        ${all.length ? `
+          <div class="book-filters">
+            ${[['all','Tout'],['win','Vict.'],['loss','Déf.'],['abandoned','Aband.']].map(([k,l]) =>
+              `<button class="bfchip ${state.filterOutcome===k?'on':''}" data-fo="${k}">${l}</button>`).join('')}
+            ${[['all','Tous'],['paladin','Pal.'],['mage','Mage'],['berserker','Ber.']].map(([k,l]) =>
+              `<button class="bfchip ${state.filterHero===k?'on':''}" data-fh="${k}">${l}</button>`).join('')}
+            ${[['recent','Récentes'],['score','Score']].map(([k,l]) =>
+              `<button class="bfchip ${state.sortBy===k?'on':''}" data-sort="${k}">${l}</button>`).join('')}
+          </div>
+          <div style="flex:1;overflow-y:auto;margin-right:-4px;padding-right:4px">
+            ${list.length ? list.map(r => {
+              const h = HEROES[r.hero];
+              const sc = buildScore(r);
+              return `
+                <button class="book-list-item ${sel && sel.id===r.id?'sel':''}" type="button" data-select-book="${r.id}">
+                  <img class="px" src="${h.img}" alt="">
+                  <span><b>${h.name}</b> · ${locShort(r, r.loc)} A${r.act}<br><small style="color:#6d563f">${r.date}</small></span>
+                  ${r.won ? `<span class="bl-score">${fr(sc.total)}</span>` : `<span class="bl-loss">${outcomeLabel(r)}</span>`}
+                </button>`;
+            }).join('') : '<p class="bhand" style="padding:14px 4px">Aucune run pour ces filtres.</p>'}
+          </div>` : `
+          <div style="margin:auto;text-align:center">
+            <p class="bhand">Aucune run archivée pour l'instant.</p>
+          </div>`}
+      </div>`;
+
+    const rightPreview = sel ? `
+      <div class="bpage right">
+        <div class="bhd">
+          <h3>${HEROES[sel.hero].name} · ${outcomeLabel(sel)}</h3>
+          <span class="bhand">Acte ${sel.act}, Étage ${sel.floor}</span>
+        </div>
+        <div class="bduo">
+          <img class="px" src="${HEROES[sel.hero].img}" alt="">
+          <div class="bstats">
+            <div class="inkline"><span>Lieu</span><span class="dots"></span><b>${locName(sel, sel.loc)}</b></div>
+            <div class="inkline"><span>Durée</span><span class="dots"></span><b>${fmtDur(sel.mins)}</b></div>
+            <div class="inkline"><span>Dégâts infligés</span><span class="dots"></span><b>${fr(sel.dmgDealt)}</b></div>
+            <div class="inkline"><span>Deck / Reliques</span><span class="dots"></span><b>${sel.deck.reduce((s,c)=>s+c.qty,0)} / ${sel.relics.length}</b></div>
+            ${sel.won ? `<div class="inkline"><span>Score</span><span class="dots"></span><b>${fr(buildScore(sel).total)}</b></div>` : `<div class="inkline"><span>Score</span><span class="dots"></span><b>—</b></div>`}
+          </div>
+        </div>
+        <div class="bfoot">
+          <button class="blink subtle" type="button" data-action="ask-delete-one" data-id="${sel.id}">Supprimer</button>
+          <button class="blink" type="button" data-open-run="${sel.id}">Ouvrir la double page →</button>
+        </div>
+      </div>` : `
+      <div class="bpage right" style="justify-content:center;text-align:center">
+        <p class="bhand">Terminez une run pour lire sa page ici.</p>
+      </div>`;
+
+    return `
+      <div class="book-stage">
+        <div class="book-bar">
+          <button class="back" style="background:#2c2119;border-color:#6b5336;color:#f2e8cf" type="button" data-action="go-home">← Accueil</button>
+          <span style="color:#e9c983;font-weight:700">LIVRE DES CHRONIQUES</span>
+          ${all.length ? '<button class="btn-danger-ghost" style="margin-left:auto" type="button" data-action="ask-clear-all">Vider l\'historique</button>' : ''}
+        </div>
+        <div class="book-spread">${leftListPage}${rightPreview}</div>
+      </div>`;
+  }
+
+  function renderBookDetail(run) {
+    return `
+      <div class="book-stage">
+        <div class="book-bar">
+          <button class="back" style="background:#2c2119;border-color:#6b5336;color:#f2e8cf" type="button" data-action="back-list">← Retour à la liste</button>
+          <span style="color:#e9c983;font-weight:700">${run ? `${HEROES[run.hero].name} · ${outcomeLabel(run)}` : 'Détail'}</span>
+          <div class="book-tabs">
+            <button class="btab ${state.detailTab==='summary'?'on':''}" type="button" data-tab="summary">Bilan &amp; Score</button>
+            <button class="btab ${state.detailTab==='build'?'on':''}" type="button" data-tab="build">Deck &amp; Reliques</button>
+          </div>
+        </div>
+        <div class="book-spread">${renderBookPages(run, false)}</div>
+      </div>`;
+  }
+
+  function renderDarkDetail(run) {
+    if (!run) return renderDarkList();
+    const h = HEROES[run.hero];
+    const sc = buildScore(run);
+    const totalCards = run.deck.reduce((s,c)=>s+c.qty,0);
+    return `
+      <div class="dark-screen">
+        <div class="appbar">
+          <button class="back" type="button" data-action="back-list">← Liste</button>
+          <span class="title">${h.name.toUpperCase()} — ${run.won ? 'VICTOIRE' : 'DÉFAITE'}</span>
+          <div class="right">
+            <button class="btn-danger-ghost" type="button" data-action="ask-delete-one" data-id="${run.id}">Supprimer</button>
+          </div>
+        </div>
+        <div class="dark-detail">
+          <div class="dpanel">
+            <h4>Héros &amp; Statistiques</h4>
+            <div style="display:flex;gap:12px;align-items:center">
+              <img class="px" src="${h.img}" style="width:58px;height:58px;object-fit:contain" alt="">
+              <div style="font-size:0.86em">
+                <b>${h.name} · Niveau ${run.level}</b><br>
+                <span style="color:#9aa7b4">${run.passive} · ${run.date}</span><br>
+                <span style="color:#cfd8dc">${locName(run, run.loc)} — Acte ${run.act}, Étage ${run.floor}</span>
+              </div>
+            </div>
+            <div class="dstat-row"><span>Durée</span><b>${fmtDur(run.mins)}</b></div>
+            <div class="dstat-row"><span>Tours / Cartes jouées</span><b>${fr(run.turns)} / ${fr(run.cardsPlayed)}</b></div>
+            <div class="dstat-row"><span>Dégâts infligés / subis</span><b>${fr(run.dmgDealt)} / ${fr(run.dmgTaken)}</b></div>
+            <div class="dstat-row"><span>Plus gros coup</span><b>${fr(run.biggestHit)}</b></div>
+            <div class="dstat-row"><span>Or gagné</span><b>${fr(run.gold)}</b></div>
+          </div>
+          <div class="dpanel">
+            <h4>${run.won ? 'Score de la victoire' : 'Fin de run (sans score)'}</h4>
+            ${run.won ? `
+              <p style="font-size:0.84em;color:#ffd740">${BOSS_FREED[run.finalBoss].label}</p>
+              ${sc.lines.map(l => `<div class="dstat-row"><span>${l.label} ${l.note?`(${l.note})`:''}</span><b>${fr(l.pts)}</b></div>`).join('')}
+              <div class="dstat-row" style="border:0;padding-top:6px;font-size:1.05em"><span style="color:#ffd740;font-weight:700">TOTAL</span><b style="color:#ffd740">${fr(sc.total)}</b></div>
+            ` : `
+              <div class="dstat-row"><span>Tombé face à</span><b>${run.killedBy}</b></div>
+              <div class="dstat-row"><span>Boss final de la run</span><b>${BOSS_FREED[run.finalBoss].short}</b></div>
+              <div class="dstat-row"><span>Boss vaincus</span><b>${fr(run.bosses)}</b></div>
+              <div class="dstat-row"><span>Élites vaincues</span><b>${fr(run.elites)}</b></div>
+              <div class="dstat-row"><span>Ennemis vaincus</span><b>${fr(run.enemies)}</b></div>
+            `}
+          </div>
+          <div class="dpanel span2">
+            <h4>Reliques (${run.relics.length}) &amp; Deck final (${totalCards} cartes)</h4>
+            <div class="chip-list">
+              ${run.relics.length ? run.relics.map(rel => `
+                <span class="rchip dark ${rel.gone?'gone':''}">
+                  <i class="rdot rar-${rel.rar}"></i>${rel.name}${rel.gone ? ' (retirée)' : ''}
+                </span>`).join('') : '<span style="color:#9aa7b4;font-size:0.84em">Aucune relique</span>'}
+            </div>
+            <div class="deck-grid">
+              ${run.deck.map(c => `
+                <div class="drow dark ${c.gone?'gone':''}">
+                  <i class="rdot rar-${c.rar}"></i>
+                  <span class="qty">${c.qty}×</span>
+                  <span>${c.name}${c.gone ? ' (retirée)' : ''}</span>
+                  ${c.runes ? `<span class="runes">${c.runes}</span>` : ''}
+                </div>`).join('')}
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function renderModal() {
+    if (!state.modal) return '';
+    const isAll = state.modal.kind === 'all';
+    return `
+      <div class="modal-back">
+        <div class="modal-box" role="dialog" aria-modal="true">
+          <h4>${isAll ? "Vider tout l'historique ?" : 'Supprimer cette run ?'}</h4>
+          <p>${isAll
+            ? `Cette action effacera définitivement les ${getRuns().length} runs archivées. La partie en cours n'est pas touchée.`
+            : 'Cette run sera définitivement retirée de votre historique.'}</p>
+          <div class="modal-actions">
+            <button type="button" data-modal="cancel">Annuler</button>
+            <button type="button" class="danger" data-modal="confirm">${isAll ? 'Tout effacer' : 'Supprimer'}</button>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  function render() {
+    const stage = document.getElementById('stage');
+    stage.className = 'stage' + (state.size === 'tel-h' ? ' tel-h' : state.size === 'tel-v' ? ' tel-v' : '');
+
+    let html = '';
+    if (state.view === 'home') {
+      html = renderHome();
+    } else if (state.view === 'list') {
+      html = state.style === 'A' ? renderBookAllInOne() : renderDarkList();
+    } else {
+      const sel = getSelectedRun();
+      if (!sel) {
+        html = state.style === 'A' ? renderBookAllInOne() : renderDarkList();
+      } else {
+        html = state.style === 'C' ? renderDarkDetail(sel) : renderBookDetail(sel);
+      }
+    }
+    stage.innerHTML = html + renderModal();
+
+    // Mise à jour des boutons actifs
+    for (const [grp, attr, val] of [
+      ['c-style', 'style', state.style],
+      ['c-data',  'data',  state.dataset],
+      ['c-view',  'view',  state.view],
+      ['c-size',  'size',  state.size]
+    ]) {
+      document.querySelectorAll(`#${grp} button`).forEach(b =>
+        b.setAttribute('aria-pressed', String(b.dataset[attr] === val))
+      );
+    }
+
+    const runs = getRuns();
+    const kb = Math.round(runs.length * 1.9);
+    const styleLabel = { A: 'A · Tout en livre', B: 'B · Liste sombre + détail en livre', C: 'C · Tout sombre' }[state.style];
+    document.getElementById('mock-status').innerHTML =
+      `<span><b>Affiché :</b> ${styleLabel} · ${runs.length} run${runs.length>1?'s':''}</span>` +
+      `<span><b>Taille JSON estimée :</b> ${runs.length ? `~${kb} Ko` : '0 Ko'} (format compact)</span>`;
+  }
+
+  // Événements de la barre de contrôle
+  document.getElementById('c-style').addEventListener('click', e => {
+    const b = e.target.closest('button[data-style]');
+    if (!b) return;
+    state.style = b.dataset.style;
+    render();
+  });
+  document.getElementById('c-data').addEventListener('click', e => {
+    const b = e.target.closest('button[data-data]');
+    if (!b) return;
+    state.dataset = b.dataset.data;
+    state.deletedIds.clear();
+    state.filterOutcome = 'all';
+    state.filterHero = 'all';
+    state.sortBy = 'recent';
+    state.modal = null;
+    if (state.dataset === 'empty') {
+      state.view = 'list';
+    } else if (state.dataset === 'missing') {
+      state.selectedId = 'run-miss-1';
+      state.view = 'detail-win';
+      state.detailTab = 'build';
+    } else {
+      const r = getRuns()[0];
+      if (r) state.selectedId = r.id;
+    }
+    render();
+  });
+  document.getElementById('c-view').addEventListener('click', e => {
+    const b = e.target.closest('button[data-view]');
+    if (!b) return;
+    state.view = b.dataset.view;
+    state.detailTab = 'summary';
+    if (state.view === 'detail-win' || state.view === 'detail-loss' || state.view === 'detail-abandoned') {
+      if (state.dataset === 'empty') state.dataset = 'normal';
+      const targetOut = state.view === 'detail-win' ? 'victory' : state.view === 'detail-abandoned' ? 'abandoned' : 'defeat';
+      const match = getRuns().find(r => runOutcome(r) === targetOut);
+      if (match) state.selectedId = match.id;
+    }
+    render();
+  });
+  document.getElementById('c-size').addEventListener('click', e => {
+    const b = e.target.closest('button[data-size]');
+    if (!b) return;
+    state.size = b.dataset.size;
+    render();
+  });
+
+  // Interactions dans l'écran simulé
+  document.getElementById('stage').addEventListener('click', e => {
+    const el = e.target.closest('button');
+    if (!el) return;
+    if (el.dataset.action === 'open-history') { state.view = 'list'; render(); return; }
+    if (el.dataset.action === 'go-home') { state.view = 'home'; render(); return; }
+    if (el.dataset.action === 'back-list') { state.view = 'list'; state.detailTab = 'summary'; render(); return; }
+    if (el.dataset.tab) { state.detailTab = el.dataset.tab; render(); return; }
+    if (el.dataset.fo) { state.filterOutcome = el.dataset.fo; render(); return; }
+    if (el.dataset.fh) { state.filterHero = el.dataset.fh; render(); return; }
+    if (el.dataset.sort) { state.sortBy = el.dataset.sort; render(); return; }
+    if (el.dataset.selectBook) { state.selectedId = el.dataset.selectBook; render(); return; }
+    if (el.dataset.openRun) {
+      state.selectedId = el.dataset.openRun;
+      const run = getRuns().find(r => r.id === state.selectedId);
+      const out = run ? runOutcome(run) : 'defeat';
+      state.view = out === 'victory' ? 'detail-win' : out === 'abandoned' ? 'detail-abandoned' : 'detail-loss';
+      state.detailTab = 'summary';
+      render();
+      return;
+    }
+    if (el.dataset.action === 'ask-delete-one') {
+      state.modal = { kind: 'one', id: el.dataset.id };
+      render();
+      return;
+    }
+    if (el.dataset.action === 'ask-clear-all') {
+      state.modal = { kind: 'all' };
+      render();
+      return;
+    }
+    if (el.dataset.modal === 'cancel') { state.modal = null; render(); return; }
+    if (el.dataset.modal === 'confirm') {
+      if (state.modal.kind === 'all') {
+        getRuns().forEach(r => state.deletedIds.add(r.id));
+        state.view = 'list';
+      } else if (state.modal.id) {
+        state.deletedIds.add(state.modal.id);
+        state.view = 'list';
+      }
+      state.modal = null;
+      render();
+    }
+  });
+
+  // Sélecteur de réponses Q1..Q8 (choix retenus le 31/12 : M181 à M188)
+  const RECO = { Q1: 'a', Q2: 'a', Q3: 'b', Q4: 'a', Q5: 'a', Q6: 'a', Q7: 'a', Q8: 'a' };
+  const answers = { ...RECO };
+
+  function updateReply() {
+    const str = Object.keys(RECO).map(q => `${q} ${answers[q]}`).join(', ');
+    document.getElementById('reply-out').textContent = str;
+    document.querySelectorAll('section.q[data-q]').forEach(sec => {
+      const q = sec.dataset.q;
+      sec.querySelectorAll('.options li[data-opt]').forEach(li => {
+        li.classList.toggle('picked', li.dataset.opt === answers[q]);
+      });
+    });
+  }
+
+  document.querySelectorAll('section.q[data-q] .options li[data-opt]').forEach(li => {
+    li.addEventListener('click', () => {
+      const q = li.closest('section.q').dataset.q;
+      answers[q] = li.dataset.opt;
+      if (q === 'Q1') {
+        state.style = li.dataset.opt.toUpperCase();
+        render();
+      }
+      updateReply();
+    });
+  });
+
+  document.getElementById('btn-all-reco').addEventListener('click', () => {
+    Object.assign(answers, RECO);
+    state.style = 'A';
+    render();
+    updateReply();
+  });
+
+  document.getElementById('btn-copy').addEventListener('click', async () => {
+    const txt = document.getElementById('reply-out').textContent;
+    const btn = document.getElementById('btn-copy');
+    try {
+      await navigator.clipboard.writeText(txt);
+      btn.textContent = 'Copié !';
+      setTimeout(() => btn.textContent = 'Copier le récapitulatif', 1600);
+    } catch {
+      btn.textContent = 'Sélectionnez le texte ci-dessus';
+      setTimeout(() => btn.textContent = 'Copier le récapitulatif', 2000);
+    }
+  });
+
+  render();
+  updateReply();
+})();
+</script>
+</body>
+</html>
